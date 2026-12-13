@@ -2035,7 +2035,7 @@ const FLOW_DEF = {
     ...[-42,-18,18,42].map((z0,i)=>['Big car park → Entrance '+(i+1)+' (gates '+(2*i+1)+' & '+(2*i+2)+')',
       [[i%2?-187:-197,i<2?-158:-128],[i%2?-187:-197,-90],[-172,-78],[-164,-67],[-140,-65],[-110,-62],[-97,-60],[-89,-58],[-89,z0],[-86,z0],[-76.4,z0],[-69,z0]], 9]),
     ...[-42,-18].map((z0,i)=>['VIP parking → Entrance '+(i+1),
-      [[-104,-138],[-106,-108],[-100,-79],[-89,-62],[-89,z0],[-86,z0],[-76.4,z0],[-69,z0]], 5]) ],
+      [[-86.1,-138],[-90.1,-108],[-94,-79],[-89,-62],[-89,z0],[-86,z0],[-76.4,z0],[-69,z0]], 5]) ],
     seats:{x0:-61,x1:-47,z0:-48,z1:48, skip:[[-3.5,3.5]], mapDx:-14 /* kaart: ijking wijkt bij de hoofdtribune ~14 m af, zo vallen de stipjes op de tribune van de luchtfoto */}, gather:{x0:-84,x1:-77,z0:-10,z1:10, n:.18, skip:[[-2,2]]} }, // na afloop: buiten, bij de uitgang van de spelerstunnel achter de hoofdtribune (Jurre 2 dec); gang vrij voor de spelers
 };
 // FLOW_NET: per stadion de looppaden met breedte. Punt = [x, z, breedte m, vlag]; vlag 'g' = poort (draaihekken), 's' = vanaf hier trap tot het volgende punt.
@@ -4652,10 +4652,10 @@ function buildDanieCraven(group, scenery){
       for(const sz of [-1,1]){ const zz=fz+sz*hl; for(const dx of [-2.8,2.8]){ const u=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,12,8),pM); u.position.set(fx+dx,y0+6,zz); u.castShadow=true; fg.add(u); }
         const cb=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,5.6,8),pM); cb.rotation.z=Math.PI/2; cb.position.set(fx,y0+3,zz); fg.add(cb); }
       group.add(fg); register(fg,'rugbyWest'+(n+1),n?'Rugby field (Assembly point B)':'Rugby field north (half used as VIP parking)'); });
-    // VIP-parkeerplaats: op wedstrijddagen staan de auto's op de oosthelft van het noordelijke veld (zone 'VIP parking' in het plan; Jurre 13 dec: kleiner, oostrand ingekort tot vóór de bomenrij/betonweg, nu ca. x -116..-74)
+    // VIP-parkeerplaats: op wedstrijddagen staan de auto's op de oosthelft van het noordelijke veld (zone 'VIP parking' in het plan; Jurre 13 dec: kleiner, oostrand ingekort tot vóór de bomenrij/betonweg, daarna ook smaller: west- en oostrand ca. 20 m uit elkaar, rand loopt ~7.6° scheef; auto's volgen die schuinte, looppad VIP-stroom in het middenpad)
     const carCols=[0xd9d9d9,0x2b2b2b,0x8a1c22,0x6f7d8c,0xe8e4da,0x3c4a5a,0x1f3d6b,0xb8b8b8]; let k=3; const rn=()=>{ k=(k*9301+49297)%233280; return k/233280; };
     const car=(x,z,ry)=>{ if(dcNearFlow(x,z,3.2)) return; const c=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.35,4.3),new THREE.MeshStandardMaterial({color:carCols[Math.floor(rn()*carCols.length)],roughness:.35,metalness:.4})); c.position.set(x,0.72,z); c.rotation.y=ry; c.castShadow=true; group.add(c); };
-    for(const x of [-107.2,-102.8,-92.8]) for(let z=-166;z<=-76;z+=2.6){ if(z>-127&&z<-119) continue; if(rn()<0.8) car(x,z,Math.PI/2); }
+    for(const dx of [-6.6,-2.2,7.8]) for(let z=-164;z<=-80;z+=2.6){ if(z>-127&&z<-119) continue; if(rn()<0.8) car(-91+dx-0.134*(z+122),z,Math.PI/2-0.133); }
   }
 
   // ---- toegangswegen ten noordwesten + zandvlak voor de spelersbussen ----
