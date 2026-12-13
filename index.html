@@ -5130,7 +5130,7 @@ function buildDHLContext(sc){ /* omgeving buiten het modelgebied (7 dec, Jurre: 
   const mkTiles=(zt,X0,Z0,X1,Z1)=>{ const n=2**zt, tx=lo=>(lo+180)/360*n, ty=la=>{ const r=la*Math.PI/180; return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n; };
     const [la0,lo0]=toLL(X0,Z1), [la1,lo1]=toLL(X1,Z0), TX0=Math.floor(tx(lo0)), TX1=Math.floor(tx(lo1)), TY0=Math.floor(ty(la1)), TY1=Math.floor(ty(la0)), NXt=TX1-TX0+1, NYt=TY1-TY0+1;
     const cv=document.createElement('canvas'); cv.width=NXt*256; cv.height=NYt*256; const cx=cv.getContext('2d'); cx.fillStyle='#6f7a5c'; cx.fillRect(0,0,cv.width,cv.height);
-    const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
+    const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
     let left=NXt*NYt, upd=0; const done=()=>{ if(--left<=0||++upd%16===0) tex.needsUpdate=true; };
     for(let a=0;a<NXt;a++) for(let b=0;b<NYt;b++){ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ cx.drawImage(im,a*256,b*256); done(); }; im.onerror=done; im.src=ESRI+`World_Imagery/MapServer/tile/${zt}/${TY0+b}/${TX0+a}`; }
     return {tex, uv:(x,z)=>{ const [la,lo]=toLL(x,z); return [(tx(lo)-TX0)/NXt, 1-(ty(la)-TY0)/NYt]; }}; };
@@ -5183,7 +5183,7 @@ function buildDHLContext(sc){ /* omgeving buiten het modelgebied (7 dec, Jurre: 
     const g2=new THREE.BufferGeometry(); g2.setAttribute('position',new THREE.Float32BufferAttribute(rp,3)); g2.setAttribute('color',new THREE.Float32BufferAttribute(rc2,3)); g2.computeVertexNormals();
     const m2=new THREE.Mesh(g2,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide})); m2.receiveShadow=true; G.add(m2); }
   // bomen: elke kroon op de luchtfoto (z19) met zijn eigen grootte, plus OSM-bomen
-  { const T=E.trees.filter(([x,z])=>x>=E.X0+4&&x<=E.X1-4&&z>=E.Z0+4&&z<=E.Z1-4), tg=new THREE.CylinderGeometry(.18,.3,1,6), cg=new THREE.IcosahedronGeometry(1,SMALL3?0:1), o=new THREE.Object3D(), cl=new THREE.Color();
+  { const T=E.trees.filter(([x,z])=>x>=E.X0+4&&x<=E.X1-4&&z>=E.Z0+4&&z<=E.Z1-4), tg=new THREE.CylinderGeometry(.18,.3,1,5,1,true), cg=new THREE.IcosahedronGeometry(1,0), o=new THREE.Object3D(), cl=new THREE.Color(); /* 13 dec: eenvoudige kroon (20 i.p.v. 80 driehoeken), het zijn bomen buiten het terrein */
     const Ti=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({color:0x5b4632}),T.length), Ci=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),T.length);
     T.forEach(([x,z,r],i)=>{ r=Math.max(1.6,Math.min(r,7.5)); const ht=r*1.25+1.2, tw=0.6+r*0.12; o.position.set(x,ht/2,z); o.rotation.set(0,0,0); o.scale.set(tw,ht,tw); o.updateMatrix(); Ti.setMatrixAt(i,o.matrix);
       o.position.set(x,ht+r*0.45,z); o.rotation.set(0,i,0); o.scale.set(r*(0.95+0.1*((i*37)%7)/7),r*0.72,r); o.updateMatrix(); Ci.setMatrixAt(i,o.matrix); cl.setHSL(0.24+0.06*((i*13)%5)/5,0.34,0.30+0.08*((i*7)%3)/3); Ci.setColorAt(i,cl); });
@@ -5497,7 +5497,7 @@ function dhlSuiteGlass(rep,dark){ if(dark){ /* kopse kanten: donker glas, suites
     g.fillStyle='rgba(60,50,30,.30)'; g.fillRect(0,0,256,128); g.fillStyle='rgba(255,214,140,.22)'; g.fillRect(0,6,256,80); g.fillStyle='rgba(255,255,255,.10)'; g.beginPath(); g.moveTo(40,0); g.lineTo(90,0); g.lineTo(20,128); g.lineTo(0,128); g.fill();
     g.fillStyle='#121315'; g.fillRect(0,0,256,6); g.fillRect(0,122,256,6); for(const x of [0,64,128,192]) g.fillRect(x,0,5,128); g.fillRect(253,0,3,128); });
   tx.wrapS=THREE.RepeatWrapping; return new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.5, /* warm verlichte suites (Jurre's foto 1, galerij 02) */roughness:.15,metalness:.2,side:THREE.DoubleSide}); }
-function dhlTier(group,o){ const G=DHLG, T=G.T, K=o.K||720, pos=[],col=[], sp=[],suv=[];
+function dhlTier(group,o){ const G=DHLG, T=G.T, K=Math.round((o.K||720)/3), /* 13 dec 2026 (Jurre: DHL minder soepel dan de rest): 1,5 graad per stuk i.p.v. 0,5; gangpaden/trappen blijven exact (eigen knippunten), boogfout < 1 cm */ pos=[],col=[], sp=[],suv=[];
   const cT=new THREE.Color(o.tread||0xd2cec6), cR=new THREE.Color(o.riser||0xb6b2aa), cA=new THREE.Color(0xe4e1da), cS=new THREE.Color(0xc4c0b8);
   const P=(r,ph,y)=>[r*Math.cos(ph),y,r*Math.sin(ph)];
   const q=(a,b,c,d,c0)=>{ pos.push(...a,...b,...c, ...b,...d,...c); for(let k=0;k<6;k++) col.push(c0.r,c0.g,c0.b); };
@@ -6317,7 +6317,7 @@ function updateFlow3D(dt){
 
 function init(el){
   container=el; el.innerHTML='';
-  renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true}); PR0=Math.min(devicePixelRatio,1.5); renderer.setPixelRatio(PR0);
   renderer.shadowMap.enabled=true; renderer.shadowMap.autoUpdate=false; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
   el.appendChild(renderer.domElement);
   scene=new THREE.Scene(); scene.background=(()=>{ const c=document.createElement('canvas'); c.width=2; c.height=256; const g=c.getContext('2d'), gr=g.createLinearGradient(0,0,0,256); gr.addColorStop(0,'#5d93c9'); gr.addColorStop(.55,'#a9c8e2'); gr.addColorStop(1,'#d6e4ee'); g.fillStyle=gr; g.fillRect(0,0,2,256); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })(); /* 10 dec: blauwe lucht met verloop i.p.v. vlak grijsblauw (foto's) */ scene.fog=new THREE.Fog(0xcfe0ee,350,900);
@@ -6571,8 +6571,19 @@ function loop(){
   // of net een wijziging (redraw3D). Stilstaand beeld: 4x per seconde ter controle i.p.v. 60x. Scheelt veel rekenwerk en batterij, vooral op telefoon.
   const now=performance.now(), cm=camera.matrixWorld.elements, pm=camera.projectionMatrix.elements; let moved=false;
   for(let i=0;i<16;i++){ if(cm[i]!==camLast[i]||pm[i]!==camLast[16+i]){ moved=true; camLast[i]=cm[i]; camLast[16+i]=pm[i]; } }
+  adaptQ(now, moved||walk);
   if(moved||anim||walk||edit3D||redrawN>0||now-lastDraw>250){ if(redrawN>0) redrawN--; lastDraw=now; renderer.render(scene,camera); }
 }
+/* soepel draaien (13 dec 2026, Jurre: DHL minder soepel dan de rest): haalt de computer/telefoon tijdens het draaien, zoomen of lopen geen ~35 beelden per seconde,
+   dan tekent hij tijdens de beweging op een iets lagere resolutie (stapjes, minimaal ~0,67 pixel per schermpunt). Staat het beeld stil (0,35 s), dan meteen weer volle scherpte.
+   Snelle apparaten merken er niets van: daar blijft het altijd volle resolutie. De gevonden stand wordt per stadion onthouden. */
+let PR0=1, qS=1, fEma=16, lastF=0, stillT=0; const qMotV={};
+function setQ(q){ if(Math.abs(q-qS)<0.005) return; qS=q; const w=container.clientWidth, h=container.clientHeight; renderer.setPixelRatio(PR0*q); if(w&&h) renderer.setSize(w,h); }
+function adaptQ(now, act){ const v=builtVenue||'x', QMIN=Math.min(1,Math.max(0.45,0.67/PR0)); let qm=qMotV[v]||1;
+  if(act){ const d=now-lastF; lastF=now; stillT=now; if(d<1500) fEma=fEma*0.8+d*0.2; else fEma=16;
+    if(fEma>28 && qm>QMIN){ qm=Math.max(QMIN,qm*0.85); fEma=20; } else if(fEma<18.5 && qm<1){ qm=Math.min(1,qm/0.92); fEma=16; }
+    qMotV[v]=qm; setQ(qm); }
+  else { lastF=0; if(qS<1 && now-stillT>350){ setQ(1); redraw3D(1); } } }
 // eigen versie van compileAsync (die van three r160 struikelt over materialen zonder programma): alles compileren, dan wachten tot de GPU klaar is (max 10 s)
 function warmShaders(){ let mats; try{ mats=renderer.compile(scene,camera); }catch(e){ return Promise.resolve(); } const t0=performance.now();
   return new Promise(res=>{ const tick=()=>{ try{ for(const m of mats){ const pr=renderer.properties.get(m).currentProgram; if(!pr||pr.isReady()) mats.delete(m); } }catch(e){ mats.clear(); } if(!mats.size||performance.now()-t0>10000) res(); else setTimeout(tick,16); }; tick(); }); }
