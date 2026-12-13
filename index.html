@@ -723,7 +723,9 @@ header>*{flex-shrink:0}
 header #matchPill{flex-shrink:1;min-width:0;max-width:380px;overflow:hidden;text-overflow:ellipsis}
 .viewtabs{margin-left:12px!important}
 @media (max-width:1550px){ #clock{display:none} header{gap:10px} }
-@media (max-width:1350px){ .brand{display:none} }
+@media (max-width:1500px){ .brand{display:none} } /* was 1350; check 13 dec: op 1366-1440 px viel de Edit-knop rechts buiten beeld */
+/* kopbalk op laptopbreedte (check 13 dec): wedstrijd- en stadionknop korte tekst, zodat de wedstrijd niet tot 'S..' wegvalt als Match moment aan staat */
+@media (max-width:1700px){ body:not(.mob) #matchPill .ml,body:not(.mob) #venuePill .vl{display:none} body:not(.mob) #matchPill .ms,body:not(.mob) #venuePill .vs2{display:inline} header #matchPill{min-width:150px} }
 @media (max-width:1100px){ #venuePill{display:none} .main{grid-template-columns:280px minmax(0,1fr)} }
 .osml{pointer-events:none}.osml span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:italic 600 11px/1.1 Inter,Arial,sans-serif;color:#555;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;display:none}
 .osm-z16 .osma span{display:block;color:#3b6b4b}.osm-z17 .osmr span{display:block;font-style:normal;font-weight:500;color:#444;font-size:10.5px}
@@ -1240,9 +1242,13 @@ body.mob .hbtn{width:36px}
   body.mob header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   body.mob header::-webkit-scrollbar{display:none}
   body.mob .phasetabs{flex:0 0 auto}
-  body.mob #matchPill{flex:0 1 auto;max-width:200px;min-width:120px}
+  body.mob #matchPill{flex:0 1 auto;max-width:150px;min-width:110px}
   body.mob #mdd,body.mob #vdd{max-height:70vh}
   body.mob .v3joy{width:104px;height:104px}
+  /* check 13 dec: met Match moment aan vielen During/After rechts buiten beeld; dan krijgen de fase-knoppen een eigen smalle regel */
+  body.mob header:has(.phasetabs.mon){flex-wrap:wrap;overflow-x:visible;row-gap:4px}
+  body.mob header:has(.phasetabs.mon) .phasetabs{flex:1 1 100%}
+  body.mob header:has(.phasetabs.mon) .phasetabs button{padding:4px 6px}
 }
 /* ============ LIVE LOG & CHECKLIST ============ */
 .tl-ko{flex:1;font-size:13px;color:var(--muted);align-self:center}.tl-ko b{color:var(--ink);font-family:"Barlow Condensed";font-size:17px}
@@ -1597,7 +1603,7 @@ function sampleData(){
 /* ============ STATE ============ */
 const FIXTURES = [
  ['2026-12-15','19:30','Milford FC',1],
- ['2026-12-18','19:30','Mamelodi Sundowns',1,null,'dhl'],
+ ['2026-12-18','19:30','Mamelodi Sundowns',1,null,'dhl'], // id m20261218h: datum staat in de gedeelde lijst al op zo 20 dec 15:30 (verplaatst, PSL/SFC 3 dec); hier NIET wijzigen, anders krijgt de wedstrijd een nieuw id
  ['2027-01-10','15:30','Siwelele',0],
  ['2027-01-16','18:00','Polokwane City',1],
  ['2027-01-23','15:30','AmaZulu',0],
@@ -4803,7 +4809,7 @@ function buildDanieCraven(group, scenery){
       flat(-183,22,44,26,asph,0.046);
       for(let x=-202;x<=-164;x+=2.6) for(const z of [14,28]) if(rn()<0.55) car(x,z,Math.PI/2);
       for(const [x,z] of [[-196,21],[-186,21],[-176,21],[-168,30],[-200,32]]){ tree(x,z,0.85); const gi=new THREE.Mesh(new THREE.CircleGeometry(2.2,20),new THREE.MeshStandardMaterial({color:0x6f8f4a,roughness:1})); gi.rotation.x=-Math.PI/2; gi.position.set(x,0.06,z); group.add(gi); } // boomvak: rond grasperkje onder elke boom
-      { const b1=new THREE.Mesh(new THREE.BoxGeometry(2.6,3.2,12),new THREE.MeshStandardMaterial({color:0xf0f0ee,roughness:.4})); b1.position.set(-163,1.8,9); b1.castShadow=true; group.add(b1); } // bus
+      // (losse witte 'bus'-doos hier verwijderd, check 13 dec: zweefde 15 cm boven het asfalt, zonder wielen/ramen, tegen een boom aan, en niet op de luchtfoto)
       // toegang tot dit terrein vanaf de weg, langs de noordkant van het zwembad
       // pad langs de zuidrand van het veld naar de zuidwesthoek van het stadion
       strip(smoothP([[-161,30],[-155,52],[-128,60],[-97,60],[-78,60]]),3.5,pav,0.043);
@@ -6456,9 +6462,12 @@ function zLayers(roots){ const flat=[], b=new THREE.Box3(), cache=new Map();
   for(const r of roots) if(r) r.traverse(o=>{ if(!o.isMesh||!o.material||Array.isArray(o.material)) return; const m=o.material;
     if(m.polygonOffset && m.userData.sfcZB==null) setZB(m,m.polygonOffsetFactor>0?2:-2);
     if(o.isInstancedMesh) return; const g=o.geometry; if(!g||!g.attributes.position) return; if(!g.boundingBox) g.computeBoundingBox(); o.updateWorldMatrix(true,false); b.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
-    if(b.max.y-b.min.y<0.004) flat.push([o,(b.max.y+b.min.y)/2]); });
-  const lv=[...new Set(flat.map(f=>Math.round(f[1]*5000)))].sort((a,c)=>a-c);
-  for(const [o,y] of flat){ const k=Math.round(y*5000); let rank=0; for(const l of lv){ if(l>=k) break; if(l>k-250) rank++; } if(!rank){ if(o.userData.zMat0) o.material=o.userData.zMat0; continue; } rank=Math.min(rank,8);
+    if(b.max.y-b.min.y<0.004) flat.push([o,(b.max.y+b.min.y)/2,b.min.x,b.max.x,b.min.z,b.max.z]); });
+  // rang per laag (check 13 dec): 1 + hoogste rang van een vlakke laag die eronder ligt (tot 5 cm lager) EN die hem in bovenaanzicht overlapt.
+  // Vroeger telde elk hoogteniveau in het hele stadion mee, waardoor bijna alles op het maximum (8) uitkwam en lagen 1 mm boven elkaar weer gingen flikkeren (DHL parkeerplaatsen).
+  flat.sort((a,c)=>a[1]-c[1]); const rk=new Array(flat.length).fill(0);
+  for(let i=0;i<flat.length;i++){ const A=flat[i]; let r=0; for(let j=i-1;j>=0;j--){ const B=flat[j]; if(B[1]<A[1]-0.05) break; if(B[1]>A[1]-0.0002) continue; if(B[2]<A[3]&&B[3]>A[2]&&B[4]<A[5]&&B[5]>A[4]) r=Math.max(r,rk[j]+1); } rk[i]=r; }
+  for(let i=0;i<flat.length;i++){ const o=flat[i][0]; let rank=rk[i]; if(!rank){ if(o.userData.zMat0) o.material=o.userData.zMat0; continue; } rank=Math.min(rank,12);
     const m=o.userData.zMat0||o.material; o.userData.zMat0=m; const base=m.userData.sfcZB||0, key=m.uuid+'|'+rank; let c=cache.get(key);
     if(!c){ c=m.clone(); setZB(c,base-rank); cache.set(key,c); } o.material=c; } }
 // Statische delen samenvoegen tot zo min mogelijk tekenopdrachten (12 dec 2026, Jurre: "alles iets sneller").
