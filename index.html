@@ -5233,9 +5233,14 @@ function buildDHLContext(sc){ /* omgeving buiten het modelgebied (7 dec, Jurre: 
       for(let k=0;k<=720;k++){ const a=k/2*Math.PI/180, mx=Math.sin(a), mz=-Math.cos(a), y=R[b]*Math.tan(Math.max(-0.6,E.horAt(b,k/2))*Math.PI/180);
         p.push(mx*R[b],-420,mz*R[b], mx*R[b],y,mz*R[b]); cc.push(fogC.r,fogC.g,fogC.b, top.r,top.g,top.b); if(k<720){ const q=k*2; ix.push(q,q+1,q+2, q+1,q+3,q+2); } }
       const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(cc,3)); g.setIndex(ix);
-      const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide})); m.raycast=()=>{}; m.frustumCulled=false; hz.add(m); }
+      const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.BackSide /* 13 dec: alleen de binnenkant is te zien */})); m.raycast=()=>{}; m.frustumCulled=false; hz.add(m); }
     hz.userData.noBake=true; G.add(hz); DHL_HZ=hz; }
   G.traverse(o=>{ if(o.isMesh && o!==gr) o.raycast=()=>{}; });
+  /* grasvlakte rondom (13 dec 2026): alleen BUITEN het luchtfotovak, zodat er onder de foto niet nog een vlak getekend wordt (scheelt rekenwerk per beeldpunt) */
+  { const R2=1000, y=-0.3, X0=E.X0, X1=E.X1, Z0=E.Z0, Z1=E.Z1, p=[], rect=(a,b,c,d)=>p.push(a,y,b, a,y,d, c,y,b, c,y,b, a,y,d, c,y,d);
+    rect(-R2,-R2,R2,Z0); rect(-R2,Z1,R2,R2); rect(-R2,Z0,X0,Z1); rect(X1,Z0,R2,Z1);
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x9aa874,roughness:1})); m.receiveShadow=true; sc.add(m); }
 }
 function buildDHLSite(sc){ // terrein van het DHL Stadium in wereldcoördinaten (x = oost, z = zuid, m), opnieuw opgemeten 3 dec 2026 op de Esri-luchtfoto z20 (0,124 m/px), Street View sep 2026 en de officiële stadionkaart (North/Main/South Gate)
   const PX=(px,py)=>[(px-655.7)*0.4956,(py-735.2)*0.4956], dbl=THREE.DoubleSide, H=DHL_H;
@@ -5539,10 +5544,19 @@ function dhlSuiteGlass(rep,dark){ if(dark){ /* kopse kanten: donker glas, suites
 function dhlTier(group,o){ const G=DHLG, T=G.T, K=Math.round((o.K||720)/3), /* 13 dec 2026 (Jurre: DHL minder soepel dan de rest): 1,5 graad per stuk i.p.v. 0,5; gangpaden/trappen blijven exact (eigen knippunten), boogfout < 1 cm */ pos=[],col=[], sp=[],suv=[];
   const cT=new THREE.Color(o.tread||0xd2cec6), cR=new THREE.Color(o.riser||0xb6b2aa), cA=new THREE.Color(0xe4e1da), cS=new THREE.Color(0xc4c0b8);
   const P=(r,ph,y)=>[r*Math.cos(ph),y,r*Math.sin(ph)];
-  const q=(a,b,c,d,c0)=>{ pos.push(...a,...b,...c, ...b,...d,...c); for(let k=0;k<6;k++) col.push(c0.r,c0.g,c0.b); };
-  const sq=(a,b,c,d,u0,u1,v0,v1)=>{ sp.push(...a,...b,...c, ...b,...d,...c); suv.push(u0,v0,u0,v1,u1,v0, u0,v1,u1,v1,u1,v0); };
+  /* 13 dec 2026 (Jurre: DHL hapert nog): vlakken die maar van één kant te zien zijn (treden en zittingen naar boven, optredes naar het veld, onderkant naar beneden)
+     krijgen de juiste draairichting en worden enkelzijdig getekend; alleen wanden die van twee kanten zichtbaar zijn (rugleuningen, zijwanden, achterwand) blijven dubbelzijdig */
+  const posF=[], colF=[], spF=[], suvF=[];
+  const fl=(a,b,c,dir)=>{ if(!dir) return false; const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2], vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2], nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+    if(dir==='up') return ny<0; if(dir==='down') return ny>0; const r=Math.hypot(a[0],a[2])||1; return (nx*a[0]+nz*a[2])/r>0; /* 'in': naar het veld */ };
+  const q=(a,b,c,d,c0,dir)=>{ const P2=dir?posF:pos, C2=dir?colF:col; if(fl(a,b,c,dir)) P2.push(...a,...c,...b, ...b,...c,...d); else P2.push(...a,...b,...c, ...b,...d,...c); for(let k=0;k<6;k++) C2.push(c0.r,c0.g,c0.b); };
+  const sq=(a,b,c,d,u0,u1,v0,v1,dir)=>{ if(dir){ if(fl(a,b,c,dir)){ spF.push(...a,...c,...b, ...b,...c,...d); suvF.push(u0,v0,u1,v0,u0,v1, u0,v1,u1,v0,u1,v1); } else { spF.push(...a,...b,...c, ...b,...d,...c); suvF.push(u0,v0,u0,v1,u1,v0, u0,v1,u1,v1,u1,v0); } return; }
+    sp.push(...a,...b,...c, ...b,...d,...c); suv.push(u0,v0,u0,v1,u1,v0, u0,v1,u1,v1,u1,v0); };
   const rs=typeof o.rs==='function'?o.rs:()=>o.rs, Nf=typeof o.N==='function'?o.N:()=>o.N, df=typeof o.d==='function'?o.d:()=>o.d;
   const maxN=o.maxN||o.N;
+  /* waar je onder de rijen kunt kijken (tunnels, keggen, open trapgaten onder de ring) blijven treden dubbelzijdig */
+  const VD=[]; if(o.cuts) for(let i=0;i<maxN;i++) for(const [a,b,t] of o.cuts(i)) if(t==='v'){ const A=G.nrm(a); VD.push([A-0.02,A+(b-a)+0.02]); }
+  const open=(m,i)=>{ for(const [a,b] of VD) if((m>=a&&m<=b)||(m+T>=a&&m+T<=b)||(m-T>=a&&m-T<=b)) return true; const gp=o.soffitGap&&o.soffitGap(m); return !!(gp&&i>=gp[0]-1&&i<=gp[1]); };
   for(let i=0;i<maxN;i++){ const iv=[];
     for(const [a,b,t] of (o.cuts?o.cuts(i):[])){ const A=G.nrm(a), B=A+(b-a); if(B>T) iv.push([A,T,t],[0,B-T,t]); else iv.push([A,B,t]); }
     const br=[]; const k0=o.from!=null?Math.floor(o.from/T*K):0, k1=o.to!=null?Math.ceil(o.to/T*K):K;
@@ -5551,14 +5565,14 @@ function dhlTier(group,o){ const G=DHLG, T=G.T, K=Math.round((o.K||720)/3), /* 1
     for(let k=0;k+1<br.length;k++){ const a=br[k], b=br[k+1]; if(b-a<1e-7) continue; const m=(a+b)/2;
       if(o.from!=null&&(m<o.from||m>o.to)) continue; if(i>=Nf(m)) continue; if(o.has&&!o.has(m,i)) continue;
       let t='s'; for(const v of iv) if(m>v[0]&&m<v[1]){ t=v[2]; break; } if(t==='v') continue;
-      const da=df(a), db=df(b), ra=o.F(a)+i*da, rb=o.F(b)+i*db, ya=o.y0+i*rs(a), yb=o.y0+i*rs(b), ta=ya+rs(a), tb=yb+rs(b);
-      if(i===0&&o.front!=null) q(P(ra,a,o.front),P(ra,a,ya),P(rb,b,o.front),P(rb,b,yb),cR); // voorwand
+      const da=df(a), db=df(b), ra=o.F(a)+i*da, rb=o.F(b)+i*db, ya=o.y0+i*rs(a), yb=o.y0+i*rs(b), ta=ya+rs(a), tb=yb+rs(b), op=open(m,i), U=op?null:'up', IN=op?null:'in';
+      if(i===0&&o.front!=null) q(P(ra,a,o.front),P(ra,a,ya),P(rb,b,o.front),P(rb,b,yb),cR,IN); // voorwand
       if(t==='a'){ const ma=(ya+ta)/2, mb=(yb+tb)/2, ha=ra+da/2, hb=rb+db/2; // gangpad: twee halve treden per rij
-        q(P(ra,a,ya),P(ra,a,ma),P(rb,b,yb),P(rb,b,mb),cR); q(P(ra,a,ma),P(ha,a,ma),P(rb,b,mb),P(hb,b,mb),cA);
-        q(P(ha,a,ma),P(ha,a,ta),P(hb,b,mb),P(hb,b,tb),cR); q(P(ha,a,ta),P(ra+da,a,ta),P(hb,b,tb),P(rb+db,b,tb),cA); }
-      else { q(P(ra,a,ya),P(ra,a,ta),P(rb,b,yb),P(rb,b,tb),cR); q(P(ra,a,ta),P(ra+da,a,ta),P(rb,b,tb),P(rb+db,b,tb),cT);
+        q(P(ra,a,ya),P(ra,a,ma),P(rb,b,yb),P(rb,b,mb),cR,IN); q(P(ra,a,ma),P(ha,a,ma),P(rb,b,mb),P(hb,b,mb),cA,U);
+        q(P(ha,a,ma),P(ha,a,ta),P(hb,b,mb),P(hb,b,tb),cR,IN); q(P(ha,a,ta),P(ra+da,a,ta),P(hb,b,tb),P(rb+db,b,tb),cA,U); }
+      else { q(P(ra,a,ya),P(ra,a,ta),P(rb,b,yb),P(rb,b,tb),cR,IN); q(P(ra,a,ta),P(ra+da,a,ta),P(rb,b,tb),P(rb+db,b,tb),cT,U);
         if(!o.noSeats){ const sa=ra+da-0.6, sb=rb+db-0.6, ka=ra+da-0.16, kb=rb+db-0.16, ua=a*(sa+0.2)/0.5, ub=b*(sb+0.2)/0.5;
-          sq(P(sa,a,ta+0.42),P(ka,a,ta+0.44),P(sb,b,tb+0.42),P(kb,b,tb+0.44),ua,ub,0,0.5); // zitting
+          sq(P(sa,a,ta+0.42),P(ka,a,ta+0.44),P(sb,b,tb+0.42),P(kb,b,tb+0.44),ua,ub,0,0.5,U); // zitting
           sq(P(ka,a,ta+0.40),P(ka+0.1,a,ta+0.88),P(kb,b,tb+0.40),P(kb+0.1,b,tb+0.88),ua,ub,0.5,1); } } // rugleuning
       if(o.back&&i===Nf(m)-1) q(P(ra+da,a,ta),P(ra+da,a,ta+o.back),P(rb+db,b,tb),P(rb+db,b,tb+o.back),cR); } }
   // zijwanden waar het aantal rijen verspringt (eind van de korte ring op de lange zijden, afronding op de kopse kanten)
@@ -5566,16 +5580,19 @@ function dhlTier(group,o){ const G=DHLG, T=G.T, K=Math.round((o.K||720)/3), /* 1
   for(let k=k0;k<k1;k++){ const a=k/K*T, b=(k+1)/K*T, m=(a+b)/2, ok=o.from==null||(m>=o.from&&m<=o.to); if(!ok) continue;
     const n=Nf(m), da=df(a), db=df(b), Fa=o.F(a), Fb=o.F(b);
     if(o.soffit!=null){ const ea=Fa+n*da, eb=Fb+n*db, sa=o.y0-o.soffit, ya=o.y0+n*rs(m)-o.soffit, gp=o.soffitGap&&o.soffitGap(m), S=j=>o.y0+j*rs(m)-o.soffit; // onderkant (open boven een trapgat)
-      if(gp){ const [g0,g1]=gp; q(P(Fa,a,sa),P(Fa+g0*da,a,S(g0)),P(Fb,b,sa),P(Fb+g0*db,b,S(g0)),cS); q(P(Fa+g1*da,a,S(g1)),P(ea,a,ya),P(Fb+g1*db,b,S(g1)),P(eb,b,ya),cS); } else
-      q(P(Fa,a,sa),P(ea,a,ya),P(Fb,b,sa),P(eb,b,ya),cS);
+      if(gp){ const [g0,g1]=gp; q(P(Fa,a,sa),P(Fa+g0*da,a,S(g0)),P(Fb,b,sa),P(Fb+g0*db,b,S(g0)),cS,'down'); q(P(Fa+g1*da,a,S(g1)),P(ea,a,ya),P(Fb+g1*db,b,S(g1)),P(eb,b,ya),cS,'down'); } else
+      q(P(Fa,a,sa),P(ea,a,ya),P(Fb,b,sa),P(eb,b,ya),cS,'down');
       if(o.backDrop) q(P(ea,a,ya),P(ea,a,o.y0+n*rs(m)),P(eb,b,ya),P(eb,b,o.y0+n*rs(m)),cR); }
     const n2=Nf(b+1e-6); if(n2!==n&&(o.to==null||b<o.to-1e-6)){ const lo=Math.min(n,n2), hi=Math.max(n,n2), d=df(b), F=o.F(b), r0=F+lo*d, r1=F+hi*d, base=o.soffit!=null?(r=>o.y0-o.soffit+(r-F)/d*rs(b)):(()=>0);
       q(P(r0,b,base(r0)),P(r0,b,o.y0+lo*rs(b)),P(r1,b,base(r1)),P(r1,b,o.y0+hi*rs(b)+(o.back||0)),cR); } }
   if(o.from!=null&&o.endWalls){ for(const e of [o.from,o.to]){ const n=Nf(e), d=df(e), F=o.F(e), r1=F+n*d, base=o.endBase!=null?o.endBase:0;
       q(P(F,e,base),P(F,e,o.y0),P(r1,e,base),P(r1,e,o.y0+n*rs(e)+(o.back||0)),cR); } }
-  const m1=vMesh(group,vGeo(pos,col),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,emissive:0x5e5a54,side:THREE.DoubleSide})); /* beton licht onder het doorschijnende dak (galerijfoto's) */
-  if(sp.length){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(sp,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(suv,2)); g.computeVertexNormals(); vMesh(group,g,o.seatMat||dhlSeatMat(),false); }
+  const cm=side=>{ const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,emissive:0x5e5a54,side}); m.shadowSide=THREE.DoubleSide; return m; }; /* beton licht onder het doorschijnende dak (galerijfoto's) */
+  const m1=pos.length?vMesh(group,vGeo(pos,col),cm(THREE.DoubleSide)):null; if(posF.length) vMesh(group,vGeo(posF,colF),cm(THREE.FrontSide));
+  const sm=o.seatMat||dhlSeatMat(), sg=(p2,u2,mt)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p2,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(u2,2)); g.computeVertexNormals(); vMesh(group,g,mt,false); };
+  if(sp.length) sg(sp,suv,sm); if(spF.length) sg(spF,suvF,dhlFront(sm));
   return m1; }
+function dhlFront(m){ const W=dhlFront.W||(dhlFront.W=new Map()); if(!W.has(m)){ const c=m.clone(); c.side=THREE.FrontSide; c.shadowSide=THREE.DoubleSide; W.set(m,c); } return W.get(m); }
 // band tussen twee krommen (poolcoördinaten) op hoogte y(ph); has(ph) filtert segmenten
 function dhlBand(group,r0,r1,y0,y1,mat,o={}){ const T=DHLG.T, K=o.K||360, pos=[],uv=[], P=(r,ph,y)=>[r*Math.cos(ph),y,r*Math.sin(ph)], Y=(y,ph)=>typeof y==='function'?y(ph):y, R=(r,ph)=>typeof r==='function'?r(ph):r;
   for(let k=0;k<K;k++){ const a=k/K*T, b=(k+1)/K*T; if(o.has&&!o.has((a+b)/2)) continue;
@@ -6099,12 +6116,20 @@ function buildAthlone(group){
 const VCACHE=new Map(), VCACHE_ON=!SMALL3 && !(navigator.deviceMemory && navigator.deviceMemory<4);
 function dispose3D(roots){ const seen=new Set(); for(const r of roots) if(r) r.traverse(o=>{ if(o.geometry&&!seen.has(o.geometry)){ seen.add(o.geometry); o.geometry.dispose(); }
   const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; for(const m of ms){ if(seen.has(m)) continue; seen.add(m); for(const k of MAPK) if(m[k]&&m[k].isTexture&&!seen.has(m[k])){ seen.add(m[k]); m[k].dispose(); } m.dispose(); } }); }
-function venueEnv(V){ const custom = V.id==='dhl' || V.id==='athlone'; if(groundPlane) groundPlane.position.y=(V.id==='dhl')?-0.3:0;
+function venueEnv(V){ const custom = V.id==='dhl' || V.id==='athlone'; if(groundPlane){ groundPlane.position.y=(V.id==='dhl')?-0.3:0; groundPlane.visible=V.id!=='dhl'; /* DHL: eigen rand om de luchtfoto (geen vlak meer onder de foto) */ }
   { const far=custom; scene.fog.near=far?520:350; scene.fog.far=far?1700:900; scene.userData.fog=[scene.fog.near,scene.fog.far]; camera.far=2500; camera.updateProjectionMatrix();
     scene.traverse(o=>{ if(o.isHemisphereLight) o.intensity=V.id==='dhl'?0.62:0.9; if(o.isDirectionalLight){ o.intensity=V.id==='dhl'?2.2:1.6; const r=V.id==='dhl'?200:(custom?150:125); if(V.id==='dhl') o.position.set(-50,175,-165); else o.position.set(-120,180,90); /* DHL: zon uit het noorden (zuidelijk halfrond); dakschaduw over de noordhelft van het veld zoals op Jurre's foto 10 dec */ Object.assign(o.shadow.camera,{left:-r,right:r,top:r,bottom:-r,far:r*2+250}); o.shadow.camera.updateProjectionMatrix(); } }); } }
 function venueFinish(V){ const naR = V.id==='dhl'?192:V.id==='athlone'?215:140, naY = V.id==='dhl'?1.3:1.5; // DHL: noordpijl voorbij het talud en de ringweg, op maaiveld (podium nu 7 m) /* noordpijl: geplaatst na de draaiing van het stadion, zie placeNorth */
   stadium.rotation.y = -V.rot*Math.PI/180; stadium.updateMatrixWorld(true); placeNorth(naR,naY); redraw3D(6); if(renderer) renderer.shadowMap.needsUpdate=true;
   const rs=document.getElementById('rotSlider'); if(rs){ rs.value=V.rot; document.getElementById('rotLbl').textContent=V.rot+'°'; } }
+/* DHL enkelzijdig (13 dec 2026, Jurre: DHL hapert nog): samengevoegde onderdelen die vanaf 52 standpunten (buiten, podium, omloop, tribunes, veld, onder de ring, boven)
+   precies hetzelfde beeld gaven met maar één kant, worden enkelzijdig getekend. Herkend aan materiaal + aantal driehoeken; past iets niet meer (model gewijzigd), dan blijft het gewoon dubbelzijdig. */
+const DHL_SIDE={F:new Set(["MeshStandardMaterial|ffffff|000000|0.6|0|512x192|0|0.5|1|40|102", "MeshStandardMaterial|ffffff|ffffff|0.6|0|768x192|0|0|1|40|95", "MeshStandardMaterial|ffffff|ffffff|0.5|0|512x48|0|0|1|256|48", "MeshStandardMaterial|ffffff|ffffff|0.7|0|512x170|0|0|1|2|6", "MeshStandardMaterial|ffffff|ffffff|0.6|0|1280x576|0|0|1|166|114", "MeshStandardMaterial|eef2f1|8d9290|0.5|0||0|0|1|512|147", "MeshStandardMaterial|9a9c9e|3c3b37|0.95|0||0|0|1|240|106", "MeshStandardMaterial|eceef0|8e9296|0.8|0||0|0|1|240|126", "MeshStandardMaterial|ffffff|4a4c4e|0.45|0.1|64x520|0|0|1|6656|148", "MeshStandardMaterial|f2f2ef|2a2a28|0.5|0||0|0|1|1728|86", "MeshStandardMaterial|9d9a93|000000|0.95|0||0|0|2|548|191", "MeshStandardMaterial|ffffff|000000|0.9|0|512x448|0|0|1|2|20", "MeshStandardMaterial|ffffff|000000|0.9|0|512x448|0|0|1|2|12", "MeshBasicMaterial|e8e6df|||||0|0|1|184|351", "MeshStandardMaterial|ffffff|000000|0.6|0.3|64x64|0|0.5|1|86|244", "MeshBasicMaterial|6e0c2c|||||0|0|1|2|7"]),B:new Set(["MeshStandardMaterial|6f9a4c|000000|1|0||0|0|1|768|161", "MeshStandardMaterial|2a2d31|000000|0.7|0||0|0|1|256|50", "MeshStandardMaterial|ffffff|ffffff|0.1|0.4|256x128|0|0|1|876|117", "MeshStandardMaterial|ffffff|ffffff|0.15|0.2|256x128|0|0|1|52|13", "MeshStandardMaterial|ffffff|ffffff|0.5|0|512x48|0|0|1|928|114", "MeshStandardMaterial|ffffff|ffffff|0.5|0|64x64|0|0|1|512|147", "MeshStandardMaterial|ffffff|ffffff|0.6|0|512x128|0|0|1|512|145", "MeshStandardMaterial|ffffff|000000|0.45|0|64x128|0|0.5|1|1944|119", "MeshStandardMaterial|ffffff|000000|1|0||1|0|1|12|164"])};
+function dhlSides(roots){ const g0=o=>{ const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); return g; };
+  for(const r of roots) r.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh) return; const arr=Array.isArray(o.material), mt=arr?o.material:[o.material], m=mt[0]; if(m.transparent||mt.some(x=>x.side!==THREE.DoubleSide)) return; const g=g0(o);
+    const sig=[m.type,m.color&&m.color.getHexString(),m.emissive&&m.emissive.getHexString(),m.roughness,m.metalness,m.map&&m.map.image?m.map.image.width+'x'+m.map.image.height:'',m.vertexColors?1:0,m.alphaTest,mt.length,(g.index?g.index.count:g.attributes.position.count)/3,Math.round(g.boundingSphere.radius)].join('|');
+    const side=DHL_SIDE.F.has(sig)?THREE.FrontSide:DHL_SIDE.B.has(sig)?THREE.BackSide:null; if(side==null) return;
+    const nm=mt.map(x=>{ const c=x.clone(); c.side=side; c.shadowSide=THREE.DoubleSide; return c; }); o.material=arr?nm:nm[0]; }); }
 function buildStadium(){
   const V=window.__SFC_VENUE(); if(typeof clearSel==='function') clearSel();
   if(stadium && builtVenue){ if(VCACHE_ON) VCACHE.set(builtVenue,{stadium,scenery,editables,DC_HZ,DHL_HZ,col:colCache}); else { dispose3D([stadium,scenery]); colCache=null; } }
@@ -6167,7 +6192,7 @@ function buildStadium(){
   }
   }
   venueEnv(V);
-  zLayers([stadium,scenery,groundPlane]); colCache=null; bakeStatic(stadium); bakeStatic(scenery);
+  zLayers([stadium,scenery,groundPlane]); colCache=null; bakeStatic(stadium); bakeStatic(scenery); if(V.id==='dhl') dhlSides([stadium,scenery]);
   venueFinish(V);
 }
 
@@ -6488,7 +6513,7 @@ function colCast(origin,dir,far,noGhost){
   if(!set.size) return null; const h=wRay.intersectObjects([...set],false); return h[0]||null; }
 const MAPK=['map','normalMap','alphaMap','emissiveMap','roughnessMap','metalnessMap','aoMap','lightMap','bumpMap','envMap','displacementMap','specularMap','gradientMap'];
 function matKey(m,noCol){ if(m.transparent) return m.uuid; const mk=MAPK.filter(k=>m[k]); if(mk.length&&mk.some(k=>!m[k].isTexture)) return m.uuid; // zelfde textuur + zelfde instellingen = samenvoegbaar
-  return [mk.map(k=>k+':'+m[k].uuid).join('/'),m.normalScale&&m.normalScale.x,m.bumpScale,noCol?'vc':'',m.userData&&m.userData.sfcZB,m.type,!noCol&&m.color&&m.color.getHexString(),m.emissive&&m.emissive.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.flatShading,m.side,m.vertexColors,m.wireframe,m.opacity,m.polygonOffset,m.polygonOffsetFactor,m.depthTest,m.depthWrite,m.visible,m.fog,m.toneMapped,m.alphaTest,m.colorWrite,m.onBeforeCompile===zbHook?'zb':String(m.onBeforeCompile).length].join(); }
+  return [mk.map(k=>k+':'+m[k].uuid).join('/'),m.normalScale&&m.normalScale.x,m.bumpScale,noCol?'vc':'',m.userData&&m.userData.sfcZB,m.type,!noCol&&m.color&&m.color.getHexString(),m.emissive&&m.emissive.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.flatShading,m.side,m.shadowSide,m.vertexColors,m.wireframe,m.opacity,m.polygonOffset,m.polygonOffsetFactor,m.depthTest,m.depthWrite,m.visible,m.fog,m.toneMapped,m.alphaTest,m.colorWrite,m.onBeforeCompile===zbHook?'zb':String(m.onBeforeCompile).length].join(); }
 // platte laagjes (dikte < 4 mm) die binnen 5 cm boven andere platte laagjes liggen krijgen per stapje hoger een beetje dieptevoorrang (setZB, zie boven);
 // bestaande polygonOffset-materialen krijgen hun offset nu echt (11 dec 2026: flikkerende klinkers/grasbermen bij DHL en Athlone)
 function zLayers(roots){ const flat=[], b=new THREE.Box3(), cache=new Map();
