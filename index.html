@@ -1326,7 +1326,7 @@ body.mob .hbtn{width:36px}
 .mc-g{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-l);opacity:.8;margin:10px 0 3px}
 .mc-i{display:flex;gap:9px;align-items:flex-start;padding:6px 4px;font-size:14px;line-height:1.35;border-radius:7px;cursor:pointer;transition:opacity .3s}
 .mc-i:hover{background:rgba(255,255,255,.06)}.mc-i input{width:17px;height:17px;margin-top:1px;flex:none;accent-color:#4cc27f}
-.mc-i.dn{opacity:.5}.mc-i.dn span{text-decoration:line-through}
+.mc-i.dn{opacity:.5}.mc-i.dn span{text-decoration:line-through}.mc-i .mc-by{display:inline-block;width:100%;font-size:11.5px;opacity:.85;text-decoration:none;margin-top:1px}
 .mc-more{border:0;background:transparent;color:var(--gold-l);font-weight:600;padding:4px;font-size:13px}
 .mc-log{margin-top:10px;font-size:13px;color:#ffb4ab}
 .mc-std,.mc-go{display:block;width:100%;margin-top:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:10px;font-weight:700}
@@ -1389,7 +1389,7 @@ body.mob .hbtn{width:36px}
 .ops-c{display:flex;align-items:flex-start;gap:8px;padding:5px 2px;font-size:13px;cursor:pointer;border-radius:6px}
 .ops-c:hover{background:#fcfaf7}
 .ops-c input{margin-top:2px;width:16px;height:16px;flex:none;accent-color:#1e8a4c}
-.ops-c .t{flex:1;line-height:1.35}.ops-c .t small{display:block;color:var(--muted);font-size:11px}
+.ops-c .t{flex:1;line-height:1.35}.ops-c .t small{display:inline-block;width:100%;color:var(--muted);font-size:11px;text-decoration:none}
 .ops-c.dn .t{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}.ops-c.dn .t small{text-decoration:none}
 .ops-cx{border:0;background:transparent;color:var(--muted);font-size:12px;padding:0 3px;opacity:.5;flex:none}.ops-c:hover .ops-cx,.ops-cx.sure{opacity:1}
 .ops-cadd input{width:100%;padding:5px 8px;border:1px dashed var(--line);border-radius:6px;font:inherit;font-size:12.5px;background:transparent;margin-top:3px}
@@ -3411,7 +3411,7 @@ function opsRenderChk(){ const w=opsWrite(), C=opsChk(); const done=C.filter(c=>
   for(const [g,gl] of CHK_GROUPS){ const items=C.filter(c=>chkG(c.g)===g);
     if(!items.length && !w) continue; const gd=items.filter(c=>c.done).length;
     h+=`<div class="ops-g"><div class="ops-gh">${esc(gl)}<span>${items.length?gd+'/'+items.length:''}</span></div>`;
-    for(const c of items) h+=`<label class="ops-c ${c.done?'dn':''}" data-id="${esc(c.id)}"><input type="checkbox" ${c.done?'checked':''} ${w?'':'disabled'}><span class="t">${esc(c.text)}${c.done&&(c.by||c.at)?`<small>✓ ${c.at?esc(opsD(c.at)+' '+opsT(c.at)):''}${c.by?' · '+esc(c.by):''}</small>`:''}</span>${w?`<button class="ops-cx ${opsDel===c.id?'sure':''}" title="Remove">${opsDel===c.id?'Remove?':'✕'}</button>`:''}</label>`;
+    for(const c of items) h+=`<label class="ops-c ${c.done?'dn':''}" data-id="${esc(c.id)}"><input type="checkbox" ${c.done?'checked':''} ${w?'':'disabled'}><span class="t">${esc(c.text)}${c.done&&(c.by||c.at)?`<small>✓ Ticked${c.by?' by <b>'+esc(c.by)+'</b>':''}${c.at?' · '+esc(opsD(c.at)+' '+opsT(c.at)):''}</small>`:''}</span>${w?`<button class="ops-cx ${opsDel===c.id?'sure':''}" title="Remove">${opsDel===c.id?'Remove?':'✕'}</button>`:''}</label>`;
     if(w) h+=`<div class="ops-cadd"><input data-g="${g}" maxlength="300" placeholder="+ Add item…"></div>`;
     h+='</div>'; }
   return h; }
@@ -3475,7 +3475,7 @@ function menuChk(nh){ const el=$('#menuChk'); if(!el) return; let r=null; try{ r
         if(!open.length) h+=`<p class="mc-empty">✓ Everything on the list is done.</p>`;
         const MAX=14, show=menuChkAll?ordered:ordered.slice(0,MAX); let lastG='';
         for(const c of show){ const g=chkG(c.g); if(g!==lastG){ h+=`<div class="mc-g">${esc(gl(g))}</div>`; lastG=g; }
-          h+=`<label class="mc-i ${c.done?'dn':''}" data-id="${esc(c.id)}"><input type="checkbox" ${c.done?'checked':''} ${w?'':'disabled'}><span>${esc(c.text)}</span></label>`; }
+          h+=`<label class="mc-i ${c.done?'dn':''}" data-id="${esc(c.id)}"><input type="checkbox" ${c.done?'checked':''} ${w?'':'disabled'}><span>${esc(c.text)}${c.done&&(c.by||c.at)?`<small class="mc-by">✓ ${c.by?esc(c.by):'Ticked'}${c.at?' · '+esc(opsD(c.at)+' '+opsT(c.at)):''}</small>`:''}</span></label>`; }
         if(ordered.length>MAX) h+=`<button class="mc-more" id="mcMore">${menuChkAll?'Show less':'+ '+(ordered.length-MAX)+' more'}</button>`; }
     } else if(menuOpsTab==='tl'){
       if(!T.length) h+=`<p class="mc-empty">No timeline for ${esc(nh.opp)} yet.</p>${w?'<button class="mc-std" id="mcTlStd">Add standard timeline</button>':''}`;
