@@ -2655,7 +2655,7 @@ function renderMenu(){
       <div class="vs"><div class="tm">Stellenbosch FC</div><div class="v">vs</div><div class="tm">${esc(nh.opp)}</div></div>
       <div class="nextmeta">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · kick-off ${esc(nh.time)} · ${esc(venueOf(nh).name)}</div>
       <div class="cd" id="cd"></div>
-      <div class="nextmeta nst">${(()=>{ const S=planStatus(p); return stBadge(S.k)+' '+esc(factLine(S.f)); })()}</div>${tlNextLine(nh)}
+      <div class="nextmeta nst">${stBadge(planStatus(p).k)}</div>
       <button class="go">Open security map →</button><br><button class="chdt" id="nextChdt">✎ Change date / time</button>`;
     $('#nextCard').onclick=()=>openPlan(nh.id);
     $('#nextChdt').onclick=e=>{ e.stopPropagation(); editFx(nh.id); };
