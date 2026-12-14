@@ -3638,7 +3638,7 @@ function syncNote(html,key){ if(key){ if(noteShown[key] && Date.now()-noteShown[
   n.innerHTML=`<span>${html}</span><button aria-label="Close" title="Close">×</button>`; n.classList.add('show'); n.querySelector('button').onclick=()=>n.classList.remove('show');
   clearTimeout(n._t); n._t=setTimeout(()=>n.classList.remove('show'),15000); }
 // door Cloud aangeroepen na het ophalen van het huidige plan
-function syncConcurrent(b,l,r,conflicts){ const keys=Object.keys(SECS);
+function syncConcurrent(b,l,r,conflicts){ if(b==null || typeof b!=='object') return; /* geen gezamenlijke basis (bv. leeg plan dat deze browser zelf aanmaakte): dan valt niet te zeggen of iemand tegelijk werkte, geen melding (Jurre 14 dec: vals alarm) */ const keys=Object.keys(SECS);
   const ch=(x,y,k)=>stJ((x||{})[k])!==stJ((y||{})[k]);
   const both=keys.filter(k=>ch(b,l,k)&&ch(b,r,k));
   const who=[...new Set(both.map(k=>(((r||{}).edits||{})[k]||{}).by).filter(Boolean))].join(', ');
