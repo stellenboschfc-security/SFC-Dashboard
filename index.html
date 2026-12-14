@@ -3503,7 +3503,7 @@ function tlNextLine(nh){ const pl=db.plans[planKey(nh)]; const rows=tlSorted(tlR
   x=rows.find(o=>/gates? open/i.test(o.r.label))||rows[0]; return `<div class="nextmeta tlnext">⏱ ${esc(x.r.label)} ${hm(x.a.t)} · timeline ${rows.length} times</div>`; }
 function tlRender(){ const w=opsWrite(), m=matchById(currentId), pl=state, ko=tlKO(pl,m), rows=tlRows(pl,m);
   const v=curVenue().id;
-  if(!rows.length){ tlEdit=false; return `<p class="ops-empty">${w?'No timeline for this match yet. The standard timeline is based on '+esc(tlSrcText(v))+'. It uses times relative to kick-off (e.g. Gates open = KO −2:00), so they move along when the kick-off changes. You can change every line.':'No timeline for this match yet.'}</p>${w?'<button class="btn pri" id="tlStd">Add standard timeline</button>':''}`; }
+  if(!rows.length){ tlEdit=false; return w ? '<button class="btn pri" id="tlStd">Add standard timeline</button>' : '<p class="ops-empty">No timeline for this match yet.</p>'; } /* uitlegtekst weg, alleen de knop (Jurre 14 dec) */
   let h=`<div class="ops-bar"><span class="tl-ko">Kick-off <b>${hm(ko)}</b> <small>SAST</small></span>${w?`<button class="btn ${tlEdit?'pri':''}" id="tlEd">${tlEdit?'✓ Done':'✎ Edit timeline'}</button>`:''}</div>`;
   // herkomst eerlijk vermelden (DHL gebruikt de Athlone-lijst) en melden als de standaard sindsdien is aangepast
   const SS=pl.schedStd; /* waarschuwing 'Athlone-sjabloon' weggehaald (Jurre 14 dec); de herkomst staat nog bij 'Add standard timeline' */
