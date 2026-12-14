@@ -998,7 +998,7 @@ table.zt tr.z:hover td{background:#faf3ea}
 #fxEdit .g{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
 #fxEdit label{font-size:11.5px;color:var(--muted);display:block;margin:6px 0 2px}
 #fxEdit input{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:7px;font:inherit}
-#fxEdit .ppchk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin:10px 0 0}#fxEdit .ppchk input{width:auto}
+#fxEdit .ppchk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin:10px 0 0}#fxEdit .ppchk input{width:auto}#fxEdit .fxe-rk{margin:12px 0 4px}#fxEdit .fxe-rk .rk-b{width:auto;padding:3px 12px}
 #fxEdit .hint{font-size:12px;color:var(--muted);margin:10px 0 4px;line-height:1.45}
 #fxEdit .foot{padding:8px 16px 14px;display:flex;gap:8px;justify-content:flex-end}
 .addfx{margin-top:12px;display:none;background:#fff;color:var(--ink);border-radius:12px;padding:14px}
@@ -1556,11 +1556,12 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 </div>
 
 <div id="fxEdit"><div class="box">
-  <header>Change date / kick-off</header>
+  <header>Change date / kick-off / risk</header>
   <div class="bd">
     <p class="who" id="fxeWho"></p><p class="was" id="fxeWas"></p>
     <div class="g"><div><label>New date</label><input id="fxeDate" type="date"></div><div><label>Kick-off</label><input id="fxeTime" type="time"></div></div>
     <label class="ppchk"><input type="checkbox" id="fxePP"> Postponed, new date not known yet</label>
+    <div class="rk-row fxe-rk" id="fxeRisk"></div>
   </div>
   <div class="foot"><button class="btn" id="fxeCancel">Cancel</button><button class="btn pri" id="fxeSave">Save</button></div>
 </div></div>
@@ -2717,6 +2718,11 @@ function editFx(id){
   $('#fxeWho').textContent=m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC';
   $('#fxeWas').textContent='Now: '+fxLong(m.date,m.time)+(m.orig&&(m.orig.date!==m.date||m.orig.time!==m.time)?'  (originally '+fxLong(m.orig.date,m.orig.time)+')':'');
   $('#fxeDate').value=m.date||''; $('#fxeTime').value=m.time||''; $('#fxePP').checked=!!m.postponed;
+  // risico van de wedstrijd ook hier (Jurre 14 dec); zelfde opslag als in Edit: het plan van deze wedstrijd
+  { const box=$('#fxeRisk'); if(m.home){ const cur=(db.plans[planKey(m)]||{}).risk||''; box.dataset.v=cur; box.style.display='';
+      const draw=()=>{ box.innerHTML='<span>Match risk</span>'+Object.entries(RISK).map(([k,v])=>`<button type="button" class="rk-b ${box.dataset.v===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('');
+        box.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ box.dataset.v = box.dataset.v===b.dataset.rk ? '' : b.dataset.rk; draw(); }); }; draw(); }
+    else { box.style.display='none'; box.dataset.v=''; } }
   if(m.postponed) $('#fxeWas').textContent='Postponed (was '+fxLong(m.date,m.time)+'). Enter the new date and untick Postponed.';
   $('#fxEdit').classList.add('show');
 }
@@ -2731,6 +2737,8 @@ $('#fxeSave').onclick=()=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('Choose a date'); return; }
   if(!/^\d{2}:\d{2}$/.test(time)){ toast('Choose a kick-off time'); return; }
   const pp=$('#fxePP').checked;
+  { const box=$('#fxeRisk'); if(m.home && box.style.display!=='none'){ const k=planKey(m), v=box.dataset.v||'', cur=(db.plans[k]||{}).risk||'';
+      if(v!==cur){ const pl=getPlan(k); if(v) pl.risk=v; else delete pl.risk; save(); renderMenu(); if(currentKey()===k){ try{ renderStatus(); }catch(e){} } toast(v?'Match risk: '+RISK[v].l:'Match risk cleared'); } } }
   if(date===m.date && time===m.time && pp===!!m.postponed){ fxeClose(); return; }
   if(pp){ m.postponed=true; save(); fxeClose(); renderMenu(); toast('Marked as postponed'); return; }
   const wasPP=!!m.postponed; delete m.postponed;
