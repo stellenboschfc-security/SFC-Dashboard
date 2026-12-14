@@ -1313,6 +1313,7 @@ body.mob .hbtn{width:36px}
 .ev-ro{font-size:13px;background:#faf7f2;border-radius:7px;padding:6px 8px}
 .ev-add{display:grid;grid-template-columns:1.6fr 1fr auto;gap:6px}.ev-add .btn{padding:4px 10px}
 .ev-note{margin:6px 0 0!important;font-size:11.5px}
+#stats .vis-in{width:100%;box-sizing:border-box;font-family:"Barlow Condensed";font-size:26px;font-weight:700;color:var(--maroon);border:1px dashed var(--maroon);border-radius:6px;padding:0 6px;background:#fff}
 #evDate:disabled,#evTime:disabled{background:#f4f1ec;color:var(--ink);opacity:1}
 .mact{margin-top:16px}.mact .mlabel span{opacity:.7}.mact .mc-i small{opacity:.7}
 #menuChk{margin-top:24px}
@@ -1492,7 +1493,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <div id="zoneTable"></div>
   </div>
 
-  <div class="sec ev">
+  <div class="sec ev" style="display:none"><!-- Event-blok weggehaald (Jurre 14 dec): bezoekers in de tegel bovenaan (Edit), poorten in het tijdschema -->
     <h3>Event</h3>
     <label>Match</label><input id="evMatch" placeholder="e.g. Stellenbosch FC – opponent">
     <div class="two">
@@ -1772,7 +1773,8 @@ function phaseTimes(){
   const e=state.event||{}, m=matchById(currentId), A=state.live||{};
   const koPlan=toMin(m&&m.time) ?? toMin(e.time) ?? 15*60+30; // één aftraptijd: die uit het wedstrijdschema (Jurre 13 dec)
   const ko=koPlan;
-  let gates=toMin(e.gates), gSrc='event';
+  // poorten open: uit de regel 'Gates open' van het tijdschema (Jurre 14 dec: geen apart veld meer)
+  let gates=null, gSrc='timeline'; { const g=tlRows(state,m).find(x=>/^gates?\s+open/i.test(String(x.r.label||'').trim()) && x.a.t!=null); if(g) gates=g.a.t; }
   if(gates==null){ for(const it of state.items){ const x=/gates open (\d{1,2}:\d{2})/i.exec(it.tasks||''); if(x){ gates=toMin(x[1]); gSrc='plan'; break; } } }
   if(gates==null || gates>=ko){ gates=ko-120; gSrc='est'; }
   // werkelijke aftrap/eindsignaal als die zijn vastgelegd (Match status), anders de schatting KO + 1:55
@@ -2325,7 +2327,9 @@ function renderStats(){
     <div class="stat m"><div class="v">${c('security')+c('steward')}</div><div class="l">Security &amp; stewards</div></div>
     <div class="stat"><div class="v">${c('medical')+c('ambulance')}</div><div class="l">Medical &amp; ambulance</div></div>
     <div class="stat"><div class="v">${state.routes.filter(r=>r.type==='evacuation').length}</div><div class="l">Evacuation routes</div></div>
-    <div class="stat m"><div class="v">${state.event.visitors?fmt(state.event.visitors):fmt(curVenue().capacity)}</div><div class="l">${state.event.visitors?'Expected visitors':'Stadium capacity'}</div></div>`;
+    ${editMode&&canWriteCur()?`<div class="stat m"><input class="vis-in" id="stVis" type="number" min="0" step="100" value="${esc(state.event.visitors||'')}" placeholder="${fmt(curVenue().capacity)}" title="Expected visitors for this match (empty = stadium capacity)"><div class="l">Expected visitors</div></div>`
+      :`<div class="stat m"><div class="v">${state.event.visitors?fmt(state.event.visitors):fmt(curVenue().capacity)}</div><div class="l">${state.event.visitors?'Expected visitors':'Stadium capacity'}</div></div>`}`;
+  const vi=$('#stVis'); if(vi){ vi.oninput=()=>{ state.event.visitors=vi.value.replace(/[^0-9]/g,'').slice(0,6); save(); }; vi.onchange=()=>{ flowRebuild(); refresh3D(); renderStats(); }; }
 }
 function renderLayers(){
   let h='';
@@ -2533,7 +2537,7 @@ function setEdit(on){
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
   if(!on){ tool=null; cancelDrawing(); map.getContainer().style.cursor=''; }
   if(!on && state.phaseText){ let ch=false; for(const k in state.phaseText) for(const w of ['pri','risk']){ const a=state.phaseText[k][w]; if(Array.isArray(a)){ const b=a.map(x=>String(x).trim()).filter(Boolean); if(b.length!==a.length||b.some((x,i)=>x!==a[i])){ state.phaseText[k][w]=b; ch=true; } } } if(ch) save(); }
-  renderLib(); updateToolMsg(); renderMap(); renderPhase(); if(selected) openDrawer();
+  renderLib(); updateToolMsg(); renderMap(); renderPhase(); renderStats(); if(selected) openDrawer();
 }
 $('#editBtn').onclick=()=>setEdit(!editMode);
 
