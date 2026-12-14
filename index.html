@@ -1268,6 +1268,53 @@ body.mob .hbtn{width:36px}
 .ops-body>#tlAdd,.ops-body>#tlStd{margin-top:10px}
 .tlnext{margin-top:2px}
 
+/* ---- betrouwbaarheid (Jurre 13 dec): status, keuzevensters, meldingen ---- */
+#dlg{position:fixed;inset:0;background:rgba(30,8,16,.5);z-index:2100;display:none;place-items:center}
+#dlg.show{display:grid}
+#dlg .box{background:#fff;color:var(--ink);border-radius:14px;width:min(520px,94vw);max-height:88vh;display:flex;flex-direction:column;box-shadow:var(--shadow);overflow:hidden}
+#dlg header{height:auto;padding:12px 16px;font-family:"Barlow Condensed";font-size:20px;letter-spacing:.04em;background:var(--maroon);color:#fff}
+#dlg .bd{padding:12px 16px 4px;overflow:auto;font-size:13.5px;line-height:1.45}
+#dlg .bd p{margin:0 0 8px}#dlg .who{font-weight:700}
+#dlg .hint{font-size:12px;color:var(--muted)}
+#dlg .foot{padding:10px 16px 14px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
+#dlg .btn:disabled{opacity:.45;cursor:not-allowed}
+.dlg-opt,.dlg-src{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border:1px solid var(--line);border-radius:8px;margin:0 0 6px;cursor:pointer}
+.dlg-opt input,.dlg-src input{margin-top:3px;flex:none}
+.dlg-opt small,.dlg-src small{color:var(--muted);font-size:11.5px}.dlg-opt small{display:block}
+.dlg-opt.dis{opacity:.55;cursor:default}
+.dlg-list{max-height:34vh;overflow:auto;margin-bottom:8px}
+.dlg-src i.fut{color:#b3261e;font-style:normal;font-weight:700}
+.dlg-h{font-weight:700;margin:10px 0 6px!important}
+.dlg-sum{background:#f7ecd6;border-radius:8px;padding:7px 9px;font-size:12.5px}
+.dlg-warn{background:#fdf1e6;border-left:3px solid #c77c00;border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:12.5px}.dlg-warn ul{margin:4px 0 0;padding-left:18px}
+.dlg-ok{color:#1e7a43;font-weight:600}
+.lnk{border:0;background:transparent;padding:0;color:var(--maroon);font-weight:600;cursor:pointer;font:inherit;text-decoration:underline}
+.stb{display:inline-block;color:#fff;font-weight:700;font-size:11px;letter-spacing:.03em;padding:2px 9px;border-radius:999px;vertical-align:1px;white-space:nowrap}
+.stb.sm{font-size:10px;padding:1px 7px}
+.st-sec h3{margin-bottom:6px}
+.st-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.st-row small{color:var(--muted);font-size:11.5px}
+.st-facts{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;color:var(--muted);margin:8px 0 4px}.st-facts b{color:var(--ink)}
+.st-gaps{margin:4px 0 6px;padding-left:18px;font-size:12px;color:#8a5a00}
+.st-note{font-size:12px;color:#b3261e;margin:4px 0}
+.st-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.st-act .btn{padding:5px 10px;font-size:12px}.st-act .hint{font-size:11.5px;color:var(--muted)}
+.st-hist{margin-top:8px;font-size:11.5px;color:var(--muted)}.st-hist summary{cursor:pointer;font-weight:600}.st-hist div{padding:2px 0;border-bottom:1px dashed var(--line)}.st-hist b{color:var(--ink);font-weight:600}
+.nextmeta.nst .stb{margin-right:4px}
+.tag.st{margin-top:4px;color:#fff}
+.tag.st-none{background:#7d878d}.tag.st-prog{background:#c77c00}.tag.st-review{background:#2f7fb8}.tag.st-ok{background:#1e8a4c}.tag.st-changed{background:#b3261e}
+#mdd .mi .n.st-none{background:#eceff0;color:#55606a}#mdd .mi .n.st-prog{background:#fbefd9;color:#8a5a00}#mdd .mi .n.st-review{background:#e1eef8;color:#1f5f8f}#mdd .mi .n.st-ok{background:#e3f3e8;color:#1e7a43}#mdd .mi .n.st-changed{background:#fbe3e1;color:#a3221b}
+#syncNote{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:2050;max-width:min(560px,94vw);background:#fff8e6;color:var(--ink);border:1px solid #e7c27a;border-left:4px solid #c77c00;border-radius:10px;box-shadow:var(--shadow);padding:9px 34px 9px 12px;font-size:13px;line-height:1.45;display:none}
+#syncNote.show{display:block}#syncNote button{position:absolute;right:6px;top:4px;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--muted)}
+.lv{margin:8px 0 6px;font-size:12px}.lv label{font-weight:700;margin-right:6px}.lv select{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+.lv-i{color:var(--muted);margin-top:3px;font-size:11.5px;line-height:1.4}
+.tl-warn{background:#fdf1e6;border-left:3px solid #c77c00;border-radius:6px;padding:6px 9px;font-size:12px;margin:0 0 8px}
+.tl-info{background:#eef5fb;border-left:3px solid #2f7fb8;border-radius:6px;padding:6px 9px;font-size:12px;margin:0 0 8px}
+.ev-f{margin:6px 0 10px}.ev-f label{display:block;font-weight:700;font-size:12px;margin-bottom:3px}
+.ev-f textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;resize:vertical}
+.ev-ro{font-size:13px;background:#faf7f2;border-radius:7px;padding:6px 8px}
+.ev-add{display:grid;grid-template-columns:1.6fr 1fr auto;gap:6px}.ev-add .btn{padding:4px 10px}
+.ev-note{margin:6px 0 0!important;font-size:11.5px}
+#evDate:disabled,#evTime:disabled{background:#f4f1ec;color:var(--ink);opacity:1}
+.mact{margin-top:16px}.mact .mlabel span{opacity:.7}.mact .mc-i small{opacity:.7}
 #menuChk{margin-top:24px}
 .mc-empty{margin:4px 0 10px;font-size:14px;opacity:.85}
 .mc-prog{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-bottom:10px}.mc-prog div{height:100%;background:#4cc27f;transition:width .3s}
@@ -1364,6 +1411,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <div>
       <div class="mcard next" id="nextCard"></div>
       <div class="mcard mchk" id="menuChk" style="display:none"></div>
+      <div class="mcard mchk mact" id="menuAct" style="display:none"></div>
     </div>
     <div class="mcard">
       <div class="mlabel">Fixtures 2026/27
@@ -1416,6 +1464,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 <button id="sideTog" title="Hide side panel" aria-label="Hide side panel" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
 <aside>
   <div class="sidehead"><span>Plan &amp; layers</span><button id="sideClose" title="Close" aria-label="Close">×</button></div>
+  <div class="sec st-sec" id="statusSec" style="display:none"></div>
   <div class="sec ph-sec" id="phaseSec"></div>
 
   <div class="sec">
@@ -1454,6 +1503,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
       <div><label>Gates open</label><input id="evGates" type="time" title="Leave empty to use the time in the plan, or 2 hours before kick-off"></div>
       <div><label>Expected visitors</label><input id="evVisitors" type="number" min="0" placeholder="0"></div>
     </div>
+    <p class="hint ev-note" id="evNote" style="display:none"></p>
   </div>
 
   <div class="sec">
@@ -1462,7 +1512,8 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <div class="row">
       <button class="btn pri" id="exportBtn">Export</button>
       <button class="btn" id="importBtn">Import</button>
-      <button class="btn danger" id="resetBtn">Clear all</button>
+      <button class="btn" id="copyBtn2" title="Copy posts, routes, zones, priorities, timeline or checklist from another match at this stadium">Copy from…</button>
+      <button class="btn danger" id="resetBtn" title="Choose which parts of this plan to delete">Clear…</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </div>
@@ -1660,7 +1711,7 @@ const DC_PLAN={"config":{"center":[-33.94,18.87361],"rotation":0},"event":{"matc
   db.enFix=1; }
 window.__SFC_GET3D = id => (db.model3d[curVenue().id]||{})[id];
 window.__SFC_SAVE3D = (id,o)=>{ const v=curVenue().id; db.model3d[v]=db.model3d[v]||{}; if(o) db.model3d[v][id]=o; else delete db.model3d[v][id]; save(); };
-let currentId='base', shownVenue='danie';
+let currentId='base', shownVenue='danie', stateKey='base';
 const planKey = m => m.id + (m.venue && m.venue!=='danie' ? '@'+m.venue : '');
 function curVenue(){ const m=db.matches.find(x=>x.id===currentId); return STADIUMS[(m&&m.venue)||'danie'] || STADIUMS.danie; }
 function currentKey(){ const m=db.matches.find(x=>x.id===currentId); return m ? planKey(m) : 'base'; }
@@ -1669,7 +1720,7 @@ window.__SFC_VENUE = ()=>{ const v=curVenue(); return {...v, rot: db.venueRot[v.
 window.__SFC_SETROT = r=>{ db.venueRot[curVenue().id]=r; save(); };
 function getPlan(id){ if(!db.plans[id]) db.plans[id]=sampleData(); const p=db.plans[id]; p.event=p.event||{match:'',date:'',time:'',visitors:''}; p.items=p.items||[]; p.routes=p.routes||[]; p.zones=p.zones||[]; return p; }
 let state = getPlan('base');
-function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
+function save(){ try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
 const matchById = id => db.matches.find(m=>m.id===id);
 const kickoff = m => new Date(m.date+'T'+(m.time||'15:00')+':00+02:00');
@@ -1714,20 +1765,25 @@ function moveMarkers(old){ if(!old) return; const list=[];
 const markerSnap = () => { const o={}; for(const id in markers){ const l=markers[id].getLatLng(); o[id]=[l.lat,l.lng]; } return o; };
 // tijden: poorten open (uit het plan of KO-2u), aftrap, eindsignaal (geschat KO+1u55), terrein leeg (geschat FT+1u)
 const hm = m => { m=((m%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
-const toMin = t => { const x=/^(\d{1,2}):(\d{2})/.exec(t||''); return x ? (+x[1])*60+(+x[2]) : null; };
+const toMin = t => { const x=/^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(t||'').trim()); return (x && +x[1]<24 && +x[2]<60) ? (+x[1])*60+(+x[2]) : null; }; // alleen geldige tijden 00:00-23:59 (Jurre 13 dec)
+// tijd in Zuid-Afrika (SAST), ook als de browser in een andere tijdzone staat (Jurre 13 dec: vanuit Nederland week de fase af)
+function sastNow(d){ d=d||new Date(); const date=d.toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'}); const t=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'}).replace(/^24/,'00'); return {date, min:toMin(t)??0, hm:t}; }
 function phaseTimes(){
-  const e=state.event||{}, m=matchById(currentId);
-  const ko=toMin(e.time) ?? toMin(m&&m.time) ?? 15*60+30;
+  const e=state.event||{}, m=matchById(currentId), A=state.live||{};
+  const koPlan=toMin(m&&m.time) ?? toMin(e.time) ?? 15*60+30; // één aftraptijd: die uit het wedstrijdschema (Jurre 13 dec)
+  const ko=koPlan;
   let gates=toMin(e.gates), gSrc='event';
   if(gates==null){ for(const it of state.items){ const x=/gates open (\d{1,2}:\d{2})/i.exec(it.tasks||''); if(x){ gates=toMin(x[1]); gSrc='plan'; break; } } }
   if(gates==null || gates>=ko){ gates=ko-120; gSrc='est'; }
-  const ft=ko+115, clear=ft+60, start=gates-60;
-  return {ko,gates,gSrc,ft,clear,start,date:e.date||(m&&m.date)||''};
+  // werkelijke aftrap/eindsignaal als die zijn vastgelegd (Match status), anders de schatting KO + 1:55
+  const koA=toMin(A.ko), ftA=toMin(A.ft), koU=koA ?? ko, ft=ftA ?? koU+115, clear=toMin(A.clear) ?? ft+60, start=gates-60;
+  return {ko:koU,koPlan,koAct:koA!=null,ftAct:ftA!=null,gates,gSrc,ft,clear,start,date:(m&&m.date)||e.date||''};
 }
-function phaseNow(){ // welk moment het nu is, als het vandaag wedstrijddag is
-  const T=phaseTimes(); if(!T.date) return null;
-  const d=new Date(), today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  if(today!==T.date) return null; const n=d.getHours()*60+d.getMinutes();
+function phaseNow(){ // welk moment het nu is, als het vandaag wedstrijddag is (altijd in SAST)
+  const T=phaseTimes(); if(!T.date) return null; const S=sastNow(), A=state.live||{};
+  // met de hand gezet (Match status), geldig tot 18 uur na het zetten
+  if(A.st && A.st!=='auto' && PHASE_KEYS.includes(A.st) && A.at && Date.now()-new Date(A.at).getTime()<18*3600e3) return {min:S.min, ph:A.st, manual:true, sameDay:S.date===T.date};
+  if(S.date!==T.date) return null; const n=S.min;
   if(n<T.start||n>T.clear) return {min:n,ph:null};
   return {min:n, ph: n<T.ko?'pre': n<T.ft?'live':'post'};
 }
@@ -1740,23 +1796,24 @@ function renderPhase(){
   $('#phaseTabs').classList.toggle('mon',momentOn);
   $('#phaseTabs').innerHTML=`<label class="msw" title="Match moment on/off"><input type="checkbox" id="momentSw" ${momentOn?'checked':''}><span class="sl"></span></label>`+
     (momentOn ? PHASE_KEYS.map(k=>`<button data-ph="${k}" class="${k===curPhase?'on':''}"><span class="pdot" style="background:${PHASES[k].color}"></span>${PHASES[k].label}</button>`).join('') : '<span class="mlbl">Match moment</span>');
-  $('#phaseTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>setPhase(b.dataset.ph));
+  $('#phaseTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ phaseAuto=false; setPhase(b.dataset.ph); });
   $('#momentSw').onchange=e=>setMoment(e.target.checked);
   $('#phaseSec').style.display = momentOn ? '' : 'none';
   if(!momentOn){ $('#phaseSec').innerHTML=''; return; }
   const win = curPhase==='pre' ? [T.start,T.ko] : curPhase==='live' ? [T.ko,T.ft] : [T.ft,T.clear];
   const span=T.clear-T.start, pct=x=>((x-T.start)/span*100).toFixed(2)+'%', w=(a,b)=>((b-a)/span*100).toFixed(2)+'%';
   const segs=[['pre',T.start,T.ko],['live',T.ko,T.ft],['post',T.ft,T.clear]].map(([k,a,b])=>`<div class="seg ${k===curPhase?'on':''}" data-ph="${k}" title="${PHASES[k].long}: ${hm(a)}–${hm(b)}" style="left:${pct(a)};width:calc(${w(a,b)} - 2px);background:${PHASES[k].color};color:${PHASES[k].color}"></div>`).join('');
-  const ticks=[[T.gates,'gates '+hm(T.gates)],[T.ko,'KO '+hm(T.ko)],[T.ft,'FT ~'+hm(T.ft)]].map(([x,l])=>`<div class="tk" style="left:${pct(x)}">${l}</div>`).join('');
-  const now=phaseNow(); const nowMk = (now && now.min>=T.start && now.min<=T.clear) ? `<div class="now" style="left:${pct(now.min)}"></div>` : '';
+  const ticks=[[T.gates,'gates '+hm(T.gates)],[T.ko,'KO '+hm(T.ko)],[T.ft,'FT '+(T.ftAct?'':'~')+hm(T.ft)]].map(([x,l])=>`<div class="tk" style="left:${pct(x)}">${l}</div>`).join('');
+  const now=phaseNow(); const nowMk = (now && now.sameDay!==false && now.min>=T.start && now.min<=T.clear) ? `<div class="now" style="left:${pct(now.min)}"></div>` : '';
   const n=(arr,k)=>arr.filter(o=>phaseOn(k,o)).length;
   const fi=n(state.items,'item'), fr=n(state.routes,'route'), fz=n(state.zones,'zone');
   const li=w=>{ const a=editMode ? phText(curPhase,w) : ((((state.phaseText||{})[curPhase])||{})[w]||[]).filter(x=>String(x).trim());
     if(editMode) return '<ul class="ph-ed">'+a.map((x,i)=>`<li><input data-w="${w}" data-i="${i}" value="${esc(x)}" placeholder="Type here…"><button class="ph-x" data-w="${w}" data-i="${i}" title="Remove">✕</button></li>`).join('')+`</ul><button class="ph-add" data-w="${w}">+ Add</button>`;
     return a.length ? '<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '<p class="ph-empty">Nothing added yet. Click ✎ Edit to add.</p>'; };
-  $('#phaseSec').innerHTML=`<h3>Match moment <span class="cnt">${now&&now.ph?'live now: <b>'+PHASES[now.ph].label+'</b>':''}</span></h3>
+  $('#phaseSec').innerHTML=`<h3>Match moment <span class="cnt">${now&&now.ph?(now.manual?'set by hand: ':'now: ')+'<b>'+PHASES[now.ph].label+'</b>':''}</span></h3>
     <div class="ph-head"><b style="color:${P.color}">${P.long}</b><span>${hm(win[0])}–${hm(win[1])}<br>${esc(P.sub)}</span></div>
     <div class="ph-tl">${segs}${ticks}${nowMk}</div>
+    ${liveCtl()}
     <div class="ph-focus">${planCount(state)?`In focus now: <b>${fi}</b> of ${state.items.length} posts, <b>${fr}</b> of ${state.routes.length} routes, <b>${fz}</b> of ${state.zones.length} zones. The rest is shown faded.`:'No posts, routes or zones in this plan yet.'}</div>
     <div class="fl-box"><label class="ph-opt"><input type="checkbox" id="flOn" ${flowOn?'checked':''}> Animate crowd flow</label>
       <div class="fl-leg"><span><i style="background:#2fb36b"></i>flowing</span><span><i style="background:#f0a020"></i>busy</span><span><i style="background:#e0362c"></i>crowded / queue</span></div>
@@ -1764,7 +1821,7 @@ function renderPhase(){
 </div>
     <details class="ph-list pr" open><summary>Priorities</summary>${li('pri')}</details>
     <details class="ph-list rk" open><summary>Risks</summary>${li('risk')}</details>`;
-  $('#phaseSec').querySelectorAll('.seg').forEach(b=>b.onclick=()=>setPhase(b.dataset.ph));
+  $('#phaseSec').querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ phaseAuto=false; setPhase(b.dataset.ph); }); liveBind();
   $('#flOn').onchange=e=>{ flowOn=e.target.checked; db.flowOn=flowOn; save(); flowRebuild(); refresh3D(); };
   $('#phaseSec').querySelectorAll('.ph-ed input').forEach(x=>x.oninput=()=>{ phText(curPhase,x.dataset.w)[+x.dataset.i]=x.value; save(); });
   $('#phaseSec').querySelectorAll('.ph-x').forEach(b=>b.onclick=()=>{ phText(curPhase,b.dataset.w).splice(+b.dataset.i,1); save(); renderPhase(); });
@@ -2323,21 +2380,24 @@ function renderList(){
 $('#search').oninput=renderList;
 
 function renderEvent(){
-  const e=state.event;
-  $('#evMatch').value=e.match||''; $('#evDate').value=e.date||''; $('#evTime').value=e.time||''; $('#evVisitors').value=e.visitors||''; $('#evGates').value=e.gates||'';
+  const e=state.event, m=matchById(currentId), ro=document.body.classList.contains('ro');
+  $('#evMatch').value=e.match||''; $('#evDate').value=(m&&m.date)||e.date||''; $('#evTime').value=(m&&m.time)||e.time||''; $('#evVisitors').value=e.visitors||''; $('#evGates').value=e.gates||'';
+  // één aftraptijd (Jurre 13 dec): bij een wedstrijd komen datum en aftrap uit het wedstrijdschema; alleen een admin wijzigt ze (✎ Change date / kick-off)
+  ['#evDate','#evTime'].forEach(q=>{ const el=$(q); el.disabled=ro||!!m; el.title=m?'Comes from the match schedule, so the kick-off is the same everywhere (schedule, plan, timeline). An admin changes it with ✎ Change date / kick-off.':''; });
+  const n=$('#evNote'); if(n){ n.style.display=m?'':'none'; n.innerHTML=m?('Date and kick-off come from the match schedule.'+(isAdmin()?' <button class="lnk" id="evChg">✎ Change date / kick-off</button>':' Only an admin can change them.')):''; const b=$('#evChg'); if(b) b.onclick=()=>editFx(currentId); }
   updatePill();
 }
 function updatePill(){
-  const e=state.event; const V=curVenue(); $('#venuePill').innerHTML='<span class="vl">'+esc(V.name)+'</span><span class="vs2">'+esc(V.name.replace(/ Stadium$/,''))+'</span><span class="car">▼</span>';
+  const m0=matchById(currentId), e=m0?{...state.event,date:m0.date,time:m0.time}:state.event; const V=curVenue(); $('#venuePill').innerHTML='<span class="vl">'+esc(V.name)+'</span><span class="vs2">'+esc(V.name.replace(/ Stadium$/,''))+'</span><span class="car">▼</span>';
   if(!e.match && !e.date){ $('#matchPill').innerHTML='Match: <b>not set yet</b>'; return; }
   const d = e.date ? new Date(e.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : '';
   $('#matchPill').innerHTML = `<span class="ml"><b>${esc(e.match||'Match')}</b> ${esc(d)} ${e.time?'· kick-off '+esc(e.time):''}</span><span class="ms"><b>${esc((e.match||'Match').replace(/^Stellenbosch FC\s*[–-]\s*/,'vs '))}</b> ${esc(d.replace(/^\w+ /,''))}${e.time?' · '+esc(e.time):''}</span><span class="car">▼</span>`;
 }
 [['#evMatch','match'],['#evDate','date'],['#evTime','time'],['#evVisitors','visitors'],['#evGates','gates']].forEach(([s,k])=>{
-  $(s).oninput=()=>{ state.event[k]=$(s).value; save(); updatePill(); renderStats(); if(k==='time'||k==='date'||k==='gates') renderPhase(); };
+  $(s).oninput=()=>{ if((k==='date'||k==='time') && matchById(currentId)) return; state.event[k]=$(s).value; save(); updatePill(); renderStats(); if(k==='time'||k==='date'||k==='gates') renderPhase(); };
 });
 
-function renderAll(){ flowRebuild(); renderPhase(); renderMap(); renderStats(); renderLayers(); renderList(); refresh3D(); }
+function renderAll(){ flowRebuild(); renderPhase(); renderStatus(); renderMap(); renderStats(); renderLayers(); renderList(); refresh3D(); }
 
 /* ============ SELECTION & DRAWER ============ */
 function find(kind,id){ return (kind==='item'?state.items:kind==='route'?state.routes:state.zones).find(x=>x.id===id); }
@@ -2534,11 +2594,9 @@ $('#importFile').onchange=async e=>{
   }catch(err){ toast('This file could not be read'); }
   e.target.value='';
 };
-let resetArmed=false;
-$('#resetBtn').onclick=()=>{
-  if(!resetArmed){ resetArmed=true; $('#resetBtn').textContent='Sure? Click again'; setTimeout(()=>{resetArmed=false;$('#resetBtn').textContent='Clear all';},3000); return; }
-  const ev=state.event, k=currentKey(); db.plans[k]=sampleData(); db.plans[k].event=ev; db.plans[k].config.center=[...curVenue().center]; state=getPlan(k); save(); closeDrawer(); renderEvent(); renderAll(); updateBanner(); resetArmed=false; $('#resetBtn').textContent='Clear all'; toast('Everything cleared');
-};
+// 'Clear all' wiste ongemerkt ook checklist, tijdschema, logboek en prioriteiten (Jurre 13 dec): nu kies je zelf wat er weg moet
+$('#resetBtn').onclick=()=>clearAsk();
+$('#copyBtn2').onclick=()=>copyAsk();
 
 /* ============ VIEW SWITCH ============ */
 let view='map';
@@ -2568,23 +2626,19 @@ function updateBanner(){
   if(view!=='map' || !empty || editMode || document.body.classList.contains('ro')){ b.style.display='none'; return; } // kijkers/steward-link: geen 'Turn on Edit'-melding (Jurre 7 dec)
   const cur=matchById(currentId);
   const vid=curVenue().id;
-  const src = db.matches.filter(m=>m.id!==currentId && (m.venue||'danie')===vid && planCount(db.plans[planKey(m)])>0)
-      .sort((a,b2)=>Math.abs(kickoff(a)-(cur?kickoff(cur):0))-Math.abs(kickoff(b2)-(cur?kickoff(cur):0)))[0];
-  const srcId = src ? planKey(src) : (vid==='danie' && planCount(db.plans.base)>0 ? 'base' : null);
-  const base = srcId ? db.plans[srcId] : null;
+  // Jurre 13 dec: niet meer automatisch 'het dichtstbijzijnde plan' (kan een toekomstig of half plan zijn); je kiest zelf, met overzicht
+  const n = db.matches.filter(m=>m.id!==currentId && (m.venue||'danie')===vid && planCount(db.plans[planKey(m)])>0).length + (vid==='danie' && planCount(db.plans.base)>0 ? 1 : 0);
   b.innerHTML = 'Nothing is on the map for this match yet. Turn on <b>Edit</b> to place posts.'
-    + (base ? '<button class="bact" id="copyBase">Copy set-up from '+(src?esc(src.opp)+' ('+kickoff(src).getDate()+' '+MONTHS[kickoff(src).getMonth()].slice(0,3)+')':'earlier set-up')+' · '+planCount(base)+' items</button>' : '');
+    + (n && canWriteCur() ? '<button class="bact" id="copyBase">Copy set-up from another match… ('+n+' with posts)</button>' : '');
   b.style.display='block';
-  const c=$('#copyBase'); if(c) c.onclick=()=>{
-    const clone=JSON.parse(JSON.stringify(base));
-    ['items','routes','zones'].forEach(k=>state[k]=clone[k].map(x=>({...x,id:uid()})));
-    state.config=clone.config; save(); renderAll(); updateBanner(); toast('Set-up copied');
-  };
+  const c=$('#copyBase'); if(c) c.onclick=()=>copyAsk();
 }
 window.__onStadium3DReady=()=>{ if(view==='3d') setView('3d'); else if($('#menu').classList.contains('hide')) prewarm3D(); };
 
 /* ============ CLOCK ============ */
-function tick(){ $('#clock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+const SAST_OTHER = (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone!=='Africa/Johannesburg' && new Date().getTimezoneOffset()!==-120; }catch(e){ return false; } })();
+// klok altijd in Zuid-Afrikaanse tijd; staat de computer in een andere tijdzone (bijv. Nederland), dan staat er 'SAST' achter (Jurre 13 dec)
+function tick(){ const c=$('#clock'); c.textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Africa/Johannesburg'})+(SAST_OTHER?' SAST':''); c.title='South African time (SAST)'; }
 setInterval(tick,1000); tick();
 
 /* ============ MENU ============ */
@@ -2601,12 +2655,13 @@ function renderMenu(){
       <div class="vs"><div class="tm">Stellenbosch FC</div><div class="v">vs</div><div class="tm">${esc(nh.opp)}</div></div>
       <div class="nextmeta">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · kick-off ${esc(nh.time)} · ${esc(venueOf(nh).name)}</div>
       <div class="cd" id="cd"></div>
-      <div class="nextmeta">${planCount(p)?'✓ Set-up ready: '+planCount(p)+' items':'No security set-up for this match yet'}</div>${tlNextLine(nh)}
+      <div class="nextmeta nst">${(()=>{ const S=planStatus(p); return stBadge(S.k)+' '+esc(factLine(S.f)); })()}</div>${tlNextLine(nh)}
       <button class="go">Open security map →</button><br><button class="chdt" id="nextChdt">✎ Change date / time</button>`;
     $('#nextCard').onclick=()=>openPlan(nh.id);
     $('#nextChdt').onclick=e=>{ e.stopPropagation(); editFx(nh.id); };
-    tickCountdown(); menuChk(nh);
-  } else { $('#nextCard').innerHTML='<div class="mlabel">Next home match</div><p>No more home matches in the schedule.</p>'; $('#nextCard').onclick=null; menuChk(null); }
+    menuNextId=nh.id; tickCountdown(); menuChk(nh);
+  } else { menuNextId=null; $('#nextCard').innerHTML='<div class="mlabel">Next home match</div><p>No more home matches in the schedule.</p>'; $('#nextCard').onclick=null; menuChk(null); }
+  menuActions();
 
   const now=Date.now()-2*3600e3;
   let list=db.matches.filter(m=>(!fxHomeOnly||m.home) && !m.postponed && (fxPeriod==='next' ? kickoff(m).getTime()>=now : kickoff(m).getTime()<now)).sort((a,b)=>kickoff(a)-kickoff(b));
@@ -2620,7 +2675,7 @@ function renderMenu(){
     h+=`<div class="fx ${m.home?'':'away'} ${past?'past':''}" data-id="${m.id}">
       <div class="dt">${m.postponed?'<b>TBC</b><span>was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+'</span>':`<b>${d.getDate()}</b><span>${DAYS[d.getDay()]}${m.time?' · '+esc(m.time):''}</span>`}</div>
       <div><div class="opp">${m.home?'Stellenbosch FC – '+esc(m.opp):esc(m.opp)+' – Stellenbosch FC'}${m.postponed?'<span class="moved pp" title="Postponed; was '+esc(fxLong(m.date,m.time))+'">POSTPONED</span>':m.moved&&!past?'<span class="moved" title="Date or kick-off changed">CHANGED</span>':''}</div><div class="meta">${esc(m.comp)}${m.home?' · '+esc(venueOf(m).name)+(m.venue!=='danie'?', '+esc(venueOf(m).city):''):''}</div></div>
-      <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?`<br><span class="tag ${n?'plan':'noplan'}">${n?n+' items':'no set-up'}</span>`:''}</div>
+      <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)]); return `<br><span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })():''}</div>
       <button class="edt" title="Change date / time">✎</button><button class="del" title="Delete match">×</button>
     </div>`;
   }
@@ -2635,7 +2690,8 @@ function renderMenu(){
   });
 }
 function tickCountdown(){
-  const el=$('#cd'); const nh=nextHome(); if(!el||!nh) return;
+  const nh=nextHome(); if((nh?nh.id:null)!==menuNextId){ renderMenu(); return; } // volgende wedstrijd is doorgeschoven: kaart en aftelklok samen vernieuwen
+  const el=$('#cd'); if(!el||!nh) return;
   let s=Math.max(0,Math.floor((kickoff(nh)-Date.now())/1000));
   const parts=[[Math.floor(s/86400),'days'],[Math.floor(s%86400/3600),'hrs'],[Math.floor(s%3600/60),'min'],[s%60,'sec']];
   el.innerHTML = s>0 ? parts.map(([v,l])=>`<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('') : '<div style="grid-column:1/-1"><b>LIVE</b><span>match day</span></div>';
@@ -2720,6 +2776,10 @@ function openPlan(id, keepView){
   currentId=id;
   const m=matchById(id); state=getPlan(m?planKey(m):'base'); state.config.center=[...curVenue().center]; const venueChanged = shownVenue!==curVenue().id; shownVenue=curVenue().id;
   if(m && !state.event.match){ state.event.match='Stellenbosch FC – '+m.opp; state.event.date=m.date; state.event.time=m.time; save(); }
+  // oude plannen met een eigen (afwijkende) aftrap gelijkzetten met het wedstrijdschema (Jurre 13 dec)
+  if(m && canWriteCur() && (state.event.date!==m.date || state.event.time!==m.time)){ state.event.date=m.date; state.event.time=m.time; save(); }
+  if(m && canWriteCur()){ const d=dedupePlan(state); if(d.n){ save(); toast(plural(d.n,'duplicate checklist/timeline line')+' removed'); } }
+  stateKey=m?planKey(m):'base'; phaseAuto=true; secReset();
   if(id==='base') state.event.match = state.event.match || 'Default set-up';
   selected=null; $('#drawer').classList.remove('open');
   $('#menu').classList.add('hide');
@@ -2734,7 +2794,7 @@ function renderDropdown(){
   for(const m of list){
     const d=kickoff(m); const mk=MONTHS[d.getMonth()]+' '+d.getFullYear(); const n=planCount(db.plans[planKey(m)]);
     if(mk!==lastM){ h+=`<div class="mm">${mk}</div>`; lastM=mk; }
-    h+=`<div class="mi ${m.id===currentId?'cur':''} ${d.getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · date TBC':m.score?'result '+esc(m.score):'kick-off '+esc(m.time)} · ${esc(venueOf(m).name)}</div></div><span class="n ${n?'ok':''}">${n?n:'empty'}</span></div>`;
+    h+=`<div class="mi ${m.id===currentId?'cur':''} ${d.getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · date TBC':m.score?'result '+esc(m.score):'kick-off '+esc(m.time)} · ${esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)]); return `<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })()}</div>`;
   }
   const dd=$('#mdd'); dd.innerHTML=h||'<div class="mm">No home matches</div>';
   const r=$('#matchPill').getBoundingClientRect(); dd.style.left=Math.max(8,Math.min(r.left, innerWidth-350))+'px'; dd.style.top=isMob()?(r.bottom+6)+'px':'';
@@ -2751,6 +2811,7 @@ function renderVenueDropdown(){
   const r=$('#venuePill').getBoundingClientRect(); dd.style.left=Math.max(8,Math.min(r.left, innerWidth-310))+'px'; dd.style.top=isMob()?(r.bottom+6)+'px':'';
   dd.querySelectorAll('.vi').forEach(el=>el.onclick=()=>{
     dd.classList.remove('show'); if(!m || el.dataset.v===cur) return;
+    if(!isAdmin()){ toast('Only an admin can change the stadium of a match'); return; }
     m.venue=el.dataset.v; save(); openPlan(currentId,true); toast('Stadium changed to '+STADIUMS[m.venue].name);
   });
 }
@@ -2790,6 +2851,7 @@ const Cloud = (()=>{
   const isPlain=x=>x&&typeof x==='object'&&!Array.isArray(x);
   const isIdArr=(...a)=>a.some(x=>Array.isArray(x)&&x.length) && a.every(x=>x==null || (Array.isArray(x) && x.every(e=>isPlain(e)&&e.id!=null)));
   // drieweg-samenvoegen: b = laatst gezamenlijke versie, l = deze browser, r = online
+  let confl=0; // aantal velden die hier en online allebei (verschillend) zijn gewijzigd
   function merge(b,l,r){
     const jl=J(l), jr=J(r); if(jl===jr) return clone(r);
     if(b!==undefined){ const jb=J(b); if(jl===jb) return clone(r); if(jr===jb) return clone(l); }
@@ -2812,7 +2874,7 @@ const Cloud = (()=>{
         out[k]=merge(b===undefined?undefined:bk, lk, rk); }
       return out; }
     if(b===undefined) return clone(r);   // eerste keer en beide anders: de gedeelde versie wint
-    return clone(l);                     // beide gewijzigd: de laatste wijziging (deze browser) wint
+    confl++; return clone(l);            // beide gewijzigd: de laatste wijziging (deze browser) wint
   }
   // in-place bijwerken, zodat 'state' en geselecteerde posten dezelfde objecten blijven
   function applyIn(t,s){
@@ -2830,10 +2892,16 @@ const Cloud = (()=>{
       if(db.plans[k]) applyIn(db.plans[k],data); else db.plans[k]=clone(data); }
   }
   // gebruiker is bezig (typen, tekenen, slepen): online wijzigingen even laten wachten
-  function userBusy(){ const a=document.activeElement; return !!(drawing || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('#drawer,.sec,#addFx,#modal,#fxEdit,#opsBody')) || document.querySelector('.leaflet-dragging')); }
+  function userBusy(){ const a=document.activeElement; return !!(drawing || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('#drawer,.sec,#addFx,#modal,#fxEdit,#opsBody,#dlg')) || document.querySelector('.leaflet-dragging')); }
   function rerender(ids){
-    const curK='plan:'+currentKey();
-    if(ids.includes('plan:'+currentKey()) && !db.plans[currentKey()]){ showMenu(); toast('This plan was removed by someone else'); return; }
+    const curK='plan:'+currentKey(), inPlan=$('#menu').classList.contains('hide');
+    if(ids.includes('plan:'+currentKey()) && !db.plans[currentKey()] && inPlan){ showMenu(); toast('This plan was removed by someone else'); return; }
+    // Jurre 13 dec: stadion (of wedstrijd) door iemand anders gewijzigd terwijl dit plan open staat -> het juiste plan opnieuw openen
+    if(inPlan && currentId!=='base'){
+      if(!matchById(currentId)){ showMenu(); toast('This match was removed by someone else'); return; }
+      if(currentKey()!==stateKey || (db.plans[currentKey()] && db.plans[currentKey()]!==state)){ const ch=currentKey()!==stateKey; openPlan(currentId,true); if(ch) syncNote('The stadium of this match was changed to <b>'+esc(curVenue().name)+'</b> by someone else. The plan for that stadium is now open.','venue'); return; }
+    }
+    try{ secReset(); }catch(e){}
     if(selected){ const arr=selected.kind==='item'?state.items:selected.kind==='route'?state.routes:state.zones; if(!arr.some(o=>o.id===selected.id)) closeDrawer(); }
     if(!$('#menu').classList.contains('hide')) renderMenu();
     if(ids.includes(curK) || ids.includes('matches')){ try{ renderEvent(); renderAll(); updatePill(); updateBanner(); }catch(e){} try{ opsRender(); }catch(e){} }
@@ -2855,7 +2923,11 @@ const Cloud = (()=>{
         const full=await (await req(q)).json(); const L=docs();
         for(const row of full){ row.data=cleanData(row.data); const id=row.id, B=base[id], loc=L[id];
           if(!Auth.canWrite(id) || (B && J(loc)===B.j)){ setDoc(id,row.data); }
-          else { const b=B?JSON.parse(B.j):defDoc(id); if(loc===undefined && b===undefined) setDoc(id,row.data); else { const m=merge(b,loc===undefined?null:loc,row.data); setDoc(id,m); } }
+          else { const b=B?JSON.parse(B.j):defDoc(id); if(loc===undefined && b===undefined) setDoc(id,row.data); else { confl=0; let m=merge(b,loc===undefined?null:loc,row.data);
+              if(id.startsWith('plan:') && m) m=dedupePlan(m).p; // bijv. twee keer tegelijk 'Add standard checklist'
+              if(id==='plan:'+currentKey()){ try{ syncConcurrent(b,loc,row.data,confl); }catch(e){} }
+              setDoc(id,m); } }
+          if(id==='plan:'+currentKey()){ try{ syncWatch(row.data); }catch(e){} }
           base[id]={v:row.version, j:J(row.data)}; changed.push(id); }
       }
       saveBase(); try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){}
@@ -2913,7 +2985,7 @@ const Cloud = (()=>{
     window.addEventListener('online',()=>sync());
     const p=document.getElementById('syncPill'); if(p) p.onclick=()=>{ sync(); toast(status==='off'?'Trying to reconnect…':'Synchronising…'); };
   }
-  return { on, queue, start, sync, merge, stop, stewardApply, pending:hasPending, resync:()=>sync(), get status(){ return status; } };
+  return { on, queue, start, sync, merge, stop, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
 })();
 window.__sfcSyncQueue = ()=>Cloud.queue();
 window.__SFC_CLOUD = Cloud;
@@ -3091,6 +3163,7 @@ function applyRoleUI(){
   ['#menuUser'].forEach(q=>{ const p=$(q); if(p){ p.style.display=''; p.innerHTML=pillHtml; } }); // header-knop weg (Jurre 8 dec): account zit in Menu
   if(!$('#menu').classList.contains('hide')) renderMenu();
   if(typeof opsRender==='function' && $('#ops')) opsRender();
+  try{ renderEvent(); renderStatus(); }catch(e){}
 }
 function userMenu(){
   const r=Auth.role(), i=Auth.info()||{}, d=$('#udd');
@@ -3240,7 +3313,7 @@ function chkMissing(list){ const have=new Set((list||[]).map(c=>String(c&&c.text
   for(const [g] of CHK_GROUPS) for(const x of CHK_DEFAULT[g]) if(!have.has(x.toLowerCase())) out.push([g,x]); return out; }
 function chkAddStd(pl){ if(!Array.isArray(pl.check)) pl.check=[]; const miss=chkMissing(pl.check);
   // nieuwe punten op hun plek in de groep (na het laatste bestaande punt van die groep)
-  for(const [g,x] of miss){ const it={id:'c'+uid()+uid(), g, text:x, done:false}; let at=-1; pl.check.forEach((c,i)=>{ if(c&&chkG(c.g)===g) at=i; }); if(at<0) pl.check.push(it); else pl.check.splice(at+1,0,it); }
+  for(const [g,x] of miss){ const it={id:stdId('c',g+'|'+x.toLowerCase()), g, text:x, done:false}; /* vaste id: twee keer tegelijk toevoegen geeft geen dubbele punten (Jurre 13 dec) */ let at=-1; pl.check.forEach((c,i)=>{ if(c&&chkG(c.g)===g) at=i; }); if(at<0) pl.check.push(it); else pl.check.splice(at+1,0,it); }
   return miss.length; }
 let opsOpen=false, opsTab='log', opsFilter='all', opsSeen=null, opsDel=null, opsUpd=null;
 const opsWrite = ()=>{ try{ return Auth.canWrite('plan:'+currentKey()); }catch(e){ return false; } };
@@ -3262,7 +3335,7 @@ function opsForm(){ const w=opsWrite(), f=$('#opsForm'); if(!f) return;
     dl.innerHTML=names.map(n=>'<option value="'+esc(n)+'">').join(''); } }
 function opsAdd(){ if(!opsWrite()){ toast('Your account can only view this log'); return; }
   const tx=$('#opsText'), text=tx.value.trim(); if(!text){ tx.focus(); return; }
-  let t=new Date(); const tv=$('#opsTime').value; if(tv){ const m=matchById(currentId); const day=(state.event&&state.event.date)||(m&&m.date)||new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'}); const x=new Date(day+'T'+tv+':00+02:00'); if(!isNaN(x)) t=x; }
+  let t=new Date(); const tv=$('#opsTime').value; if(tv){ const m=matchById(currentId); const day=(m&&m.date)||(state.event&&state.event.date)||new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'}); const x=new Date(day+'T'+tv+':00+02:00'); if(!isNaN(x)) t=x; }
   const cat=$('#opsCat').value, pri=$('#opsPri').value, iso=t.toISOString();
   const e={id:'l'+uid()+uid(), t:iso, cat:LOG_CATS[cat]?cat:'info', pri:LOG_PRI[pri]?pri:'low', loc:$('#opsLoc').value.trim().slice(0,120), text:text.slice(0,2000), by:opsWho(), ph:opsPhaseAt(iso), st:'open', upd:[]};
   if(e.cat==='info' && e.pri==='low') e.st='closed'; // gewone melding: hoeft niet afgesloten te worden
@@ -3314,10 +3387,10 @@ function opsRender(force){ opsBadge(); const p=$('#ops'); if(!p) return;
   if(!opsOpen){ if(fresh.length){ const e=fresh[fresh.length-1]; toast('New in the log: '+(LOG_CATS[e.cat]||LOG_CATS.info).l+' · '+String(e.text||'').slice(0,60)); } L.forEach(e=>opsSeen.add(e.id)); return; }
   const m=matchById(currentId); $('#opsSub').textContent = m ? (m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC')+' · '+kickoff(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : 'Default set-up';
   const C=opsChk(); const nOpen=L.filter(e=>e.st!=='closed').length;
-  $('#opsTabs').innerHTML=`<button data-t="log" class="${opsTab==='log'?'on':''}">Live log <span>${L.length}${nOpen?' · '+nOpen+' open':''}</span></button><button data-t="chk" class="${opsTab==='chk'?'on':''}">Checklist <span>${C.length?C.filter(c=>c.done).length+'/'+C.length:''}</span></button><button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button>`;
+  $('#opsTabs').innerHTML=`<button data-t="log" class="${opsTab==='log'?'on':''}">Live log <span>${L.length}${nOpen?' · '+nOpen+' open':''}</span></button><button data-t="chk" class="${opsTab==='chk'?'on':''}">Checklist <span>${C.length?C.filter(c=>c.done).length+'/'+C.length:''}</span></button><button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="ev" class="${opsTab==='ev'?'on':''}">Evaluation</button>`;
   $('#opsTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ opsTab=b.dataset.t; opsDel=null; opsRender(); });
   opsForm(); const ro=!opsWrite(); $('#opsRo').style.display = ro ? '' : 'none';
-  const body=$('#opsBody'); const st=body.scrollTop; body.innerHTML = opsTab==='log' ? opsRenderLog() : opsTab==='tl' ? tlRender() : opsRenderChk(); body.scrollTop=st;
+  const body=$('#opsBody'); const st=body.scrollTop; body.innerHTML = opsTab==='log' ? opsRenderLog() : opsTab==='tl' ? tlRender() : opsTab==='ev' ? evRender() : opsRenderChk(); body.scrollTop=st;
   L.forEach(e=>opsSeen.add(e.id)); }
 // klikken in de lijst (één keer gekoppeld)
 function opsBind(){ const body=$('#opsBody');
@@ -3326,13 +3399,13 @@ function opsBind(){ const body=$('#opsBody');
     if(t.type==='checkbox'){ const id=t.closest('.ops-c').dataset.id, c=opsChk().find(x=>x.id===id); if(!c||!opsWrite()) return;
       c.done=t.checked; if(c.done){ c.by=opsWho(); c.at=new Date().toISOString(); } else { delete c.by; delete c.at; } save(); opsRender(); } });
   body.addEventListener('keydown',ev=>{ const t=ev.target; if(ev.key!=='Enter') return;
-    if(t.matches('.ops-cadd input')){ ev.preventDefault(); const v=t.value.trim(); if(!v||!opsWrite()) return; if(!Array.isArray(state.check)) state.check=[];
+    if(t.matches('.ops-cadd input[data-g]')){ ev.preventDefault(); const v=t.value.trim(); if(!v||!opsWrite()) return; if(!Array.isArray(state.check)) state.check=[];
       state.check.push({id:'c'+uid()+uid(), g:t.dataset.g, text:v.slice(0,300), done:false}); save(); opsRender(); const n=$('#opsBody .ops-cadd input[data-g="'+t.dataset.g+'"]'); if(n) n.focus(); }
     else if(t.matches('.ops-uin')){ ev.preventDefault(); const b=t.parentElement.querySelector('.ops-usave'); b && b.click(); } });
   body.addEventListener('click',ev=>{ const t=ev.target; const w=opsWrite();
     if(t.id==='opsCsvBtn'){ opsCsv(); return; }
     if((t.id==='opsStd'||t.id==='opsStdAdd') && w){ const n=chkAddStd(state); save(); opsRender(); if(t.id==='opsStdAdd') toast(n+' standard item'+(n===1?'':'s')+' added'); return; }
-    if(t.classList.contains('ops-cx') && w){ ev.preventDefault(); const id=t.closest('.ops-c').dataset.id; if(opsDel!==id){ opsDel=id; opsRender(); return; } state.check=opsChk().filter(c=>c.id!==id); opsDel=null; save(); opsRender(); return; }
+    if(t.classList.contains('ops-cx') && !t.classList.contains('ev-x') && w){ ev.preventDefault(); const id=t.closest('.ops-c').dataset.id; if(opsDel!==id){ opsDel=id; opsRender(); return; } state.check=opsChk().filter(c=>c.id!==id); opsDel=null; save(); opsRender(); return; }
     const card=t.closest('.ops-e'); if(!card||!w) return; const e=opsLog().find(x=>x.id===card.dataset.id); if(!e) return;
     if(t.classList.contains('ops-tog')){ if(e.st==='closed'){ e.st='open'; delete e.ct; delete e.cb; } else { e.st='closed'; e.ct=new Date().toISOString(); e.cb=opsWho(); } save(); opsRender(); }
     else if(t.classList.contains('ops-upd')){ opsUpd=e.id; opsRender(); const i=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(e.id)+'"] .ops-uin'); i&&i.focus(); }
@@ -3387,7 +3460,7 @@ function menuChk(nh){ const el=$('#menuChk'); if(!el) return; let r=null; try{ r
   el.querySelectorAll('.mc-i input').forEach(cb=>cb.onchange=()=>{ if(!Auth.canWrite('plan:'+key)) return; const pl=getPlan(key); const c=(pl.check||[]).find(x=>x.id===cb.closest('.mc-i').dataset.id); if(!c) return;
     c.done=cb.checked; if(c.done){ c.by=opsWho(); c.at=new Date().toISOString(); } else { delete c.by; delete c.at; } save(); const row=cb.closest('.mc-i'); row.classList.toggle('dn',c.done); setTimeout(()=>menuChk(nh),450); });
   const st=$('#mcStd'); if(st) st.onclick=()=>{ const pl=getPlan(key); if(!Array.isArray(pl.check)) pl.check=[]; chkAddStd(pl); save(); menuChk(nh); };
-  const ts=$('#mcTlStd'); if(ts) ts.onclick=()=>{ const pl=getPlan(key); pl.sched=tlStdRows(venueOf(nh).id); save(); menuChk(nh); };
+  const ts=$('#mcTlStd'); if(ts) ts.onclick=()=>{ const pl=getPlan(key); tlSetStd(pl,venueOf(nh).id); save(); menuChk(nh); };
   const mo=$('#mcMore'); if(mo) mo.onclick=()=>{ menuChkAll=!menuChkAll; menuChk(nh); };
   const go=$('#mcGo'); if(go) go.onclick=()=>{ openPlan(nh.id); opsTab=menuOpsTab; if(!opsOpen) opsToggle(); else opsRender(); };
 }
@@ -3411,26 +3484,34 @@ const TL_DEFAULTS={
   ['Turnstiles open','','','All gates / turnstiles'],['Emergency gates','','','All emergency gates open and manned'],['Road closures','TBC'],['VOC commander',''],['Bars open','','','N/A']]
 };
 const tlDefault = v => TL_DEFAULTS[v] || TL_DEFAULTS.athlone;
-const tlStdRows = v => tlDefault(v).map(([label,from,to,note])=>({id:'s'+uid()+uid(),label,from:from||'',to:to||'',note:note||''}));
+// vaste id per standaardregel (Jurre 13 dec): twee mensen die tegelijk de standaard toevoegen krijgen geen dubbele regels
+const tlStdRows = v => tlDefault(v).map(([label,from,to,note])=>({id:stdId('s',v+'|'+label),label,from:from||'',to:to||'',note:note||''}));
+function tlSetStd(pl,v){ pl.sched=tlStdRows(v); pl.schedStd={v, src:TL_DEFAULTS[v]?v:'athlone', h:tlStdHash(v)}; }
+const tlSrcText = v => TL_DEFAULTS[v] ? TL_SRC[v] : 'the Athlone Stadium plans: there is no Byers plan for '+(STADIUMS[v]?STADIUMS[v].name:'this stadium')+' yet, so check every line for this stadium';
 let tlEdit=false;
-function tlKO(pl,m){ const e=(pl&&pl.event)||{}; return toMin(e.time) ?? toMin(m&&m.time) ?? 15*60+30; }
+function tlKO(pl,m){ const e=(pl&&pl.event)||{}; return toMin(m&&m.time) ?? toMin(e.time) ?? 15*60+30; } // aftrap uit het wedstrijdschema (Jurre 13 dec)
 function tlParse(v,ko){ v=String(v||'').trim(); if(!v) return {t:null}; if(/^tbc$/i.test(v)) return {t:null,tbc:true};
-  let x=/^KO\s*(?:([+-])\s*(\d{1,2})(?::(\d{2}))?)?$/i.exec(v); if(x){ const off=x[1]?(x[1]==='-'?-1:1)*((+x[2])*60+(+(x[3]||0))):0; return {t:ko+off, rel:true}; }
+  let x=/^KO\s*(?:([+-])\s*(\d{1,2})(?::(\d{2}))?)?$/i.exec(v); if(x && (+(x[2]||0))<=12 && (+(x[3]||0))<60){ const off=x[1]?(x[1]==='-'?-1:1)*((+x[2])*60+(+(x[3]||0))):0; return {t:ko+off, rel:true}; }
   x=/^(\d{1,2})[:.h](\d{2})$/.exec(v); if(x && +x[1]<24 && +x[2]<60) return {t:(+x[1])*60+(+x[2])}; return {t:null,bad:true}; }
 function tlRows(pl,m){ const ko=tlKO(pl,m); return ((pl&&Array.isArray(pl.sched))?pl.sched:[]).filter(r=>r&&r.id).map((r,i)=>{ const a=tlParse(r.from,ko), b=tlParse(r.to,ko); return {r,i,a,b}; }); }
 function tlSorted(rows){ return rows.slice().sort((x,y)=>{ const tx=x.a.t, ty=y.a.t; if(tx==null&&ty==null) return x.i-y.i; if(tx==null) return 1; if(ty==null) return -1; return tx-ty || x.i-y.i; }); }
-function tlToday(pl,m){ const d=(pl&&pl.event&&pl.event.date)||(m&&m.date)||''; const now=new Date(); const today=now.toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'});
+function tlToday(pl,m){ const d=(m&&m.date)||(pl&&pl.event&&pl.event.date)||''; const now=new Date(); const today=now.toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'});
   return d===today ? toMin(now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'})) : null; }
 function tlNextLine(nh){ const pl=db.plans[planKey(nh)]; const rows=tlSorted(tlRows(pl,nh)).filter(x=>x.a.t!=null); if(!rows.length) return '';
   const n=tlToday(pl,nh); let x;
   if(n!=null){ x=rows.find(o=>o.a.t>=n); if(!x) return ''; return `<div class="nextmeta tlnext">⏱ Next: <b>${esc(x.r.label)}</b> ${hm(x.a.t)}</div>`; }
   x=rows.find(o=>/gates? open/i.test(o.r.label))||rows[0]; return `<div class="nextmeta tlnext">⏱ ${esc(x.r.label)} ${hm(x.a.t)} · timeline ${rows.length} times</div>`; }
 function tlRender(){ const w=opsWrite(), m=matchById(currentId), pl=state, ko=tlKO(pl,m), rows=tlRows(pl,m);
-  if(!rows.length){ tlEdit=false; return `<p class="ops-empty">${w?'No timeline for this match yet. The standard timeline (from the Byers security plans for '+esc(curVenue().name)+') uses times relative to kick-off (e.g. Gates open = KO −2:00), so they move along when the kick-off changes. You can change every line.':'No timeline for this match yet.'}</p>${w?'<button class="btn pri" id="tlStd">Add standard timeline</button>':''}`; }
-  let h=`<div class="ops-bar"><span class="tl-ko">Kick-off <b>${hm(ko)}</b></span>${w?`<button class="btn ${tlEdit?'pri':''}" id="tlEd">${tlEdit?'✓ Done':'✎ Edit timeline'}</button>`:''}</div>`;
+  const v=curVenue().id;
+  if(!rows.length){ tlEdit=false; return `<p class="ops-empty">${w?'No timeline for this match yet. The standard timeline is based on '+esc(tlSrcText(v))+'. It uses times relative to kick-off (e.g. Gates open = KO −2:00), so they move along when the kick-off changes. You can change every line.':'No timeline for this match yet.'}</p>${w?'<button class="btn pri" id="tlStd">Add standard timeline</button>':''}`; }
+  let h=`<div class="ops-bar"><span class="tl-ko">Kick-off <b>${hm(ko)}</b> <small>SAST</small></span>${w?`<button class="btn ${tlEdit?'pri':''}" id="tlEd">${tlEdit?'✓ Done':'✎ Edit timeline'}</button>`:''}</div>`;
+  // herkomst eerlijk vermelden (DHL gebruikt de Athlone-lijst) en melden als de standaard sindsdien is aangepast
+  const SS=pl.schedStd; if(SS && SS.src && SS.src!==SS.v) h+=`<p class="tl-warn">⚠ This timeline started from the <b>${esc((STADIUMS[SS.src]||{}).name||SS.src)}</b> template: there is no Byers plan for ${esc((STADIUMS[SS.v]||{}).name||SS.v)} yet. Check every line for this stadium.</p>`;
+  else if(!SS && !TL_DEFAULTS[v]) h+=`<p class="tl-warn">⚠ The standard timeline for ${esc(curVenue().name)} is the Athlone Stadium template (no Byers plan for this stadium yet). Check every line.</p>`;
+  if(w){ const D=tlDiff(pl,v); if(D.length && (!SS || SS.h!==tlStdHash(v))) h+=`<p class="tl-info">${SS&&SS.h!==tlStdHash(v)?'The standard timeline has been updated since this list was made. ':''}${plural(D.length,'line')} differ${D.length===1?'s':''} from the current standard. <button class="lnk" id="tlCmp">Compare and update…</button></p>`; }
   if(tlEdit){ h+=`<p class="tl-help">Time: <b>KO-2:00</b> / <b>KO+1:30</b> (moves with the kick-off), <b>17:30</b> (fixed), <b>TBC</b>, or empty for a text line.</p>`;
     for(const x of rows) h+=`<div class="tl-er" data-id="${esc(x.r.id)}"><input class="tl-l" data-f="label" value="${esc(x.r.label)}" placeholder="What" maxlength="120"><input class="tl-t ${x.a.bad?'bad':''}" data-f="from" value="${esc(x.r.from||'')}" placeholder="From" maxlength="12"><input class="tl-t ${x.b.bad?'bad':''}" data-f="to" value="${esc(x.r.to||'')}" placeholder="Until" maxlength="12"><button class="tl-x ${opsDel===x.r.id?'sure':''}" title="Remove">${opsDel===x.r.id?'Remove?':'✕'}</button><input class="tl-n" data-f="note" value="${esc(x.r.note||'')}" placeholder="Note (optional)" maxlength="300"></div>`;
-    h+=`<div class="tl-foot"><button class="btn" id="tlAdd">+ Add line</button><button class="btn ${opsDel==='tlReset'?'sure':''}" id="tlReset" title="Replaces all lines of this match with the standard timeline for ${esc(curVenue().name)}">${opsDel==='tlReset'?'Click again: replace all lines':'↺ Standard timeline ('+esc(curVenue().name)+')'}</button></div>`; return h; }
+    h+=`<div class="tl-foot"><button class="btn" id="tlAdd">+ Add line</button><button class="btn ${opsDel==='tlReset'?'sure':''}" id="tlReset" title="Replaces all lines of this match with the standard timeline for ${esc(curVenue().name)}">${opsDel==='tlReset'?'Click again: replace all lines':'↺ Standard timeline ('+esc(TL_DEFAULTS[curVenue().id]?curVenue().name:'Athlone template')+')'}</button></div>`; return h; }
   const n=tlToday(pl,m); const S=tlSorted(rows); const nextId=n!=null ? (S.find(x=>x.a.t!=null && x.a.t>=n)||{r:{}}).r.id : null;
   for(const x of S){ const has=x.a.t!=null, past=n!=null&&has&&(x.b.t!=null?x.b.t:x.a.t)<n, now=n!=null&&has&&x.b.t!=null&&x.a.t<=n&&n<=x.b.t;
     const tm = has ? hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):'') : (x.a.tbc?'TBC':'');
@@ -3438,8 +3519,9 @@ function tlRender(){ const w=opsWrite(), m=matchById(currentId), pl=state, ko=tl
   return h; }
 function tlBind(){ const body=$('#opsBody');
   body.addEventListener('click',ev=>{ const t=ev.target; if(!opsWrite()) return;
-    if(t.id==='tlStd'){ state.sched=tlStdRows(curVenue().id); save(); opsRender(); }
-    else if(t.id==='tlReset'){ if(opsDel!=='tlReset'){ opsDel='tlReset'; opsRender(); return; } state.sched=tlStdRows(curVenue().id); opsDel=null; save(); opsRender(); toast('Standard timeline for '+curVenue().name+' loaded'); }
+    if(t.id==='tlStd'){ tlSetStd(state,curVenue().id); save(); opsRender(); }
+    else if(t.id==='tlCmp'){ tlUpdateAsk(); }
+    else if(t.id==='tlReset'){ if(opsDel!=='tlReset'){ opsDel='tlReset'; opsRender(); return; } tlSetStd(state,curVenue().id); opsDel=null; save(); opsRender(); toast('Standard timeline for '+curVenue().name+' loaded'); }
     else if(t.id==='tlEd'){ tlEdit=!tlEdit; opsDel=null; opsRender(); }
     else if(t.id==='tlAdd'){ if(!Array.isArray(state.sched)) state.sched=[]; state.sched.push({id:'s'+uid()+uid(),label:'',from:'',to:'',note:''}); save(); opsRender(); const ls=body.querySelectorAll('.tl-l'); ls.length&&ls[ls.length-1].focus(); }
     else if(t.classList.contains('tl-x')){ const id=t.closest('.tl-er').dataset.id; if(opsDel!==id){ opsDel=id; opsRender(); return; } state.sched=state.sched.filter(r=>r.id!==id); opsDel=null; save(); opsRender(); } });
@@ -3452,8 +3534,247 @@ tlBind();
 opsBind();
 window.__SFC_OPS={render:opsRender, toggle:opsToggle};
 
+/* ============ BETROUWBAARHEID (Jurre 13 dec: verbeterpunten uit codeanalyse en simulaties) ============ */
+// stabiele JSON (vaste volgorde van velden) en een korte hash
+const stJ=x=>JSON.stringify(x===undefined?null:x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k2)=>(o[k2]=v[k2],o),{}):v);
+const hashS=s=>{ let h=2166136261>>>0; s=String(s); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36); };
+const canWriteCur=()=>{ try{ return Auth.canWrite('plan:'+currentKey()); }catch(e){ return false; } };
+const isAdmin=()=>{ try{ return Auth.role()==='admin'; }catch(e){ return false; } };
+const plural=(n,w,ws)=>n+' '+(n===1?w:(ws||w+'s'));
+
+/* ---- algemeen venster (bevestigen, kiezen) ---- */
+function dlg(o){ let d=$('#dlg'); if(!d){ d=document.createElement('div'); d.id='dlg'; document.body.appendChild(d); d.addEventListener('click',e=>{ if(e.target===d) dlgClose(); }); }
+  d.innerHTML=`<div class="box" role="dialog" aria-modal="true"><header>${esc(o.title)}</header><div class="bd">${o.body}</div><div class="foot"><button class="btn" id="dlgNo">${esc(o.cancel||'Cancel')}</button>${o.ok?`<button class="btn ${o.okCls||'pri'}" id="dlgOk">${esc(o.ok)}</button>`:''}</div></div>`;
+  d.classList.add('show'); $('#dlgNo').onclick=dlgClose; const box=d.querySelector('.box');
+  if(o.ok) $('#dlgOk').onclick=()=>{ if(o.onOk && o.onOk(box)===false) return; dlgClose(); };
+  if(o.onRender) o.onRender(box); }
+function dlgClose(){ const d=$('#dlg'); if(d){ d.classList.remove('show'); d.innerHTML=''; } }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#dlg') && $('#dlg').classList.contains('show')) dlgClose(); });
+
+/* ---- 1. status van een wedstrijdplan (Not started / In progress / Ready for review / Approved) ----
+   Niet started en In progress volgen uit de inhoud; Ready for review zet iemand die het plan mag bewerken;
+   Approved zet alleen een admin. Verandert de inhoud na goedkeuring, dan staat er 'Changed after approval'. */
+const ST_META={none:{l:'Not started',c:'#7d878d'},prog:{l:'In progress',c:'#c77c00'},review:{l:'Ready for review',c:'#2f7fb8'},ok:{l:'Approved',c:'#1e8a4c'},changed:{l:'Changed after approval',c:'#b3261e'}};
+function planSig(p){ p=p||{}; const e=p.event||{};
+  return hashS(stJ({i:p.items||[],r:p.routes||[],z:p.zones||[],s:(p.sched||[]).filter(x=>x&&x.id),t:p.phaseText||{},c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text]),e:[e.gates||'',e.visitors||'']})); }
+function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c&&c.id), S=(p.sched||[]).filter(r=>r&&r.id&&String(r.label||'').trim());
+  const pt=p.phaseText||{}; let pr=0; for(const k in pt) for(const w of ['pri','risk']) pr+=(Array.isArray((pt[k]||{})[w])?pt[k][w]:[]).filter(x=>String(x).trim()).length;
+  return {posts:I.length, tasked:I.filter(i=>String(i.tasks||'').trim()||String(i.role||'').trim()||String(i.responsibilities||'').trim()).length, routes:(p.routes||[]).length, zones:(p.zones||[]).length,
+    chkN:C.length, chkDone:C.filter(c=>c.done).length, prepOpen:C.filter(c=>chkG(c.g)==='prep'&&!c.done).length, tl:S.length, pr}; }
+function planStatus(p){ const f=planFacts(p), a=(p&&p.approval)||{};
+  if(a.st==='approved') return {k: a.sig===planSig(p)?'ok':'changed', a, f};
+  if(a.st==='review') return {k:'review', a, f};
+  const empty=!f.posts&&!f.routes&&!f.zones&&!f.chkN&&!f.tl&&!f.pr;
+  return {k: empty?'none':'prog', a, f}; }
+const stBadge=(k,cls)=>`<span class="stb ${cls||''}" style="background:${ST_META[k].c}">${esc(ST_META[k].l)}</span>`;
+function factLine(f){ return [plural(f.posts,'post'), f.chkN?'checklist '+f.chkDone+'/'+f.chkN:'no checklist', f.tl?'timeline '+plural(f.tl,'line'):'no timeline'].join(' · '); }
+// wat er nog ontbreekt (alleen ter informatie; goedkeuren blijft een eigen afweging)
+function planGaps(f){ const g=[];
+  if(!f.posts) g.push('No posts on the map yet'); else if(f.tasked<f.posts) g.push(plural(f.posts-f.tasked,'post')+' without role or tasks');
+  if(!f.chkN) g.push('No checklist'); else if(f.prepOpen) g.push(plural(f.prepOpen,'preparation item')+' on the checklist still open');
+  if(!f.tl) g.push('No timeline');
+  if(!f.pr) g.push('No priorities or risks per match moment');
+  return g; }
+function setApproval(st){ const w=canWriteCur(); if(!w){ toast('Your account can only view this plan'); return; }
+  if(st==='approved' && !isAdmin()){ toast('Only an admin can approve a plan'); return; }
+  const a=Object.assign({},state.approval||{}), t=new Date().toISOString(), by=opsWho();
+  const hist=Array.isArray(a.hist)?a.hist.slice(-19):[];
+  if(st){ a.st=st; a.by=by; a.at=t; if(st==='approved') a.sig=planSig(state); else delete a.sig; }
+  else { delete a.st; delete a.sig; a.by=by; a.at=t; }
+  hist.push({st:st||'prog', by, at:t}); a.hist=hist; state.approval=a; save(); renderStatus(); }
+function statusAsk(st){ const f=planFacts(state), g=planGaps(f);
+  const what = st==='approved' ? 'Approve this plan' : 'Mark this plan ready for review';
+  dlg({title:what, ok: st==='approved'?'Approve':'Mark ready for review', okCls:'pri',
+    body:`<p class="who">${esc(state.event.match||'This plan')}</p><p>${esc(factLine(f))}${f.routes||f.zones?' · '+plural(f.routes,'route')+' · '+plural(f.zones,'zone'):''}</p>`+
+      (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+
+      (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. If anyone changes the plan afterwards, it shows “Changed after approval” until it is approved again.</p>':'<p class="hint">An admin then reviews and approves the plan.</p>'),
+    onOk:()=>{ setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); } }); }
+function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=matchById(currentId);
+  if(!m){ el.style.display='none'; return; } el.style.display='';
+  const S=planStatus(state), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f);
+  let h=`<h3>Plan status</h3><div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>
+    <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span><span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span><span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
+  if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
+  if(S.k==='changed') h+=`<p class="st-note">The plan was changed after it was approved. An admin needs to approve it again.</p>`;
+  if(w){ h+='<div class="st-act">';
+    if(S.k==='none'||S.k==='prog') h+=`<button class="btn" id="stReview">Mark ready for review</button>`;
+    if(S.k==='review') h+=`<button class="btn" id="stBack">Back to in progress</button>`;
+    if(adm && S.k!=='ok' && S.k!=='none') h+=`<button class="btn pri" id="stApprove">${S.k==='changed'?'Approve again':'Approve'}</button>`;
+    if(adm && (S.k==='ok'||S.k==='changed')) h+=`<button class="btn" id="stWithdraw">Withdraw approval</button>`;
+    if(!adm && S.k!=='none' && S.k!=='prog' && S.k!=='review') h+=`<span class="hint">Only an admin can approve.</span>`;
+    h+='</div>'; }
+  const H=(Array.isArray(state.hist)?state.hist:[]).filter(x=>x&&x.t).slice(-12).reverse(), AH=(Array.isArray(a.hist)?a.hist:[]).slice(-6).reverse();
+  if(H.length||AH.length) h+=`<details class="st-hist"><summary>Change history</summary>${AH.map(x=>`<div><b>${esc(opsD(x.at)+' '+opsT(x.at))}</b> ${esc((ST_META[x.st==='approved'?'ok':x.st]||ST_META.prog).l)}${x.by?' · '+esc(x.by):''}</div>`).join('')}${H.map(x=>`<div><b>${esc(opsD(x.t)+' '+opsT(x.t))}</b> ${esc((x.s||[]).map(s=>SECS[s]||s).join(', '))}${x.by?' · '+esc(x.by):''}</div>`).join('')}</details>`;
+  el.innerHTML=h;
+  const on=(id,fn)=>{ const b=$('#'+id); if(b) b.onclick=fn; };
+  on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
+  on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
+  on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
+
+/* ---- 2. wie wijzigde wat (per onderdeel), en een melding als iemand anders tegelijk hetzelfde onderdeel aanpast ---- */
+const SECS={items:'Posts',routes:'Routes',zones:'Zones',check:'Checklist',sched:'Timeline',phaseText:'Priorities & risks',event:'Event details',approval:'Status',live:'Match status',evalu:'Evaluation'};
+let secSnap=null, secFor=null, secMute=false;
+const secOf=p=>{ const o={}; for(const s in SECS) o[s]=JSON.stringify(p[s]===undefined?null:p[s]); return o; };
+function secReset(){ secSnap=state?secOf(state):null; secFor=state; }
+function secTrack(){ if(secMute||!state||SFC_MODE==='steward') return; if(secFor!==state||!secSnap){ secReset(); return; }
+  if(!canWriteCur()){ secReset(); return; }
+  const now=secOf(state), ch=Object.keys(SECS).filter(s=>now[s]!==secSnap[s]); if(!ch.length) return;
+  const t=new Date().toISOString(), by=opsWho(), dev=Cloud.dev||'';
+  const E=state.edits=Object.assign({},state.edits||{}); ch.forEach(s=>E[s]={by,dev,at:t});
+  if(!Array.isArray(state.hist)) state.hist=[]; const H=state.hist, last=H[H.length-1];
+  const sv=ch.filter(s=>s!=='approval'); // statuswijzigingen staan al in approval.hist
+  if(sv.length){ if(last && last.dev===dev && last.by===by && Date.now()-new Date(last.t).getTime()<10*60e3){ last.t=t; last.s=[...new Set([...(last.s||[]),...sv])]; }
+    else H.push({id:'h'+uid()+uid(), t, by, dev, s:sv}); if(H.length>150) H.splice(0,H.length-150); }
+  secSnap=secOf(state); }
+// welk onderdeel heeft deze gebruiker nu open?
+function secActive(){ const a=[]; if(opsOpen){ if(opsTab==='chk') a.push('check'); if(opsTab==='tl') a.push('sched'); if(opsTab==='ev') a.push('evalu'); }
+  if(editMode){ a.push('items','routes','zones','phaseText'); } if(selected) a.push(selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones'); return a; }
+let noteShown={};
+function syncNote(html,key){ if(key){ if(noteShown[key] && Date.now()-noteShown[key]<90e3) return; noteShown[key]=Date.now(); }
+  let n=$('#syncNote'); if(!n){ n=document.createElement('div'); n.id='syncNote'; document.body.appendChild(n); }
+  n.innerHTML=`<span>${html}</span><button aria-label="Close" title="Close">×</button>`; n.classList.add('show'); n.querySelector('button').onclick=()=>n.classList.remove('show');
+  clearTimeout(n._t); n._t=setTimeout(()=>n.classList.remove('show'),15000); }
+// door Cloud aangeroepen na het ophalen van het huidige plan
+function syncConcurrent(b,l,r,conflicts){ const keys=Object.keys(SECS);
+  const ch=(x,y,k)=>stJ((x||{})[k])!==stJ((y||{})[k]);
+  const both=keys.filter(k=>ch(b,l,k)&&ch(b,r,k));
+  const who=[...new Set(both.map(k=>(((r||{}).edits||{})[k]||{}).by).filter(Boolean))].join(', ');
+  if(both.length) syncNote(`<b>${esc(who||'Someone else')}</b> changed the same part of this plan at the same time (${esc(both.map(k=>SECS[k]).join(', '))}). Both changes were combined${conflicts?'; where you both changed the same field, your version was kept':''}. Please check.`,'c'+both.join()); }
+function syncWatch(r){ const E=(r&&r.edits)||{}, act=secActive(), me=Cloud.dev||'';
+  for(const s of act){ const e=E[s]; if(!e||!e.at||e.dev===me) continue; const age=Date.now()-new Date(e.at).getTime(); if(age<120e3 && age>-60e3)
+    syncNote(`<b>${esc(e.by||'Someone else')}</b> is also editing the <b>${esc(SECS[s])}</b> of this plan right now (last change ${esc(opsT(e.at))}). Your changes are combined, but check that you are not doing the same work twice.`,'w'+s); } }
+// dubbele checklistpunten en tijdschema-regels (bijv. twee mensen tegelijk op 'Add standard …') samenvoegen
+function dedupePlan(p){ if(!p||typeof p!=='object') return {p,n:0}; let n=0;
+  if(Array.isArray(p.check)){ const seen=new Map(), out=[]; for(const c of p.check){ if(!c||!c.id){ out.push(c); continue; } const k=chkG(c.g)+'|'+String(c.text||'').trim().toLowerCase(); if(!String(c.text||'').trim()){ out.push(c); continue; }
+      const o=seen.get(k); if(o){ n++; if(c.done && !o.done){ o.done=true; o.by=c.by; o.at=c.at; } continue; } seen.set(k,c); out.push(c); } p.check=out; }
+  if(Array.isArray(p.sched)){ const seen=new Set(), out=[]; for(const r of p.sched){ if(!r||!r.id||!String(r.label||'').trim()){ out.push(r); continue; } const k=[r.label,r.from,r.to,r.note].map(x=>String(x||'').trim().toLowerCase()).join('|'); if(seen.has(k)){ n++; continue; } seen.add(k); out.push(r); } p.sched=out; }
+  return {p,n}; }
+// vaste id's voor standaardpunten: als twee mensen tegelijk de standaardlijst toevoegen, worden het dezelfde punten
+const stdId=(pre,s)=>pre+hashS(s)+hashS(s+'#').slice(0,3);
+
+/* ---- 4. 'Clear…': kiezen wat er weg moet, met aantallen ---- */
+function clearAsk(){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
+  const f=planFacts(state), L=opsLog().length, adm=isAdmin();
+  const opt=[['map','Map objects',`${plural(f.posts,'post')}, ${plural(f.routes,'route')}, ${plural(f.zones,'zone')}`,f.posts+f.routes+f.zones,true],
+    ['pr','Priorities & risks (all match moments)',plural(f.pr,'line'),f.pr,false],
+    ['tl','Timeline',plural(f.tl,'line'),(state.sched||[]).length,false],
+    ['chk','Checklist',f.chkN?`${plural(f.chkN,'item')}, ${f.chkDone} ticked`:'empty',f.chkN,false],
+    ['log','Live log',plural(L,'entry','entries')+(adm?'':' · only an admin can delete the log'),L,false]];
+  dlg({title:'Clear parts of this plan', ok:'Delete selected', okCls:'danger',
+    body:`<p class="who">${esc(state.event.match||'This plan')}</p><p class="hint" style="margin-top:0">Tick what should be deleted. This is deleted for everyone who uses this plan. Tip: <button class="lnk" id="clrExp">Export a backup</button> first.</p>`+
+      opt.map(([k,l,d,n,def])=>`<label class="dlg-opt ${!n||(k==='log'&&!adm)?'dis':''}"><input type="checkbox" data-k="${k}" ${def&&n?'checked':''} ${!n||(k==='log'&&!adm)?'disabled':''}><span><b>${esc(l)}</b><small>${esc(d)}</small></span></label>`).join('')+
+      `<p class="dlg-sum" id="clrSum"></p>`,
+    onRender:box=>{ const upd=()=>{ const sel=[...box.querySelectorAll('input[data-k]:checked')].map(i=>opt.find(o=>o[0]===i.dataset.k)); box.querySelector('#clrSum').innerHTML=sel.length?'Will be deleted: <b>'+esc(sel.map(o=>o[1]+' ('+o[2].replace(/ · only.*/,'')+')').join('; '))+'</b>':'Nothing selected.'; $('#dlgOk').disabled=!sel.length; };
+      box.querySelectorAll('input[data-k]').forEach(i=>i.onchange=upd); upd(); const e=box.querySelector('#clrExp'); if(e) e.onclick=()=>{ $('#modalText').value=exportJSON(); $('#modal').classList.add('show'); }; },
+    onOk:box=>{ const k=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!k.size) return false;
+      if(k.has('map')){ state.items=[]; state.routes=[]; state.zones=[]; }
+      if(k.has('pr')) state.phaseText={};
+      if(k.has('tl')){ state.sched=[]; delete state.schedStd; }
+      if(k.has('chk')) state.check=[];
+      if(k.has('log') && adm) state.log=[];
+      save(); closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); toast('Deleted: '+[...k].map(x=>opt.find(o=>o[0]===x)[1]).join(', ')); } }); }
+
+/* ---- 7. set-up overnemen van een gekozen wedstrijd, met overzicht van wat er wordt overgenomen ---- */
+function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
+  const cur=matchById(currentId), vid=curVenue().id, now=Date.now();
+  const src=db.matches.filter(m=>m.id!==currentId && (m.venue||'danie')===vid && Auth.canSee('plan:'+planKey(m))).map(m=>({m,key:planKey(m),p:db.plans[planKey(m)]})).filter(x=>x.p && (planCount(x.p)||planFacts(x.p).tl||planFacts(x.p).chkN||planFacts(x.p).pr));
+  if(vid==='danie' && db.plans.base && planCount(db.plans.base)) src.push({m:null,key:'base',p:db.plans.base});
+  // eerst gespeelde wedstrijden (laatste eerst), dan komende
+  src.sort((a,b)=>{ const ta=a.m?kickoff(a.m).getTime():0, tb=b.m?kickoff(b.m).getTime():0, pa=ta<now, pb=tb<now; if(pa!==pb) return pa?-1:1; return pa?tb-ta:ta-tb; });
+  if(!src.length){ dlg({title:'Copy set-up from another match', body:`<p>There is no other plan for ${esc(curVenue().name)} with content yet.</p>`, cancel:'Close'}); return; }
+  const f0=planFacts(state);
+  const row=x=>{ const S=planStatus(x.p), f=S.f, d=x.m?kickoff(x.m):null, past=d&&d.getTime()<now;
+    return `<label class="dlg-src"><input type="radio" name="cpSrc" value="${esc(x.key)}"><span><b>${x.m?'vs '+esc(x.m.opp):'Default set-up'}</b>${d?` <small>${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()} · ${past?'played':'<i class="fut">upcoming</i>'}</small>`:''}<br>${stBadge(S.k,'sm')} <small>${esc(plural(f.posts,'post'))}, ${esc(plural(f.routes,'route'))}, ${esc(plural(f.zones,'zone'))} · ${esc(f.tl?'timeline '+plural(f.tl,'line'):'no timeline')} · ${esc(f.chkN?'checklist '+f.chkN:'no checklist')} · ${esc(f.pr?plural(f.pr,'priority/risk','priorities/risks'):'no priorities/risks')}</small></span></label>`; };
+  const parts=[['map','Map objects (posts, routes, zones)',true],['pr','Priorities & risks per match moment',true],['tl','Timeline',!f0.tl],['chk','Checklist (copied unticked)',false]];
+  dlg({title:'Copy set-up from another match', ok:'Copy', okCls:'pri',
+    body:`<p class="hint" style="margin-top:0">Choose which plan for ${esc(curVenue().name)} to use as the starting point for <b>${esc(cur?'vs '+cur.opp:'this plan')}</b>. Played matches are listed first. Check the status: an upcoming or unapproved plan may not be finished.</p><div class="dlg-list">${src.map(row).join('')}</div>
+      <p class="dlg-h">What to copy</p>${parts.map(([k,l,d])=>`<label class="dlg-opt"><input type="checkbox" data-k="${k}" ${d?'checked':''}><span><b>${esc(l)}</b><small id="cpd-${k}"></small></span></label>`).join('')}
+      <p class="hint">Never copied: the live log, ticks, the status/approval and the evaluation.</p><p class="dlg-sum" id="cpSum"></p>`,
+    onRender:box=>{ const first=box.querySelector('input[name=cpSrc]'); if(first) first.checked=true;
+      const upd=()=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k), f=x?planFacts(x.p):null; if(!f) return;
+        const cnt={map:`${plural(f.posts,'post')}, ${plural(f.routes,'route')}, ${plural(f.zones,'zone')}`,pr:plural(f.pr,'line'),tl:plural(f.tl,'line'),chk:plural(f.chkN,'item')};
+        const rep={map:f0.posts+f0.routes+f0.zones,pr:f0.pr,tl:(state.sched||[]).length,chk:f0.chkN};
+        for(const [kk] of parts){ const el=box.querySelector('#cpd-'+kk); el.textContent=cnt[kk]+(rep[kk]?' · replaces what this plan has now':''); }
+        const sel=[...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k); box.querySelector('#cpSum').innerHTML=sel.length?'Will be copied: <b>'+esc(sel.map(s=>cnt[s]+' ('+parts.find(p=>p[0]===s)[1].replace(/ \(.*/,'')+')').join('; '))+'</b>':'Nothing selected.'; $('#dlgOk').disabled=!sel.length; };
+      box.querySelectorAll('input').forEach(i=>i.onchange=upd); upd(); },
+    onOk:box=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k); const sel=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!x||!sel.size) return false;
+      const c=JSON.parse(JSON.stringify(x.p)), nid=o=>stdId('k',x.key+':'+o.id); // vaste id per bron: twee keer tegelijk kopiëren geeft geen dubbele posten
+      if(sel.has('map')){ ['items','routes','zones'].forEach(t=>state[t]=(c[t]||[]).map(o=>({...o,id:nid(o)}))); }
+      if(sel.has('pr')) state.phaseText=c.phaseText||{};
+      if(sel.has('tl')){ state.sched=(c.sched||[]).filter(r=>r&&r.id).map(r=>({...r,id:nid(r)})); if(c.schedStd) state.schedStd=c.schedStd; else delete state.schedStd; }
+      if(sel.has('chk')) state.check=(c.check||[]).filter(r=>r&&r.id).map(r=>({id:nid(r),g:r.g,text:r.text,done:false}));
+      state.copiedFrom={key:x.key, at:new Date().toISOString(), by:opsWho(), parts:[...sel]};
+      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?'vs '+x.m.opp:'the default set-up')); } }); }
+
+/* ---- 8. wedstrijdstatus met de hand bijstellen (vertraging, verlenging) ---- */
+let phaseAuto=true;
+function liveCtl(){ const A=state.live||{}, w=canWriteCur(), nw=phaseNow(), T=phaseTimes();
+  const cur=(A.st&&A.st!=='auto'&&nw&&nw.manual)?A.st:'auto';
+  const lab={auto:'Automatic (from the clock)',pre:'Not started yet (e.g. delayed kick-off)',live:'In progress (incl. extra time)',post:'Finished'};
+  const acts=[A.ko?'actual kick-off '+esc(A.ko):'',A.ft?'final whistle '+esc(A.ft):''].filter(Boolean).join(' · ');
+  return `<div class="lv"><label for="lvSel">Match status</label>${w?`<select id="lvSel">${Object.keys(lab).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${lab[k]}</option>`).join('')}</select>`:`<b>${esc(lab[cur])}</b>`}
+    <div class="lv-i">${cur==='auto'?`Follows the clock in South Africa (SAST): from 1 h before gates open, kick-off ${hm(T.ko)}, final whistle ${T.ftAct?hm(T.ft):'~'+hm(T.ft)+' (estimate: kick-off + 1:55)'}.`:'Set by hand'+(A.by?' by '+esc(A.by):'')+(A.at?' at '+esc(opsT(A.at)):'')+'.'}${acts?' Recorded: '+acts+'.':''}${w&&(A.ko||A.ft)?' <button class="lnk" id="lvClr">Clear recorded times</button>':''}</div></div>`; }
+function liveBind(){ const s=$('#lvSel'); if(s) s.onchange=()=>{ if(!canWriteCur()) return; const v=s.value, L=Object.assign({},state.live||{}), S=sastNow();
+    L.st=v; L.at=new Date().toISOString(); L.by=opsWho();
+    if(v==='live' && !L.ko) L.ko=S.hm; if(v==='post' && !L.ft){ if(!L.ko) L.ko=hm(phaseTimes().ko); L.ft=S.hm; } if(v==='pre'){ delete L.ko; delete L.ft; }
+    state.live=L; save(); phaseAuto=true; const nw=phaseNow(); if(nw&&nw.ph&&nw.ph!==curPhase) setPhase(nw.ph); else renderPhase(); toast('Match status: '+s.options[s.selectedIndex].text); };
+  const c=$('#lvClr'); if(c) c.onclick=()=>{ const L=Object.assign({},state.live||{}); delete L.ko; delete L.ft; delete L.clear; state.live=L; save(); renderPhase(); }; }
+// tijdens de wedstrijddag het moment automatisch laten meelopen (tot iemand zelf een moment kiest)
+setInterval(()=>{ try{ if(!$('#menu').classList.contains('hide')||!phaseAuto||!momentOn) return; const a=document.activeElement; if(a && a.closest && a.closest('#phaseSec')) return;
+  const nw=phaseNow(); if(nw&&nw.ph&&nw.ph!==curPhase) setPhase(nw.ph); }catch(e){} },30000);
+
+/* ---- kleinere punten: tijdschema t.o.v. de huidige standaard ---- */
+const TL_SRC={danie:'the Byers security plans for Danie Craven (matches with kick-off 19:30)',athlone:'the Byers security plans for Athlone Stadium'};
+const tlStdHash=v=>hashS(stJ(tlDefault(v)));
+// regels van de huidige standaard die in dit plan ontbreken of andere tijden hebben
+function tlDiff(pl,v){ const S=tlDefault(v), rows=((pl&&pl.sched)||[]).filter(r=>r&&r.id), out=[];
+  S.forEach(([label,from,to,note],i)=>{ const r=rows.find(x=>String(x.label||'').trim().toLowerCase()===label.toLowerCase());
+    if(!r) out.push({i,label,kind:'missing',std:[from||'',to||'',note||'']});
+    else if(String(r.from||'')!==String(from||'')||String(r.to||'')!==String(to||'')) out.push({i,label,kind:'time',id:r.id,cur:[r.from||'',r.to||''],std:[from||'',to||'',note||'']}); });
+  return out; }
+function tlUpdateAsk(){ const v=curVenue().id, D=tlDiff(state,v); if(!D.length) return;
+  const t=x=>[x[0],x[1]].filter(Boolean).join(' – ')||'(no time)';
+  dlg({title:'Compare with the current standard timeline', ok:'Apply selected', okCls:'pri',
+    body:`<p class="hint" style="margin-top:0">These lines differ from the current standard for ${esc(curVenue().name)}. A difference can be a deliberate change for this match, so only tick what should follow the standard. Your other lines stay as they are.</p>`+
+      D.map((x,j)=>`<label class="dlg-opt"><input type="checkbox" data-j="${j}" ${x.kind==='missing'?'checked':''}><span><b>${esc(x.label)}</b><small>${x.kind==='missing'?'Not in this plan · standard: '+esc(t(x.std)):'This plan: '+esc(t(x.cur))+' · standard: '+esc(t(x.std))}</small></span></label>`).join(''),
+    onOk:box=>{ const sel=[...box.querySelectorAll('input[data-j]:checked')].map(i=>D[+i.dataset.j]); if(!sel.length) return false; if(!Array.isArray(state.sched)) state.sched=[];
+      for(const x of sel){ if(x.kind==='missing') state.sched.push({id:stdId('s',v+'|'+x.label),label:x.label,from:x.std[0],to:x.std[1],note:x.std[2]}); else { const r=state.sched.find(o=>o.id===x.id); if(r){ r.from=x.std[0]; r.to=x.std[1]; } } }
+      state.schedStd={v, src:TL_DEFAULTS[v]?v:'athlone', h:tlStdHash(v)}; save(); opsRender(); toast(plural(sel.length,'line')+' updated'); } }); }
+
+/* ---- evaluatie na de wedstrijd + verbeteracties (ook zichtbaar op het startscherm zolang ze openstaan) ---- */
+const evOf=p=>{ const e=(p&&p.evalu)||{}; return {good:e.good||'', improve:e.improve||'', actions:(Array.isArray(e.actions)?e.actions:[]).filter(a=>a&&a.id)}; };
+function evRender(){ const w=opsWrite(), E=evOf(state), m=matchById(currentId), past=m&&kickoff(m).getTime()<Date.now();
+  let h=`<p class="ops-empty" style="margin-top:4px">${past?'Fill this in after the de-briefing: what went well, what should be better next time, and the actions that follow from it.':'Filled in after the match (de-briefing). Open improvement actions are shown on the start screen until they are done.'}</p>`;
+  const ta=(k,l,ph)=>`<div class="ev-f"><label>${l}</label>${w?`<textarea data-ev="${k}" rows="3" maxlength="3000" placeholder="${ph}">${esc(E[k])}</textarea>`:`<div class="ev-ro">${E[k]?esc(E[k]).replace(/\n/g,'<br>'):'—'}</div>`}</div>`;
+  h+=ta('good','What went well','e.g. gates opened on time, short queues at gate 3')+ta('improve','What should be better','e.g. too few stewards at the away section after the match');
+  const open=E.actions.filter(a=>a.st!=='done').length;
+  h+=`<div class="ops-g"><div class="ops-gh">Improvement actions<span>${E.actions.length?open+' open':''}</span></div>`;
+  for(const a of E.actions) h+=`<label class="ops-c ${a.st==='done'?'dn':''}" data-aid="${esc(a.id)}"><input type="checkbox" class="ev-done" ${a.st==='done'?'checked':''} ${w?'':'disabled'}><span class="t">${esc(a.text)}${a.who?` <small>· ${esc(a.who)}</small>`:''}${a.st==='done'&&a.dt?`<small>✓ ${esc(opsD(a.dt))}${a.db?' · '+esc(a.db):''}</small>`:''}</span>${w?`<button class="ops-cx ev-x ${opsDel===a.id?'sure':''}" title="Remove">${opsDel===a.id?'Remove?':'✕'}</button>`:''}</label>`;
+  if(w) h+=`<div class="ops-cadd ev-add"><input id="evAText" maxlength="300" placeholder="+ New action, e.g. extra steward at gate 3"><input id="evAWho" maxlength="60" placeholder="Who (role or team)"><button class="btn" id="evAAdd">Add</button></div>`;
+  return h+'</div>'; }
+function evBind(){ const body=$('#opsBody');
+  body.addEventListener('input',ev=>{ const t=ev.target; if(!t.dataset||!t.dataset.ev||!opsWrite()) return; state.evalu=Object.assign({},state.evalu||{}); state.evalu[t.dataset.ev]=t.value.slice(0,3000); save(); });
+  body.addEventListener('change',ev=>{ const t=ev.target; if(!t.classList.contains('ev-done')||!opsWrite()) return; const id=t.closest('[data-aid]').dataset.aid, a=evOf(state).actions.find(x=>x.id===id); if(!a) return;
+    if(t.checked){ a.st='done'; a.dt=new Date().toISOString(); a.db=opsWho(); } else { a.st='open'; delete a.dt; delete a.db; } save(); opsRender(); });
+  const evAdd=()=>{ const tx=$('#evAText').value.trim(); if(!tx||!opsWrite()) return;
+    state.evalu=Object.assign({},state.evalu||{}); const A=Array.isArray(state.evalu.actions)?state.evalu.actions:(state.evalu.actions=[]); A.push({id:'a'+uid()+uid(), text:tx.slice(0,300), who:$('#evAWho').value.trim().slice(0,60), st:'open', by:opsWho(), at:new Date().toISOString()}); save(); opsRender(); const n=$('#evAText'); n&&n.focus(); };
+  body.addEventListener('keydown',ev=>{ const t=ev.target; if(ev.key!=='Enter'||!(t.id==='evAText'||t.id==='evAWho')) return; ev.preventDefault(); evAdd(); });
+  body.addEventListener('click',ev=>{ const t=ev.target; if(t.id==='evAAdd'){ evAdd(); return; } if(!t.classList.contains('ev-x')||!opsWrite()) return; ev.preventDefault(); const id=t.closest('[data-aid]').dataset.aid; if(opsDel!==id){ opsDel=id; opsRender(); return; }
+    state.evalu.actions=evOf(state).actions.filter(a=>a.id!==id); opsDel=null; save(); opsRender(); }); }
+evBind();
+function menuActions(){ const el=$('#menuAct'); if(!el) return; let r=null; try{ r=Auth.role(); }catch(e){} if(!r||r==='steward'){ el.style.display='none'; return; }
+  const L=[]; for(const m of db.matches){ const k=planKey(m), p=db.plans[k]; if(!p) continue; for(const a of evOf(p).actions) if(a.st!=='done') L.push({m,k,a}); }
+  // ook plannen op een ander stadion van dezelfde wedstrijd
+  if(!L.length){ el.style.display='none'; return; } L.sort((x,y)=>kickoff(y.m)-kickoff(x.m));
+  el.style.display=''; el.innerHTML=`<div class="mlabel">Open improvement actions <span>${L.length}</span></div>`+L.slice(0,8).map(x=>`<label class="mc-i" data-k="${esc(x.k)}" data-aid="${esc(x.a.id)}"><input type="checkbox" ${Auth.canWrite('plan:'+x.k)?'':'disabled'}><span>${esc(x.a.text)}<small> · from vs ${esc(x.m.opp)} (${kickoff(x.m).getDate()} ${MONTHS[kickoff(x.m).getMonth()].slice(0,3)})${x.a.who?' · '+esc(x.a.who):''}</small></span></label>`).join('')+(L.length>8?`<p class="mc-empty">+ ${L.length-8} more</p>`:'');
+  el.querySelectorAll('.mc-i input').forEach(cb=>cb.onchange=()=>{ const row=cb.closest('.mc-i'), k=row.dataset.k; if(!Auth.canWrite('plan:'+k)) return; const a=evOf(db.plans[k]).actions.find(x=>x.id===row.dataset.aid); if(!a) return;
+    a.st='done'; a.dt=new Date().toISOString(); a.db=opsWho(); save(); row.classList.add('dn'); setTimeout(menuActions,450); }); }
+
+/* ---- startscherm: naam en aftelklok horen altijd bij dezelfde wedstrijd ---- */
+let menuNextId=null;
+
 renderLib(); renderMenu(); Auth.start();
-function menuTick(){ if(!$('#menu').classList.contains('hide')){ tickCountdown(); const n=new Date(); $('#mclock').textContent=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); $('#mdate').textContent=DAYS[n.getDay()]+' '+n.getDate()+' '+MONTHS[n.getMonth()]; } }
+function menuTick(){ if(!$('#menu').classList.contains('hide')){ tickCountdown(); const n=new Date(); $('#mclock').textContent=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Johannesburg'}); const sd=new Date(sastNow(n).date+'T12:00'); $('#mdate').textContent=DAYS[sd.getDay()]+' '+sd.getDate()+' '+MONTHS[sd.getMonth()]+(SAST_OTHER?' · SAST':''); } }
 menuTick(); setInterval(menuTick,1000);
 </script>
 
