@@ -5639,6 +5639,72 @@ function buildDHLContext(sc){ /* omgeving buiten het modelgebied (7 dec, Jurre: 
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.computeVertexNormals();
     const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x9aa874,roughness:1})); m.receiveShadow=true; sc.add(m); }
 }
+// Parkeergarage P1A onder het westdek (Jurre 14 dec 2026: 'hoe kan je de parking missen'). Gemeten op Street View sep 2026 vanaf drie standpunten aan Fritz Sonnenberg Rd
+// (koersen naar kolomranden, gesneden met de westwand; de drie metingen kloppen onderling op ~0,5 m) en de luchtfoto z20. Frame: t langs de westwand vanaf (-200,-10) naar het zuiden, o naar buiten (de straat).
+// Van noord naar zuid: kolom, kassa 'IN IT TOGETHER' (rolluik + loketjes), kolom, dicht gaasvak, inrit Parking 00 (helling omlaag naar Level 00), inrit/uitrit Parking 01 (2 stroken),
+// uitrit met wachthuisje, voetgangersdeur (pijl omlaag + rolstoel), kolom, dan weer de groene gaasgevel. Boven de openingen een verdieping met bruin staalgaas en de betonnen dekrand.
+// Schattingen: de diepte die je ziet (14 m), de plek van de gele kolommen binnen, hoogtes (opening 3,3 m, gaasverdieping 4,1-6,2 m), paaltjes op het plein.
+function buildP1A(sc,H,NOTCH){
+  const g=new THREE.Group(); g.position.set(-200,0,-10); g.rotation.y=-Math.atan2(0.822,0.569); sc.add(g);
+  const B=(t0,t1,y0,y1,o0,o1,m)=>vBox(g,(t0+t1)/2,(y0+y1)/2,(o0+o1)/2,t1-t0,y1-y0,o1-o0,m);
+  const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o||{}));
+  const conc=M(0xbab6ae), deckM=M(0x9d9a93,{roughness:.95}), dark=M(0x26231f), inner=M(0xb4b5b2,{emissive:0x202020}), floor=M(0x67696a,{roughness:1}), black=M(0x2a2d30), yel=M(0xd8a323,{roughness:.7}), booth=M(0xa7aaa7), glas=M(0x2a3338,{roughness:.25,metalness:.3});
+  const tex=(w,h,f,rx,ry)=>{ const t=canvasTex(w,h,f); if(rx){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry||1); } return t; };
+  const gaasT=tex(128,128,c=>{ c.fillStyle='#5c4c3e'; c.fillRect(0,0,128,128); c.strokeStyle='rgba(150,128,104,.6)'; c.lineWidth=1; for(let i=-128;i<256;i+=6){ c.beginPath(); c.moveTo(i,0); c.lineTo(i+128,128); c.stroke(); c.beginPath(); c.moveTo(i,128); c.lineTo(i+128,0); c.stroke(); } c.fillStyle='#a9a49a'; c.fillRect(0,0,5,128); c.fillRect(0,61,128,5); },1,1);
+  const grijsGaasT=tex(64,64,c=>{ c.fillStyle='#8e9191'; c.fillRect(0,0,64,64); c.strokeStyle='#5d6162'; c.lineWidth=1; for(let i=0;i<64;i+=4){ c.beginPath(); c.moveTo(i,0); c.lineTo(i,64); c.stroke(); c.beginPath(); c.moveTo(0,i); c.lineTo(64,i); c.stroke(); } },1,1);
+  const plane=(t0,t1,y0,y1,o,m,rep)=>{ const geo=new THREE.PlaneGeometry(t1-t0,y1-y0), mat=m.clone(); if(rep&&mat.map){ mat.map=mat.map.clone(); mat.map.needsUpdate=true; mat.map.repeat.set(rep[0],rep[1]); } const pm=new THREE.Mesh(geo,mat); pm.position.set((t0+t1)/2,(y0+y1)/2,o); pm.receiveShadow=true; g.add(pm); return pm; };
+  const gaasM=M(0xffffff,{map:gaasT}), ggM=M(0xffffff,{map:grijsGaasT,roughness:.6,metalness:.3});
+  // garagedak + bovenverdieping boven de uitsparing in het dek (bovenkant = dekniveau, onderkant = plafond van de inritten)
+  B(8.6,30,6.2,H,-14,0,deckM); B(8.6,30,3.6,6.2,-14,-0.45,dark); B(8.6,30,3.3,3.6,-14,-0.3,inner);
+  // binnenkant: vloer, achterwand (donker: de garage loopt verder), scheidingswanden, gele kolommen, tl-balken
+  B(14.5,30,-0.05,0.02,-14,0,floor); B(8.6,30,-3.4,3.3,-14,-13.9,black);
+  B(8.6,8.9,-3.4,3.3,-14,0,conc); B(13.3,14.5,-3.4,3.3,-14,0,conc); B(27.8,28.1,0,3.3,-14,0,conc); B(28.1,30,0,3.3,-14,-3.2,conc);
+  { // Parking 00: helling omlaag naar Level 00 (Street View: je kijkt de helling af)
+    const w=13.3-8.9, L=13, sh=Math.atan2(3.2,L); const r=new THREE.Mesh(new THREE.BoxGeometry(w,0.25,Math.hypot(L,3.2)),floor); r.position.set((8.9+13.3)/2,-1.6-0.12,-1-L/2); r.rotation.x=-sh; r.receiveShadow=true; g.add(r);
+    B(8.9,13.3,-0.05,0.02,-1,0,floor); }
+  for(const t of [17.6,25.2]) for(const o of [-4.2,-10.4]) B(t-0.25,t+0.25,0,3.3,o-0.25,o+0.25,yel); // gele kolommen (Street View: geel geschilderd; raster geschat)
+  const tl=M(0xffffff,{emissive:0xf2f2ea,emissiveIntensity:.9});
+  for(const t of [10.2,12,16.2,19,20.8,24.4,26.2]) for(let o=-1.6;o>-13.5;o-=2.8) B(t-0.06,t+0.06,3.24,3.3,o-0.7,o+0.7,tl);
+  // gevel: kolommen, latei met bordenband, gaasverdieping, betonnen dekrand
+  for(const [a,b] of [[-5.1,-3.5],[3.9,6.3],[8.6,8.9],[13.3,14.5],[21.9,23.0],[27.8,28.1],[30.0,32.0]]) B(a,b,0,H,-0.5,a<0?0.5:0.25,conc); // kolom links van de kassa staat voor het klimplantenscherm van de NW-trap
+  B(-5.1,32,6.2,H,-0.4,0.5,conc); B(6.3,30,3.75,4.1,-0.45,0.15,conc); B(8.9,27.8,3.3,3.75,-0.35,0.05,conc);
+  for(const [a,b] of [[6.3,8.6],[8.9,13.3],[14.5,21.9],[23.0,27.8],[28.1,30.0]]){ plane(a,b,4.1,6.2,a<8?0.03:-0.3,gaasM,[(b-a)/2.2,2]); } // buiten de uitsparing (t < 8,6) staat de dekwand op o = 0: daar alles net ervoor
+  plane(6.3,8.6,0,3.3,0.03,ggM,[3,4]); // dicht vak met grijs gaas links van Parking 00
+  // rood-witte hoogtebalken net achter de latei
+  const rwT=tex(64,8,c=>{ for(let i=0;i<8;i++){ c.fillStyle=i%2?'#ffffff':'#d42b2b'; c.fillRect(i*8,0,8,8); } },1,1);
+  for(const [a,b] of [[9.1,13.1],[14.7,21.7],[23.2,27.6]]){ const m=M(0xffffff,{map:rwT}); m.map=m.map.clone(); m.map.needsUpdate=true; m.map.repeat.set((b-a)/1.2,1); B(a,b,3.0,3.18,-0.9,-0.75,m); }
+  // borden (Street View): donkerblauwgrijze bordjes met wit rondje + pijl omlaag; rode 'verboden in te rijden'-borden boven de uitrijstroken; letter A op het gaas
+  const bord=(t0,t1,txt)=>{ const tx=canvasTex(512,72,c=>{ c.fillStyle='#38434c'; c.fillRect(0,0,512,72); c.strokeStyle='#fff'; c.lineWidth=4; c.beginPath(); c.arc(40,36,20,0,7); c.stroke(); c.fillStyle='#fff'; c.beginPath(); c.moveTo(30,30); c.lineTo(50,30); c.lineTo(40,46); c.fill(); c.fillRect(37,20,6,12); c.font='700 40px Arial'; c.textBaseline='middle'; c.fillText(txt,76,38); });
+    plane(t0,t1,3.36,3.7,0.08,M(0xffffff,{map:tx,roughness:.5})); };
+  bord(10.9,13.2,'Parking 00'); bord(14.7,17.6,'Parking 01');
+  const nT=canvasTex(256,64,c=>{ c.fillStyle='#2f3437'; c.beginPath(); c.roundRect(0,4,256,56,28); c.fill(); c.fillStyle='#d8322c'; c.beginPath(); c.arc(128,32,24,0,7); c.fill(); c.fillStyle='#fff'; c.fillRect(112,28,32,8); });
+  for(const t of [19.9,24.8]) plane(t-1.3,t+1.3,3.38,3.72,0.09,M(0xffffff,{map:nT,roughness:.5}));
+  { const aT=canvasTex(64,64,c=>{ c.fillStyle='#fff'; c.font='800 44px Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('A',32,34); }); const m=M(0xffffff,{map:aT,transparent:true}); plane(17.5,18.1,4.6,5.2,-0.27,m); }
+  // uitrit: wachthuisje rechts in de opening, witte pijl op de vloer
+  B(25.9,27.7,0,2.7,-3.5,-1.3,booth); B(25.8,27.8,2.7,2.85,-3.6,-1.2,M(0x8d908e)); plane(26.3,27.3,1.1,2.1,-1.29,glas);
+  { const pT=canvasTex(64,128,c=>{ c.fillStyle='#fff'; c.fillRect(24,0,16,80); c.beginPath(); c.moveTo(8,76); c.lineTo(56,76); c.lineTo(32,124); c.fill(); }); const m=new THREE.Mesh(new THREE.PlaneGeometry(0.9,1.8),M(0xffffff,{map:pT,transparent:true})); m.rotation.x=-Math.PI/2; m.position.set(24.3,0.03,-2.2); g.add(m); }
+  // voetgangersdeur: twee gazen deuren (links dicht, rechts open), erboven gaas met bordje pijl omlaag + rolstoel, donkere hal erachter
+  { B(28.1,30,2.3,3.3,-0.35,-0.15,M(0x6d6458)); const iT=canvasTex(64,128,c=>{ c.fillStyle='#4b4239'; c.fillRect(0,0,64,128); c.fillStyle='#fff'; c.fillRect(28,10,8,26); c.beginPath(); c.moveTo(18,32); c.lineTo(46,32); c.lineTo(32,52); c.fill(); c.beginPath(); c.arc(32,84,14,0,7); c.lineWidth=5; c.strokeStyle='#fff'; c.stroke(); c.beginPath(); c.arc(30,64,5,0,7); c.fill(); });
+    plane(28.7,29.3,2.4,3.2,-0.12,M(0xffffff,{map:iT})); B(28.1,30,0,2.3,-3.2,-3.0,dark);
+    B(28.15,29.05,0,2.25,-0.42,-0.36,ggM); const d=B(0,0.9,0,2.25,0,0.06,ggM); d.position.set(29.5,1.125,-0.9); d.rotation.y=-1.25; }
+  // kassa 'IN IT TOGETHER' (Street View: blauwe band onder de dekrand, groot donker rolluik, loket met kleine rolluikjes op borsthoogte)
+  { const bt=canvasTex(1024,96,c=>{ c.fillStyle='#1d4f9a'; c.fillRect(0,0,1024,96); c.fillStyle='#fff'; c.font='italic 800 64px Arial'; c.textBaseline='middle'; c.textAlign='center'; c.fillText('IN IT TOGETHER',512,52);
+      for(const x of [70,954]){ c.beginPath(); c.moveTo(x-26,16); c.lineTo(x+26,16); c.lineTo(x+26,52); c.quadraticCurveTo(x,90,x-26,52); c.closePath(); c.fillStyle='#e9e3c8'; c.fill(); c.fillStyle='#1d4f9a'; c.font='800 40px Arial'; c.fillText('S',x,50); c.fillStyle='#fff'; c.font='italic 800 64px Arial'; } });
+    plane(-3.4,3.8,5.6,6.3,0.62,M(0xffffff,{map:bt,roughness:.5}));
+    const rT=tex(32,64,c=>{ c.fillStyle='#2c3238'; c.fillRect(0,0,32,64); c.fillStyle='#3a4148'; for(let y=0;y<64;y+=4) c.fillRect(0,y,32,2); },1,1);
+    plane(-3.5,3.9,2.05,5.6,0.34,M(0xffffff,{map:rT,roughness:.6,metalness:.2}),[1,14]);
+    B(-3.5,3.9,0,1.0,0,0.4,conc); B(-3.5,3.9,1.0,1.12,0,0.7,conc); B(-3.5,3.9,1.95,2.05,0,0.42,conc); B(-3.5,3.9,1.12,1.95,0,0.3,dark); B(-3.5,3.9,2.05,6.2,0,0.32,dark);
+    const lT=tex(32,32,c=>{ c.fillStyle='#9a9fa3'; c.fillRect(0,0,32,32); c.fillStyle='#7f8488'; for(let y=0;y<32;y+=4) c.fillRect(0,y,32,1); },1,1);
+    for(let k=0;k<5;k++){ const a=-3.3+k*1.44; plane(a,a+1.2,1.15,1.93,0.32,M(0xffffff,{map:lT,roughness:.6})); }
+    for(const [t,o] of [[-4.35,0.5],[5.1,0.25]]) B(t-0.25,t+0.25,1.3,2.1,o,o+0.04,black); } // zwarte infobordjes op de kolommen
+  // paaltjes (rvs, Street View; posities geschat) en het P1A-bord bij de stoeprand
+  { const rvs=M(0xa3a7a9,{metalness:.25,roughness:.4}); for(let t=-12;t<=11;t+=2.4) B(t-0.07,t+0.07,0,0.95,5.4,5.54,rvs); for(const [t,o] of [[25.6,3.4],[26.4,1.6],[27.6,3.9],[29.2,2.6],[31.6,3.8],[33.4,4.6]]) B(t-0.07,t+0.07,0,0.95,o-0.07,o+0.07,rvs);
+    B(0.95,1.05,0,2.7,9.25,9.35,M(0x7d8285,{metalness:.5,roughness:.4}));
+    const sT=canvasTex(256,128,c=>{ c.fillStyle='#fff'; c.fillRect(0,0,256,128); c.strokeStyle='#222'; c.lineWidth=6; c.strokeRect(3,3,250,122); c.fillStyle='#111'; c.font='800 64px Arial'; c.textBaseline='middle'; c.fillText('P1A',20,52); c.beginPath(); c.moveTo(170,52); c.lineTo(215,52); c.lineWidth=10; c.stroke(); c.beginPath(); c.moveTo(236,52); c.lineTo(208,30); c.lineTo(208,74); c.fill(); c.font='600 18px Arial'; c.fillText('PARKING AT OWN RISK',22,104); });
+    const sp=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.55),M(0xffffff,{map:sT,roughness:.5,side:THREE.DoubleSide})); sp.position.set(1.1,2.35,9.3); sp.rotation.y=Math.PI/2; g.add(sp); }
+  // donkere klinkerbanden haaks op de gevel (Street View)
+  { const bM=M(0x6a5a52,{roughness:1}); for(const t of [13.9,31]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(0.9,10),bM); m.rotation.x=-Math.PI/2; m.position.set(t,0.039,5); m.receiveShadow=true; g.add(m); } }
+}
 function buildDHLSite(sc){ // terrein van het DHL Stadium in wereldcoördinaten (x = oost, z = zuid, m), opnieuw opgemeten 3 dec 2026 op de Esri-luchtfoto z20 (0,124 m/px), Street View sep 2026 en de officiële stadionkaart (North/Main/South Gate)
   const PX=(px,py)=>[(px-655.7)*0.4956,(py-735.2)*0.4956], dbl=THREE.DoubleSide, H=DHL_H;
   const deckM=new THREE.MeshStandardMaterial({color:0x9d9a93,roughness:.95}), pave=new THREE.MeshStandardMaterial({color:0xc4a58e,roughness:1,side:dbl});
@@ -5655,12 +5721,14 @@ function buildDHLSite(sc){ // terrein van het DHL Stadium in wereldcoördinaten 
   // trappen (luchtfoto z20): bovenrand T1-T2 op het dek, onderrand B1-B2 op maaiveld; treden lopen evenwijdig aan de poortlijn
   const ST={ grand:{T:[[14,166],[40,209]],B:[[-63,179.3],[-17.8,245.3]],rails:6}, nw:{T:[[-200,-10],[-172,-31]],B:[[-218,-44],[-194,-61]],rails:3}, east:{T:[[110.8,125.8],[154.2,91.7]],B:[[127,144.6],[165.5,117]],rails:3} };
   // verhoogd dek: west (langs Fritz Sonnenberg Rd), zuid (Grand Stair) en oost; aan de noordkant sluit het aan op het groene talud naar het park
-  const deck=[...arc(-0.45,-2.7),[-112,-72],[-146,-52],ST.nw.T[1],ST.nw.T[0],[-70,178],ST.grand.B[0],ST.grand.T[0],ST.grand.T[1],[124,153],ST.east.B[0],ST.east.T[0],ST.east.T[1],[150,60],[150,0],[140,-40]];
+  // parkeergarage P1A (Street View 14 dec 2026): bij de inritten Parking 00/01 en de uitrit is het dek uitgespaard (t 8,6–30 langs de westwand, 14 m diep); dat stuk bouwt buildP1A() als garage met plafond, dak en gevel
+  const WG=(t,o)=>[-200+0.569*t-0.822*o, -10+0.822*t+0.569*o], P1A_NOTCH=[WG(8.6,0),WG(8.6,-14),WG(30,-14),WG(30,0)];
+  const deck=[...arc(-0.45,-2.7),[-112,-72],[-146,-52],ST.nw.T[1],ST.nw.T[0],...P1A_NOTCH,[-70,178],ST.grand.B[0],ST.grand.T[0],ST.grand.T[1],[124,153],ST.east.B[0],ST.east.T[0],ST.east.T[1],[150,60],[150,0],[140,-40]];
   poly(deck,H,deckM,H,arc(0,Math.PI*2,96,123,137),wallM);
   // geplaveide pleinen op maaiveld: Fan Walk / zuidwest, het voorplein aan de noordwestkant en de dienstweg ten noorden van het dek
   { const gA=[-67.9,182.7], gd=[0.565,0.825], gn=[-0.825,0.565], G=(t,o)=>[gA[0]+gd[0]*t+gn[0]*o, gA[1]+gd[1]*t+gn[1]*o]; poly(clipPoly([PX(150,880),PX(360,860),PX(500,1095),[-22,250],PX(600,1280),PX(150,1280)],[G(-400,25),G(400,25),G(400,-400),G(-400,-400)]),0.03,pave); } // Fan Walk-plein, tot aan de buitenrand van de rijstrook voor de Main Gate
   poly([PX(250,560),PX(405,560),PX(420,600),PX(300,672),PX(200,624)],0.03,new THREE.MeshStandardMaterial({color:0xb9b6ae,roughness:1,side:dbl}));
-  for(const P of [[[-200,-10],[-70,178],[-78.2,183.7],[-208.2,-4.3]],[[-66.2,172],[-8.2,252],[-32.2,268.4],[-90.2,188.4]],[[-200,-67],[-224,-49],[-218,-44],[-194,-61]],[[127,144.6],[165.5,117],[177.7,133.3],[139.2,160.9]]]) poly(P,0.035,pave); // klinkers langs de westwand (Fritz Sonnenberg Rd) en voor/achter de poortlijnen
+  for(const P of [[[-200,-10],[-70,178],[-78.2,183.7],[-208.2,-4.3]],[[-66.2,172],[-8.2,252],[-32.2,268.4],[-90.2,188.4]],[[-200,-67],[-224,-49],[-218,-44],[-194,-61]],[[127,144.6],[165.5,117],[177.7,133.3],[139.2,160.9]]]) poly(P,0.035,P[0][0]===-200?new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:dbl,map:(()=>{ const t=canvasTex(128,128,c=>{ c.fillStyle='#8a6556'; c.fillRect(0,0,128,128); for(let y=0;y<128;y+=16) for(let x=(y/16%2)*16;x<128;x+=32){ c.fillStyle=['#93695a','#85604f','#9a7262','#7e5a4c'][(x*7+y*3)%4]; c.fillRect(x+1,y+1,30,14); } }); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(0.5,0.5); return t; })()}):pave); // klinkers langs de westwand (Fritz Sonnenberg Rd: roodbruine klinkers, Street View 14 dec) (Fritz Sonnenberg Rd) en voor/achter de poortlijnen
   // trap als één mesh: treden (0,15 m) + optreden, met wangmuren aan beide kanten en leuningen in de looprichting
   const treadM=new THREE.MeshStandardMaterial({color:0xb7b3ab,roughness:.95,side:dbl}), riserM=new THREE.MeshStandardMaterial({color:0x8f8b84,roughness:.95,side:dbl}), cheekM=new THREE.MeshStandardMaterial({color:0xc3beb4,roughness:.9,side:dbl}), railM=new THREE.MeshStandardMaterial({color:0xaeb3b7,metalness:.6,roughness:.35});
   const L=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
@@ -5680,7 +5748,7 @@ function buildDHLSite(sc){ // terrein van het DHL Stadium in wereldcoördinaten 
   const vrij=(p,own)=>{ for(const k in ST){ const S=ST[k], Q=[S.B[0],S.B[1],S.T[1],S.T[0]]; if(inPoly(p[0],p[1],Q)||Q.some((q,i)=>segD(p,q,Q[(i+1)%4])<4)) return false; }
     for(const [A,B] of GL){ const L=Math.hypot(B[0]-A[0],B[1]-A[1]), d=[(B[0]-A[0])/L,(B[1]-A[1])/L], m=[(A[0]+B[0])/2,(A[1]+B[1])/2], nn=Math.hypot(m[0],m[1]), n0=[d[1],-d[0]], n=(n0[0]*m[0]+n0[1]*m[1])>0?n0:[-n0[0],-n0[1]], r=[p[0]-A[0],p[1]-A[1]], t=r[0]*d[0]+r[1]*d[1], o=r[0]*n[0]+r[1]*n[1]; if(t>-6&&t<L+6&&o>-10&&o<26) return false; }
     { const A=[-202.4,-64.4], d=[-0.822,0.566], n=[-0.566,-0.822], r=[p[0]-A[0],p[1]-A[1]], t=r[0]*d[0]+r[1]*d[1], o=r[0]*n[0]+r[1]*n[1]; if(t>-1&&t<46&&o>0&&o<47) return false; } // voorplein North Gate (luchtfoto: geen bomen)
-    { const r=[p[0]+200,p[1]+10], t=r[0]*0.569+r[1]*0.822, o=-r[0]*0.822+r[1]*0.569; if(o>-1&&o<9.5&&((t>-2.5&&t<7)||(t>15&&t<24.5))) return false; // inritten Parking 00/01
+    { const r=[p[0]+200,p[1]+10], t=r[0]*0.569+r[1]*0.822, o=-r[0]*0.822+r[1]*0.569; if(o>-1&&o<10.5&&t>-6&&t<42) return false; // garagegevel P1A: kassa, inritten Parking 00/01, uitrit, voetgangersdeur (Street View 14 dec)
       if(t>-40&&t<228&&o>8&&o<16) return false; if(!own&&t>-40&&t<228&&o>3&&o<21) return false; } // rijbaan Fritz Sonnenberg Rd; de bomenrijen ernaast komen uit de nieuwe meting
     { const r=[p[0]+67.9,p[1]-182.7], t=r[0]*0.565+r[1]*0.825, o=-r[0]*0.825+r[1]*0.565; if(!own&&t>-6&&t<98&&o>20&&o<160) return false; } // Fan Walk-plein: alleen de gemeten bomen
     for(const [,P] of FLOW_DEF.dhl.paths) for(let i=0;i<P.length-1;i++) if(segD(p,P[i],P[i+1])<3) return false; return true; };
@@ -5690,7 +5758,7 @@ function buildDHLSite(sc){ // terrein van het DHL Stadium in wereldcoördinaten 
     const m=new THREE.Mesh(new THREE.PlaneGeometry(len,H+1.2),new THREE.MeshStandardMaterial({map:t,roughness:.9,side:dbl})); m.position.set((A[0]+B[0])/2-0.25*0.88,(H+1.2)/2,(A[1]+B[1])/2-0.25*-0.47); m.rotation.y=-Math.atan2(B[1]-A[1],B[0]-A[0]); m.castShadow=m.receiveShadow=true; sc.add(m); }
   // westdek (luchtfoto z20, profielmeting): lichte betonbanden haaks op de westwand om de 12,7 m, en lantaarnpalen in een raster van 8 m (rijen midden tussen de banden); hoogte palen ca. 6 m geschat uit de schaduw
   { const wd=[0.569,0.822], wn=[0.822,-0.569], W0=[-200,-10], face=arc(0,Math.PI*2,96,124,138), band=new THREE.MeshStandardMaterial({color:0xb4b1aa,roughness:1,side:dbl}), lp=new THREE.MeshStandardMaterial({color:0x3d4246,metalness:.5,roughness:.5}), lk=new THREE.MeshStandardMaterial({color:0xe9e6dc,emissive:0x2a2820,roughness:.4});
-    const P=(t,o)=>[W0[0]+wd[0]*t+wn[0]*o, W0[1]+wd[1]*t+wn[1]*o], ok=p=>inPoly(p[0],p[1],deck)&&!inPoly(p[0],p[1],face)&&!Object.values(ST).some(S=>inPoly(p[0],p[1],[S.B[0],S.B[1],S.T[1],S.T[0]]));
+    const P=(t,o)=>[W0[0]+wd[0]*t+wn[0]*o, W0[1]+wd[1]*t+wn[1]*o], ok=p=>(inPoly(p[0],p[1],deck)||inPoly(p[0],p[1],P1A_NOTCH))&&!inPoly(p[0],p[1],face)&&!Object.values(ST).some(S=>inPoly(p[0],p[1],[S.B[0],S.B[1],S.T[1],S.T[0]]));
     for(let t=14;t<212;t+=12.7){ let o=1; while(o<90&&ok(P(t,o+0.5))) o+=0.5; if(o>4) poly([P(t-0.6,1),P(t+0.6,1),P(t+0.6,o),P(t-0.6,o)],H+0.03,band); }
     for(let t=20.35;t<205;t+=12.7) for(let o=4.4;o<80;o+=8){ const p=P(t,o); if(!ok(p)||inPoly(p[0],p[1],arc(0,Math.PI*2,96,128,142))) continue; vBox(sc,p[0],H+3,p[1],0.16,6,0.16,lp); vBox(sc,p[0],H+6.05,p[1],0.5,0.14,0.5,lk); } }
   // borstwering (glas met stalen regel) langs de randen van het dek
@@ -5800,10 +5868,7 @@ function buildDHLSite(sc){ // terrein van het DHL Stadium in wereldcoördinaten 
     vBox(g,-7.6,2.3,-2.2,11,4.6,4.2,kb); const bt=canvasTex(512,48,c=>{ c.fillStyle='#1d4f9a'; c.fillRect(0,0,512,48); c.fillStyle='#ffffff'; c.font='800 34px Arial'; c.textBaseline='middle'; c.fillText('IN IT TOGETHER',150,26); });
     vBox(g,-7.6,4.0,-0.05,11,0.9,0.1,new THREE.MeshStandardMaterial({map:bt,roughness:.5})); vBox(g,-8.2,1.5,-0.04,8,2.0,0.06,new THREE.MeshStandardMaterial({color:0x22282d,roughness:.3,metalness:.3}));
     vBox(g,-1.6,2.6,-0.2,1.6,5.2,0.3,new THREE.MeshStandardMaterial({color:0x2f6fb0,roughness:.6})); } // blauwe Stormers-banier tussen kassa en zuil 01
-  // Street View W01 (sep 2026): inritten 'Parking 00' en 'Parking 01' van de garage onder het dek aan Fritz Sonnenberg Rd; posities geschat
-  { const ry=-Math.atan2(0.822,0.569); for(const [x,z,nm] of [[-198.9,-8,'Parking 00'],[-188.5,6,'Parking 01']]){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; sc.add(g);
-      vBox(g,0,1.3,0.06,6,2.6,0.1,new THREE.MeshStandardMaterial({color:0x15181b,roughness:.8})); const st=canvasTex(256,40,c=>{ c.fillStyle='#1b1e21'; c.fillRect(0,0,256,40); c.fillStyle='#ffffff'; c.font='700 24px Arial'; c.textBaseline='middle'; c.fillText('⬇ '+nm,14,21); });
-      const s=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.5),new THREE.MeshStandardMaterial({map:st,roughness:.6})); s.position.set(-1.2,2.8,0.13); g.add(s); } }
+  buildP1A(sc,H,P1A_NOTCH);
   // --- noordwesthoek (uitgebreid 3 dec 2026 op verzoek van Jurre, zodat poort D aansluit): opgemeten op de Esri-luchtfoto z20 ---
   // de dienst-ringweg om het stadion loopt langs de bocht van het noordelijke dienstterrein, langs de noordoostkant van het lange witte gebouw, door poort D en via een betonweg naar Fritz Sonnenberg Rd (inrit bij z ≈ -153)
   const ringNW=[[-104,-123],[-112,-114],[-122,-103],[-135,-91],[-150,-84],[-165,-81],[-177,-85],[-186,-95],[-193,-106]];
@@ -5825,16 +5890,28 @@ function buildDHLSite(sc){ // terrein van het DHL Stadium in wereldcoördinaten 
     poly([[-222,-46],[-218,-44],[-200,-10],[-208.2,-4.3],[-230,-29],[-232,-33]],0.032,pave); // klinkers tot tegen het groene scherm langs de NW-trap (Street View boulevard)
     // lang betonnen gebouw (ca. 55 × 22 m; functie onbekend). Street View N01 + boulevard (sep 2026): lichtgrijs beton met een donkere band onder de dakrand en steunberen langs de NO-gevel; dak met lichtstroken (luchtfoto); hoogte ca. 7 m (geschat t.o.v. poort D en de zuilen)
     { const cx=-211.25, cz=-95.5, ry=-Math.atan2(47,29), u=[0.851,-0.526], wM=new THREE.MeshStandardMaterial({color:0xcac8c2,roughness:.9}), dkB=new THREE.MeshStandardMaterial({color:0x6d6f70,roughness:.8}), dakM=new THREE.MeshStandardMaterial({color:0xc6cbcf,roughness:.6}), stM=new THREE.MeshStandardMaterial({color:0x96938c,roughness:1});
-      vBox(sc,cx,3.5,cz,55.2,7,21.6,wM,ry); vBox(sc,cx,6.3,cz,55.3,0.8,21.7,dkB,ry); vBox(sc,cx,7.08,cz,53.6,0.16,20,dakM,ry); vBox(sc,cx-u[0]*11.6,0.5,cz-u[1]*11.6,55,1.0,1.8,stM,ry);
-      const ax=[29/55.2,47/55.2]; for(let k=-3;k<=3;k++) vBox(sc,cx+ax[0]*k*7.6,7.25,cz+ax[1]*k*7.6,0.25,0.2,20,wM,ry);
+      vBox(sc,cx,4.25,cz,55.2,8.5,21.6,wM,ry); vBox(sc,cx,7.8,cz,55.3,0.8,21.7,dkB,ry); vBox(sc,cx,8.58,cz,53.6,0.16,20,dakM,ry); /* 8,5 m: de kopgevel is op Street View (14 dec) even hoog als de keermuur van poort D */ vBox(sc,cx-u[0]*11.6,0.5,cz-u[1]*11.6,55,1.0,1.8,stM,ry);
+      const ax=[29/55.2,47/55.2]; for(let k=-3;k<=3;k++) vBox(sc,cx+ax[0]*k*7.6,8.75,cz+ax[1]*k*7.6,0.25,0.2,20,wM,ry);
       for(let k=-5;k<=5;k++){ const x=cx+u[0]*11.1+ax[0]*k*5, z=cz+u[1]*11.1+ax[1]*k*5; vBox(sc,x,2.95,z,0.8,5.9,0.6,wM,ry); } } // steunberen om de 5 m (schatting)
     // poort D (Street View 1 dec + luchtfoto z20): portaal over de dienstweg, tegen de noordoosthoek van het witte gebouw; aan de andere kant een keermuurtje
     { const g=new THREE.Group(); g.position.set(-211.9,0,-127.8); g.rotation.y=-Math.atan2(-0.6,0.8); sc.add(g); const cM=new THREE.MeshStandardMaterial({color:0xb9b6b0,roughness:.95}), gv=new THREE.MeshStandardMaterial({color:0xb7bbbd,metalness:.6,roughness:.4});
-      for(const sx of [-6,6]) vBox(g,sx,3.6,0,1.2,7.2,1.6,cM); vBox(g,0,6.4,0,13.2,1.6,1.6,cM); // portaal (Street View N01: hoog betonnen kader, dubbele draaipoort)
-      { const sh=new THREE.Shape(); sh.moveTo(6.6,0); sh.lineTo(15,0); sh.lineTo(15,1.4); sh.lineTo(6.6,7.2); sh.lineTo(6.6,0); const w=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.6,bevelEnabled:false}),cM); w.position.z=-0.3; w.castShadow=w.receiveShadow=true; g.add(w); } // vleugelmuur die het grastalud aan de NO-kant keert
+      // Street View 14 dec (Jurre + eigen meting vanaf het punt op de betonweg): poort D is een opening van ca. 5,8 × 5,0 m in een hoge betonnen keermuur (ca. 8,6 m) die van de hoek van het witte gebouw
+      // tot ca. 6,6 m voorbij het midden loopt en daar recht eindigt; daarachter het grastalud. Oude versie: portaal van 12 m breed met een schuin aflopende vleugelmuur (te breed, muur te laag).
+      const WH=8.6, x0=-5.7, x1=0.1, oh=5.0; vBox(g,(-6.6+x0)/2,WH/2,0,x0+6.6,WH,0.8,cM); vBox(g,(x1+6.6)/2,WH/2,0,6.6-x1,WH,0.8,cM); vBox(g,(x0+x1)/2,(oh+WH)/2,0,x1-x0,WH-oh,0.8,cM);
+      vBox(g,(x0+x1)/2,oh+0.02,0,x1-x0,0.04,0.8,new THREE.MeshStandardMaterial({color:0x8f8c86,roughness:.95})); // onderkant latei
       const dt=canvasTex(64,64,c=>{ c.fillStyle='#2a2d30'; c.beginPath(); c.arc(32,32,30,0,7); c.fill(); c.fillStyle='#fff'; c.font='800 38px Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('D',32,35); });
-      for(const s of [-1,1]){ const d=new THREE.Mesh(new THREE.CircleGeometry(0.45,24),new THREE.MeshStandardMaterial({map:dt,roughness:.5})); d.position.set(0,6.4,s*0.81); if(s<0) d.rotation.y=Math.PI; g.add(d); }
-      for(const sx of [-1,1]){ vBox(g,sx*2.7,2.25,0.1,5.3,0.08,0.08,gv); vBox(g,sx*2.7,0.15,0.1,5.3,0.08,0.08,gv); for(let k=0;k<=21;k++) vBox(g,sx*(0.05+k*0.25),1.2,0.1,0.04,2.1,0.04,gv); } }
+      for(const s of [-1,1]){ const d=new THREE.Mesh(new THREE.CircleGeometry(0.45,24),new THREE.MeshStandardMaterial({map:dt,roughness:.5})); d.position.set((x0+x1)/2,5.6,s*0.41); if(s<0) d.rotation.y=Math.PI; g.add(d); }
+      { const w=x1-x0, cx=(x0+x1)/2; for(const y of [0.15,1.35,2.55]) vBox(g,cx,y,0.2,w-0.1,0.08,0.08,gv); for(let x=x0+0.1;x<x1-0.05;x+=0.13) vBox(g,x,1.32,0.2,0.035,2.6,0.035,gv); vBox(g,cx,1.32,0.2,0.12,2.6,0.12,gv); // schuifhek met verticale spijlen, ca. 2,6 m hoog
+        { // grastalud tegen het linkerdeel van de muur, met een gaashek langs de voet bij de weg (Street View 14 dec; vorm en hoogte geschat)
+          const P=[[1.2,0,-0.6],[3.6,0,-18],[16,6,-18],[6.6,1.8,-0.6]], geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>P[i]),3)); geo.computeVertexNormals();
+          const bank=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x7f8b52,roughness:1,side:THREE.DoubleSide})); bank.receiveShadow=true; g.add(bank);
+          const fM=new THREE.MeshStandardMaterial({color:0x8f9699,metalness:.4,roughness:.5}), fG=new THREE.MeshStandardMaterial({color:0xa3a9ab,metalness:.3,roughness:.6,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide});
+          const a=[0.6,-0.9], b=[3.0,-18], L2=Math.hypot(b[0]-a[0],b[1]-a[1]), ry=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+          for(let k=0;k<=L2;k+=2.5){ const f=k/L2; vBox(g,a[0]+(b[0]-a[0])*f,0.9,a[1]+(b[1]-a[1])*f,0.07,1.8,0.07,fM); }
+          const fp=new THREE.Mesh(new THREE.PlaneGeometry(L2,1.7),fG); fp.position.set((a[0]+b[0])/2,0.9,(a[1]+b[1])/2); fp.rotation.y=ry; g.add(fp);
+          const xM=new THREE.MeshStandardMaterial({color:0xeeeeea,roughness:.8}); for(const r of [0.6,-0.6]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.25),xM); m.rotation.x=-Math.PI/2; m.rotation.z=r; m.position.set(-2.4,0.06,-7.5); g.add(m); } } // wit kruis op de weg
+        { const lp=new THREE.MeshStandardMaterial({color:0x9a9fa2,metalness:.5,roughness:.4}); vBox(g,-6.2,4.5,-3.2,0.18,9,0.18,lp); vBox(g,-6.2,9.0,-3.7,0.3,0.2,1.2,lp); } // straatlantaarn rechts voor de poort (Street View)
+        const pT=canvasTex(64,48,c=>{ c.fillStyle='#fff'; c.fillRect(0,0,64,48); c.fillStyle='#222'; c.font='700 9px Arial'; c.fillText('PARKING AT',6,18); c.fillText('OWN RISK',10,32); }); const ps=new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.45),new THREE.MeshStandardMaterial({map:pT,roughness:.5})); ps.position.set(x1+0.9,1.9,-0.41); ps.rotation.y=Math.PI; g.add(ps); } }
     // loodsen en werkterrein ten noorden van het dienstterrein (luchtfoto z20; hoogtes geschat)
     { const wit2=new THREE.MeshStandardMaterial({color:0xe6e4de,roughness:.8}), dak2=new THREE.MeshStandardMaterial({color:0xa9aeb2,roughness:.6,metalness:.3}), muur=new THREE.MeshStandardMaterial({color:0xd8d2c6,roughness:.95});
       poly([[-184,-131],[-128,-127],[-128,-108],[-184,-113]],0.038,conc); poly([[-145,-139],[-128,-139],[-128,-131],[-145,-131]],0.05,new THREE.MeshStandardMaterial({color:0x4f7a3e,roughness:1,side:dbl}));
