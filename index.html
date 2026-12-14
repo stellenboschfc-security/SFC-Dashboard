@@ -1299,6 +1299,10 @@ body.mob .hbtn{width:36px}
 .st-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.st-act .btn{padding:5px 10px;font-size:12px}.st-act .hint{font-size:11.5px;color:var(--muted)}
 .st-hist{margin-top:8px;font-size:11.5px;color:var(--muted)}.st-hist summary{cursor:pointer;font-weight:600}.st-hist div{padding:2px 0;border-bottom:1px dashed var(--line)}.st-hist b{color:var(--ink);font-weight:600}
 .nextmeta.nst .stb{margin-right:4px}
+.rk-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:12px}.rk-row>span{font-weight:700;color:var(--ink);margin-right:2px}
+.rk-none{color:var(--muted);font-size:11.5px}
+.rk-b{border:1.5px solid var(--c);background:#fff;color:var(--c);font-weight:700;font-size:11.5px;padding:3px 10px;border-radius:999px;cursor:pointer}
+.rk-b.on{background:var(--c);color:#fff}
 .tag.st{margin-top:4px;color:#fff}
 .tag.st-none{background:#7d878d}.tag.st-prog{background:#c77c00}.tag.st-review{background:#2f7fb8}.tag.st-ok{background:#1e8a4c}.tag.st-changed{background:#b3261e}
 #mdd .mi .n.st-none{background:#eceff0;color:#55606a}#mdd .mi .n.st-prog{background:#fbefd9;color:#8a5a00}#mdd .mi .n.st-review{background:#e1eef8;color:#1f5f8f}#mdd .mi .n.st-ok{background:#e3f3e8;color:#1e7a43}#mdd .mi .n.st-changed{background:#fbe3e1;color:#a3221b}
@@ -2537,7 +2541,7 @@ function setEdit(on){
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
   if(!on){ tool=null; cancelDrawing(); map.getContainer().style.cursor=''; }
   if(!on && state.phaseText){ let ch=false; for(const k in state.phaseText) for(const w of ['pri','risk']){ const a=state.phaseText[k][w]; if(Array.isArray(a)){ const b=a.map(x=>String(x).trim()).filter(Boolean); if(b.length!==a.length||b.some((x,i)=>x!==a[i])){ state.phaseText[k][w]=b; ch=true; } } } if(ch) save(); }
-  renderLib(); updateToolMsg(); renderMap(); renderPhase(); renderStats(); if(selected) openDrawer();
+  renderLib(); updateToolMsg(); renderMap(); renderPhase(); renderStats(); renderStatus(); if(selected) openDrawer();
 }
 $('#editBtn').onclick=()=>setEdit(!editMode);
 
@@ -2659,7 +2663,7 @@ function renderMenu(){
       <div class="vs"><div class="tm">Stellenbosch FC</div><div class="v">vs</div><div class="tm">${esc(nh.opp)}</div></div>
       <div class="nextmeta">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · kick-off ${esc(nh.time)} · ${esc(venueOf(nh).name)}</div>
       <div class="cd" id="cd"></div>
-      <div class="nextmeta nst">${stBadge(planStatus(p).k)}</div>
+      <div class="nextmeta nst">${riskBadge(p)}${stBadge(planStatus(p).k)}</div>
       <button class="go">Open security map →</button><br><button class="chdt" id="nextChdt">✎ Change date / time</button>`;
     $('#nextCard').onclick=()=>openPlan(nh.id);
     $('#nextChdt').onclick=e=>{ e.stopPropagation(); editFx(nh.id); };
@@ -2679,7 +2683,7 @@ function renderMenu(){
     h+=`<div class="fx ${m.home?'':'away'} ${past?'past':''}" data-id="${m.id}">
       <div class="dt">${m.postponed?'<b>TBC</b><span>was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+'</span>':`<b>${d.getDate()}</b><span>${DAYS[d.getDay()]}${m.time?' · '+esc(m.time):''}</span>`}</div>
       <div><div class="opp">${m.home?'Stellenbosch FC – '+esc(m.opp):esc(m.opp)+' – Stellenbosch FC'}${m.postponed?'<span class="moved pp" title="Postponed; was '+esc(fxLong(m.date,m.time))+'">POSTPONED</span>':m.moved&&!past?'<span class="moved" title="Date or kick-off changed">CHANGED</span>':''}</div><div class="meta">${esc(m.comp)}${m.home?' · '+esc(venueOf(m).name)+(m.venue!=='danie'?', '+esc(venueOf(m).city):''):''}</div></div>
-      <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)]); return `<br><span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })():''}</div>
+      <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)]); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `<br>${r?`<span class="tag st" style="background:${r.c}">${esc(r.l)}</span> `:''}<span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })():''}</div>
       <button class="edt" title="Change date / time">✎</button><button class="del" title="Delete match">×</button>
     </div>`;
   }
@@ -2798,7 +2802,7 @@ function renderDropdown(){
   for(const m of list){
     const d=kickoff(m); const mk=MONTHS[d.getMonth()]+' '+d.getFullYear(); const n=planCount(db.plans[planKey(m)]);
     if(mk!==lastM){ h+=`<div class="mm">${mk}</div>`; lastM=mk; }
-    h+=`<div class="mi ${m.id===currentId?'cur':''} ${d.getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · date TBC':m.score?'result '+esc(m.score):'kick-off '+esc(m.time)} · ${esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)]); return `<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })()}</div>`;
+    h+=`<div class="mi ${m.id===currentId?'cur':''} ${d.getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · date TBC':m.score?'result '+esc(m.score):'kick-off '+esc(m.time)} · ${esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)]); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `${r?`<span class="n" style="background:${r.c};color:#fff;margin-right:3px">${esc(r.l.replace(' risk',''))}</span>`:''}<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })()}</div>`;
   }
   const dd=$('#mdd'); dd.innerHTML=h||'<div class="mm">No home matches</div>';
   const r=$('#matchPill').getBoundingClientRect(); dd.style.left=Math.max(8,Math.min(r.left, innerWidth-350))+'px'; dd.style.top=isMob()?(r.bottom+6)+'px':'';
@@ -3559,7 +3563,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#dlg') && $('
    Approved zet alleen een admin. Verandert de inhoud na goedkeuring, dan staat er 'Changed after approval'. */
 const ST_META={none:{l:'Not started',c:'#7d878d'},prog:{l:'In progress',c:'#c77c00'},review:{l:'Ready for review',c:'#2f7fb8'},ok:{l:'Approved',c:'#1e8a4c'},changed:{l:'Changed after approval',c:'#b3261e'}};
 function planSig(p){ p=p||{}; const e=p.event||{};
-  return hashS(stJ({i:p.items||[],r:p.routes||[],z:p.zones||[],s:(p.sched||[]).filter(x=>x&&x.id),t:p.phaseText||{},c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text]),e:[e.gates||'',e.visitors||'']})); }
+  return hashS(stJ({i:p.items||[],r:p.routes||[],z:p.zones||[],s:(p.sched||[]).filter(x=>x&&x.id),t:p.phaseText||{},c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text]),e:[e.gates||'',e.visitors||''],...(p.risk?{k:p.risk}:{})})); }
 function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c&&c.id), S=(p.sched||[]).filter(r=>r&&r.id&&String(r.label||'').trim());
   const pt=p.phaseText||{}; let pr=0; for(const k in pt) for(const w of ['pri','risk']) pr+=(Array.isArray((pt[k]||{})[w])?pt[k][w]:[]).filter(x=>String(x).trim()).length;
   return {posts:I.length, tasked:I.filter(i=>String(i.tasks||'').trim()||String(i.role||'').trim()||String(i.responsibilities||'').trim()).length, routes:(p.routes||[]).length, zones:(p.zones||[]).length,
@@ -3569,6 +3573,9 @@ function planStatus(p){ const f=planFacts(p), a=(p&&p.approval)||{};
   if(a.st==='review') return {k:'review', a, f};
   const empty=!f.posts&&!f.routes&&!f.zones&&!f.chkN&&!f.tl&&!f.pr;
   return {k: empty?'none':'prog', a, f}; }
+// risico van de wedstrijd (Jurre 14 dec): Low / Medium / High, per wedstrijdplan, gedeeld
+const RISK={low:{l:'Low risk',c:'#2e8b57'},med:{l:'Medium risk',c:'#d98a00'},high:{l:'High risk',c:'#c62828'}};
+const riskBadge=(p,cls)=>{ const r=p&&RISK[p.risk]; return r?`<span class="stb rk ${cls||''}" style="background:${r.c}">${esc(r.l)}</span>`:''; };
 const stBadge=(k,cls)=>`<span class="stb ${cls||''}" style="background:${ST_META[k].c}">${esc(ST_META[k].l)}</span>`;
 function factLine(f){ return [plural(f.posts,'post'), f.chkN?'checklist '+f.chkDone+'/'+f.chkN:'no checklist', f.tl?'timeline '+plural(f.tl,'line'):'no timeline'].join(' · '); }
 // wat er nog ontbreekt (alleen ter informatie; goedkeuren blijft een eigen afweging)
@@ -3595,7 +3602,9 @@ function statusAsk(st){ const f=planFacts(state), g=planGaps(f);
 function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=matchById(currentId);
   if(!m){ el.style.display='none'; return; } el.style.display='';
   const S=planStatus(state), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f);
-  let h=`<h3>Plan status</h3><div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>
+  const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
+    : `<div class="rk-row"><span>Match risk</span>${rk&&RISK[rk]?riskBadge(state):'<i class="rk-none">not set'+(w?' · set it in ✎ Edit':'')+'</i>'}</div>`;
+  let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span><span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span><span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
   if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
   if(S.k==='changed') h+=`<p class="st-note">The plan was changed after it was approved. An admin needs to approve it again.</p>`;
@@ -3610,12 +3619,13 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   if(H.length||AH.length) h+=`<details class="st-hist"><summary>Change history</summary>${AH.map(x=>`<div><b>${esc(opsD(x.at)+' '+opsT(x.at))}</b> ${esc((ST_META[x.st==='approved'?'ok':x.st]||ST_META.prog).l)}${x.by?' · '+esc(x.by):''}</div>`).join('')}${H.map(x=>`<div><b>${esc(opsD(x.t)+' '+opsT(x.t))}</b> ${esc((x.s||[]).map(s=>SECS[s]||s).join(', '))}${x.by?' · '+esc(x.by):''}</div>`).join('')}</details>`;
   el.innerHTML=h;
   const on=(id,fn)=>{ const b=$('#'+id); if(b) b.onclick=fn; };
+  el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
   on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
 
 /* ---- 2. wie wijzigde wat (per onderdeel), en een melding als iemand anders tegelijk hetzelfde onderdeel aanpast ---- */
-const SECS={items:'Posts',routes:'Routes',zones:'Zones',check:'Checklist',sched:'Timeline',phaseText:'Priorities & risks',event:'Event details',approval:'Status',live:'Match status',evalu:'Evaluation'};
+const SECS={risk:'Match risk',items:'Posts',routes:'Routes',zones:'Zones',check:'Checklist',sched:'Timeline',phaseText:'Priorities & risks',event:'Event details',approval:'Status',live:'Match status',evalu:'Evaluation'};
 let secSnap=null, secFor=null, secMute=false;
 const secOf=p=>{ const o={}; for(const s in SECS) o[s]=JSON.stringify(p[s]===undefined?null:p[s]); return o; };
 function secReset(){ secSnap=state?secOf(state):null; secFor=state; }
