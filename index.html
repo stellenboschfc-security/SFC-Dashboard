@@ -3386,7 +3386,7 @@ function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role(
   if(opsFilter==='open') L=L.filter(e=>e.st!=='closed'); else if(LOG_CATS[opsFilter]) L=L.filter(e=>e.cat===opsFilter);
   let h=`<div class="ops-bar"><select id="opsFilt"><option value="all">All entries</option><option value="open" ${opsFilter==='open'?'selected':''}>Open only (${nOpen})</option>${Object.entries(LOG_CATS).map(([k,v])=>`<option value="${k}" ${opsFilter===k?'selected':''}>${v.l}</option>`).join('')}</select>
     ${opsIsStw()?'':`<button class="btn" id="opsCsvBtn" title="Download the log as a spreadsheet (CSV) for the match report" ${opsLog().length?'':'disabled'}>⬇ CSV</button>`}</div>`;
-  if(!L.length) h+=`<p class="ops-empty">${opsLog().length?'No entries match this filter.':(opsIsStw()?'No messages for stewards yet.':w?'Nothing logged yet. Type what happens above and press Log (or Ctrl+Enter). Every entry gets the time and your account automatically.':'Nothing logged yet for this match.')}</p>`;
+  if(!L.length) h+=`<p class="ops-empty">${opsLog().length?'No entries match this filter.':'Nothing logged yet.'}</p>`;
   let lastDay='';
   for(const e of L){ const C=LOG_CATS[e.cat]||LOG_CATS.info, P=LOG_PRI[e.pri]||LOG_PRI.low, cl=e.st==='closed', day=opsD(e.t);
     if(day!==lastDay){ h+=`<div class="ops-day">${esc(day)}</div>`; lastDay=day; }
