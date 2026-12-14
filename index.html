@@ -2856,13 +2856,13 @@ const Cloud = (()=>{
   const isIdArr=(...a)=>a.some(x=>Array.isArray(x)&&x.length) && a.every(x=>x==null || (Array.isArray(x) && x.every(e=>isPlain(e)&&e.id!=null)));
   // drieweg-samenvoegen: b = laatst gezamenlijke versie, l = deze browser, r = online
   let confl=0; // aantal velden die hier en online allebei (verschillend) zijn gewijzigd
-  function merge(b,l,r){
+  function merge(b,l,r,top){ // top = onderdeel van het plan (voor de melding; 'edits'/'hist' tellen niet als conflict)
     const jl=J(l), jr=J(r); if(jl===jr) return clone(r);
     if(b!==undefined){ const jb=J(b); if(jl===jb) return clone(r); if(jr===jb) return clone(l); }
     if(isIdArr(b,l,r)){
       const B=new Map((b||[]).map(e=>[e.id,e])), L=new Map((l||[]).map(e=>[e.id,e])), R=new Map((r||[]).map(e=>[e.id,e])); const out=[];
       const take=id=>{ const bi=B.get(id), li=L.get(id), ri=R.get(id);
-        if(li&&ri) return merge(bi,li,ri);
+        if(li&&ri) return merge(bi,li,ri,top);
         if(li){ if(b!==undefined && bi && J(li)===J(bi)) return null; return clone(li); }       // online verwijderd, hier niet gewijzigd -> weg
         if(ri){ if(b!==undefined && bi && J(ri)===J(bi)) return null; return clone(ri); }                // hier verwijderd, online niet gewijzigd -> weg
         return null; };
@@ -2875,10 +2875,10 @@ const Cloud = (()=>{
       for(const k of keys){ const bk=isPlain(b)?b[k]:undefined; const lk=l[k], rk=r[k];
         if(!(k in l)){ if(b!==undefined && isPlain(b) && k in b && J(rk)===J(bk)) continue; out[k]=clone(rk); continue; }
         if(!(k in r)){ if(b!==undefined && isPlain(b) && k in b && J(lk)===J(bk)) continue; out[k]=clone(lk); continue; }
-        out[k]=merge(b===undefined?undefined:bk, lk, rk); }
+        out[k]=merge(b===undefined?undefined:bk, lk, rk, top===undefined?k:top); }
       return out; }
     if(b===undefined) return clone(r);   // eerste keer en beide anders: de gedeelde versie wint
-    confl++; return clone(l);            // beide gewijzigd: de laatste wijziging (deze browser) wint
+    if(top!=='edits' && top!=='hist') confl++; return clone(l);            // beide gewijzigd: de laatste wijziging (deze browser) wint
   }
   // in-place bijwerken, zodat 'state' en geselecteerde posten dezelfde objecten blijven
   function applyIn(t,s){
@@ -2929,9 +2929,9 @@ const Cloud = (()=>{
           if(!Auth.canWrite(id) || (B && J(loc)===B.j)){ setDoc(id,row.data); }
           else { const b=B?JSON.parse(B.j):defDoc(id); if(loc===undefined && b===undefined) setDoc(id,row.data); else { confl=0; let m=merge(b,loc===undefined?null:loc,row.data);
               if(id.startsWith('plan:') && m) m=dedupePlan(m).p; // bijv. twee keer tegelijk 'Add standard checklist'
-              if(id==='plan:'+currentKey()){ try{ syncConcurrent(b,loc,row.data,confl); }catch(e){} }
+              try{ syncConcurrent(b,loc,row.data,confl,id.slice(5)); }catch(e){} /* elk plan dat deze browser ook wijzigde; de melding noemt de wedstrijd */
               setDoc(id,m); } }
-          if(id==='plan:'+currentKey()){ try{ syncWatch(row.data); }catch(e){} }
+          if(id==='plan:'+currentKey() && $('#menu').classList.contains('hide')){ try{ syncWatch(row.data); }catch(e){} }
           base[id]={v:row.version, j:J(row.data)}; changed.push(id); }
       }
       saveBase(); try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){}
@@ -3638,14 +3638,17 @@ function syncNote(html,key){ if(key){ if(noteShown[key] && Date.now()-noteShown[
   n.innerHTML=`<span>${html}</span><button aria-label="Close" title="Close">×</button>`; n.classList.add('show'); n.querySelector('button').onclick=()=>n.classList.remove('show');
   clearTimeout(n._t); n._t=setTimeout(()=>n.classList.remove('show'),15000); }
 // door Cloud aangeroepen na het ophalen van het huidige plan
-function syncConcurrent(b,l,r,conflicts){ if(b==null || typeof b!=='object') return; /* geen gezamenlijke basis (bv. leeg plan dat deze browser zelf aanmaakte): dan valt niet te zeggen of iemand tegelijk werkte, geen melding (Jurre 14 dec: vals alarm) */ const keys=Object.keys(SECS);
+// naam van de wedstrijd bij een plansleutel, zodat een melding ook op het startscherm duidelijk is (Jurre 14 dec)
+function planName(k){ if(k==='base') return 'Default set-up'; const m=db.matches.find(x=>planKey(x)===k); if(!m) return 'A match plan'; const d=kickoff(m);
+  return (m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC')+' ('+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+(m.venue&&m.venue!=='danie'?', '+venueOf(m).name:'')+')'; }
+function syncConcurrent(b,l,r,conflicts,key){ if(b==null || typeof b!=='object') return; /* geen gezamenlijke basis (bv. leeg plan dat deze browser zelf aanmaakte): dan valt niet te zeggen of iemand tegelijk werkte, geen melding (Jurre 14 dec: vals alarm) */ const keys=Object.keys(SECS);
   const ch=(x,y,k)=>stJ((x||{})[k])!==stJ((y||{})[k]);
   const both=keys.filter(k=>ch(b,l,k)&&ch(b,r,k));
   const who=[...new Set(both.map(k=>(((r||{}).edits||{})[k]||{}).by).filter(Boolean))].join(', ');
-  if(both.length) syncNote(`<b>${esc(who||'Someone else')}</b> changed the same part of this plan at the same time (${esc(both.map(k=>SECS[k]).join(', '))}). Both changes were combined${conflicts?'; where you both changed the same field, your version was kept':''}. Please check.`,'c'+both.join()); }
+  if(both.length) syncNote(`<b>${esc(planName(key||currentKey()))}</b><br>${esc(who||'Someone else')} changed the same part of this plan at the same time as you (${esc(both.map(k=>SECS[k]).join(', '))}). Both changes were combined${conflicts?'; where you both changed the same field, your version was kept':''}. Please check this plan.`,'c'+key+both.join()); }
 function syncWatch(r){ const E=(r&&r.edits)||{}, act=secActive(), me=Cloud.dev||'';
   for(const s of act){ const e=E[s]; if(!e||!e.at||e.dev===me) continue; const age=Date.now()-new Date(e.at).getTime(); if(age<120e3 && age>-60e3)
-    syncNote(`<b>${esc(e.by||'Someone else')}</b> is also editing the <b>${esc(SECS[s])}</b> of this plan right now (last change ${esc(opsT(e.at))}). Your changes are combined, but check that you are not doing the same work twice.`,'w'+s); } }
+    syncNote(`<b>${esc(planName(currentKey()))}</b><br>${esc(e.by||'Someone else')} is also editing the <b>${esc(SECS[s])}</b> of this plan right now (last change ${esc(opsT(e.at))}). Your changes are combined, but check that you are not doing the same work twice.`,'w'+s); } }
 // dubbele checklistpunten en tijdschema-regels (bijv. twee mensen tegelijk op 'Add standard …') samenvoegen
 function dedupePlan(p){ if(!p||typeof p!=='object') return {p,n:0}; let n=0;
   if(Array.isArray(p.check)){ const seen=new Map(), out=[]; for(const c of p.check){ if(!c||!c.id){ out.push(c); continue; } const k=chkG(c.g)+'|'+String(c.text||'').trim().toLowerCase(); if(!String(c.text||'').trim()){ out.push(c); continue; }
