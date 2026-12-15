@@ -2041,14 +2041,14 @@ const DHL_PARK=[
   ['P12','Car park P12: brick lot under the trees between MyCiTi Stadium station and Main Rd.',[[-18.8,474.8],[9.8,474.8],[61.9,506.9],[119,553.8],[119,563.7],[91.7,568.6],[42,553.8],[4.8,541.5],[-18.8,534.1]]],
   ['P13','Car park P13: lot at the supermarket on Main Rd.',[[-221.9,562.2],[-215.4,552.9],[-204,524],[-231.2,514],[-229.1,509],[-253.3,499.7],[-242,471.8],[-247.4,471.8],[-258.4,472.5],[-258.9,486],[-253.5,486],[-255.9,510.4],[-258.8,533.8],[-247.6,535.8],[-250.1,551.1]]],
   ['P14','Car park P14: long strip between Helen Suzman Blvd and Main Rd, west of the Green Point Circle.',[[-96.3,483.3],[-91.3,469.7],[-94.1,463.7],[-194.6,426],[-201.2,424.9],[-285.5,424.2],[-319,425.2],[-414.1,432.9],[-413.3,446.3],[-292.8,437.1],[-254.7,431.6],[-207.2,441.1],[-190.7,446.3],[-153.3,460.3]]],
-  ['Drop & Go','Drop & Go / e-hailing (official precinct map). APPROXIMATE: the map only shows it next to P14 by the Green Point Circle; exact kerb not confirmed.',[[-62,495]]],
+  ['Drop & Go','Drop & Go / e-hailing pick-up and drop-off: kerb lane of P14 along Green Point Main Road, between York Rd and Wigtown Rd. Sources: official Stadium Precinct map (next to P14), City of Cape Town match-day guide (names it P13), Time Out game-day guide Aug 2026 (P14). Exact length is an estimate.',[[-193.2,431.4],[-121.1,455.1],[-90.7,474.8],[-93.7,479.5],[-122.8,460.4],[-194.9,436.7]]],
   ['P','Car park at the South Forecourt (east side, next to the South Gate). Marked P without a number on the official map.',[[-15.6,5],[-3,-13],[0,-11],[20,-10],[25,-5],[40,-5],[40,2.5],[57,2.5],[57,22],[59.5,22],[59.5,37],[62.5,37],[62.5,56],[48,56],[45,70],[-15.6,70]].map(([t,o])=>[150+0.821*t+0.571*o,40-0.571*t+0.821*o])]
 ];
 function drawParking(){ parkingLayer.clearLayers(); const on=curVenue().id==='dhl'&&visible.parking!==false;
   if(curVenue().id==='dhl'){ const c=STADIUMS.dhl.center, k=111320*Math.cos(c[0]*Math.PI/180), ll=([x,z])=>[c[0]-z/111320, c[1]+x/k];
     for(const [nm,txt,P] of DHL_PARK){ const pts=P.map(ll); let cx=0,cz=0; P.forEach(q=>{cx+=q[0];cz+=q[1];}); cx/=P.length; cz/=P.length;
-      if(P.length>2) L.polygon(pts,{pane:'safety',color:'#1f5fbf',weight:2,fillColor:'#1f5fbf',fillOpacity:.12,interactive:false}).addTo(parkingLayer);
-      L.marker(ll([cx,cz]),{pane:'safety',icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="parkLbl"${P.length<3&&nm!=='P1A'?' style="background:#c2185b"':''}>${esc(nm)}</div>`})}).bindTooltip(`<b>${nm==='P'?'Car park':esc(nm)}</b><br>${esc(txt)}<br><i>Name from the official Stadium Precinct map; outline measured on satellite imagery (Dec 2026).</i>`,{direction:'top'}).addTo(parkingLayer); } }
+      if(P.length>2) L.polygon(pts,{pane:'safety',color:nm==='Drop & Go'?'#c2185b':'#1f5fbf',weight:2,fillColor:nm==='Drop & Go'?'#c2185b':'#1f5fbf',fillOpacity:.12,interactive:false}).addTo(parkingLayer);
+      L.marker(ll([cx,cz]),{pane:'safety',icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="parkLbl"${nm==='Drop & Go'?' style="background:#c2185b"':''}>${esc(nm)}</div>`})}).bindTooltip(`<b>${nm==='P'?'Car park':esc(nm)}</b><br>${esc(txt)}<br><i>Name from the official Stadium Precinct map; outline measured on satellite imagery (Dec 2026).</i>`,{direction:'top'}).addTo(parkingLayer); } }
   if(on&&!map.hasLayer(parkingLayer)) parkingLayer.addTo(map); if(!on&&map.hasLayer(parkingLayer)) map.removeLayer(parkingLayer); }
 function drawSafety(){ safetyLayer.clearLayers(); const vid=curVenue().id; if(vid!=='danie'&&vid!=='dhl') return;
   const ic=(t)=>{ const T=SAFETY_TYPES[t], big=t==='ap'||t==='exit'; return L.divIcon({className:'',iconSize:[0,0],html:`<div class="sfIcon ${big?'big':''}" style="background:${T.color}">${T.g}</div>`}); };
@@ -5842,7 +5842,16 @@ function buildP6(sc,poly){
     bays([[-251,517.5],[-213,517.5]],5,2.5,1,0); bays([[-250,533],[-215,533]],5,2.5,1,0); bays([[-250,533],[-215,533]],5,2.5,-1,0); bays([[-243,549],[-217,549]],5,2.5,-1,0);
     poly(P14S,0.03,new THREE.MeshStandardMaterial({color:0x9a968c,roughness:1,side:dbl}));
     const C=[[-193,431],[-121,454.7],[-90.5,474.5]], band=[]; for(const sd of [1,-1]) for(let i=0;i<C.length;i++){ const j=sd>0?i:C.length-1-i, a=C[Math.max(0,j-1)], b=C[Math.min(C.length-1,j+1)], L=Math.hypot(b[0]-a[0],b[1]-a[1]); band.push([C[j][0]-(b[1]-a[1])/L*6*sd, C[j][1]+(b[0]-a[0])/L*6*sd]); }
-    poly(band,0.034,asf); bays(C,5,2.5,1,0); bays(C,5,2.5,-1,0);
+    poly(band,0.034,asf); bays(C,5,2.5,-1,0); /* zuidkant (langs Main Rd) = Drop & Go-strook */
+    // Drop & Go / e-hailing (Jurre 15 dec 'zoek op'): Stad Kaapstad (wedstrijdgids Boks v Australie 2025: 'P13 on Green Point Main Road, between York Road and Wigtown Road'), Time Out (25 aug 2026: 'dedicated e-hailing pick-up and drop-off area at P14' + kaartpin langs Main Rd),
+    // officiele Stadium Precinct-kaart (roze vlak naast P14 bij de Green Point Circle). Gebouwd als de kerbstrook van P14 langs Main Rd, roze gearceerd + twee borden; precieze lengte is een schatting.
+    { const hT=canvasTex(64,64,c=>{ c.fillStyle='#55585a'; c.fillRect(0,0,64,64); c.strokeStyle='#d6418f'; c.lineWidth=6; for(let i=-64;i<128;i+=18){ c.beginPath(); c.moveTo(i,64); c.lineTo(i+64,0); c.stroke(); } }); hT.wrapS=hT.wrapT=THREE.RepeatWrapping; hT.repeat.set(0.25,0.25);
+      const Z=[]; for(const sd of [0,1]) for(let i=0;i<C.length;i++){ const j=sd?C.length-1-i:i, a=C[Math.max(0,j-1)], b=C[Math.min(C.length-1,j+1)], L=Math.hypot(b[0]-a[0],b[1]-a[1]), o=sd?5.6:0.4; Z.push([C[j][0]-(b[1]-a[1])/L*o, C[j][1]+(b[0]-a[0])/L*o]); }
+      poly(Z,0.045,new THREE.MeshStandardMaterial({map:hT,roughness:1,side:dbl}));
+      const sT=canvasTex(256,128,c=>{ c.fillStyle='#c2185b'; c.fillRect(0,0,256,128); c.fillStyle='#fff'; c.textAlign='center'; c.font='800 40px Arial'; c.fillText('DROP & GO',128,52); c.font='700 26px Arial'; c.fillText('E-HAILING',128,96); });
+      const sM=new THREE.MeshStandardMaterial({map:sT,roughness:.6}), pM=new THREE.MeshStandardMaterial({color:0x8d9295,roughness:.5,metalness:.4}), wM=new THREE.MeshStandardMaterial({color:0xdddddd,roughness:.6});
+      for(const [q,a,b] of [[C[0],C[0],C[1]],[C[2],C[1],C[2]]]){ const L=Math.hypot(b[0]-a[0],b[1]-a[1]), nx=-(b[1]-a[1])/L, nz=(b[0]-a[0])/L, x=q[0]+nx*6.4, z=q[1]+nz*6.4, ry=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+        vBox(sc,x,1.4,z,0.12,2.8,0.12,pM); vBox(sc,x,2.9,z,1.6,0.8,0.06,[wM,wM,wM,wM,sM,sM],ry); } }
     // MyCiTi-station Stadium naast P12: lange overkapping (Google z19; hoogte ca. 6 m geschat), grijs dak met zonnepanelen
     { const a=[21.8,456.8], b=[142.2,552.5], L=Math.hypot(b[0]-a[0],b[1]-a[1]), ry=-Math.atan2(b[1]-a[1],b[0]-a[0]), cx=(a[0]+b[0])/2, cz=(a[1]+b[1])/2;
       const pv=canvasTex(256,32,c=>{ c.fillStyle='#c9cbcc'; c.fillRect(0,0,256,32); c.fillStyle='#2c3644'; for(let x=6;x<256;x+=40) c.fillRect(x,5,22,10); }); pv.wrapS=THREE.RepeatWrapping; pv.repeat.set(L/40,1);
