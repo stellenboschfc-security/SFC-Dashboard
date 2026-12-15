@@ -681,6 +681,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 
+.parkLbl{transform:translate(-50%,-50%);background:#1f5fbf;color:#fff;border:2px solid #fff;border-radius:4px;padding:1px 5px;font:800 13px/15px Inter,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .blkLbl{transform:translate(-50%,-50%);width:max-content;background:rgba(255,255,255,.92);border:2px solid;border-radius:4px;padding:0 3px;font:700 10px/12px Inter,sans-serif;color:#222;text-align:center;white-space:nowrap}.blkLbl i{display:block;font:500 8.5px/10px Inter,sans-serif;font-style:normal;color:#555}
 .sfIcon{transform:translate(-50%,-50%);min-width:15px;height:15px;padding:0 2px;border-radius:3px;border:1.5px solid #fff;color:#fff;font:700 9px/12px Inter,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.45);box-sizing:border-box}
 .sfIcon.big{min-width:22px;height:18px;font-size:10px;line-height:15px}
@@ -2029,6 +2030,22 @@ function drawBlocks(){ blocksLayer.clearLayers(); if(curVenue().id!=='dhl'){ if(
     L.marker(dhlLL(b.p[0],b.p[1]),{pane:'safety',icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="blkLbl" style="border-color:${Z[0]}"><b>${b.nr}</b>${b.seats?'<i>'+b.seats+'</i>':''}</div>`})})
      .bindTooltip(`<b>Block ${b.nr}</b> · ${b.seats?b.seats+' seats':'seat count not on the bowl map'}<br>${b.tier}<br>Zone ${Z[1]}: ${Z[2]}<br>Zone total ${tot[b.z].toLocaleString('en')} seats (official bowl map)`,{direction:'top'}).addTo(blocksLayer); }
   const on=!!visible.blocks; if(on&&!map.hasLayer(blocksLayer)) blocksLayer.addTo(map); if(!on&&map.hasLayer(blocksLayer)) map.removeLayer(blocksLayer); }
+// Parkeerterreinen DHL op de kaart (Jurre 15 dec: 'staat alle parkings er wel op'; namen van de officiele Stadium Precinct-kaart 2026, omtrek gemeten op Google-satelliet dec 2026; P1A = garage onder het westdek)
+const parkingLayer=L.layerGroup();
+const DHL_PARK=[
+  ['P1A','Car park P1A: covered garage under the west podium; the label marks the entrances Parking 00 / Parking 01 on Fritz Sonnenberg Rd (extent inside not known).',[[-187.5,5.2]]],
+  ['P4','Car park P4: open lot south-west of the Green Point Athletics Stadium.',[[-358,284.8],[-338.2,279.9],[-310.9,289.8],[-268.7,331.7],[-251.4,344.1],[-251.4,355.2],[-271.2,358.9],[-395.2,367.5],[-408.8,351.5],[-410.1,339.1],[-366.7,293.5]]],
+  ['P5','Car park P5: brick plaza bays between Vlei Rd and the boulevard.',[[-181.9,50.4],[-153.4,101.5],[-176.9,107.7],[-188,128],[-214,131],[-230,118],[-225.4,111.1],[-189.1,76.8],[-179.6,64],[-180.8,55.9]]],
+  ['P6','Car park P6: lot west of Fritz Sonnenberg Rd (barrier at the north entrance) and the start of Vlei Rd.',[[-216.2,15],[-200,15],[-199.4,22.4],[-192.6,34.8],[-186.4,46],[-180.8,55.9],[-179.6,64],[-189.1,76.8],[-225.4,111.1],[-259.7,141.3],[-269.8,129.2],[-235.5,97],[-226,84.4],[-221,73],[-218.6,67],[-216.8,55.9],[-214.3,44.7],[-211.2,33.6]]],
+  ['P7','Car park P7: bays by the cricket clubhouse, west of Vlei Rd.',[[-330,158],[-318,142],[-304,131],[-296,124],[-285,117],[-272,117],[-269.8,129.2],[-262,138],[-284,158],[-304,177],[-314,172],[-322,170]]],
+  ['P','Car park at the South Forecourt (east side, next to the South Gate). Marked P without a number on the official map.',[[-15.6,5],[-3,-13],[0,-11],[20,-10],[25,-5],[40,-5],[40,2.5],[57,2.5],[57,22],[59.5,22],[59.5,37],[62.5,37],[62.5,56],[48,56],[45,70],[-15.6,70]].map(([t,o])=>[150+0.821*t+0.571*o,40-0.571*t+0.821*o])]
+];
+function drawParking(){ parkingLayer.clearLayers(); const on=curVenue().id==='dhl'&&visible.parking!==false;
+  if(curVenue().id==='dhl'){ const c=STADIUMS.dhl.center, k=111320*Math.cos(c[0]*Math.PI/180), ll=([x,z])=>[c[0]-z/111320, c[1]+x/k];
+    for(const [nm,txt,P] of DHL_PARK){ const pts=P.map(ll); let cx=0,cz=0; P.forEach(q=>{cx+=q[0];cz+=q[1];}); cx/=P.length; cz/=P.length;
+      if(P.length>2) L.polygon(pts,{pane:'safety',color:'#1f5fbf',weight:2,fillColor:'#1f5fbf',fillOpacity:.12,interactive:false}).addTo(parkingLayer);
+      L.marker(ll([cx,cz]),{pane:'safety',icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="parkLbl">${nm}</div>`})}).bindTooltip(`<b>${nm==='P'?'Car park':nm}</b><br>${esc(txt)}<br><i>Name from the official Stadium Precinct map; outline measured on satellite imagery (Dec 2026).</i>`,{direction:'top'}).addTo(parkingLayer); } }
+  if(on&&!map.hasLayer(parkingLayer)) parkingLayer.addTo(map); if(!on&&map.hasLayer(parkingLayer)) map.removeLayer(parkingLayer); }
 function drawSafety(){ safetyLayer.clearLayers(); const vid=curVenue().id; if(vid!=='danie'&&vid!=='dhl') return;
   const ic=(t)=>{ const T=SAFETY_TYPES[t], big=t==='ap'||t==='exit'; return L.divIcon({className:'',iconSize:[0,0],html:`<div class="sfIcon ${big?'big':''}" style="background:${T.color}">${T.g}</div>`}); };
   if(vid==='dhl'){ for(const s of DHL_SAFETY) L.marker(dhlLL(s.x,s.z),{icon:ic(s.t),pane:'safety'}).bindTooltip(`<b>${SAFETY_TYPES[s.t].label}</b><br>${esc(s.n)}`,{direction:'top'}).addTo(safetyLayer); if(visible.safety!==false && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); return; }
@@ -2077,7 +2094,7 @@ function renderMap(){
 }
 function applyVisibility(){
   { const on=visible.safety!==false; if(on && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); if(!on && map.hasLayer(safetyLayer)) map.removeLayer(safetyLayer); }
-  drawBlocks();
+  drawBlocks(); drawParking();
   for(const k in groups){ const on=visible[k]!==false; if(on && !map.hasLayer(groups[k])) groups[k].addTo(map); if(!on && map.hasLayer(groups[k])) map.removeLayer(groups[k]); }
 }
 
@@ -2348,7 +2365,7 @@ function renderLayers(){
   }
   h+=`<label class="layer"><input type="checkbox" data-k="zones" ${visible.zones?'checked':''}><span class="zoneswatch"></span>Zones<span class="n">${state.zones.length}</span></label>`;
   if(curVenue().id==='danie' && !document.getElementById('tab3d').classList.contains('on')) h+=`<label class="layer"><input type="checkbox" data-k="safety" ${visible.safety?'checked':''}><span class="dot" style="background:#d32f2f">H</span>Fire safety, first aid &amp; exits<span class="n">${DC_SAFETY.length+DC_ASSEMBLY.length}</span></label>`;
-  if(curVenue().id==='dhl' && !document.getElementById('tab3d').classList.contains('on')) h+=`<label class="layer"><input type="checkbox" data-k="safety" ${visible.safety?'checked':''}><span class="dot" style="background:#1e8a4c">+</span>Safety &amp; operations (floor plans)<span class="n">${DHL_SAFETY.length}</span></label><label class="layer"><input type="checkbox" data-k="blocks" ${visible.blocks?'checked':''}><span class="dot" style="background:#3f7fc0">#</span>Seating blocks &amp; seats (bowl map)<span class="n">${DHL_BLK.list.length}</span></label>`;
+  if(curVenue().id==='dhl' && !document.getElementById('tab3d').classList.contains('on')) h+=`<label class="layer"><input type="checkbox" data-k="safety" ${visible.safety?'checked':''}><span class="dot" style="background:#1e8a4c">+</span>Safety &amp; operations (floor plans)<span class="n">${DHL_SAFETY.length}</span></label><label class="layer"><input type="checkbox" data-k="blocks" ${visible.blocks?'checked':''}><span class="dot" style="background:#3f7fc0">#</span>Seating blocks &amp; seats (bowl map)<span class="n">${DHL_BLK.list.length}</span></label><label class="layer"><input type="checkbox" data-k="parking" ${visible.parking!==false?'checked':''}><span class="dot" style="background:#1f5fbf">P</span>Car parks (official precinct map)<span class="n">${DHL_PARK.length}</span></label>`;
   $('#layers').innerHTML=h;
   $('#layers').querySelectorAll('input').forEach(i=>i.onchange=()=>{ visible[i.dataset.k]=i.checked; if(i.dataset.k==='outline') drawPitch(); if(i.dataset.k==='r_walking') flowRebuild(); applyVisibility(); refresh3D(); });
 }
@@ -5624,7 +5641,7 @@ function buildDHLContext(sc){ /* omgeving buiten het modelgebied (7 dec, Jurre: 
     const g2=new THREE.BufferGeometry(); g2.setAttribute('position',new THREE.Float32BufferAttribute(rp,3)); g2.setAttribute('color',new THREE.Float32BufferAttribute(rc2,3)); g2.computeVertexNormals();
     const m2=new THREE.Mesh(g2,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide})); m2.receiveShadow=true; G.add(m2); }
   // bomen: elke kroon op de luchtfoto (z19) met zijn eigen grootte, plus OSM-bomen
-  { const T=E.trees.filter(([x,z])=>x>=E.X0+4&&x<=E.X1-4&&z>=E.Z0+4&&z<=E.Z1-4&&!inPoly(x,z,P6S)&&!P57S.some(Q=>inPoly(x,z,Q))&&!dhlOnRoad(x,z)), /* 14 dec: niet op parkeerterrein P6 / Vlei Rd en niet op de vakken van P5/P7 */ tg=new THREE.CylinderGeometry(.18,.3,1,5,1,true), cg=new THREE.IcosahedronGeometry(1,0), o=new THREE.Object3D(), cl=new THREE.Color(); /* 13 dec: eenvoudige kroon (20 i.p.v. 80 driehoeken), het zijn bomen buiten het terrein */
+  { const T=E.trees.filter(([x,z])=>x>=E.X0+4&&x<=E.X1-4&&z>=E.Z0+4&&z<=E.Z1-4&&!inPoly(x,z,P6S)&&!inPoly(x,z,P4S)&&!P57S.some(Q=>inPoly(x,z,Q))&&!dhlOnRoad(x,z)), /* 14 dec: niet op parkeerterrein P6 / Vlei Rd en niet op de vakken van P5/P7 */ tg=new THREE.CylinderGeometry(.18,.3,1,5,1,true), cg=new THREE.IcosahedronGeometry(1,0), o=new THREE.Object3D(), cl=new THREE.Color(); /* 13 dec: eenvoudige kroon (20 i.p.v. 80 driehoeken), het zijn bomen buiten het terrein */
     const Ti=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({color:0x5b4632}),T.length), Ci=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),T.length);
     T.forEach(([x,z,r],i)=>{ r=Math.max(1.6,Math.min(r,7.5)); const ht=r*1.25+1.2, tw=0.6+r*0.12; o.position.set(x,ht/2,z); o.rotation.set(0,0,0); o.scale.set(tw,ht,tw); o.updateMatrix(); Ti.setMatrixAt(i,o.matrix);
       o.position.set(x,ht+r*0.45,z); o.rotation.set(0,i,0); o.scale.set(r*(0.95+0.1*((i*37)%7)/7),r*0.72,r); o.updateMatrix(); Ci.setMatrixAt(i,o.matrix); cl.setHSL(0.24+0.06*((i*13)%5)/5,0.34,0.30+0.08*((i*7)%3)/3); Ci.setColorAt(i,cl); });
@@ -5769,6 +5786,7 @@ function buildDHLRoads(sc){ const D=DHL_RD, {GB,FS,iv}=D, col=new THREE.Color();
     for(let t=89;t<340;t+=34){ lamp(GB.pt(t,NL(t)-2.2),GB.pt(t,NL(t)+2)); } for(let t=106;t<340;t+=34){ if(t>196&&t<216) continue; lamp(GB.pt(t,SR(t)+0.9),GB.pt(t,SR(t)-3)); }
     for(let t=12;t<300;t+=30){ if(t>78&&t<100) continue; lamp(FS.pt(t,FR(t)+1.2),FS.pt(t,FR(t)-3)); } for(const t of [494,571]) lamp(FS.pt(t,3),FS.pt(t,0)); }
 }
+const P4S=[[-358,284.8],[-338.2,279.9],[-310.9,289.8],[-268.7,331.7],[-251.4,344.1],[-251.4,355.2],[-271.2,358.9],[-395.2,367.5],[-408.8,351.5],[-410.1,339.1],[-366.7,293.5]]; // P4 (asfaltterrein ZW van het Green Point-atletiekstadion; Google z19 dec 2026)
 function buildP6(sc,poly){
   const dbl=THREE.DoubleSide, asf=new THREE.MeshStandardMaterial({color:0x86574a,roughness:1,side:dbl}), wit=new THREE.MeshStandardMaterial({color:0xecebe6,roughness:.8,side:dbl}), rood=new THREE.MeshStandardMaterial({color:0x5e3029,roughness:1,side:dbl});
   poly(P6S,0.037,asf);
@@ -5802,6 +5820,11 @@ function buildP6(sc,poly){
     vak([[-174.3,104.1],[-156.4,129.6]],5.5,-1,0); vak([[-160.4,95],[-150.2,110.3]],5.5,1,0); // P5 oostelijke vakken
     vak([[-302.4,143.3],[-321.4,158.7]],5,1,0); // P7 grijze vakken langs de klinkerstrook
     band([[-293.7,127.3],[-305.3,136.8]],5,-1,new THREE.MeshStandardMaterial({color:0x9c6a57,roughness:1,side:dbl}),0.041); bays2([[-293.7,127.3],[-305.3,136.8]],5,2.6,-1,40,wit); } // P7 schuine vakken voor het clubhuis
+  // P4 (Jurre 15 dec, officiele Stadium Precinct-kaart): grijs asfalt met 5 dubbele rijen schuin t.o.v. de kaart (evenwijdig aan de stadionwand), een rij langs de NW-rand en een rij langs de zuidrand; gemeten op Google z19 (dec 2026), plekken op ~1 m.
+  // Het westelijkste stuk (x < -380) ligt net buiten de luchtfoto-omgeving; het asfalt loopt daar gewoon door.
+  { const asf4=new THREE.MeshStandardMaterial({color:0x5a5c5e,roughness:1,side:dbl}); poly(P4S,0.032,asf4);
+    for(const K of [[[-328.3,293.5],[-278.7,344.1]],[[-349.3,302.1],[-299.7,349]],[[-363,313.2],[-323.3,350.2]],[[-376.6,325.6],[-348.1,351.5]],[[-391.5,336.7],[-374.1,352.7]]]){ bays(K,5,2.5,1,0); bays(K,5,2.5,-1,0); }
+    bays([[-408.3,337],[-367.9,295.9]],5,2.5,1,0); bays([[-395.2,365.3],[-278.7,360.4]],5,2.5,-1,0); }
   // slagboom bij de inrit (luchtfoto: lijn over de rijbaan bij z 34; uitvoering geschat)
   { const pM=new THREE.MeshStandardMaterial({color:0xd9d4c4,roughness:.6}), aT=canvasTex(64,8,c=>{ for(let i=0;i<8;i++){ c.fillStyle=i%2?'#ffffff':'#cc2a2a'; c.fillRect(i*8,0,8,8); } }); aT.wrapS=THREE.RepeatWrapping; aT.repeat.set(6,1);
     vBox(sc,-201.0,0.55,34.2,0.35,1.1,0.35,pM); vBox(sc,-205.0,0.95,34.2,8,0.1,0.1,new THREE.MeshStandardMaterial({map:aT,roughness:.6})); vBox(sc,-200.2,0.6,36.6,0.4,1.2,0.3,new THREE.MeshStandardMaterial({color:0x3f4448,roughness:.5})); }
