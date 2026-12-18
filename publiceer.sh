@@ -3,26 +3,18 @@
 #
 # Gebruik (in Terminal, in deze map):
 #   ./publiceer.sh "korte omschrijving van de wijziging"
-#   ./publiceer.sh --nieuw-wachtwoord      (opgeslagen wachtwoord vergeten/vervangen)
 #
 # Wat het doet:
-#   1. pakt de onversleutelde bron (dashboard-bron.html, staat NIET in git)
-#   2. versleutelt die met StatiCrypt tot index.html (zelfde salt, dus
-#      "Remember me" blijft werken voor wie al ingelogd is)
+#   1. pakt de nieuwe versie (dashboard-bron.html, staat NIET in git)
+#   2. zet die neer als index.html (sinds 6 dec 2026 geen versleuteling meer: iedereen logt in met een eigen account)
 #   3. commit index.html en pusht naar zowel main als site
 #   4. wacht tot https://stellenboschfc-security.github.io/SFC-Dashboard/ de nieuwe versie toont
-#
-# Het wachtwoord staat alleen in de macOS-sleutelhanger (Keychain), nooit in de repo.
 
 set -euo pipefail
 cd "$(dirname "$0")"
 
 BRON="${SFC_BRON:-dashboard-bron.html}"
 SITE_URL="${SFC_SITE_URL:-https://stellenboschfc-security.github.io/SFC-Dashboard/}"
-SALT="0dbcb0947501cbd9ea2e599769ece45d"
-STATICRYPT="staticrypt@3.5.4"
-KC_SERVICE="sfc-dashboard-staticrypt"
-KC_ACCOUNT="${USER:-sfc}"
 WACHT_MAX="${SFC_WACHT_MAX:-60}"         # x 10 seconden = 10 minuten wachten op GitHub Pages
 
 rood() { printf '\033[31m%s\033[0m\n' "$*"; }
@@ -31,30 +23,17 @@ stap() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 stop() { rood "STOP: $*"; exit 1; }
 hash() { shasum -a 256 "$1" | cut -d' ' -f1; }
 
-heeft_keychain() { command -v security >/dev/null 2>&1; }
-wachtwoord_wissen() {
-  if heeft_keychain; then
-    security delete-generic-password -s "$KC_SERVICE" -a "$KC_ACCOUNT" >/dev/null 2>&1 || true
-  fi
-}
-
-if [ "${1:-}" = "--nieuw-wachtwoord" ]; then
-  wachtwoord_wissen
-  echo "Opgeslagen wachtwoord gewist. Bij de volgende keer publiceren vraag ik het opnieuw."
-  exit 0
-fi
-
 BERICHT="${1:-Dashboard update $(date '+%Y-%m-%d %H:%M')}"
 
 # ---------------------------------------------------------------- controles
 stap "1/6  Controles"
-for c in git node npx curl shasum; do
+for c in git curl shasum; do
   command -v "$c" >/dev/null 2>&1 || stop "'$c' ontbreekt. Zie HOE-PUBLICEREN.md, stap 1."
 done
 [ -f "$BRON" ] || stop "$BRON niet gevonden in $(pwd). Laat Claude de nieuwe versie hier neerzetten."
 grep -q '<title>SFC Security Dashboard' "$BRON" || stop "$BRON lijkt niet op het dashboard (titel ontbreekt)."
 tail -c 200 "$BRON" | grep -qi '</html>' || stop "$BRON is niet compleet (geen </html> aan het eind)."
-git check-ignore -q "$BRON" || stop "$BRON staat niet in .gitignore. Zo zou de onversleutelde versie in git kunnen komen."
+git check-ignore -q "$BRON" || stop "$BRON staat niet in .gitignore. Zo zou een losse kopie in git kunnen komen."
 echo "Bron: $BRON ($(( $(wc -c < "$BRON") / 1024 )) KB)"
 
 # ---------------------------------------------------------------- git bijwerken

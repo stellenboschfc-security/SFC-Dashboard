@@ -1,11 +1,12 @@
 # Dashboard zelf live zetten (Mac)
 
-Met één commando versleutel je het dashboard, zet je het op GitHub (main en site)
-en wacht je tot https://stellenboschfc-security.github.io/SFC-Dashboard/ de nieuwe versie toont.
+Normaal zet Claude elke wijziging zelf live en controleert daarna de site. Dit
+script is alleen de reserve-route vanaf je Mac.
 
-Alleen de **versleutelde** `index.html` gaat ooit naar GitHub. De onversleutelde
-bron (`dashboard-bron.html`) blijft op je Mac (staat in `.gitignore`), en het
-wachtwoord staat alleen in de macOS-sleutelhanger (Keychain).
+Met één commando zet je het dashboard op GitHub (main en site) en wacht je tot
+https://stellenboschfc-security.github.io/SFC-Dashboard/ de nieuwe versie toont.
+Sinds 6 dec 2026 is er geen versleuteling meer: iedereen logt in met een eigen
+account, dus `index.html` is gewoon het dashboard zelf.
 
 ## 1. Eenmalig installeren
 
@@ -18,10 +19,10 @@ Open **Terminal** (Cmd+Spatie, typ "Terminal") en plak deze regels één voor é
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
-2. Node (voor StatiCrypt), git en de GitHub-tool:
+2. git en de GitHub-tool:
 
    ```
-   brew install node git gh
+   brew install git gh
    ```
 
 3. Inloggen bij GitHub (kies: GitHub.com, HTTPS, "Login with a web browser"):
@@ -46,9 +47,6 @@ Open **Terminal** (Cmd+Spatie, typ "Terminal") en plak deze regels één voor é
 6. Geef Claude toegang tot de map `SFC-Dashboard` als daarom gevraagd wordt.
    Claude zet daar dan na elke wijziging de nieuwe `dashboard-bron.html` neer.
 
-StatiCrypt hoef je niet apart te installeren: het script haalt de juiste versie
-(3.5.4) zelf op via `npx`.
-
 ## 2. Publiceren (elke keer)
 
 Als Claude zegt dat de nieuwe versie klaarstaat:
@@ -59,11 +57,6 @@ sfc "korte omschrijving"
 
 (zonder alias: `cd ~/SFC-Dashboard && ./publiceer.sh "korte omschrijving"`)
 
-De **eerste keer** vraagt het script het wachtwoord van het dashboard. Het
-controleert of dat wachtwoord de huidige site opent (een typfout kan zo nooit
-iedereen buitensluiten) en bewaart het daarna in de sleutelhanger. Daarna vraagt
-het niets meer.
-
 Het script loopt 6 stappen door en eindigt met:
 
 - **groen "OK: de nieuwe versie staat live"**: klaar, ververs je browser.
@@ -73,9 +66,5 @@ Het script loopt 6 stappen door en eindigt met:
 
 ## Handig om te weten
 
-- Wachtwoord veranderd of verkeerd opgeslagen: `./publiceer.sh --nieuw-wachtwoord`,
-  daarna gewoon opnieuw publiceren.
-- Het script gebruikt dezelfde "salt" als nu, dus wie "Remember me for 30 days"
-  heeft aangevinkt hoeft niet opnieuw in te loggen.
-- Het script stopt als er losse wijzigingen in de map staan, als de bron al
-  versleuteld is, of als de bron niet compleet lijkt.
+- Het script stopt als er losse wijzigingen in de map staan, als de bron het
+  inloggen mist, of als de bron niet compleet lijkt.
