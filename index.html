@@ -1516,7 +1516,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 
   <div class="sec">
     <h3>Data</h3>
-    <p class="hint" id="dataHint" style="margin:0 0 10px">Everything is shared online: everyone with the password sees the same version. Export downloads a JSON backup of all matches and plans. Import replaces the shared plans for everyone with the contents of such a file.</p>
+    <p class="hint" id="dataHint" style="margin:0 0 10px">Everything is shared online: everyone who is signed in sees the same version. Export downloads a JSON backup.</p>
     <div class="row">
       <button class="btn pri" id="exportBtn">Export</button>
       <button class="btn" id="importBtn">Import</button>
@@ -1727,7 +1727,7 @@ function currentKey(){ const m=db.matches.find(x=>x.id===currentId); return m ? 
 const venueOf = m => STADIUMS[m.venue||'danie'] || STADIUMS.danie;
 window.__SFC_VENUE = ()=>{ const v=curVenue(); return {...v, rot: db.venueRot[v.id]!=null ? db.venueRot[v.id] : v.rot}; };
 window.__SFC_SETROT = r=>{ db.venueRot[curVenue().id]=r; save(); };
-function getPlan(id){ if(!db.plans[id]) db.plans[id]=sampleData(); const p=db.plans[id]; p.event=p.event||{match:'',date:'',time:'',visitors:''}; p.items=p.items||[]; p.routes=p.routes||[]; p.zones=p.zones||[]; return p; }
+function getPlan(id){ if(!db.plans[id]) db.plans[id]=sampleData(); const p=db.plans[id]; p.event=p.event||{match:'',date:'',time:'',visitors:''}; p.config=p.config||{center:[-33.94,18.87361],rotation:0}; p.items=p.items||[]; p.routes=p.routes||[]; p.zones=p.zones||[]; return p; }
 let state = getPlan('base');
 function save(){ try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
@@ -2262,7 +2262,7 @@ function flowSeatsAth(n,rn){ const out=[], S=[
   return out; }
 function flowNote(){ if(!flowOn||!momentOn) return ''; const V=curVenue(), own=FLOW.paths.length && !FLOW.paths[0].est;
   const how = curPhase==='pre' ? 'Last half hour before kick-off, when about half the crowd arrives.' : curPhase==='live' ? 'Seated crowd and a few late arrivals.' : 'First 20 minutes after the final whistle, when about 75% leaves.';
-  const src = own ? ['the walking routes of this plan (just enough turnstiles assumed at the end of each)'] : FLOW_NET[V.id] ? [...new Set(FLOW.paths.map(p=>p.src).filter(Boolean))] : V.id==='danie' ? ['big car park and VIP parking, along the path behind the main stand to Entrance 1–4'] : [];
+  const src = own ? ['the walking routes of this plan, with turnstiles at the end of each'] : FLOW_NET[V.id] ? [...new Set(FLOW.paths.map(p=>p.src).filter(Boolean))] : V.id==='danie' ? ['big car park and VIP parking, along the path behind the main stand to Entrance 1–4'] : [];
   return `<div class="fl-note">${how} 1 dot ≈ ${FLOW.P} people. ${curPhase==='pre'?`Each turnstile lets about ${FLOW_TPH} people an hour through (ticket and search). `:''}Colour = people per m² (green under 0.7, red over 1.5 or queuing). Simulation, not live counts.</div>`+
     (src.length?`<details class="fl-src"><summary>Where people come from</summary><ul>${src.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:''); }
 const FLOW={paths:[],dots:[],phase:null,t:0,P:10,q:{}};
@@ -3001,7 +3001,7 @@ const Cloud = (()=>{
       revertRO();
       const pending=hasPending();
       if(pending){ show('busy'); let n=0; while(await push() && n++<3){ if(userBusy()) break; await pull(); } }
-      lastOk=Date.now(); show('ok','');
+      if(hasPending()) show('busy'); else { lastOk=Date.now(); show('ok',''); } // check-up 18 dec: niet 'Shared' tonen zolang een wijziging nog niet verstuurd is (bv. tijdens tekenen)
     }catch(e){ show('off', navigator.onLine===false?'no internet':String(e.message||e).slice(0,80)); }
     finally{ busy=false; if(again){ again=false; queue(300); } }
   }
@@ -4956,7 +4956,9 @@ function buildDanieCraven(group, scenery){
           for(let y=0.35;y<2.1;y+=0.24) for(const ang of [0.3,2.4,4.5]){ const arm=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.035,0.035),tsM); arm.position.set(ux2+Math.cos(ang)*0.31,y,Math.sin(ang)*0.31); arm.rotation.y=-ang; gg.add(arm); } }
         { const nums=noStair?['17','18']:['16','15']; nums.forEach((t,i)=>{ const d=new THREE.Mesh(new THREE.CircleGeometry(0.2,20),new THREE.MeshBasicMaterial({map:textTex(t,64,64,'#ffffff','#222222','700 30px Inter, sans-serif'),side:THREE.DoubleSide})); d.position.set(cx-1.25+i*2.5,2.75,0.12); gg.add(d); }); }
         if(noStair){ // laag bakstenen toiletgebouw met plat dak in een eigen omheind hok (IMG_3257, 3259)
-          vBox(gg,-10.5,1.6,-3.2,7.5,3.2,4.2,brickB); vBox(gg,-10.5,3.28,-3.2,7.9,0.16,4.6,canM);
+          vBox(gg,-10.5,1.6,-3.2,7.5,3.2,4.2,brickB); vBox(gg,-10.5,3.2,-3.2,7.9,0.42,4.6,canM); // witte dakrand zoals IMG_3259
+          { const wM=new THREE.MeshStandardMaterial({color:0x2c3136,roughness:.3,metalness:.2}), fr=new THREE.MeshStandardMaterial({color:0xe8e6df,roughness:.7}); for(const wx of [-13.2,-11.9,-9.6,-8.3]){ vBox(gg,wx,2.05,-1.07,0.95,0.75,0.04,fr); vBox(gg,wx,2.05,-1.05,0.8,0.6,0.04,wM); } } // rij ramen aan de veldkant (IMG_3259)
+          vBox(gg,-1.2,0.025,1.3,3.6,0.05,2.2,pathM); // betonnen plaat buiten voor de poort (IMG_3259)
           for(const [x0,z0,x1,z1] of [[-15.2,-0.6,-15.2,-6.4],[-15.2,-6.4,-5.8,-6.4],[-5.8,-6.4,-5.8,-0.6]]){ const L=Math.hypot(x1-x0,z1-z0), m=new THREE.Mesh(new THREE.PlaneGeometry(L,2.2),fenceM(L)); m.position.set((x0+x1)/2,1.1,(z0+z1)/2); m.rotation.y=Math.atan2(-(z1-z0),x1-x0); gg.add(m); for(const [px,pz] of [[x0,z0],[x1,z1]]) vBox(gg,px,1.15,pz,0.08,2.3,0.08,blkM); } } }
     };
     // oostkant (Stellenbosch FC: open tribunes via de oostkant)
@@ -4975,7 +4977,7 @@ function buildDanieCraven(group, scenery){
       // onderaan de trap: hek van het oefenveld met 3 draaihekken onder een wit afdak, dubbele EXIT-poort, toiletgebouw, grijze container en straatlantaarn (IMG_3211–3216)
       { const fb=seG.fb; eastGate(th,[fb[0]-seG.n[0]*10,fb[1]-seG.n[1]*10],fb,true,true); { const ft=[a[0]+ux/Lu*(run+0.5),a[1]+uz/Lu*(run+0.5)], gp=[fb[0]-seG.n[0]*4.3-seG.sd[0]*1.2,fb[1]-seG.n[1]*4.3-seG.sd[1]*1.2]; boxBetween(group,ft,gp,3,0.06,0.04,pathM); }
         const cpos=[a[0]+ux/Lu*(run+2)-uz/Lu*6,a[1]+uz/Lu*(run+2)+ux/Lu*6]; const cg=new THREE.Group(); cg.position.set(cpos[0],0,cpos[1]); cg.rotation.y=Math.atan2(ux/Lu,uz/Lu); group.add(cg);
-        vBox(cg,0,1.3,0,2.44,2.6,6.1,new THREE.MeshStandardMaterial({color:0xc4c7cb,roughness:.6,metalness:.25}));
+        { const rt=canvasTex(256,64,c=>{ c.fillStyle='#c3c9cf'; c.fillRect(0,0,256,64); for(let x=0;x<256;x+=16){ c.fillStyle='#a9b0b7'; c.fillRect(x,0,5,64); c.fillStyle='#d8dde2'; c.fillRect(x+8,0,3,64); } }); rt.wrapS=THREE.RepeatWrapping; rt.repeat.set(3,1); vBox(cg,0,1.3,0,2.44,2.6,6.1,new THREE.MeshStandardMaterial({map:rt,roughness:.55,metalness:.3})); } // gegolfde zeecontainer (IMG_3213)
         const lp=[a[0]+ux/Lu*(run+3)+uz/Lu*3.5,a[1]+uz/Lu*(run+3)-ux/Lu*3.5]; vBox(group,lp[0],3.5,lp[1],0.12,7,0.12,galvM); vBox(group,lp[0],7.05,lp[1],0.8,0.15,0.35,new THREE.MeshStandardMaterial({color:0xeeeeee,emissive:0x444433})); }
       lbl('Exit south-east · turnstiles 17/18 + exit gate',ovalB(th,dFence+12),5.5); }
   // bord "The Home of Stellenbosch Football Club" met cabine erachter op rode stalen poten, ladder en vlaggenmast, bij de uitgang in de zuidoosthoek (Jurre, 27 nov 2026)
@@ -5657,7 +5659,7 @@ function buildDHLContext(sc){ /* omgeving buiten het modelgebied (7 dec, Jurre: 
     const g2=new THREE.BufferGeometry(); g2.setAttribute('position',new THREE.Float32BufferAttribute(rp,3)); g2.setAttribute('color',new THREE.Float32BufferAttribute(rc2,3)); g2.computeVertexNormals();
     const m2=new THREE.Mesh(g2,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide})); m2.receiveShadow=true; G.add(m2); }
   // bomen: elke kroon op de luchtfoto (z19) met zijn eigen grootte, plus OSM-bomen
-  { const T=E.trees.filter(([x,z])=>x>=E.X0+4&&x<=E.X1-4&&z>=E.Z0+4&&z<=E.Z1-4&&!inPoly(x,z,P6S)&&!inPoly(x,z,P4S)&&!P57S.some(Q=>inPoly(x,z,Q))&&!dhlOnRoad(x,z)), /* 14 dec: niet op parkeerterrein P6 / Vlei Rd en niet op de vakken van P5/P7 */ tg=new THREE.CylinderGeometry(.18,.3,1,5,1,true), cg=new THREE.IcosahedronGeometry(1,0), o=new THREE.Object3D(), cl=new THREE.Color(); /* 13 dec: eenvoudige kroon (20 i.p.v. 80 driehoeken), het zijn bomen buiten het terrein */
+  { const T=E.trees.filter(([x,z])=>x>=E.X0+4&&x<=E.X1-4&&z>=E.Z0+4&&z<=E.Z1-4&&!inPoly(x,z,P6S)&&!inPoly(x,z,P4S)&&!P57S.some(Q=>inPoly(x,z,Q))&&!dhlOnRoad(x,z)&&!inPoly(x,z,[[-200,-159],[-192,-161],[-186,-153],[-180,-149.5],[-150,-148.5],[-150,-141.5],[-181,-142],[-183,-129],[-196,-126],[-197,-142]])), /* 18 dec: niet op het asfalt bij de loodsen; 14 dec: niet op parkeerterrein P6 / Vlei Rd en niet op de vakken van P5/P7 */ tg=new THREE.CylinderGeometry(.18,.3,1,5,1,true), cg=new THREE.IcosahedronGeometry(1,0), o=new THREE.Object3D(), cl=new THREE.Color(); /* 13 dec: eenvoudige kroon (20 i.p.v. 80 driehoeken), het zijn bomen buiten het terrein */
     const Ti=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({color:0x5b4632}),T.length), Ci=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),T.length);
     T.forEach(([x,z,r],i)=>{ r=Math.max(1.6,Math.min(r,7.5)); const ht=r*1.25+1.2, tw=0.6+r*0.12; o.position.set(x,ht/2,z); o.rotation.set(0,0,0); o.scale.set(tw,ht,tw); o.updateMatrix(); Ti.setMatrixAt(i,o.matrix);
       o.position.set(x,ht+r*0.45,z); o.rotation.set(0,i,0); o.scale.set(r*(0.95+0.1*((i*37)%7)/7),r*0.72,r); o.updateMatrix(); Ci.setMatrixAt(i,o.matrix); cl.setHSL(0.24+0.06*((i*13)%5)/5,0.34,0.30+0.08*((i*7)%3)/3); Ci.setColorAt(i,cl); });
@@ -6006,7 +6008,7 @@ function buildDHLSite(sc){ // terrein van het DHL Stadium in wereldcoördinaten 
   // vrije doorgang (Jurre 6 dec: 'er staat een boom precies voor de ingang'): automatische check, geen bomen op/bij trappen, in de zones voor en achter de poortlijnen, op de voorpleinen en binnen 3 m van de looproutes
   const segD=(p,a,b)=>{ const dx=b[0]-a[0], dz=b[1]-a[1], u=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz||1))); return Math.hypot(p[0]-a[0]-dx*u,p[1]-a[1]-dz*u); };
   const GL=[[[-67.9,182.7],[-22.7,248.7]],[[130.5,149.5],[169,121.9]],[[-202.4,-64.4],[-222.3,-50.7]]];
-  const vrij=(p,own)=>{ if(dhlOnRoad(p[0],p[1])) return false; /* 15 dec: niet op de gemeten rijbanen */ for(const k in ST){ const S=ST[k], Q=[S.B[0],S.B[1],S.T[1],S.T[0]]; if(inPoly(p[0],p[1],Q)||Q.some((q,i)=>segD(p,q,Q[(i+1)%4])<4)) return false; }
+  const vrij=(p,own)=>{ if(dhlOnRoad(p[0],p[1])||inPoly(p[0],p[1],[[-200,-159],[-192,-161],[-186,-153],[-180,-149.5],[-150,-148.5],[-150,-141.5],[-181,-142],[-183,-129],[-196,-126],[-197,-142]])) return false; /* 18 dec: niet op het asfalt bij de loodsen */ /* 15 dec: niet op de gemeten rijbanen */ for(const k in ST){ const S=ST[k], Q=[S.B[0],S.B[1],S.T[1],S.T[0]]; if(inPoly(p[0],p[1],Q)||Q.some((q,i)=>segD(p,q,Q[(i+1)%4])<4)) return false; }
     for(const [A,B] of GL){ const L=Math.hypot(B[0]-A[0],B[1]-A[1]), d=[(B[0]-A[0])/L,(B[1]-A[1])/L], m=[(A[0]+B[0])/2,(A[1]+B[1])/2], nn=Math.hypot(m[0],m[1]), n0=[d[1],-d[0]], n=(n0[0]*m[0]+n0[1]*m[1])>0?n0:[-n0[0],-n0[1]], r=[p[0]-A[0],p[1]-A[1]], t=r[0]*d[0]+r[1]*d[1], o=r[0]*n[0]+r[1]*n[1]; if(t>-6&&t<L+6&&o>-10&&o<26) return false; }
     { const A=[-202.4,-64.4], d=[-0.822,0.566], n=[-0.566,-0.822], r=[p[0]-A[0],p[1]-A[1]], t=r[0]*d[0]+r[1]*d[1], o=r[0]*n[0]+r[1]*n[1]; if(t>-1&&t<46&&o>0&&o<47) return false; } // voorplein North Gate (luchtfoto: geen bomen)
     { const r=[p[0]+200,p[1]+10], t=r[0]*0.569+r[1]*0.822, o=-r[0]*0.822+r[1]*0.569; if(o>-1&&o<10.5&&t>-6&&t<42) return false; // garagegevel P1A: kassa, inritten Parking 00/01, uitrit, voetgangersdeur (Street View 14 dec)
