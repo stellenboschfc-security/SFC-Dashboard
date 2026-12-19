@@ -1,0 +1,31 @@
+name: Build Mac app
+# Builds the free Mac app (apps/mac) on a GitHub Mac and puts SFC-Security-mac.dmg on the release "apps-build".
+# The finished file is then copied into download/ on the website (main + site).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['apps/mac/**', '.github/workflows/apps.yml']
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: apps/mac/build.sh 2>&1 | tee apps/mac/build-log.txt
+        shell: bash -o pipefail {0}
+      - name: Share the build log when it fails
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view apps-build >/dev/null 2>&1 || gh release create apps-build --title "App builds" --notes "Build output of the SFC Security apps." --latest=false
+          gh release upload apps-build apps/mac/build-log.txt --clobber
+      - name: Upload to release apps-build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view apps-build >/dev/null 2>&1 || gh release create apps-build --title "App builds" --notes "Build output of the SFC Security apps. Download the apps from the dashboard website, not from here." --latest=false
+          gh release upload apps-build apps/mac/build/SFC-Security-mac.dmg --clobber
