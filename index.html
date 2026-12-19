@@ -1565,7 +1565,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <p class="who" id="fxeWho"></p><p class="was" id="fxeWas"></p>
     <div class="g"><div><label>New date</label><input id="fxeDate" type="date"></div><div><label>Kick-off</label><input id="fxeTime" type="time"></div></div>
     <div class="rk-row fxe-rk" id="fxeRisk"></div>
-    <label class="ppchk"><input type="checkbox" id="fxePP"> Postponed, new date not known yet</label>
+    <label class="ppchk"><input type="checkbox" id="fxePP"> Postponed</label>
   </div>
   <div class="foot"><button class="btn" id="fxeCancel">Cancel</button><button class="btn pri" id="fxeSave">Save</button></div>
 </div></div>
@@ -1814,7 +1814,7 @@ function renderPhase(){
   const win = curPhase==='pre' ? [T.start,T.ko] : curPhase==='live' ? [T.ko,T.ft] : [T.ft,T.clear];
   const span=T.clear-T.start, pct=x=>((x-T.start)/span*100).toFixed(2)+'%', w=(a,b)=>((b-a)/span*100).toFixed(2)+'%';
   const segs=[['pre',T.start,T.ko],['live',T.ko,T.ft],['post',T.ft,T.clear]].map(([k,a,b])=>`<div class="seg ${k===curPhase?'on':''}" data-ph="${k}" title="${PHASES[k].long}: ${hm(a)}–${hm(b)}" style="left:${pct(a)};width:calc(${w(a,b)} - 2px);background:${PHASES[k].color};color:${PHASES[k].color}"></div>`).join('');
-  const ticks=[[T.gates,'gates '+hm(T.gates)],[T.ko,'KO '+hm(T.ko)],[T.ft,'FT '+(T.ftAct?'':'~')+hm(T.ft)]].map(([x,l])=>`<div class="tk" style="left:${pct(x)}">${l}</div>`).join('');
+  const ticks=[[T.gates,'gates '+hm(T.gates)],[T.ko,'KO '+hm(T.ko)],[T.ft,'FT '+hm(T.ft)]].map(([x,l])=>`<div class="tk" style="left:${pct(x)}">${l}</div>`).join('');
   const now=phaseNow(); const nowMk = (now && now.sameDay!==false && now.min>=T.start && now.min<=T.clear) ? `<div class="now" style="left:${pct(now.min)}"></div>` : '';
   const n=(arr,k)=>arr.filter(o=>phaseOn(k,o)).length;
   const fi=n(state.items,'item'), fr=n(state.routes,'route'), fz=n(state.zones,'zone');
@@ -2262,9 +2262,9 @@ function flowSeatsAth(n,rn){ const out=[], S=[
     out.push([p[0], y, p[1]]); }
   return out; }
 function flowNote(){ if(!flowOn||!momentOn) return ''; const V=curVenue(), own=FLOW.paths.length && !FLOW.paths[0].est;
-  const how = curPhase==='pre' ? 'Last half hour before kick-off, when about half the crowd arrives.' : curPhase==='live' ? 'Seated crowd and a few late arrivals.' : 'First 20 minutes after the final whistle, when about 75% leaves.';
+  const how = curPhase==='pre' ? 'Last half hour before kick-off, when half the crowd arrives.' : curPhase==='live' ? 'Seated crowd and a few late arrivals.' : 'First 20 minutes after the final whistle, when 75% of the crowd leaves.';
   const src = own ? ['the walking routes of this plan, with turnstiles at the end of each'] : FLOW_NET[V.id] ? [...new Set(FLOW.paths.map(p=>p.src).filter(Boolean))] : V.id==='danie' ? ['big car park and VIP parking, along the path behind the main stand to Entrance 1–4'] : [];
-  return `<div class="fl-note">${how} 1 dot ≈ ${FLOW.P} people. ${curPhase==='pre'?`Each turnstile lets about ${FLOW_TPH} people an hour through (ticket and search). `:''}Colour = people per m² (green under 0.7, red over 1.5 or queuing). Simulation, not live counts.</div>`+
+  return `<div class="fl-note">${how} 1 dot = ${FLOW.P} people. ${curPhase==='pre'?`Each turnstile lets ${FLOW_TPH} people an hour through (ticket and search). `:''}Colour = people per m² (green under 0.7, red over 1.5 or queuing). Simulation, not live counts.</div>`+
     (src.length?`<details class="fl-src"><summary>Where people come from</summary><ul>${src.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:''); }
 const FLOW={paths:[],dots:[],phase:null,t:0,P:10,q:{}};
 function flowRebuild(){
@@ -2569,7 +2569,7 @@ function updateToolMsg(){
   const f=$('#finishDraw'); if(f) f.onclick=finishDrawing;
 }
 function setEdit(on){
-  editMode=on; $('#editBtn').classList.toggle('on',on); $('#editBtn').textContent=on?'✓ Done editing':'✎ Edit';
+  editMode=on; $('#editBtn').classList.toggle('on',on); $('#editBtn').textContent=on?(isMob()?'✓ Done':'✓ Done editing'):'✎ Edit'; // telefoon liggend: korte tekst, anders valt Match moment van het scherm (check-up 19 dec)
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
   if(!on){ tool=null; cancelDrawing(); map.getContainer().style.cursor=''; }
   if(!on && state.phaseText){ let ch=false; for(const k in state.phaseText) for(const w of ['pri','risk']){ const a=state.phaseText[k][w]; if(Array.isArray(a)){ const b=a.map(x=>String(x).trim()).filter(Boolean); if(b.length!==a.length||b.some((x,i)=>x!==a[i])){ state.phaseText[k][w]=b; ch=true; } } } if(ch) save(); }
@@ -2709,11 +2709,11 @@ function renderMenu(){
   if(fxPeriod==='next') list=list.concat(db.matches.filter(m=>(!fxHomeOnly||m.home) && m.postponed).sort((a,b)=>kickoff(a)-kickoff(b))); // uitgesteld: onderaan, datum nog onbekend
   let h='', lastM='';
   for(const m of list){
-    const d=kickoff(m); const mk=m.postponed?'Postponed · new date to be confirmed':MONTHS[d.getMonth()]+' '+d.getFullYear();
+    const d=kickoff(m); const mk=m.postponed?'Postponed':MONTHS[d.getMonth()]+' '+d.getFullYear();
     if(mk!==lastM){ h+=`<div class="month">${mk}</div>`; lastM=mk; }
     const n=planCount(db.plans[planKey(m)]); const past=!m.postponed && d.getTime()<now;
     h+=`<div class="fx ${m.home?'':'away'} ${past?'past':''}" data-id="${m.id}">
-      <div class="dt">${m.postponed?'<b>TBC</b><span>was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+'</span>':`<b>${d.getDate()}</b><span>${DAYS[d.getDay()]}${m.time?' · '+esc(m.time):''}</span>`}</div>
+      <div class="dt">${m.postponed?'<b>PP</b><span>was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+'</span>':`<b>${d.getDate()}</b><span>${DAYS[d.getDay()]}${m.time?' · '+esc(m.time):''}</span>`}</div>
       <div><div class="opp">${m.home?'Stellenbosch FC – '+esc(m.opp):esc(m.opp)+' – Stellenbosch FC'}${m.postponed?'<span class="moved pp" title="Postponed; was '+esc(fxLong(m.date,m.time))+'">POSTPONED</span>':m.moved&&!past?'<span class="moved" title="Date or kick-off changed">CHANGED</span>':''}</div><div class="meta">${esc(m.comp)}${m.home?' · '+esc(venueOf(m).name)+(m.venue!=='danie'?', '+esc(venueOf(m).city):''):''}</div></div>
       <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)]); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `<br>${r?`<span class="tag st" style="background:${r.c}">${esc(r.l)}</span> `:''}<span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })():''}</div>
       <button class="edt" title="Change date / time">✎</button><button class="del" title="Delete match">×</button>
@@ -3788,7 +3788,7 @@ function liveCtl(){ const A=state.live||{}, w=canWriteCur(), nw=phaseNow(), T=ph
   const lab={auto:'Automatic (from the clock)',pre:'Not started yet (e.g. delayed kick-off)',live:'In progress (incl. extra time)',post:'Finished'};
   const acts=[A.ko?'actual kick-off '+esc(A.ko):'',A.ft?'final whistle '+esc(A.ft):''].filter(Boolean).join(' · ');
   return `<div class="lv"><label for="lvSel">Match status</label>${w?`<select id="lvSel">${Object.keys(lab).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${lab[k]}</option>`).join('')}</select>`:`<b>${esc(lab[cur])}</b>`}
-    <div class="lv-i">${cur==='auto'?`Follows the clock in South Africa (SAST): from 1 h before gates open, kick-off ${hm(T.ko)}, final whistle ${T.ftAct?hm(T.ft):'~'+hm(T.ft)+' (expected: kick-off + 1:55)'}.`:'Set by hand'+(A.by?' by '+esc(A.by):'')+(A.at?' at '+esc(opsT(A.at)):'')+'.'}${acts?' Recorded: '+acts+'.':''}${w&&(A.ko||A.ft)?' <button class="lnk" id="lvClr">Clear recorded times</button>':''}</div></div>`; }
+    <div class="lv-i">${cur==='auto'?`Follows the clock in South Africa (SAST): from 1 h before gates open, kick-off ${hm(T.ko)}, final whistle ${hm(T.ft)}${T.ftAct?'':' (kick-off + 1:55)'}.`:'Set by hand'+(A.by?' by '+esc(A.by):'')+(A.at?' at '+esc(opsT(A.at)):'')+'.'}${acts?' Recorded: '+acts+'.':''}${w&&(A.ko||A.ft)?' <button class="lnk" id="lvClr">Clear recorded times</button>':''}</div></div>`; }
 function liveBind(){ const s=$('#lvSel'); if(s) s.onchange=()=>{ if(!canWriteCur()) return; const v=s.value, L=Object.assign({},state.live||{}), S=sastNow();
     L.st=v; L.at=new Date().toISOString(); L.by=opsWho();
     if(v==='live' && !L.ko) L.ko=S.hm; if(v==='post' && !L.ft){ if(!L.ko) L.ko=hm(phaseTimes().ko); L.ft=S.hm; } if(v==='pre'){ delete L.ko; delete L.ft; }
