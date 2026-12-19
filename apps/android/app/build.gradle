@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+// Signing key is NOT in the repository. Build with:
+//   SFC_KEYSTORE=/path/sfc-release.jks SFC_KEYSTORE_PW=... gradle assembleRelease
+android {
+    namespace 'za.co.stellenboschfc.security'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'za.co.stellenboschfc.security'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('SFC_KEYSTORE')) {
+                storeFile file(System.getenv('SFC_KEYSTORE'))
+                storePassword System.getenv('SFC_KEYSTORE_PW')
+                keyAlias 'sfc'
+                keyPassword System.getenv('SFC_KEYSTORE_PW')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

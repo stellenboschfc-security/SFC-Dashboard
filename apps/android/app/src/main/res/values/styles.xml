@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="maroon">#6E0C2C</color>
+    <color name="maroonDark">#4B0720</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/maroon</item>
+        <item name="android:colorPrimaryDark">@color/maroonDark</item>
+        <item name="android:colorAccent">#C9A13B</item>
+        <item name="android:statusBarColor">@color/maroonDark</item>
+        <item name="android:navigationBarColor">@color/maroonDark</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+    </style>
+</resources>
