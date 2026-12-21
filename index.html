@@ -1339,6 +1339,9 @@ body.mob #opsForm .hint{display:none}
 .mc-head .mlabel{margin:0;flex:none}.mc-sum{flex:1;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}.mc-lo{color:#ffb4ab;font-weight:600}.mc-car{flex:none;font-size:14px;opacity:.8}
 .mc-tabs{display:flex;gap:4px;margin:12px 0 10px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px}
 .mc-tabs button{flex:1;border:0;background:transparent;color:#fff;padding:7px 4px;border-radius:8px;font-weight:600;font-size:13px;opacity:.75;cursor:pointer}.mc-tabs button.on{background:var(--gold);color:var(--maroon-d);opacity:1}
+#menuTpl{margin-top:18px}.tp-b{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:6px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;text-align:left;cursor:pointer}.tp-b:hover{background:rgba(255,255,255,.14)}
+.tp-b i{flex:none;width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.7)}.tp-b b{flex:none}.tp-b span{flex:1;font-size:12.5px;opacity:.8;text-align:right}.tp-b em{font-style:normal;opacity:.7}
+.dlg-src.dis{opacity:.5;cursor:default}
 .mc-t{display:flex;gap:10px;align-items:baseline;padding:5px 4px;font-size:14px;border-radius:7px;flex-wrap:wrap}.mc-t span{flex:none;width:92px;font-variant-numeric:tabular-nums;opacity:.8}.mc-t b{font-weight:500;flex:1}.mc-t i{width:100%;padding-left:102px;font-size:12px;font-style:normal;opacity:.65}
 .mc-t.past{opacity:.4}.mc-t.next{background:rgba(232,190,90,.18)}.mc-t.next b{font-weight:700}
 .mc-l{display:flex;gap:8px;align-items:baseline;padding:5px 4px;font-size:13px}.mc-l span{flex:none;opacity:.8;font-variant-numeric:tabular-nums}.mc-l i{flex:none;font-style:normal;font-size:11px;padding:1px 6px;border-radius:5px;color:#fff}.mc-l b{font-weight:500}.mc-l.cl{opacity:.5}
@@ -1421,6 +1424,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
       <div class="mcard next" id="nextCard"></div>
       <div class="mcard mchk" id="menuChk" style="display:none"></div>
       <div class="mcard mchk mact" id="menuAct" style="display:none"></div>
+      <div class="mcard mchk" id="menuTpl" style="display:none"></div>
     </div>
     <div class="mcard">
       <div class="mlabel">Fixtures 2026/27
@@ -1521,7 +1525,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <div class="row">
       <button class="btn pri" id="exportBtn">Export</button>
       <button class="btn" id="importBtn">Import</button>
-      <button class="btn" id="copyBtn2" title="Copy posts, routes, zones, priorities, timeline or checklist from another match at this stadium">Copy from…</button>
+      <button class="btn" id="copyBtn2" title="Copy posts, routes, zones, priorities, timeline or checklist from a template or another match at this stadium">Copy from…</button>
       <button class="btn danger" id="resetBtn" title="Choose which parts of this plan to delete">Clear…</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
@@ -1722,9 +1726,13 @@ const DC_PLAN={"config":{"center":[-33.94,18.87361],"rotation":0},"event":{"matc
 window.__SFC_GET3D = id => (db.model3d[curVenue().id]||{})[id];
 window.__SFC_SAVE3D = (id,o)=>{ const v=curVenue().id; db.model3d[v]=db.model3d[v]||{}; if(o) db.model3d[v][id]=o; else delete db.model3d[v][id]; save(); };
 let currentId='base', shownVenue='danie', stateKey='base';
-const planKey = m => m.id + (m.venue && m.venue!=='danie' ? '@'+m.venue : '');
-function curVenue(){ const m=db.matches.find(x=>x.id===currentId); return STADIUMS[(m&&m.venue)||'danie'] || STADIUMS.danie; }
-function currentKey(){ const m=db.matches.find(x=>x.id===currentId); return m ? planKey(m) : 'base'; }
+/* Templates per risiconiveau en per stadion (Jurre 21 dec): een gewoon plan met sleutel 'tpl-<low|med|high>@<stadion>', zonder wedstrijd; daarna via 'Copy from…' naar een wedstrijd te kopiëren */
+const TPL_LEVELS={low:'Low risk',med:'Medium risk',high:'High risk'};
+const tplId=(lv,v)=>'tpl-'+lv+'@'+v;
+function tplById(id){ const x=/^tpl-(low|med|high)@(\w+)$/.exec(String(id||'')); return x&&STADIUMS[x[2]] ? {id, tpl:x[1], venue:x[2], opp:TPL_LEVELS[x[1]]+' template', date:'', time:'', home:true, comp:''} : null; }
+const planKey = m => m.tpl ? m.id : m.id + (m.venue && m.venue!=='danie' ? '@'+m.venue : '');
+function curVenue(){ const m=matchById(currentId); return STADIUMS[(m&&m.venue)||'danie'] || STADIUMS.danie; }
+function currentKey(){ const m=matchById(currentId); return m ? planKey(m) : 'base'; }
 const venueOf = m => STADIUMS[m.venue||'danie'] || STADIUMS.danie;
 window.__SFC_VENUE = ()=>{ const v=curVenue(); return {...v, rot: db.venueRot[v.id]!=null ? db.venueRot[v.id] : v.rot}; };
 window.__SFC_SETROT = r=>{ db.venueRot[curVenue().id]=r; save(); };
@@ -1732,7 +1740,8 @@ function getPlan(id){ if(!db.plans[id]) db.plans[id]=sampleData(); const p=db.pl
 let state = getPlan('base');
 function save(){ try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
-const matchById = id => db.matches.find(m=>m.id===id);
+const matchById = id => db.matches.find(m=>m.id===id) || tplById(id) || undefined;
+const isTpl = () => !!tplById(currentId);
 const kickoff = m => new Date(m.date+'T'+(m.time||'15:00')+':00+02:00');
 
 let editMode=false, selected=null, tool=null, drawing=null;
@@ -1822,8 +1831,8 @@ function renderPhase(){
     if(editMode) return '<ul class="ph-ed">'+a.map((x,i)=>`<li><input data-w="${w}" data-i="${i}" value="${esc(x)}" placeholder="Type here…"><button class="ph-x" data-w="${w}" data-i="${i}" title="Remove">✕</button></li>`).join('')+`</ul><button class="ph-add" data-w="${w}">+ Add</button>`;
     return a.length ? '<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '<p class="ph-empty">Nothing added yet. Click ✎ Edit to add.</p>'; };
   $('#phaseSec').innerHTML=`<h3>Match moment <span class="cnt">${now&&now.ph?(now.manual?'set by hand: ':'now: ')+'<b>'+PHASES[now.ph].label+'</b>':''}</span></h3>
-    <div class="ph-head"><b style="color:${P.color}">${P.long}</b><span>${hm(win[0])}–${hm(win[1])}<br>${esc(P.sub)}</span></div>
-    <div class="ph-tl">${segs}${ticks}${nowMk}</div>
+    <div class="ph-head"><b style="color:${P.color}">${P.long}</b><span>${isTpl()?'':hm(win[0])+'–'+hm(win[1])+'<br>'}${esc(P.sub)}</span></div>
+    ${isTpl()?'':`<div class="ph-tl">${segs}${ticks}${nowMk}</div>`}
     ${liveCtl()}
     <div class="ph-focus">${planCount(state)?`In focus now: <b>${fi}</b> of ${state.items.length} posts, <b>${fr}</b> of ${state.routes.length} routes, <b>${fz}</b> of ${state.zones.length} zones. The rest is shown faded.`:'No posts, routes or zones in this plan yet.'}</div>
     <div class="fl-box"><label class="ph-opt"><input type="checkbox" id="flOn" ${flowOn?'checked':''}> Animate crowd flow</label>
@@ -2668,8 +2677,9 @@ function updateBanner(){
   const vid=curVenue().id;
   // Jurre 13 dec: niet meer automatisch 'het dichtstbijzijnde plan' (kan een toekomstig of half plan zijn); je kiest zelf, met overzicht
   const n = db.matches.filter(m=>m.id!==currentId && (m.venue||'danie')===vid && planCount(db.plans[planKey(m)])>0).length + (vid==='danie' && planCount(db.plans.base)>0 ? 1 : 0);
-  b.innerHTML = 'Nothing is on the map for this match yet. Turn on <b>Edit</b> to place posts.'
-    + (n && canWriteCur() ? '<button class="bact" id="copyBase">Copy set-up from another match… ('+n+' with posts)</button>' : '');
+  const tp=isTpl(), tn=Object.keys(TPL_LEVELS).filter(k=>tplId(k,vid)!==currentId && planHas(db.plans[tplId(k,vid)])).length;
+  b.innerHTML = 'Nothing is on the map for this '+(tp?'template':'match')+' yet. Turn on <b>Edit</b> to place posts.'
+    + (tn && canWriteCur() ? '<button class="bact" id="copyBase">Copy from a template or another match…</button>' : n && canWriteCur() ? '<button class="bact" id="copyBase">Copy set-up from another match… ('+n+' with posts)</button>' : '');
   b.style.display='block';
   const c=$('#copyBase'); if(c) c.onclick=()=>copyAsk();
 }
@@ -2701,7 +2711,7 @@ function renderMenu(){
     $('#nextChdt').onclick=e=>{ e.stopPropagation(); editFx(nh.id); };
     menuNextId=nh.id; tickCountdown(); menuChk(nh);
   } else { menuNextId=null; $('#nextCard').innerHTML='<div class="mlabel">Next home match</div><p>No more home matches in the schedule.</p>'; $('#nextCard').onclick=null; menuChk(null); }
-  menuActions();
+  menuActions(); menuTpl();
 
   const now=Date.now()-2*3600e3;
   let list=db.matches.filter(m=>(!fxHomeOnly||m.home) && !m.postponed && (fxPeriod==='next' ? kickoff(m).getTime()>=now : kickoff(m).getTime()<now)).sort((a,b)=>kickoff(a)-kickoff(b));
@@ -2822,7 +2832,7 @@ function showMenu(){ opsClose(); $('#mdd').classList.remove('show'); setEdit(fal
 function openPlan(id, keepView){
   currentId=id;
   const m=matchById(id); state=getPlan(m?planKey(m):'base'); state.config.center=[...curVenue().center]; const venueChanged = shownVenue!==curVenue().id; shownVenue=curVenue().id;
-  if(m && !state.event.match){ state.event.match='Stellenbosch FC – '+m.opp; state.event.date=m.date; state.event.time=m.time; save(); }
+  if(m && !state.event.match){ state.event.match=m.tpl?m.opp:'Stellenbosch FC – '+m.opp; state.event.date=m.date; state.event.time=m.time; save(); }
   // oude plannen met een eigen (afwijkende) aftrap gelijkzetten met het wedstrijdschema (Jurre 13 dec)
   if(m && canWriteCur() && (state.event.date!==m.date || state.event.time!==m.time)){ state.event.date=m.date; state.event.time=m.time; save(); }
   if(m && canWriteCur()){ const d=dedupePlan(state); if(d.n){ save(); toast(plural(d.n,'duplicate checklist/timeline line')+' removed'); } }
@@ -2852,12 +2862,13 @@ $('#matchPill').onclick=e=>{ e.stopPropagation(); $('#vdd').classList.remove('sh
 document.addEventListener('click',e=>{ if(!e.target.closest('#mdd')) $('#mdd').classList.remove('show'); });
 
 function renderVenueDropdown(){
-  const m=matchById(currentId); const dd=$('#vdd'); const cur=curVenue().id;
+  const m=matchById(currentId), tp=m&&m.tpl; const dd=$('#vdd'); const cur=curVenue().id;
   dd.innerHTML = (m?'':'<div class="vh">Choose a match first to change the stadium.</div>') + Object.values(STADIUMS).map(v=>`<div class="vi ${v.id===cur?'cur':''}" data-v="${v.id}"><div class="ic">${v.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div><b>${esc(v.name)}</b><span>${esc(v.city)} · ${fmt(v.capacity)} seats</span></div>${v.id===cur?'<span class="ck">✓</span>':''}</div>`).join('')
-    + '<div class="vh">Each stadium has its own set-up for this match.</div>';
+    + '<div class="vh">'+(tp?'Each stadium has its own templates.':'Each stadium has its own set-up for this match.')+'</div>';
   const r=$('#venuePill').getBoundingClientRect(); dd.style.left=Math.max(8,Math.min(r.left, innerWidth-310))+'px'; dd.style.top=isMob()?(r.bottom+6)+'px':'';
   dd.querySelectorAll('.vi').forEach(el=>el.onclick=()=>{
     dd.classList.remove('show'); if(!m || el.dataset.v===cur) return;
+    if(tp){ openPlan(tplId(tp,el.dataset.v),true); return; }
     if(!isAdmin()){ toast('Only an admin can change the stadium of a match'); return; }
     m.venue=el.dataset.v; save(); openPlan(currentId,true); toast('Stadium changed to '+STADIUMS[m.venue].name);
   });
@@ -3436,13 +3447,13 @@ function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role(
   return h; }
 function opsRenderChk(){ const w=opsWrite(), C=opsChk(); const done=C.filter(c=>c.done).length;
   let h='';
-  if(C.length){ h+=`<div class="ops-prog"><div style="width:${(done/C.length*100).toFixed(1)}%"></div></div><div class="ops-progt">${done} of ${C.length} done</div>`;
+  if(C.length){ if(!isTpl()) h+=`<div class="ops-prog"><div style="width:${(done/C.length*100).toFixed(1)}%"></div></div><div class="ops-progt">${done} of ${C.length} done</div>`;
     const miss=w?chkMissing(C).length:0; if(miss) h+=`<button class="lnk ops-stdadd" id="opsStdAdd" title="Adds only the standard items this list does not have yet; your own items and ticks stay">+ Add ${miss} new standard item${miss===1?'':'s'}</button>`; }
-  else h+=`<p class="ops-empty">${w?'No checklist for this match yet. Start with the standard list (you can change, add and remove items) or add your own items below.':'No checklist for this match yet.'}</p>${w?'<button class="btn pri" id="opsStd">Add standard checklist</button>':''}`;
+  else h+=`<p class="ops-empty">${w?'No checklist '+(isTpl()?'in this template':'for this match')+' yet. Start with the standard list (you can change, add and remove items) or add your own items below.':'No checklist for this match yet.'}</p>${w?'<button class="btn pri" id="opsStd">Add standard checklist</button>':''}`;
   for(const [g,gl] of CHK_GROUPS){ const items=C.filter(c=>chkG(c.g)===g);
     if(!items.length && !w) continue; const gd=items.filter(c=>c.done).length;
     h+=`<div class="ops-g"><div class="ops-gh">${esc(gl)}<span>${items.length?gd+'/'+items.length:''}</span></div>`;
-    for(const c of items) h+=`<label class="ops-c ${c.done?'dn':''}" data-id="${esc(c.id)}"><input type="checkbox" ${c.done?'checked':''} ${w?'':'disabled'}><span class="t">${esc(c.text)}${c.done&&(c.by||c.at)?`<small>✓ Ticked${c.by?' by <b>'+esc(c.by)+'</b>':''}${c.at?' · '+esc(opsD(c.at)+' '+opsT(c.at)):''}</small>`:''}</span>${w?`<button class="ops-cx ${opsDel===c.id?'sure':''}" title="Remove">${opsDel===c.id?'Remove?':'✕'}</button>`:''}</label>`;
+    for(const c of items) h+=`<label class="ops-c ${c.done?'dn':''}" data-id="${esc(c.id)}"><input type="checkbox" ${c.done?'checked':''} ${w&&!isTpl()?'':'disabled'}><span class="t">${esc(c.text)}${c.done&&(c.by||c.at)?`<small>✓ Ticked${c.by?' by <b>'+esc(c.by)+'</b>':''}${c.at?' · '+esc(opsD(c.at)+' '+opsT(c.at)):''}</small>`:''}</span>${w?`<button class="ops-cx ${opsDel===c.id?'sure':''}" title="Remove">${opsDel===c.id?'Remove?':'✕'}</button>`:''}</label>`;
     if(w) h+=`<div class="ops-cadd"><input data-g="${g}" maxlength="300" placeholder="+ Add item…"></div>`;
     h+='</div>'; }
   return h; }
@@ -3450,10 +3461,13 @@ function opsRender(force){ opsBadge(); const p=$('#ops'); if(!p) return;
   const L=opsLog(); if(!opsSeen || force) opsSeen=new Set(L.map(e=>e.id));
   const fresh=L.filter(e=>!opsSeen.has(e.id));
   if(!opsOpen){ if(fresh.length){ const e=fresh[fresh.length-1]; toast('New in the log: '+(LOG_CATS[e.cat]||LOG_CATS.info).l+' · '+String(e.text||'').slice(0,60)); } L.forEach(e=>opsSeen.add(e.id)); return; }
-  const m=matchById(currentId); $('#opsSub').textContent = m ? (m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC')+' · '+kickoff(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : 'Default set-up';
+  const m=matchById(currentId); $('#opsSub').textContent = m&&m.tpl ? m.opp+' · '+venueOf(m).name : m ? (m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC')+' · '+kickoff(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : 'Default set-up';
   const C=opsChk(); const nOpen=L.filter(e=>e.st!=='closed').length;
   if(opsIsStw() && (opsTab==='chk'||opsTab==='ev')) opsTab='tl';
-  $('#opsTabs').innerHTML= opsIsStw() ? `<button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="log" class="${opsTab==='log'?'on':''}">Messages <span>${L.length||''}</span></button>` : `<button data-t="log" class="${opsTab==='log'?'on':''}">Live log <span>${L.length}${nOpen?' · '+nOpen+' open':''}</span></button><button data-t="chk" class="${opsTab==='chk'?'on':''}">Checklist <span>${C.length?C.filter(c=>c.done).length+'/'+C.length:''}</span></button><button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="ev" class="${opsTab==='ev'?'on':''}">Evaluation</button>`;
+  const tp=isTpl(); if(tp) renderStatus(); if(tp && (opsTab==='log'||opsTab==='ev')) opsTab='chk'; // een template heeft geen logboek of evaluatie
+  $('#ops .ops-head b').textContent=tp?'Template':'Match log';
+  $('#opsTabs').innerHTML= opsIsStw() ? `<button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="log" class="${opsTab==='log'?'on':''}">Messages <span>${L.length||''}</span></button>` : `<button data-t="log" class="${opsTab==='log'?'on':''}">Live log <span>${L.length}${nOpen?' · '+nOpen+' open':''}</span></button><button data-t="chk" class="${opsTab==='chk'?'on':''}">Checklist <span>${C.length?(tp?'':C.filter(c=>c.done).length+'/')+C.length:''}</span></button><button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="ev" class="${opsTab==='ev'?'on':''}">Evaluation</button>`;
+  if(tp) $('#opsTabs').querySelectorAll('[data-t=log],[data-t=ev]').forEach(b=>b.remove());
   $('#opsTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ opsTab=b.dataset.t; opsDel=null; opsRender(); });
   opsForm(); const ro=!opsWrite(); $('#opsRo').style.display = ro ? '' : 'none'; $('#opsRo').textContent = opsIsStw() ? 'Timeline and messages for stewards. Messages you send here are seen by everyone.' : 'View only: your account can read this log and checklist.';
   const body=$('#opsBody'); const st=body.scrollTop; body.innerHTML = opsTab==='log' ? opsRenderLog() : opsTab==='tl' ? tlRender() : opsTab==='ev' ? evRender() : opsRenderChk(); body.scrollTop=st;
@@ -3570,18 +3584,19 @@ function tlNextLine(nh){ const pl=db.plans[planKey(nh)]; const rows=tlSorted(tlR
   x=rows.find(o=>/gates? open/i.test(o.r.label))||rows[0]; return `<div class="nextmeta tlnext">⏱ ${esc(x.r.label)} ${hm(x.a.t)} · timeline ${rows.length} times</div>`; }
 function tlRender(){ const w=opsWrite(), m=matchById(currentId), pl=state, ko=tlKO(pl,m), rows=tlRows(pl,m);
   const v=curVenue().id;
-  if(!rows.length){ tlEdit=false; return w ? '<button class="btn pri" id="tlStd">Add standard timeline</button>' : '<p class="ops-empty">No timeline for this match yet.</p>'; } /* uitlegtekst weg, alleen de knop (Jurre 14 dec) */
-  let h=`<div class="ops-bar"><span class="tl-ko">Kick-off <b>${hm(ko)}</b> <small>SAST</small></span>${w?`<button class="btn ${tlEdit?'pri':''}" id="tlEd">${tlEdit?'✓ Done':'✎ Edit timeline'}</button>`:''}</div>`;
+  if(!rows.length){ tlEdit=false; return w ? '<button class="btn pri" id="tlStd">Add standard timeline</button>' : '<p class="ops-empty">No timeline yet.</p>'; } /* uitlegtekst weg, alleen de knop (Jurre 14 dec) */
+  let h=`<div class="ops-bar"><span class="tl-ko">${m&&m.tpl?'Times follow the kick-off of the match':`Kick-off <b>${hm(ko)}</b> <small>SAST</small>`}</span>${w?`<button class="btn ${tlEdit?'pri':''}" id="tlEd">${tlEdit?'✓ Done':'✎ Edit timeline'}</button>`:''}</div>`;
   // herkomst eerlijk vermelden (DHL gebruikt de Athlone-lijst) en melden als de standaard sindsdien is aangepast
   const SS=pl.schedStd; /* waarschuwing 'Athlone-sjabloon' weggehaald (Jurre 14 dec); de herkomst staat nog bij 'Add standard timeline' */
   if(w){ const D=tlDiff(pl,v); if(D.length && (!SS || SS.h!==tlStdHash(v))) h+=`<p class="tl-info">${SS&&SS.h!==tlStdHash(v)?'The standard timeline has been updated since this list was made. ':''}${plural(D.length,'line')} differ${D.length===1?'s':''} from the current standard. <button class="lnk" id="tlCmp">Compare and update…</button></p>`; }
   if(tlEdit){ h+=`<p class="tl-help">Time: <b>KO-2:00</b> / <b>KO+1:30</b> (moves with the kick-off), <b>17:30</b> (fixed), <b>TBC</b>, or empty for a text line.</p>`;
     for(const x of rows) h+=`<div class="tl-er" data-id="${esc(x.r.id)}"><input class="tl-l" data-f="label" value="${esc(x.r.label)}" placeholder="What" maxlength="120"><input class="tl-t ${x.a.bad?'bad':''}" data-f="from" value="${esc(x.r.from||'')}" placeholder="From" maxlength="12"><input class="tl-t ${x.b.bad?'bad':''}" data-f="to" value="${esc(x.r.to||'')}" placeholder="Until" maxlength="12"><button class="tl-x ${opsDel===x.r.id?'sure':''}" title="Remove">${opsDel===x.r.id?'Remove?':'✕'}</button><input class="tl-n" data-f="note" value="${esc(x.r.note||'')}" placeholder="Note (optional)" maxlength="300"></div>`;
-    h+=`<div class="tl-foot"><button class="btn" id="tlAdd">+ Add line</button><button class="btn ${opsDel==='tlReset'?'sure':''}" id="tlReset" title="Replaces all lines of this match with the standard timeline for ${esc(curVenue().name)}">${opsDel==='tlReset'?'Click again: replace all lines':'↺ Standard timeline ('+esc(TL_DEFAULTS[curVenue().id]?curVenue().name:'Athlone template')+')'}</button></div>`; return h; }
+    h+=`<div class="tl-foot"><button class="btn" id="tlAdd">+ Add line</button><button class="btn ${opsDel==='tlReset'?'sure':''}" id="tlReset" title="Replaces all lines with the standard timeline for ${esc(curVenue().name)}">${opsDel==='tlReset'?'Click again: replace all lines':'↺ Standard timeline ('+esc(TL_DEFAULTS[curVenue().id]?curVenue().name:'Athlone template')+')'}</button></div>`; return h; }
   const n=tlToday(pl,m); const S=tlSorted(rows); const nextId=n!=null ? (S.find(x=>x.a.t!=null && x.a.t>=n)||{r:{}}).r.id : null;
   for(const x of S){ const has=x.a.t!=null, past=n!=null&&has&&(x.b.t!=null?x.b.t:x.a.t)<n, now=n!=null&&has&&x.b.t!=null&&x.a.t<=n&&n<=x.b.t;
-    const tm = has ? hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):'') : (x.a.tbc?'TBC':'');
-    h+=`<div class="tl-r ${past?'past':''} ${now?'now':''} ${x.r.id===nextId&&!now?'next':''} ${has?'':'txt'}"><div class="tl-t0">${esc(tm)}${x.a.rel&&x.r.label!=='Kick-off'?`<small>${esc(String(x.r.from).replace(/\s+/g,'').replace('-','−'))}</small>`:''}</div><div class="tl-b"><b>${esc(x.r.label)}</b>${now?'<span class="tl-tag">NOW</span>':x.r.id===nextId?'<span class="tl-tag">NEXT</span>':''}${x.r.note?`<div>${esc(x.r.note)}</div>`:''}</div></div>`; }
+    const raw=t=>String(t||'').replace(/\s+/g,'').replace('-','−'), tp=m&&m.tpl;
+    const tm = tp ? [raw(x.r.from),raw(x.r.to)].filter(Boolean).join(' – ') : has ? hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):'') : (x.a.tbc?'TBC':'');
+    h+=`<div class="tl-r ${past?'past':''} ${now?'now':''} ${x.r.id===nextId&&!now?'next':''} ${has?'':'txt'}"><div class="tl-t0">${esc(tm)}${!tp&&x.a.rel&&x.r.label!=='Kick-off'?`<small>${esc(String(x.r.from).replace(/\s+/g,'').replace('-','−'))}</small>`:''}</div><div class="tl-b"><b>${esc(x.r.label)}</b>${now?'<span class="tl-tag">NOW</span>':x.r.id===nextId?'<span class="tl-tag">NEXT</span>':''}${x.r.note?`<div>${esc(x.r.note)}</div>`:''}</div></div>`; }
   return h; }
 function tlBind(){ const body=$('#opsBody');
   body.addEventListener('click',ev=>{ const t=ev.target; if(!opsWrite()) return;
@@ -3659,7 +3674,7 @@ function statusAsk(st){ const f=planFacts(state), g=planGaps(f);
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. If anyone changes the plan afterwards, it shows “Changed after approval” until it is approved again.</p>':'<p class="hint">An admin then reviews and approves the plan.</p>'),
     onOk:()=>{ setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); } }); }
 function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=matchById(currentId);
-  if(!m){ el.style.display='none'; return; } el.style.display='';
+  if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
   const S=planStatus(state), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f);
   const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
     : `<div class="rk-row"><span>Match risk</span>${rk&&RISK[rk]?riskBadge(state):'<i class="rk-none">not set'+(w?' · set it in ✎ Edit':'')+'</i>'}</div>`;
@@ -3682,6 +3697,26 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
+
+/* ---- templates per risiconiveau (Jurre 21 dec): beginnen leeg; invullen als een gewoon plan, daarna met 'Copy from…' naar een wedstrijd ---- */
+const planHas=p=>{ const f=planFacts(p); return !!(f.posts||f.routes||f.zones||f.tl||f.chkN||f.pr); };
+function tplLine(p){ if(!planHas(p)) return 'Empty'; const f=planFacts(p), n=f.posts+f.routes+f.zones;
+  return [n?plural(n,'map object'):'', f.tl?'timeline '+f.tl:'', f.chkN?'checklist '+f.chkN:'', f.pr?plural(f.pr,'priority/risk','priorities/risks'):''].filter(Boolean).join(' · '); }
+function tplStatus(el,m){ const f=planFacts(state);
+  el.innerHTML=`<h3>Template</h3><div class="st-row"><span class="stb" style="background:${RISK[m.tpl].c}">${esc(RISK[m.tpl].l)}</span><small>${esc(venueOf(m).name)}</small></div>
+    <div class="st-facts"><span><b>${f.posts}</b> posts</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span><span>Checklist <b>${f.chkN||'—'}</b></span><span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>
+    <p class="hint">Fill this in once. Then open a match and choose <b>Copy from…</b> to use it. Changing a copied match does not change the template.</p>
+    <div class="st-act"><button class="btn" id="tpChk">Checklist</button><button class="btn" id="tpTl">Timeline</button></div>`;
+  const go=t=>{ opsTab=t; if(!opsOpen) opsToggle(); else opsRender(); };
+  $('#tpChk').onclick=()=>go('chk'); $('#tpTl').onclick=()=>go('tl'); }
+let tplVenue=null;
+function menuTpl(){ const el=$('#menuTpl'); if(!el) return; let w=false; try{ w=Auth.canWrite('plan:tpl-low@danie'); }catch(e){}
+  if(!w){ el.style.display='none'; return; } el.style.display='';
+  if(!tplVenue){ const nh=nextHome(); tplVenue=nh?venueOf(nh).id:'danie'; }
+  el.innerHTML=`<div class="mlabel">Match plan templates</div><div class="mc-tabs">${Object.values(STADIUMS).map(v=>`<button data-v="${v.id}" class="${v.id===tplVenue?'on':''}">${esc(v.name.replace(/ Stadium$/,''))}</button>`).join('')}</div>`+
+    Object.keys(TPL_LEVELS).map(k=>`<button class="tp-b" data-k="${k}"><i style="background:${RISK[k].c}"></i><b>${esc(RISK[k].l)}</b><span>${esc(tplLine(db.plans[tplId(k,tplVenue)]))}</span><em>→</em></button>`).join('');
+  el.querySelectorAll('.mc-tabs button').forEach(b=>b.onclick=()=>{ tplVenue=b.dataset.v; menuTpl(); });
+  el.querySelectorAll('.tp-b').forEach(b=>b.onclick=()=>openPlan(tplId(b.dataset.k,tplVenue))); }
 
 /* ---- 2. wie wijzigde wat (per onderdeel), en een melding als iemand anders tegelijk hetzelfde onderdeel aanpast ---- */
 const SECS={risk:'Match risk',items:'Posts',routes:'Routes',zones:'Zones',check:'Checklist',sched:'Timeline',phaseText:'Priorities & risks',event:'Event details',approval:'Status',live:'Match status',evalu:'Evaluation'};
@@ -3708,7 +3743,7 @@ function syncNote(html,key){ if(key){ if(noteShown[key] && Date.now()-noteShown[
   clearTimeout(n._t); n._t=setTimeout(()=>n.classList.remove('show'),15000); }
 // door Cloud aangeroepen na het ophalen van het huidige plan
 // naam van de wedstrijd bij een plansleutel, zodat een melding ook op het startscherm duidelijk is (Jurre 14 dec)
-function planName(k){ if(k==='base') return 'Default set-up'; const m=db.matches.find(x=>planKey(x)===k); if(!m) return 'A match plan'; const d=kickoff(m);
+function planName(k){ if(k==='base') return 'Default set-up'; { const t=tplById(k); if(t) return t.opp+' ('+venueOf(t).name+')'; } const m=db.matches.find(x=>planKey(x)===k); if(!m) return 'A match plan'; const d=kickoff(m);
   return (m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC')+' ('+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+(m.venue&&m.venue!=='danie'?', '+venueOf(m).name:'')+')'; }
 function syncConcurrent(b,l,r,conflicts,key){ if(b==null || typeof b!=='object') return; /* geen gezamenlijke basis (bv. leeg plan dat deze browser zelf aanmaakte): dan valt niet te zeggen of iemand tegelijk werkte, geen melding (Jurre 14 dec: vals alarm) */ const keys=Object.keys(SECS);
   const ch=(x,y,k)=>stJ((x||{})[k])!==stJ((y||{})[k]);
@@ -3756,22 +3791,28 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
   if(vid==='danie' && db.plans.base && planCount(db.plans.base)) src.push({m:null,key:'base',p:db.plans.base});
   // eerst gespeelde wedstrijden (laatste eerst), dan komende
   src.sort((a,b)=>{ const ta=a.m?kickoff(a.m).getTime():0, tb=b.m?kickoff(b.m).getTime():0, pa=ta<now, pb=tb<now; if(pa!==pb) return pa?-1:1; return pa?tb-ta:ta-tb; });
-  if(!src.length){ dlg({title:'Copy set-up from another match', body:`<p>There is no other plan for ${esc(curVenue().name)} with content yet.</p>`, cancel:'Close'}); return; }
+  // templates van dit stadion bovenaan; lege staan erbij maar zijn niet te kiezen
+  const tps=Object.keys(TPL_LEVELS).map(k=>tplById(tplId(k,vid))).filter(m=>m.id!==currentId).map(m=>({m,key:m.id,p:db.plans[m.id]}));
+  const srcM=src.slice(); src.unshift(...tps.filter(x=>planHas(x.p)));
+  if(!src.length){ dlg({title:'Copy from a template or another match', body:`<p>The templates and other plans for ${esc(curVenue().name)} are still empty. Fill in a template on the start screen first.</p>`, cancel:'Close'}); return; }
   const f0=planFacts(state);
+  const facts=f=>`${esc(plural(f.posts,'post'))}, ${esc(plural(f.routes,'route'))}, ${esc(plural(f.zones,'zone'))} · ${esc(f.tl?'timeline '+plural(f.tl,'line'):'no timeline')} · ${esc(f.chkN?'checklist '+f.chkN:'no checklist')} · ${esc(f.pr?plural(f.pr,'priority/risk','priorities/risks'):'no priorities/risks')}`;
+  const tpRow=x=>{ const ok=planHas(x.p); return `<label class="dlg-src ${ok?'':'dis'}"><input type="radio" name="cpSrc" value="${esc(x.key)}" ${ok?'':'disabled'}><span><b>${esc(x.m.opp)}</b><br><small>${ok?facts(planFacts(x.p)):'Empty'}</small></span></label>`; };
   const row=x=>{ const S=planStatus(x.p), f=S.f, d=x.m?kickoff(x.m):null, past=d&&d.getTime()<now;
-    return `<label class="dlg-src"><input type="radio" name="cpSrc" value="${esc(x.key)}"><span><b>${x.m?'vs '+esc(x.m.opp):'Default set-up'}</b>${d?` <small>${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()} · ${past?'played':'<i class="fut">upcoming</i>'}</small>`:''}<br>${stBadge(S.k,'sm')} <small>${esc(plural(f.posts,'post'))}, ${esc(plural(f.routes,'route'))}, ${esc(plural(f.zones,'zone'))} · ${esc(f.tl?'timeline '+plural(f.tl,'line'):'no timeline')} · ${esc(f.chkN?'checklist '+f.chkN:'no checklist')} · ${esc(f.pr?plural(f.pr,'priority/risk','priorities/risks'):'no priorities/risks')}</small></span></label>`; };
+    return `<label class="dlg-src"><input type="radio" name="cpSrc" value="${esc(x.key)}"><span><b>${x.m?'vs '+esc(x.m.opp):'Default set-up'}</b>${d?` <small>${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()} · ${past?'played':'<i class="fut">upcoming</i>'}</small>`:''}<br>${stBadge(S.k,'sm')} <small>${facts(f)}</small></span></label>`; };
   const parts=[['map','Map objects (posts, routes, zones)',true],['pr','Priorities & risks per match moment',true],['tl','Timeline',!f0.tl],['chk','Checklist (copied unticked)',false]];
-  dlg({title:'Copy set-up from another match', ok:'Copy', okCls:'pri',
-    body:`<p class="hint" style="margin-top:0">Choose which plan for ${esc(curVenue().name)} to use as the starting point for <b>${esc(cur?'vs '+cur.opp:'this plan')}</b>. Played matches are listed first. Check the status: an upcoming or unapproved plan may not be finished.</p><div class="dlg-list">${src.map(row).join('')}</div>
+  dlg({title:'Copy from a template or another match', ok:'Copy', okCls:'pri',
+    body:`<p class="hint" style="margin-top:0">Choose which plan for ${esc(curVenue().name)} to use as the starting point for <b>${esc(cur?(cur.tpl?cur.opp:'vs '+cur.opp):'this plan')}</b>. Played matches are listed first. Check the status: an upcoming or unapproved plan may not be finished.</p><div class="dlg-list"><p class="dlg-h">Templates</p>${tps.map(tpRow).join('')}${srcM.length?'<p class="dlg-h">Matches</p>'+srcM.map(row).join(''):''}</div>
       <p class="dlg-h">What to copy</p>${parts.map(([k,l,d])=>`<label class="dlg-opt"><input type="checkbox" data-k="${k}" ${d?'checked':''}><span><b>${esc(l)}</b><small id="cpd-${k}"></small></span></label>`).join('')}
       <p class="hint">Never copied: the live log, ticks, the status/approval and the evaluation.</p><p class="dlg-sum" id="cpSum"></p>`,
-    onRender:box=>{ const first=box.querySelector('input[name=cpSrc]'); if(first) first.checked=true;
+    onRender:box=>{ const first=(!isTpl()&&TPL_LEVELS[state.risk]&&box.querySelector(`input[name=cpSrc][value="${tplId(state.risk,vid)}"]:not(:disabled)`))||box.querySelector('input[name=cpSrc]:not(:disabled)'); if(first) first.checked=true;
       const upd=()=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k), f=x?planFacts(x.p):null; if(!f) return;
         const cnt={map:`${plural(f.posts,'post')}, ${plural(f.routes,'route')}, ${plural(f.zones,'zone')}`,pr:plural(f.pr,'line'),tl:plural(f.tl,'line'),chk:plural(f.chkN,'item')};
         const rep={map:f0.posts+f0.routes+f0.zones,pr:f0.pr,tl:(state.sched||[]).length,chk:f0.chkN};
         for(const [kk] of parts){ const el=box.querySelector('#cpd-'+kk); el.textContent=cnt[kk]+(rep[kk]?' · replaces what this plan has now':''); }
         const sel=[...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k); box.querySelector('#cpSum').innerHTML=sel.length?'Will be copied: <b>'+esc(sel.map(s=>cnt[s]+' ('+parts.find(p=>p[0]===s)[1].replace(/ \(.*/,'')+')').join('; '))+'</b>':'Nothing selected.'; $('#dlgOk').disabled=!sel.length; };
-      box.querySelectorAll('input').forEach(i=>i.onchange=upd); upd(); },
+      const srcDef=()=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value; box.querySelector('input[data-k=chk]').checked=!!tplById(k)&&!f0.chkN; };
+      box.querySelectorAll('input').forEach(i=>i.onchange=i.name==='cpSrc'?()=>{ srcDef(); upd(); }:upd); srcDef(); upd(); },
     onOk:box=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k); const sel=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!x||!sel.size) return false;
       const c=JSON.parse(JSON.stringify(x.p)), nid=o=>stdId('k',x.key+':'+o.id); // vaste id per bron: twee keer tegelijk kopiëren geeft geen dubbele posten
       if(sel.has('map')){ ['items','routes','zones'].forEach(t=>state[t]=(c[t]||[]).map(o=>({...o,id:nid(o)}))); }
@@ -3779,11 +3820,11 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
       if(sel.has('tl')){ state.sched=(c.sched||[]).filter(r=>r&&r.id).map(r=>({...r,id:nid(r)})); if(c.schedStd) state.schedStd=c.schedStd; else delete state.schedStd; }
       if(sel.has('chk')) state.check=(c.check||[]).filter(r=>r&&r.id).map(r=>({id:nid(r),g:r.g,text:r.text,done:false}));
       state.copiedFrom={key:x.key, at:new Date().toISOString(), by:opsWho(), parts:[...sel]};
-      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?'vs '+x.m.opp:'the default set-up')); } }); }
+      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')); } }); }
 
 /* ---- 8. wedstrijdstatus met de hand bijstellen (vertraging, verlenging) ---- */
 let phaseAuto=true;
-function liveCtl(){ const A=state.live||{}, w=canWriteCur(), nw=phaseNow(), T=phaseTimes();
+function liveCtl(){ if(isTpl()) return ''; const A=state.live||{}, w=canWriteCur(), nw=phaseNow(), T=phaseTimes();
   const cur=(A.st&&A.st!=='auto'&&nw&&nw.manual)?A.st:'auto';
   const lab={auto:'Automatic (from the clock)',pre:'Not started yet (e.g. delayed kick-off)',live:'In progress (incl. extra time)',post:'Finished'};
   const acts=[A.ko?'actual kick-off '+esc(A.ko):'',A.ft?'final whistle '+esc(A.ft):''].filter(Boolean).join(' · ');
