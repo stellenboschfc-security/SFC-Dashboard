@@ -1341,6 +1341,7 @@ body.mob #opsForm .hint{display:none}
 .mc-tabs button{flex:1;border:0;background:transparent;color:#fff;padding:7px 4px;border-radius:8px;font-weight:600;font-size:13px;opacity:.75;cursor:pointer}.mc-tabs button.on{background:var(--gold);color:var(--maroon-d);opacity:1}
 #menuTpl{margin-top:18px}.tp-b{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:6px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;text-align:left;cursor:pointer}.tp-b:hover{background:rgba(255,255,255,.14)}
 .tp-b i{flex:none;width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.7)}.tp-b b{flex:none}.tp-b span{flex:1;font-size:12.5px;opacity:.8;text-align:right}.tp-b em{font-style:normal;opacity:.7}
+.tp-dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle}
 .dlg-src.dis{opacity:.5;cursor:default}
 .mc-t{display:flex;gap:10px;align-items:baseline;padding:5px 4px;font-size:14px;border-radius:7px;flex-wrap:wrap}.mc-t span{flex:none;width:92px;font-variant-numeric:tabular-nums;opacity:.8}.mc-t b{font-weight:500;flex:1}.mc-t i{width:100%;padding-left:102px;font-size:12px;font-style:normal;opacity:.65}
 .mc-t.past{opacity:.4}.mc-t.next{background:rgba(232,190,90,.18)}.mc-t.next b{font-weight:700}
@@ -1726,10 +1727,10 @@ const DC_PLAN={"config":{"center":[-33.94,18.87361],"rotation":0},"event":{"matc
 window.__SFC_GET3D = id => (db.model3d[curVenue().id]||{})[id];
 window.__SFC_SAVE3D = (id,o)=>{ const v=curVenue().id; db.model3d[v]=db.model3d[v]||{}; if(o) db.model3d[v][id]=o; else delete db.model3d[v][id]; save(); };
 let currentId='base', shownVenue='danie', stateKey='base';
-/* Templates per risiconiveau en per stadion (Jurre 21 dec): een gewoon plan met sleutel 'tpl-<low|med|high>@<stadion>', zonder wedstrijd; daarna via 'Copy from…' naar een wedstrijd te kopiëren */
+/* Templates per risiconiveau en per stadion (Jurre 21 dec): een gewoon plan met sleutel 'base@tpl-<low|med|high>_<stadion>' (de database laat alleen 'base' of een wedstrijd-id toe, met @achtervoegsel), zonder wedstrijd; daarna via 'Copy from…' naar een wedstrijd te kopiëren */
 const TPL_LEVELS={low:'Low risk',med:'Medium risk',high:'High risk'};
-const tplId=(lv,v)=>'tpl-'+lv+'@'+v;
-function tplById(id){ const x=/^tpl-(low|med|high)@(\w+)$/.exec(String(id||'')); return x&&STADIUMS[x[2]] ? {id, tpl:x[1], venue:x[2], opp:TPL_LEVELS[x[1]]+' template', date:'', time:'', home:true, comp:''} : null; }
+const tplId=(lv,v)=>'base@tpl-'+lv+'_'+v;
+function tplById(id){ const x=/^base@tpl-(low|med|high)_([a-z]+)$/.exec(String(id||'')); return x&&STADIUMS[x[2]] ? {id, tpl:x[1], venue:x[2], opp:TPL_LEVELS[x[1]]+' template', date:'', time:'', home:true, comp:''} : null; }
 const planKey = m => m.tpl ? m.id : m.id + (m.venue && m.venue!=='danie' ? '@'+m.venue : '');
 function curVenue(){ const m=matchById(currentId); return STADIUMS[(m&&m.venue)||'danie'] || STADIUMS.danie; }
 function currentKey(){ const m=matchById(currentId); return m ? planKey(m) : 'base'; }
@@ -1737,6 +1738,8 @@ const venueOf = m => STADIUMS[m.venue||'danie'] || STADIUMS.danie;
 window.__SFC_VENUE = ()=>{ const v=curVenue(); return {...v, rot: db.venueRot[v.id]!=null ? db.venueRot[v.id] : v.rot}; };
 window.__SFC_SETROT = r=>{ db.venueRot[curVenue().id]=r; save(); };
 function getPlan(id){ if(!db.plans[id]) db.plans[id]=sampleData(); const p=db.plans[id]; p.event=p.event||{match:'',date:'',time:'',visitors:''}; p.config=p.config||{center:[-33.94,18.87361],rotation:0}; p.items=p.items||[]; p.routes=p.routes||[]; p.zones=p.zones||[]; return p; }
+// templates van de eerste versie (21 dec, sleutel 'tpl-…@…') konden niet online worden opgeslagen: overzetten naar de goede sleutel
+for(const k of Object.keys(db.plans)){ const x=/^tpl-(low|med|high)@(\w+)$/.exec(k); if(!x) continue; const n=tplId(x[1],x[2]); if(!db.plans[n]) db.plans[n]=db.plans[k]; delete db.plans[k]; }
 let state = getPlan('base');
 function save(){ try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
@@ -2848,6 +2851,8 @@ function openPlan(id, keepView){
 function renderDropdown(){
   const list=db.matches.filter(m=>m.home).sort((a,b)=>kickoff(a)-kickoff(b));
   const now=Date.now()-2*3600e3; let h='', lastM='';
+  const T=matchById(currentId); // in een template: bovenaan wisselen tussen de risiconiveaus van dit stadion
+  if(T&&T.tpl) h+='<div class="mm">Templates · '+esc(venueOf(T).name)+'</div>'+Object.keys(TPL_LEVELS).map(k=>{ const id=tplId(k,T.venue); return `<div class="mi ${id===currentId?'cur':''}" data-id="${id}"><div class="d"><i class="tp-dot" style="background:${RISK[k].c}"></i></div><div><div class="o">${esc(TPL_LEVELS[k])}</div><div class="s">${esc(tplLine(db.plans[id]))}</div></div></div>`; }).join('');
   for(const m of list){
     const d=kickoff(m); const mk=MONTHS[d.getMonth()]+' '+d.getFullYear(); const n=planCount(db.plans[planKey(m)]);
     if(mk!==lastM){ h+=`<div class="mm">${mk}</div>`; lastM=mk; }
@@ -3000,10 +3005,11 @@ const Cloud = (()=>{
     const out=await r.json(); if(Array.isArray(out)&&out.length){ base[id]={v:B.v+1,j}; return true; } return false;
   }
   async function push(){
-    const L=docs(); let conflict=false;
-    for(const id in L){ if(!Auth.canWrite(id)) continue; const B=base[id]; if(B && B.j===J(L[id])) continue; if(!await pushOne(id,L[id])) conflict=true; }
-    for(const id in base){ if(Auth.canWrite(id) && id.startsWith('plan:') && !(id in L) && base[id].j!=='null'){ if(!await pushOne(id,null)) conflict=true; } }
-    saveBase(); return conflict;
+    const L=docs(); let conflict=false, bad=null; // een document dat de database weigert mag de rest niet tegenhouden
+    const one=async(id,d)=>{ try{ if(!await pushOne(id,d)) conflict=true; }catch(e){ if(!/^HTTP 4(?!01|29)/.test(String(e.message))) throw e; bad=bad||e; } };
+    for(const id in L){ if(!Auth.canWrite(id)) continue; const B=base[id]; if(B && B.j===J(L[id])) continue; await one(id,L[id]); }
+    for(const id in base){ if(Auth.canWrite(id) && id.startsWith('plan:') && !(id in L) && base[id].j!=='null') await one(id,null); }
+    saveBase(); if(bad) throw bad; return conflict;
   }
   async function sync(){
     if(!on || stopped) return; if(SFC_MODE==='steward') return stewardSync(); if(busy){ again=true; return; } busy=true;
@@ -3709,12 +3715,16 @@ function tplStatus(el,m){ const f=planFacts(state);
     <div class="st-act"><button class="btn" id="tpChk">Checklist</button><button class="btn" id="tpTl">Timeline</button></div>`;
   const go=t=>{ opsTab=t; if(!opsOpen) opsToggle(); else opsRender(); };
   $('#tpChk').onclick=()=>go('chk'); $('#tpTl').onclick=()=>go('tl'); }
-let tplVenue=null;
-function menuTpl(){ const el=$('#menuTpl'); if(!el) return; let w=false; try{ w=Auth.canWrite('plan:tpl-low@danie'); }catch(e){}
+let tplVenue=null, tplOpen=true; try{ tplOpen=localStorage.getItem('sfc-tpl-collapsed')!=='1'; }catch(e){} // in-/uitklappen onthouden op dit apparaat (Jurre 21 dec)
+function menuTpl(){ const el=$('#menuTpl'); if(!el) return; let w=false; try{ w=Auth.canWrite('plan:'+tplId('low','danie')); }catch(e){}
   if(!w){ el.style.display='none'; return; } el.style.display='';
   if(!tplVenue){ const nh=nextHome(); tplVenue=nh?venueOf(nh).id:'danie'; }
-  el.innerHTML=`<div class="mlabel">Match plan templates</div><div class="mc-tabs">${Object.values(STADIUMS).map(v=>`<button data-v="${v.id}" class="${v.id===tplVenue?'on':''}">${esc(v.name.replace(/ Stadium$/,''))}</button>`).join('')}</div>`+
+  const head=`<button class="mc-head" id="tpHead" aria-expanded="${tplOpen}"><span class="mlabel">Match plan templates</span><span class="mc-sum"></span><span class="mc-car">${tplOpen?'▴':'▾'}</span></button>`;
+  const bind=()=>{ $('#tpHead').onclick=()=>{ tplOpen=!tplOpen; try{ localStorage.setItem('sfc-tpl-collapsed',tplOpen?'0':'1'); }catch(e){} menuTpl(); }; };
+  if(!tplOpen){ el.innerHTML=head; bind(); return; }
+  el.innerHTML=head+`<div class="mc-tabs">${Object.values(STADIUMS).map(v=>`<button data-v="${v.id}" class="${v.id===tplVenue?'on':''}">${esc(v.name.replace(/ Stadium$/,''))}</button>`).join('')}</div>`+
     Object.keys(TPL_LEVELS).map(k=>`<button class="tp-b" data-k="${k}"><i style="background:${RISK[k].c}"></i><b>${esc(RISK[k].l)}</b><span>${esc(tplLine(db.plans[tplId(k,tplVenue)]))}</span><em>→</em></button>`).join('');
+  bind();
   el.querySelectorAll('.mc-tabs button').forEach(b=>b.onclick=()=>{ tplVenue=b.dataset.v; menuTpl(); });
   el.querySelectorAll('.tp-b').forEach(b=>b.onclick=()=>openPlan(tplId(b.dataset.k,tplVenue))); }
 
