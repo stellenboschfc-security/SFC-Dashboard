@@ -3335,9 +3335,10 @@ const AppInst = (()=>{
       <div class="alt">Free, not via the Play Store. Or in Chrome: menu <kbd>⋮</kbd> → <b>Add to Home screen</b> → <b>Install</b>.</div></div>`;
     if(k==='mac')
       return `<div class="dev${me?' me':''}"><h4>Mac ${tag}</h4>
-      <a class="btn pri dl" href="${DL.mac}" download>⬇ Download Mac app</a>${me?nowBtn():''}
-      <ol><li>Open <b>SFC-Security-Mac.dmg</b> and drag <b>SFC Security</b> to <b>Applications</b>.</li><li>Open it once from Applications. macOS says it cannot check the app: click <b>Done</b> (or OK).</li><li>Go to <b>System Settings → Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b> next to “SFC Security”, then <b>Open</b>. This is needed only the first time.</li></ol>
-      <div class="alt">${me&&isSafari()?'Or right here in Safari: menu <b>File → Add to Dock</b>.':me&&prompt?'Or install it straight from this browser with the button above.':'Or in Safari: menu <b>File → Add to Dock</b>; in Chrome or Edge: the install icon at the right of the address bar.'}</div></div>`;
+      ${me&&prompt?nowBtn():''}<ol><li>Open this page in <b>Safari</b>.</li><li>Menu <b>File → Add to Dock</b>, then <b>Add</b>.</li></ol>
+      <div class="alt" style="margin:2px 0 8px">SFC Security then opens from the Dock in its own window, with the full Safari speed and detail in 3D (macOS Sonoma or newer). In Chrome or Edge: the install icon at the right of the address bar.</div>
+      <a class="btn dl" href="${DL.mac}" download>⬇ Or download the Mac app</a>
+      <div class="alt">Open <b>SFC-Security-Mac.dmg</b>, drag <b>SFC Security</b> to <b>Applications</b> and open it. The first time macOS says it cannot check the app: click <b>Done</b>, then go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>.</div></div>`;
     if(k==='win')
       return `<div class="dev${me?' me':''}"><h4>Windows ${tag}</h4>
       ${me&&prompt?nowBtn():''}<a class="btn ${me&&prompt?'':'pri '}dl" href="${DL.win}" download>⬇ Download Windows app</a>
