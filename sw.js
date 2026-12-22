@@ -3,7 +3,7 @@
 //   (or when the network takes longer than 4 seconds), so "refresh to see changes" keeps working.
 // - three.js (3D), fonts and icons are kept on the device. (The offline street map is inside the page itself.)
 // - Live data (Supabase) and the Esri aerial photo are never stored by this file.
-const V = 'v1';
+const V = 'v2'; // v2 (19 Dec 2026): new manifest + app icons
 const PAGE = 'sfc-page-' + V, LIB = 'sfc-lib-' + V;
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js',
