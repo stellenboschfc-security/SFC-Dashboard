@@ -1281,15 +1281,13 @@ body.mob .hbtn{width:36px}
 /* liggend op telefoon: lage header */
 @media (max-height:520px){
   body.mob header::before{display:none}
-  body.mob header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  body.mob header::-webkit-scrollbar{display:none}
-  body.mob .phasetabs{flex:0 0 auto}
-  body.mob #matchPill{flex:0 1 auto;max-width:150px;min-width:110px}
+  body.mob header{flex-wrap:wrap;row-gap:4px} /* past het niet op één regel, dan schuift de rest naar een tweede regel in plaats van buiten beeld */
+  body.mob .phasetabs,body.mob .phasetabs:not(.mon){flex:0 0 auto}
+  body.mob #matchPill{flex:1 1 110px;max-width:150px;min-width:110px}
   body.mob #mdd,body.mob #vdd{max-height:70vh}
   body.mob .v3joy{width:104px;height:104px}
   /* check 13 dec: met Match moment aan vielen During/After rechts buiten beeld; dan krijgen de fase-knoppen een eigen smalle regel */
-  body.mob header:has(.phasetabs.mon){flex-wrap:wrap;overflow-x:visible;row-gap:4px}
-  body.mob header:has(.phasetabs.mon) .phasetabs{flex:1 1 100%}
+  body.mob header:has(.phasetabs.mon) .phasetabs{flex:1 1 320px}
   body.mob header:has(.phasetabs.mon) .phasetabs button{padding:4px 6px}
 }
 /* ============ LIVE LOG & CHECKLIST ============ */
@@ -4605,6 +4603,11 @@ function buildDanieCraven(group, scenery){
     // grote boom achter het noordterras
     const trunk=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.6,6,8),new THREE.MeshStandardMaterial({color:0x5b4632})); { const p=DCWinv(31.8,-101.5); trunk.position.set(p[0],3,p[1]); } group.add(trunk);
     { const cm=new THREE.MeshStandardMaterial({color:0x2f5a2c,roughness:1,flatShading:true}); for(const [dx,dy,dz,r] of [[0,11.5,0,8.5],[-6.5,9.5,2,6.5],[6.5,9.3,-1,6.8],[1.5,9,7,6.2],[-2,9.2,-7,6.4],[7,8.6,6,5],[-7.5,8.4,-5,4.8]]){ const c=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),cm); c.position.set(trunk.position.x+dx*.87,dy,trunk.position.z+dz*.87); c.scale.set(1,.72,1); c.castShadow=true; group.add(c); } } // brede kroon van ca. 26 m (luchtfoto)
+    // bomenrij direct achter de hoofdtribune (luchtfoto z19/z20; groen achter de ramen op IMG_3185 en 3186), echte meters [x, z, straal kroon]; vrij van de vier toegangstrappen
+    { const tm=new THREE.MeshStandardMaterial({color:0x5b4632}), cm=new THREE.MeshStandardMaterial({color:0x33602d,roughness:1,flatShading:true});
+      for(const [X,Z,r] of [[-77.5,-46.5,4.8],[-79,-37.5,6.4],[-79.5,-27.5,4.8],[-79,-13.4,6.4],[-78.5,8,4.6],[-78.5,17,5.6],[-78.5,32,6.6],[-78.5,46.3,5.2],[-90.7,-13.4,3.8],[-91.6,16.3,4.6],[-89,64.6,5.2]]){
+        const at=(dx,dz)=>DCWinv(X+dx,Z+dz), h=3.4+r*.55, p=at(0,0), t=new THREE.Mesh(new THREE.CylinderGeometry(.05*r,.075*r,h+.3,7),tm); t.position.set(p[0],h/2-.15,p[1]); t.castShadow=true; group.add(t);
+        for(const [dx,dy,dz,k] of [[0,.42,0,.78],[-.36,.12,.2,.6],[.34,.16,-.24,.6],[.1,.06,.42,.56],[-.12,.1,-.42,.56]]){ const q=at(dx*r,dz*r), c=new THREE.Mesh(new THREE.IcosahedronGeometry(k*r,1),cm); c.position.set(q[0],h+.45*r+dy*r,q[1]); c.scale.set(1,.85,1); c.castShadow=true; group.add(c); } } }
   }
   // scorebord op het noordterras (westelijk deel)
   { const [sx,sz]=DCWinv(-17,-92);
