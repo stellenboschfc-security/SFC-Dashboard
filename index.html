@@ -4206,7 +4206,7 @@ function buildDanieCraven(group, scenery){
   // terrassen en grasbank lopen dicht door tot tegen de kopse kant van de hoofdtribune
   const zN=DC.standN-0.36, zS2=DC.standS+0.36;
   // luchtfoto: de zuidtribune (kopse kant) is ca. 26 m diep tegen ca. 10 m aan de oost- en noordkant, dus daar extra rijen (geleidelijk vanaf de hoeken)
-  const XR=21, extR=th=>ovalPt(th,0)&&dcOval.get(th).b.ex; // gemeten: 0 aan de oostkant, tot ca. 21 extra rijen achter het zuiddoel
+  const extR=th=>ovalPt(th,0)&&dcOval.get(th).b.ex, XR=Math.ceil(Math.max(...ths.map(extR))); // gemeten: 0 aan de oostkant, het meest achter het zuiddoel; aantal rijen volgt uit de meting
   const ovalB=(th,d)=>ovalPt(th, d>=dTop-1e-6 ? d+extR(th)*DC.tread : d);
   const line=(arr,d,y,raw)=>arr.map(th=>{ const e=raw?0:extR(th), y2=(!raw && y>=yTop-1e-6)?y+e*DC.rise:y; let [x,z]=raw?ovalPt(th,d):ovalB(th,d); const z0=DC_SE(th)[1]; if(x<-20){ if((z>zN||z0>DC.standN-1.2) && z0<-20) z=zN; if((z<zS2||z0<DC.standS+1.2) && z0>20) z=zS2; } return [x,y2,z]; });
   const lineRow=(arr,r,dd,dy)=>arr.map(th=>{ const e=extR(th), top=r+1<=DC.rows+e, part=!top && r<DC.rows+e; // part: laatste, onvolledige rij sluit naadloos aan op het looppad (geen kier waar je doorheen valt, Jurre 1 dec)
@@ -4238,7 +4238,7 @@ function buildDanieCraven(group, scenery){
       const xe=63+S01((z-120)/40)*(25+12*Math.sin(z*0.035+1)+6*Math.sin(z*0.09)), ew=9+S01((z-120)/40)*(18+8*Math.sin(z*0.05));
       h=Math.max(h,10*S01((z-117)/16)*S01((x-30)/10)*S01((86-x)/10)*S01((165-z)/25), (16.5*S01((z-toe)/30)*und+up)*S01((xe-x)/ew)*S01((x+72)/32)); }
     // achter vak 5 en 6 sluit de heuvel naadloos aan op de bovenste rand van de tribune en loopt daarachter verder op; bij de hoek met de hoofdtribune loopt hij af naar het maaiveld (Jurre, 30 nov)
-    if(x>-82 && x<52 && z>30 && z<160){ const d2=dEffAt(x,z), th=dEffAt.th, a=S01((th-1.22)/0.1)*S01((2.42-th)/0.24); if(a>0.001 && d2>dLip-0.5){ const o=d2-dLip, top=yTop+extR(th)*DC.rise, west=S01((-34-x)/14), up=top+0.15+0.35*Math.min(o,10)+0.1*Math.max(0,Math.min(o,34)-10), hz=up*(1-west*S01((o-2)/14)); h=Math.max(h,hz*a*S01((o+0.5)/0.5)); } }
+    if(x>-82 && x<52 && z>30 && z<160){ const d2=dEffAt(x,z), th=dEffAt.th, a=S01((th-1.2)/0.2)*S01((2.42-th)/0.24); if(a>0.001 && d2>dLip-0.5){ const o=d2-dLip, top=yTop+extR(th)*DC.rise, west=S01((-34-x)/14), up=top+0.15+0.35*Math.min(o,10)+0.1*Math.max(0,Math.min(o,34)-10), hz=up*(1-west*S01((o-2)/14)); h=Math.max(h,hz*a*S01((o+0.5)/0.5)); } }
     // de heuvel sluit ten westen van de zuidoosttrap direct aan op de bovenkant van de tribunebank (Jurre, 30 nov: geen dal tussen bank en heuvel)
     if(x>18 && x<56 && z>84 && z<126){ const p=(x-46.76)*0.812-(z-88.8)*0.583, w=S01((-p-9)/5)*S01((x-18)/4); if(w>0.001){ const d2=dEffAt(x,z); if(d2>dLip-0.5) h=Math.max(h,(yTop+extR(dEffAt.th)*DC.rise)*w*S01((d2-dLip+0.5)/2)); } }
     { // echte heuvel ten zuiden/zuidoosten volgens de hoogtedata (was hier vlak); de handgemaakte aansluiting achter de tribune blijft zoals hij is
@@ -4276,7 +4276,7 @@ function buildDanieCraven(group, scenery){
     lips.push(ribbon(line(runT,dTop,yTop),line(runT,dLip,yTop)));
     { // borstwering bovenop: open bij de deur en waar de buitentrappen (bij de poorten) bovenkomen
       const stairTops=[[-68.78,-63.84],[-68.78,63.84]].map(gp=>{ let b=null,bd=1e9; for(const th of ths){ const p=ovalPt(th,dLip-0.4), d=Math.hypot(p[0]-gp[0],p[1]-gp[1]); if(d<bd){bd=d;b=p;} } return b; });
-      const keep=th=>{ const [x,z]=ovalPt(th,0); if(x<-20 && ((z<-20 && z>DC.standN-2.4)||(z>20 && z<DC.standS+2.4))) return false; const p=ovalPt(th,dLip); return !stairTops.some(b=>Math.hypot(p[0]-b[0],p[1]-b[1])<1.8); };
+      const keep=th=>{ const [x,z]=ovalPt(th,0); if(x<-20 && ((z<-20 && z>DC.standN-2.4)||(z>20 && z<DC.standS+2.4))) return false; const p=ovalPt(th,dLip), w=DCW(p[0],p[1]); if((w[0]<-44 && w[1]>-59 && w[1]<61) || Math.abs(line([th],dLip,yTop)[0][2]-p[1])>.01) return false; /* open bij het bordes naar de einddeuren van de hoofdtribune */ return !stairTops.some(b=>Math.hypot(p[0]-b[0],p[1]-b[1])<1.8); };
       const cat=th=>{ const mp=ovalPt(th,dLip), m0=ovalPt(th,0); return cribW(mp[0],mp[1])>0.5?2:((m0[1]<40 || m0[0]>14) && m0[0]>-18?1:0); }; // oostkant overal de gegalvaniseerde leuning (IMG_3213, 3218)
       let seg=[], cc=-1; const flush=()=>{ if(seg.length>1){ const mid=ovalPt(seg[Math.floor(seg.length/2)],0); if(cc===2){ cribs.push(ribbon(line(seg,dLip,yTop),line(seg,dLip,yTop+0.9),1.2)); cribs.push(ribbon(line(seg,dLip,yTop+0.9),line(seg,dLip+0.5,yTop+0.9),1.2)); railSeg(line(seg,dLip-0.35,yTop)); exitPosts.push(...line(seg,dLip-0.6,yTop)); } else if(cc===1) railSeg(line(seg,dLip-0.1,yTop)); else lips.push(ribbon(line(seg,dLip,yTop),line(seg,dLip,yTop+1.0))); } seg=[]; };
       for(const th of runO){ if(!keep(th)){ flush(); cc=-1; continue; } const k=cat(th); if(cc!==-1 && k!==cc){ const last=seg[seg.length-1]; flush(); seg=last!==undefined?[last]:[]; } cc=k; seg.push(th); } flush(); }
@@ -4978,7 +4978,7 @@ function buildDanieCraven(group, scenery){
       const DY=DHc+0.5; // vloerhoogte deur = omloop
       // dubbele bordeaux deur: linkerdeur dicht, rechterdeur staat op een kier naar buiten
       const door2=new THREE.Mesh(new THREE.BoxGeometry(0.88,2.3,0.1),doorM); door2.position.set(-22.85,DY+1.15,zE+sg*0.06); ms.add(door2);
-      const hinge=new THREE.Group(); hinge.position.set(-21.5,DY+1.15,zE+sg*0.06); const leaf=new THREE.Mesh(new THREE.BoxGeometry(0.88,2.3,0.1),doorM); leaf.position.x=-0.45; hinge.add(leaf); hinge.rotation.y=sg*0.45; ms.add(hinge); // rechterdeur staat op een kier
+      const hinge=new THREE.Group(); hinge.position.set(-21.5,DY+1.15,zE+sg*0.06); const leaf=new THREE.Mesh(new THREE.BoxGeometry(0.88,2.3,0.1),doorM); leaf.position.x=-0.45; hinge.add(leaf); hinge.rotation.y=sg*0.85; ms.add(hinge); // rechterdeur staat op een kier
       const dframe=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.18,0.2),endM); dframe.position.set(-22.4,DY+2.4,zE+sg*0.06); ms.add(dframe);
       // pad vanaf de bovenkant van het terras naar de deur (massief onderbouw, niet zwevend)
       const pad=new THREE.Mesh(new THREE.BoxGeometry(15.4,DY-0.02,2.35),new THREE.MeshStandardMaterial({color:0xc4c0b8,roughness:.95})); pad.position.set(-16.3,DY/2-0.01,zE+sg*1.175); pad.castShadow=true; ms.add(pad);
