@@ -4500,8 +4500,8 @@ function buildDanieCraven(group, scenery){
   for(const [fx,fz,tx,tz] of DC_STAIRS){ const ta=thReal(fx,fz), tb=thReal(tx,tz), nR=DC.rows+Math.floor(extR(tb)), D0=1.2, D1=1.2+nR*DC.tread, thA=d=>{ let u=tb-ta; if(u>Math.PI) u-=2*Math.PI; if(u<-Math.PI) u+=2*Math.PI; return ta+u*(d-D0)/(D1-D0); }, SP=(d)=>ovalPt(thA(d),d); // rechte lijn van de voorkant naar de bovenkant
     // trap volgt de treden: per rij een lichte trede plus een tussentrede (geen rechte balk die uitsteekt)
     for(let r=0;r<nR;r++){ const d0=1.2+r*DC.tread, d1=d0+DC.tread, y=DC.y0+r*DC.rise;
-      const pa=SP(d0), pb=SP(d1), pn=SP(d0+0.1); boxBetween(group,pa,pb,1.4,0.04,y+0.02,stairM); boxBetween(group,SP(d0-.012),SP(d0+.05),1.4,0.12,y-.015,noseY);
-      if(r>0){ const pc=SP(d0-DC.tread/2), pm=SP(d0-DC.tread/2+0.1); boxBetween(group,pc,pa,1.4,DC.rise/2,y-DC.rise*0.75,stairM); boxBetween(group,SP(d0-DC.tread/2-.012),SP(d0-DC.tread/2+.05),1.4,0.12,y-DC.rise/2-.055,noseY); } }
+      const pa=SP(d0), pb=SP(d1), pn=SP(d0+0.1); boxBetween(group,pa,pb,1.4,0.04,y+0.02,stairM); boxBetween(group,SP(d0-.012),SP(d0+.004),1.4,0.12,y-.03,noseY);
+      if(r>0){ const pc=SP(d0-DC.tread/2), pm=SP(d0-DC.tread/2+0.1); boxBetween(group,pc,pa,1.4,DC.rise/2,y-DC.rise*0.75,stairM); boxBetween(group,SP(d0-DC.tread/2-.012),SP(d0-DC.tread/2+.004),1.4,0.12,y-DC.rise/2-.065,noseY); } }
   }
   for(const [gx,gz] of DC_FGATES){ const th=thReal(gx,gz), gm=new THREE.MeshStandardMaterial({color:0x111213,metalness:.4,roughness:.5}), pw=ovalPt(th,-0.3), pe=ovalPt(th+0.001,-0.3), kd=0.00105/Math.hypot(pe[0]-pw[0],pe[1]-pw[1]), qa=ovalPt(th-kd,-0.3), qb=ovalPt(th+kd,-0.3);
     for(const q of [qa,qb]) vBox(group,q[0],1.05,q[1],0.12,2.1,0.12,gm); for(const y of [.12,2.06]) boxBetween(group,qa,qb,0.08,0.08,y,gm); }
@@ -4784,7 +4784,7 @@ function buildDanieCraven(group, scenery){
   { const backG=new THREE.BoxGeometry(0.06,0.42,0.44), panG=new THREE.BoxGeometry(0.38,0.05,0.44);
     const sm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55});
     const SP=seatPos.filter(([x,h,z])=>!(x<-17.3&&Math.abs(z)<13.4)); const backs=new THREE.InstancedMesh(backG,sm,SP.length), pans=new THREE.InstancedMesh(panG,sm,SP.length);
-    const m4=new THREE.Matrix4(), cG=new THREE.Color(0x9ea3a8), cM=new THREE.Color(0x7a1430);
+    const m4=new THREE.Matrix4(), cG=new THREE.Color(0xc6cacd), cM=new THREE.Color(0x7a1430);
     SP.forEach(([x,h,z,mr],i)=>{ m4.makeTranslation(x-rd/2+0.14,h+0.62,z); backs.setMatrixAt(i,m4); m4.makeTranslation(x-rd/2+0.34,h+0.4,z); pans.setMatrixAt(i,m4);
       backs.setColorAt(i,cG); pans.setColorAt(i,cG); });
     for(const im of [backs,pans]){ im.instanceMatrix.needsUpdate=true; im.instanceColor.needsUpdate=true; im.receiveShadow=true; im.castShadow=true; ms.add(im); } }
