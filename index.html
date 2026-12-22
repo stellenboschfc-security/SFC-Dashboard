@@ -1353,8 +1353,6 @@ body.mob .hbtn{width:36px}
 #syncNote{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:2050;max-width:min(560px,94vw);background:#fff8e6;color:var(--ink);border:1px solid #e7c27a;border-left:4px solid #c77c00;border-radius:10px;box-shadow:var(--shadow);padding:9px 34px 9px 12px;font-size:13px;line-height:1.45;display:none}
 #verNote{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2060;display:flex;align-items:center;gap:10px;width:max-content;max-width:94vw;background:#fff;color:var(--ink);border:1px solid var(--gold);border-left:4px solid var(--maroon);border-radius:10px;box-shadow:var(--shadow);padding:9px 10px 9px 14px;font-size:14px}#verNote span{flex:1}#verNote .x{border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--muted);min-width:32px;min-height:32px}
 #syncNote.show{display:block}#syncNote button{position:absolute;right:6px;top:4px;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--muted)}
-.lv{margin:8px 0 6px;font-size:12px}.lv label{font-weight:700;margin-right:6px}.lv select{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;max-width:100%}
-.lv-i{color:var(--muted);margin-top:3px;font-size:11.5px;line-height:1.4}
 .tl-warn{background:#fdf1e6;border-left:3px solid #c77c00;border-radius:6px;padding:6px 9px;font-size:12px;margin:0 0 8px}
 .tl-info{background:#eef5fb;border-left:3px solid #2f7fb8;border-radius:6px;padding:6px 9px;font-size:12px;margin:0 0 8px}
 .ev-f{margin:6px 0 10px}.ev-f label{display:block;font-weight:700;font-size:12px;margin-bottom:3px}
@@ -1841,21 +1839,17 @@ const toMin = t => { const x=/^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(t||'')
 // tijd in Zuid-Afrika (SAST), ook als de browser in een andere tijdzone staat (Jurre 13 dec: vanuit Nederland week de fase af)
 function sastNow(d){ d=d||new Date(); const date=d.toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'}); const t=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'}).replace(/^24/,'00'); return {date, min:toMin(t)??0, hm:t}; }
 function phaseTimes(){
-  const e=state.event||{}, m=matchById(currentId), A=state.live||{};
-  const koPlan=toMin(m&&m.time) ?? toMin(e.time) ?? 15*60+30; // één aftraptijd: die uit het wedstrijdschema (Jurre 13 dec)
-  const ko=koPlan;
+  const e=state.event||{}, m=matchById(currentId);
+  const ko=toMin(m&&m.time) ?? toMin(e.time) ?? 15*60+30; // één aftraptijd: die uit het wedstrijdschema (Jurre 13 dec)
   // poorten open: uit de regel 'Gates open' van het tijdschema (Jurre 14 dec: geen apart veld meer)
   let gates=null, gSrc='timeline'; { const g=tlRows(state,m).find(x=>/^gates?\s+open/i.test(String(x.r.label||'').trim()) && x.a.t!=null); if(g) gates=g.a.t; }
   if(gates==null){ for(const it of state.items){ const x=/gates open (\d{1,2}:\d{2})/i.exec(it.tasks||''); if(x){ gates=toMin(x[1]); gSrc='plan'; break; } } }
   if(gates==null || gates>=ko){ gates=ko-120; gSrc='est'; }
-  // werkelijke aftrap/eindsignaal als die zijn vastgelegd (Match status), anders de schatting KO + 1:55
-  const koA=toMin(A.ko), ftA=toMin(A.ft), koU=koA ?? ko, ft=ftA ?? koU+115, clear=toMin(A.clear) ?? ft+60, start=gates-60;
-  return {ko:koU,koPlan,koAct:koA!=null,ftAct:ftA!=null,gates,gSrc,ft,clear,start,date:(m&&m.date)||e.date||''};
+  const ft=ko+115, clear=ft+60, start=gates-60; // eindsignaal = aftrap + 1:55
+  return {ko,gates,gSrc,ft,clear,start,date:(m&&m.date)||e.date||''};
 }
 function phaseNow(){ // welk moment het nu is, als het vandaag wedstrijddag is (altijd in SAST)
-  const T=phaseTimes(); if(!T.date) return null; const S=sastNow(), A=state.live||{};
-  // met de hand gezet (Match status), geldig tot 18 uur na het zetten
-  if(A.st && A.st!=='auto' && PHASE_KEYS.includes(A.st) && A.at && Date.now()-new Date(A.at).getTime()<18*3600e3) return {min:S.min, ph:A.st, manual:true, sameDay:S.date===T.date};
+  const T=phaseTimes(); if(!T.date) return null; const S=sastNow();
   if(S.date!==T.date) return null; const n=S.min;
   if(n<T.start||n>T.clear) return {min:n,ph:null};
   return {min:n, ph: n<T.ko?'pre': n<T.ft?'live':'post'};
@@ -1877,16 +1871,15 @@ function renderPhase(){
   const span=T.clear-T.start, pct=x=>((x-T.start)/span*100).toFixed(2)+'%', w=(a,b)=>((b-a)/span*100).toFixed(2)+'%';
   const segs=[['pre',T.start,T.ko],['live',T.ko,T.ft],['post',T.ft,T.clear]].map(([k,a,b])=>`<div class="seg ${k===curPhase?'on':''}" data-ph="${k}" title="${PHASES[k].long}: ${hm(a)}–${hm(b)}" style="left:${pct(a)};width:calc(${w(a,b)} - 2px);background:${PHASES[k].color};color:${PHASES[k].color}"></div>`).join('');
   const ticks=[[T.gates,'gates '+hm(T.gates)],[T.ko,'KO '+hm(T.ko)],[T.ft,'FT '+hm(T.ft)]].map(([x,l])=>`<div class="tk" style="left:${pct(x)}">${l}</div>`).join('');
-  const now=phaseNow(); const nowMk = (now && now.sameDay!==false && now.min>=T.start && now.min<=T.clear) ? `<div class="now" style="left:${pct(now.min)}"></div>` : '';
+  const now=phaseNow(); const nowMk = (now && now.min>=T.start && now.min<=T.clear) ? `<div class="now" style="left:${pct(now.min)}"></div>` : '';
   const n=(arr,k)=>arr.filter(o=>phaseOn(k,o)).length;
   const fi=n(state.items,'item'), fr=n(state.routes,'route'), fz=n(state.zones,'zone');
   const li=w=>{ const a=editMode ? phText(curPhase,w) : ((((state.phaseText||{})[curPhase])||{})[w]||[]).filter(x=>String(x).trim());
     if(editMode) return '<ul class="ph-ed">'+a.map((x,i)=>`<li><input data-w="${w}" data-i="${i}" value="${esc(x)}" placeholder="Type here…"><button class="ph-x" data-w="${w}" data-i="${i}" title="Remove">✕</button></li>`).join('')+`</ul><button class="ph-add" data-w="${w}">+ Add</button>`;
     return a.length ? '<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '<p class="ph-empty">Nothing added yet. Click ✎ Edit to add.</p>'; };
-  $('#phaseSec').innerHTML=`<h3>Match moment <span class="cnt">${now&&now.ph?(now.manual?'set by hand: ':'now: ')+'<b>'+PHASES[now.ph].label+'</b>':''}</span></h3>
+  $('#phaseSec').innerHTML=`<h3>Match moment <span class="cnt">${now&&now.ph?'now: <b>'+PHASES[now.ph].label+'</b>':''}</span></h3>
     <div class="ph-head"><b style="color:${P.color}">${P.long}</b><span>${isTpl()?'':hm(win[0])+'–'+hm(win[1])+'<br>'}${esc(P.sub)}</span></div>
     ${isTpl()?'':`<div class="ph-tl">${segs}${ticks}${nowMk}</div>`}
-    ${liveCtl()}
     <div class="ph-focus">${planCount(state)?`In focus now: <b>${fi}</b> of ${state.items.length} posts, <b>${fr}</b> of ${state.routes.length} routes, <b>${fz}</b> of ${state.zones.length} zones. The rest is shown faded.`:'No posts, routes or zones in this plan yet.'}</div>
     <div class="fl-box"><label class="ph-opt"><input type="checkbox" id="flOn" ${flowOn?'checked':''}> Animate crowd flow</label>
       <div class="fl-leg"><span><i style="background:#2fb36b"></i>flowing</span><span><i style="background:#f0a020"></i>busy</span><span><i style="background:#e0362c"></i>crowded / queue</span></div>
@@ -1894,7 +1887,7 @@ function renderPhase(){
 </div>
     <details class="ph-list pr" open><summary>Priorities</summary>${li('pri')}</details>
     <details class="ph-list rk" open><summary>Risks</summary>${li('risk')}</details>`;
-  $('#phaseSec').querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ phaseAuto=false; setPhase(b.dataset.ph); }); liveBind();
+  $('#phaseSec').querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ phaseAuto=false; setPhase(b.dataset.ph); });
   $('#flOn').onchange=e=>{ flowOn=e.target.checked; db.flowOn=flowOn; save(); flowRebuild(); refresh3D(); };
   $('#phaseSec').querySelectorAll('.ph-ed input').forEach(x=>x.oninput=()=>{ phText(curPhase,x.dataset.w)[+x.dataset.i]=x.value; save(); });
   $('#phaseSec').querySelectorAll('.ph-x').forEach(b=>b.onclick=()=>{ phText(curPhase,b.dataset.w).splice(+b.dataset.i,1); save(); renderPhase(); });
@@ -4064,19 +4057,7 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
       state.copiedFrom={key:x.key, at:new Date().toISOString(), by:opsWho(), parts:[...sel]};
       save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')); } }); }
 
-/* ---- 8. wedstrijdstatus met de hand bijstellen (vertraging, verlenging) ---- */
 let phaseAuto=true;
-function liveCtl(){ if(isTpl()) return ''; const A=state.live||{}, w=canWriteCur(), nw=phaseNow(), T=phaseTimes();
-  const cur=(A.st&&A.st!=='auto'&&nw&&nw.manual)?A.st:'auto';
-  const lab={auto:'Automatic (from the clock)',pre:'Not started yet (e.g. delayed kick-off)',live:'In progress (incl. extra time)',post:'Finished'};
-  const acts=[A.ko?'actual kick-off '+esc(A.ko):'',A.ft?'final whistle '+esc(A.ft):''].filter(Boolean).join(' · ');
-  return `<div class="lv"><label for="lvSel">Match status</label>${w?`<select id="lvSel">${Object.keys(lab).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${lab[k]}</option>`).join('')}</select>`:`<b>${esc(lab[cur])}</b>`}
-    <div class="lv-i">${cur==='auto'?`Follows the clock in South Africa (SAST): from 1 h before gates open, kick-off ${hm(T.ko)}, final whistle ${hm(T.ft)}${T.ftAct?'':' (kick-off + 1:55)'}.`:'Set by hand'+(A.by?' by '+esc(A.by):'')+(A.at?' at '+esc(opsT(A.at)):'')+'.'}${acts?' Recorded: '+acts+'.':''}${w&&(A.ko||A.ft)?' <button class="lnk" id="lvClr">Clear recorded times</button>':''}</div></div>`; }
-function liveBind(){ const s=$('#lvSel'); if(s) s.onchange=()=>{ if(!canWriteCur()) return; const v=s.value, L=Object.assign({},state.live||{}), S=sastNow();
-    L.st=v; L.at=new Date().toISOString(); L.by=opsWho();
-    if(v==='live' && !L.ko) L.ko=S.hm; if(v==='post' && !L.ft){ if(!L.ko) L.ko=hm(phaseTimes().ko); L.ft=S.hm; } if(v==='pre'){ delete L.ko; delete L.ft; }
-    state.live=L; save(); phaseAuto=true; const nw=phaseNow(); if(nw&&nw.ph&&nw.ph!==curPhase) setPhase(nw.ph); else renderPhase(); toast('Match status: '+s.options[s.selectedIndex].text); };
-  const c=$('#lvClr'); if(c) c.onclick=()=>{ const L=Object.assign({},state.live||{}); delete L.ko; delete L.ft; delete L.clear; state.live=L; save(); renderPhase(); }; }
 // tijdens de wedstrijddag het moment automatisch laten meelopen (tot iemand zelf een moment kiest)
 setInterval(()=>{ try{ if(!$('#menu').classList.contains('hide')||!phaseAuto||!momentOn) return; const a=document.activeElement; if(a && a.closest && a.closest('#phaseSec')) return;
   const nw=phaseNow(); if(nw&&nw.ph&&nw.ph!==curPhase) setPhase(nw.ph); }catch(e){} },30000);
