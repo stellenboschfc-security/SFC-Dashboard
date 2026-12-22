@@ -2006,7 +2006,7 @@ const DC_ROT=16*Math.PI/180, DC_CA=Math.cos(DC_ROT), DC_SA=Math.sin(DC_ROT), DC_
 const LL3D=(e,n)=>[(e+1.65)*DC_CA+(n+7.4)*DC_SA+DC_OX, (e+1.65)*DC_SA-(n+7.4)*DC_CA+DC_OZ];
 const LL3Dinv=(x,z)=>{ x-=DC_OX; z-=DC_OZ; return [x*DC_CA+z*DC_SA-1.65, x*DC_SA-z*DC_CA-7.4]; };
 const DC_OUT={ // voorkant onderste trede (rondom het veld) en buitenrand looppad, met de klok mee vanaf het midden van de oostkant; k = ankers [hoek in graden in de tekening, index]
-  wall:[[48.4,0],[48.2,13.5],[47.6,23.5],[47,33.5],[45.8,43.5],[44.5,53.5],[43,63.5],[42.3,68.5],[41.3,73.5],[39,78],[34.8,79.6],[24.8,81.2],[14.8,82.5],[9.8,83],[-.2,83.5],[-10.2,83.2],[-20.2,82.2],[-30.2,80.7],[-33.4,80],[-36.4,78.2],[-37.8,75.5],[-38.7,70.5],[-40.2,63.5],[-41.7,56.2],[-43.1,48.5],[-45.2,33.5],[-46.6,18.5],[-47.5,3.5],[-47.4,-11.5],[-47,-26.5],[-46.1,-41.5],[-45.3,-46.5],[-43.7,-54.5],[-42.4,-62],[-41.2,-70],[-40.4,-75],[-38.4,-78.2],[-35.2,-79.6],[-32.2,-80.2],[-20.2,-82.2],[-10.2,-83.2],[-2.7,-83.6],[1.8,-83.5],[9.8,-82.8],[19.8,-82],[29.8,-80.4],[34.8,-79.1],[37.8,-77.3],[39.8,-73.8],[41.3,-66.5],[42.9,-60.5],[44.3,-55.5],[45.6,-46.5],[47.2,-32],[48,-16.5]],
+  wall:[[48.4,0],[48.2,13.5],[47.6,23.5],[47,33.5],[45.8,43.5],[44.5,53.5],[43,63.5],[42.3,68.5],[41.3,73.5],[39,78],[34.8,79.6],[24.8,81.2],[14.8,82.5],[9.8,83],[-.2,83.5],[-10.2,83.2],[-20.2,82.2],[-30.2,80.7],[-33.4,80],[-36.4,78.2],[-37.8,75.5],[-38.7,70.5],[-40.2,63.5],[-41.7,56.2],[-42.8,48.5],[-44.6,33.5],[-45.7,18.5],[-46.3,3.5],[-46.4,-11.5],[-45.9,-26.5],[-44.8,-41.5],[-44.3,-46.5],[-43.4,-54.5],[-42.4,-62],[-41.2,-70],[-40.4,-75],[-38.4,-78.2],[-35.2,-79.6],[-32.2,-80.2],[-20.2,-82.2],[-10.2,-83.2],[-2.7,-83.6],[1.8,-83.5],[9.8,-82.8],[19.8,-82],[29.8,-80.4],[34.8,-79.1],[37.8,-77.3],[39.8,-73.8],[41.3,-66.5],[42.9,-60.5],[44.3,-55.5],[45.6,-46.5],[47.2,-32],[48,-16.5]],
   keys:[[0,0,-1],[45,9.6],[90,14],[135,19.4],[0,23.4,48],[0,32.4,-48],[225,36.4],[270,41.4],[315,46.6]],
   lipS:[[58,3],[58.2,13.5],[58.4,23.5],[58.8,43.5],[59.2,63.5],[59.3,73.5],[59.1,78],[57.8,83.5],[55.8,88.5],[49.8,96],[44.8,98.5],[29.8,102.2],[19.8,104.5],[9.8,106.5],[-.2,108],[-10.2,109],[-20.2,109.5],[-30.2,108.3],[-36.2,105.5],[-39.7,102],[-42.7,95.5],[-45.7,88.5],[-47.2,78.5],[-47.7,68.5]] };
 const DC_WEND=(P,R,lam)=>{ const k=d=>{ d/=R; return d>=1?0:(1-d)**4*(4*d+1); }, n=P.length, M=P.map((p,i)=>P.map((q,j)=>k(Math.hypot(p[0]-q[0],p[1]-q[1]))+(i===j?p[4]||lam:0)).concat(p[2],p[3]));
@@ -2036,7 +2036,7 @@ const DCW_RAW=(()=>{ const inv0=(x,z)=>{ const a=0.78042,b=0.28496,c=0.23066,d=-
   const N=[]; // stadion
   for(const g of [0,90,270]){ const th=g*Math.PI/180, m=DC_SE(th), b=DC_BOWL(th), o=DC_SE(th,17.7+(g===90?10.4:0)), r=9.9+b.ex*.75; N.push([m[0],m[1],b.x-b.nx*1.2,b.z-b.nz*1.2],[o[0],o[1],b.x+b.nx*r,b.z+b.nz*r]); } // midden oost, zuid en noord; de rest van de ring komt rechtstreeks uit DC_BOWL (ovalPt)
   for(const x of [-34,0,34]) for(const z of [-52.5,-26,0,26,52.5]) N.push([x,z,x,z]); // het veld zelf blijft 105 x 68 m
-  { const zs=[-48,-39,-26,-13,0,13,26,39,48], fz=[-54.7,-46.7,-30.2,-14.8,.4,16.8,32.4,48.1,56.2], bz=[-56.8,-48.8,-31.3,-15.2,.8,17.6,33.8,50.5,58.9], fx=[-43.7,-45.4,-46.8,-47.4,-47.5,-46.7,-45.3,-43.2,-41.7];
+  { const zs=[-48,-39,-26,-13,0,13,26,39,48], fz=[-54.3,-46.7,-30.2,-14.8,0.4,16.8,32.4,48.1,56.2], bz=[-56.8,-49.0,-31.7,-15.4,0.8,18.2,34.8,51.5,60.1], fx=[-43.4,-44.23,-45.69,-46.33,-46.38,-45.81,-44.7,-42.89,-41.75];
     zs.forEach((z,i)=>{ const a=Math.atan2(bz[i]-fz[i],-26), c=-Math.cos((bz[i]-fz[i])/26); // haaks op de tribune
       for(const [d,r] of [[0,0],[10.4,9],[20.8,18.1],[26.8,22.4],[31.9,26.1]]) N.push([-44-d,z,fx[i]-r*Math.sqrt(1-((bz[i]-fz[i])/26)**2),fz[i]+(bz[i]-fz[i])*r/26]); }); }
   for(const [z,Z] of [[-42,-50],[-18,-20.5],[0,.8],[18,23],[42,54]]) for(const [x,X] of [[-81.3,-78.5],[-86,-83.2]]) N.push([x,z,X+(Math.abs(z)>30?2.5:0),Z]); // trappen Entrance 1-4
@@ -2045,12 +2045,15 @@ const DCW_RAW=(()=>{ const inv0=(x,z)=>{ const a=0.78042,b=0.28496,c=0.23066,d=-
   const f1=DC_WEND(FAR.map(([x,z,X,Z])=>{ const p=inv0(x,z); return [x,z,X-p[0],Z-p[1]]; }),260,.004), b1=(x,z)=>{ const p=inv0(x,z), q=f1(x,z); return [p[0]+q[0],p[1]+q[1]]; };
   const f2=DC_WEND(N.concat(FAR.filter(p=>Math.hypot(p[0],p[1])<230).map(p=>[...p,.02])).map(([x,z,X,Z,l])=>{ const p=b1(x,z); return [x,z,X-p[0],Z-p[1],l]; }).concat(AN.map(a=>[a[0],a[1],0,0])),90,.003);
   const W=(x,z)=>{ const p=b1(x,z), q=f2(x,z); return [p[0]+q[0],p[1]+q[1]]; }; W.N=N; W.FAR=FAR; return W; })();
-/* hoofdtribune: licht gebogen voorkant en rechte dwarslijnen (gemeten); gaat aan de randen vloeiend over in de rest */
+/* hoofdtribune: zeven rechte vakken die bij elk dakspant een paar graden knikken, samen 4 m boog (Esri z20, gecorrigeerd voor de scheve kijkhoek; Jurre 22 dec: minder rond).
+   VZ/VX = voorkant bij elk spant, VA = richting van het spant; gaat aan de randen vloeiend over in de rest */
 const DC_MS=(()=>{ const pch=(X,Y)=>{ const n=X.length, d=[], m=[]; for(let i=0;i<n-1;i++) d.push((Y[i+1]-Y[i])/(X[i+1]-X[i])); for(let i=0;i<n;i++) m.push(i===0?d[0]:i===n-1?d[n-2]:2*d[i-1]*d[i]/(d[i-1]+d[i]));
     return x=>{ if(x<=X[0]) return Y[0]+(x-X[0])*m[0]; if(x>=X[n-1]) return Y[n-1]+(x-X[n-1])*m[n-1]; let i=0; while(x>X[i+1]) i++; const h=X[i+1]-X[i], t=(x-X[i])/h; return (2*t**3-3*t*t+1)*Y[i]+(t**3-2*t*t+t)*h*m[i]+(-2*t**3+3*t*t)*Y[i+1]+(t**3-t*t)*h*m[i+1]; }; };
-  const zF=pch([-48,-39,-26,-13,0,13,26,39,48],[-54.7,-46.7,-30.2,-14.8,.4,16.8,32.4,48.1,56.2]), rD=pch([0,10.4,20.8,31.9,42],[0,9.05,18.1,26.1,36.2]);
+  const VZ=[-54.3,-37.4,-21.9,-5.8,9.2,24.9,40.5,56.2], VX=[-43.4,-45.25,-46.2,-46.5,-46.2,-45.4,-43.95,-41.75], VA=[5.5,4.3,2.3,0.2,-2.2,-4.2,-6.5,-8.5].map(a=>a*Math.PI/180), VC=VA.map(Math.cos), VS=VA.map(Math.sin);
+  const zF=pch([-48,-39,-26,-13,0,13,26,39,48],[-54.3,-46.7,-30.2,-14.8,.4,16.8,32.4,48.1,56.2]), rD=pch([0,10.4,20.8,31.9,42],[0,9.05,18.1,26.1,36.2]);
   const S=(a,b,v)=>{ v=Math.min(1,Math.max(0,(v-a)/(b-a))); return v*v*(3-2*v); };
-  return {w:(x,z)=>x>-34||x<-96||z>62||z<-62?0:S(-34,-43.9,x)*S(-96,-88,x)*(1-S(48.6,60,Math.abs(z))), at:(x,z)=>{ const u=z/48, fx=-47.442+u*(1.591+u*(4.804+u*(-.543-.063*u))), dz=(.217+u*(2.505+u*(.012-.007*u)))/26, r=rD(-44-x), c=Math.sqrt(1-dz*dz); return [fx-r*c,zF(z)+r*dz]; }}; })();
+  const fr=VZ.map(Z=>{ let a=-50,b=50; for(let i=0;i<40;i++){ const m=(a+b)/2; if(zF(m)<Z) a=m; else b=m; } return (a+b)/2; }); // plek van de spanten in tekenmaten
+  return {fr, w:(x,z)=>x>-34||x<-96||z>62||z<-62?0:S(-34,-43.9,x)*S(-96,-88,x)*(1-S(48.6,60,Math.abs(z))), at:(x,z)=>{ const Z=zF(z), r=rD(-44-x); let i=0; while(i<6&&Z>VZ[i+1]) i++; const t=(Z-VZ[i])/(VZ[i+1]-VZ[i]), L=V=>V[i]+(V[i+1]-V[i])*t; return [L(VX)-r*L(VC),Z-r*L(VS)]; }}; })();
 /* snelle versie: raster van 5 m, gladde (Catmull-Rom) interpolatie; pas gemaakt als de 3D-weergave het nodig heeft */
 const DCW_G=(()=>{ const X0=-620,Z0=-420,H=5,NX=249,NZ=181; let G=null; const w=[0,0,0,0], v=[0,0,0,0], cr=(t,o)=>{ const a=t*t,b=a*t; o[0]=.5*(-b+2*a-t); o[1]=.5*(3*b-5*a+2); o[2]=.5*(-3*b+4*a+t); o[3]=.5*(b-a); };
   return (x,z)=>{ const u=(x-X0)/H, q=(z-Z0)/H, i=Math.floor(u), j=Math.floor(q); if(!(i>0&&j>0&&i<NX-2&&j<NZ-2)) return DCW_RAW(x,z);
@@ -5037,16 +5040,16 @@ function buildDanieCraven(group, scenery){
       const mB=new THREE.MeshStandardMaterial({color:0x6e0c2c,roughness:.6}); const sign=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.0,4.4),[mB,new THREE.MeshStandardMaterial({map:et,roughness:.6}),mB,mB,mB,mB]); sign.position.set(xStart-0.9,HB+2.75,z0); ms.add(sign); }
     for(const dz of [-1.9,1.9]){ const pp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.7),new THREE.MeshStandardMaterial({color:0xcccccc,metalness:.6})); pp.position.set(xStart-0.9,HB+1.35,z0+dz); ms.add(pp); }
   }));
-  // dak op echte maten (luchtfoto + IMG_3165, 3169, 3194, 3235): 7 vakken van ruim 16 m, alleen boven de achterste rijen (van 10 tot 24 m achter de voormuur); de onderste ca. 10 m stoelen liggen in de open lucht
+  // dak op echte maten (luchtfoto + IMG_3165, 3169, 3194, 3235): 7 vakken van ruim 16 m, alleen boven de achterste rijen (van 10,5 tot 24 m achter de voormuur); de onderste ca. 10 m stoelen liggen in de open lucht
   const roofM=new THREE.MeshStandardMaterial({color:0xc4c8c6,metalness:.35,roughness:.5,side:THREE.DoubleSide}); // lichtgrijs/zilver dak (luchtfoto)
-  const NB=7, panelW=L/NB, rXF=-11.5, rXB=-28.9, roofY=16.5, rSl=0.02, yRoof=x=>roofY+rSl*(x-rXF), roofA=Math.atan(rSl), roofDepth=rXF-rXB;
-  for(let i=0;i<NB;i++){ const p=new THREE.Mesh(new THREE.BoxGeometry(roofDepth,0.35,panelW-0.25),roofM);
-    p.position.set((rXF+rXB)/2,yRoof((rXF+rXB)/2),-L/2+panelW*(i+.5)); p.rotation.z=roofA; p.castShadow=true; ms.add(p); }
+  const NB=7, FR=DC_MS.fr, rXF=-12.1, rXB=-28.9, roofY=16.5, rSl=0.02, yRoof=x=>roofY+rSl*(x-rXF), roofA=Math.atan(rSl), roofDepth=rXF-rXB;
+  for(let i=0;i<NB;i++){ const p=new THREE.Mesh(new THREE.BoxGeometry(roofDepth,0.35,FR[i+1]-FR[i]-0.25),roofM);
+    p.position.set((rXF+rXB)/2,yRoof((rXF+rXB)/2),(FR[i]+FR[i+1])/2); p.rotation.z=roofA; p.castShadow=true; ms.add(p); }
   const fascia=new THREE.Mesh(new THREE.BoxGeometry(0.3,1.1,L),new THREE.MeshStandardMaterial({color:0x5a1424,roughness:.6})); // effen bordeaux daklijst zonder tekst (IMG_2877, 2883)
   fascia.position.set(rXF+0.12,roofY-0.2,0); ms.add(fascia);
   const colM=new THREE.MeshStandardMaterial({color:0x9a9d9f,roughness:.85}); // grijze betonnen kolommen (IMG_3233, 3235, 3236)
   const frameX=backX-WALK-0.6, frameTop=17.6;
-  for(let i=0;i<=NB;i++){ const zf=-L/2+panelW*i; if(Math.abs(zf-TZ)<4.5) continue; // geen paal voor de tunneluitgang
+  for(let i=0;i<=NB;i++){ const zf=FR[i]; if(Math.abs(zf-TZ)<4.5) continue; // geen paal voor de tunneluitgang
     const c=new THREE.Mesh(new THREE.BoxGeometry(0.9,frameTop,1.1),colM); c.position.set(frameX,frameTop/2,zf); c.castShadow=true; ms.add(c);
     const foot=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.6,1.6),concM); foot.position.set(frameX,0.3,zf); ms.add(foot);
     const y0=frameTop-0.45, y1=roofY+0.45, x1=rXF+0.2, dx=x1-frameX, dy=y1-y0, len=Math.hypot(dx,dy); // ligger over het dak, van de kolom tot de dakrand (de ribben op de luchtfoto)
@@ -5101,7 +5104,7 @@ function buildDanieCraven(group, scenery){
   // dug-outs
   { const frameM=new THREE.MeshStandardMaterial({color:0x1a1a1c,metalness:.4,roughness:.5}), perspex=new THREE.MeshStandardMaterial({color:0xbfd9e8,transparent:true,opacity:.35,roughness:.05,side:THREE.DoubleSide});
     const baseM=new THREE.MeshStandardMaterial({color:MAROON,roughness:.6}), seatM=new THREE.MeshStandardMaterial({color:0xcf9d42,roughness:.6});
-    for(const z of [-11,11]){ const d=new THREE.Group(); d.position.set(front+5,0,z);
+    for(const z of [-11,11]){ const d=new THREE.Group(); d.position.set(-42.5,0,z<0?-9.8:9.2); d.userData.dcKeep=true; // echte meters, recht langs de zijlijn (luchtfoto z20, IMG_3165)
       const DL=7.5, DD=2.4, H=2.3;
       const fl=new THREE.Mesh(new THREE.BoxGeometry(DD,0.15,DL),new THREE.MeshStandardMaterial({color:0x8a8580})); fl.position.set(0,0.075,0); d.add(fl);
       const back=new THREE.Mesh(new THREE.BoxGeometry(0.15,H,DL),baseM); back.position.set(-DD/2,H/2,0); d.add(back);
