@@ -3835,12 +3835,12 @@ function tplStatus(el,m){ const f=planFacts(state);
     <div class="st-act"><button class="btn" id="tpChk">Checklist</button><button class="btn" id="tpTl">Timeline</button></div>`;
   const go=t=>{ opsTab=t; if(!opsOpen) opsToggle(); else opsRender(); };
   $('#tpChk').onclick=()=>go('chk'); $('#tpTl').onclick=()=>go('tl'); }
-let tplVenue=null, tplOpen=true; try{ tplOpen=localStorage.getItem('sfc-tpl-collapsed')!=='1'; }catch(e){} // in-/uitklappen onthouden op dit apparaat (Jurre 21 dec)
+let tplVenue=null, tplOpen=false; // bij elke start dichtgeklapt (Jurre 22 dec); openklappen geldt alleen tot de volgende start
 function menuTpl(){ const el=$('#menuTpl'); if(!el) return; let w=false; try{ w=Auth.canWrite('plan:'+tplId('low','danie')); }catch(e){}
   if(!w){ el.style.display='none'; return; } el.style.display='';
   if(!tplVenue){ const nh=nextHome(); tplVenue=nh?venueOf(nh).id:'danie'; }
   const head=`<button class="mc-head" id="tpHead" aria-expanded="${tplOpen}"><span class="mlabel">Match plan templates</span><span class="mc-sum"></span><span class="mc-car">${tplOpen?'▴':'▾'}</span></button>`;
-  const bind=()=>{ $('#tpHead').onclick=()=>{ tplOpen=!tplOpen; try{ localStorage.setItem('sfc-tpl-collapsed',tplOpen?'0':'1'); }catch(e){} menuTpl(); }; };
+  const bind=()=>{ $('#tpHead').onclick=()=>{ tplOpen=!tplOpen; menuTpl(); }; };
   if(!tplOpen){ el.innerHTML=head; bind(); return; }
   el.innerHTML=head+`<div class="mc-tabs">${Object.values(STADIUMS).map(v=>`<button data-v="${v.id}" class="${v.id===tplVenue?'on':''}">${esc(v.name.replace(/ Stadium$/,''))}</button>`).join('')}</div>`+
     Object.keys(TPL_LEVELS).map(k=>`<button class="tp-b" data-k="${k}"><i style="background:${RISK[k].c}"></i><b>${esc(RISK[k].l)}</b><span>${esc(tplLine(db.plans[tplId(k,tplVenue)]))}</span><em>→</em></button>`).join('');
