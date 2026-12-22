@@ -27,7 +27,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         let w = min(1500, screen.width * 0.92), h = min(960, screen.height * 0.92)
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: w, height: h),
-                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                          styleMask: [.titled, .closable, .miniaturizable, .resizable],
                           backing: .buffered, defer: false)
         window.title = "SFC Security Dashboard"
         window.minSize = NSSize(width: 420, height: 500)
@@ -43,8 +43,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         web.allowsMagnification = true
         web.allowsBackForwardNavigationGestures = false
         window.contentView = web
-        window.titlebarAppearsTransparent = false
         window.makeKeyAndOrderFront(nil)
+        if #available(macOS 13.3, *) { web.isInspectable = true }
+        window.makeFirstResponder(web)
         web.load(URLRequest(url: HOME))
         buildMenu()
         NSApp.activate(ignoringOtherApps: true)
