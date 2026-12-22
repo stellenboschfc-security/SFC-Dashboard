@@ -1731,17 +1731,17 @@ const FIXTURES = [
 const PAST = [
  ['2026-08-01','',  'AmaZulu',1,'Betway Premiership · played at Sugar Ray Xulu Stadium, Durban','danie','0-1'],
  ['2026-08-11','',  'Polokwane City',0,null,null,'3-3'],
- ['2026-08-14','',  'Marumo Gallants',1,null,'danie','3-1'],
+ ['2026-08-14','19:30','Marumo Gallants',1,null,'athlone','3-1'],
  ['2026-08-26','',  'Golden Arrows',0,null,null,'1-0'],
  ['2026-09-01','',  'Durban City',0,null,null,'0-0'],
- ['2026-09-11','',  'Sekhukhune United',1,null,'danie','1-1'],
+ ['2026-09-11','19:30','Sekhukhune United',1,null,'athlone','1-1'],
  ['2026-09-19','',  'Kruger United',0,null,null,'0-1'],
  ['2026-10-13','',  'Kaizer Chiefs',0,null,null,'1-1'],
  ['2026-10-28','',  'Durban City',0,'Carling Knockout · round of 16',null,'0-2'],
  ['2026-10-31','',  'Chippa United',1,null,'danie','0-2'],
  ['2026-11-04','19:30','Richards Bay',0,null,null,null,1], // uitgesteld, nieuwe datum nog niet bekend
  ['2026-11-08','',  'AmaZulu',1,'Carling Knockout · quarter-final','danie','2-1'],
- ['2026-11-21','15:30','Orlando Pirates',1,'Carling Knockout · semi-final','danie','0-2'],
+ ['2026-11-21','15:30','Orlando Pirates',1,'Carling Knockout · semi-final · played at Moses Mabhida Stadium, Durban','danie','0-2'],
  ['2026-11-27','19:30','TS Galaxy',1,null,'danie','1-0'],
  ['2026-12-08','19:30','Orlando Pirates',0,null,null,null,1], // uitgesteld (PSL/SFC 3 dec): Pirates in Carling-finale, nieuwe datum nog niet bekend
 ];
@@ -1772,6 +1772,7 @@ let currentId='base', shownVenue='danie', stateKey='base';
 const TPL_LEVELS={low:'Low risk',med:'Medium risk',high:'High risk'};
 const tplId=(lv,v)=>'base@tpl-'+lv+'_'+v;
 function tplById(id){ const x=/^base@tpl-(low|med|high)_([a-z]+)$/.exec(String(id||'')); return x&&STADIUMS[x[2]] ? {id, tpl:x[1], venue:x[2], opp:TPL_LEVELS[x[1]]+' template', date:'', time:'', home:true, comp:''} : null; }
+const awayGround = m => / · (played )?at /.test(m.comp||''); // thuiswedstrijd in een ander stadion dan de drie in dit dashboard; staat al in comp, dus niet ook nog 'Danie Craven Stadium' tonen
 const planKey = m => m.tpl ? m.id : m.id + (m.venue && m.venue!=='danie' ? '@'+m.venue : '');
 function curVenue(){ const m=matchById(currentId); return STADIUMS[(m&&m.venue)||'danie'] || STADIUMS.danie; }
 function currentKey(){ const m=matchById(currentId); return m ? planKey(m) : 'base'; }
@@ -2807,7 +2808,7 @@ function renderMenu(){
     const p=db.plans[planKey(nh)]; const d=mDay(nh);
     $('#nextCard').innerHTML=`<div class="mlabel">Next home match <span>${esc(nh.comp)}</span></div>
       <div class="vs"><div class="tm">Stellenbosch FC</div><div class="v">vs</div><div class="tm">${esc(nh.opp)}</div></div>
-      <div class="nextmeta">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · kick-off ${esc(nh.time)} · ${esc(venueOf(nh).name)}</div>
+      <div class="nextmeta">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · kick-off ${esc(nh.time)}${awayGround(nh)?'':' · '+esc(venueOf(nh).name)}</div>
       <div class="cd" id="cd"></div>
       <div class="nextmeta nst">${riskBadge(p)}${stBadge(planStatus(p).k)}</div>
       <button class="go">Open security map →</button><br><button class="chdt" id="nextChdt">✎ Change date / time</button>`;
@@ -2828,7 +2829,7 @@ function renderMenu(){
     const n=planCount(db.plans[planKey(m)]); const past=!m.postponed && kickoff(m).getTime()<now;
     h+=`<div class="fx ${m.home?'':'away'} ${past?'past':''}" data-id="${m.id}">
       <div class="dt">${m.postponed?'<b>PP</b><span>was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+'</span>':`<b>${d.getDate()}</b><span>${DAYS[d.getDay()]}${m.time?' · '+esc(m.time):''}</span>`}</div>
-      <div><div class="opp">${m.home?'Stellenbosch FC – '+esc(m.opp):esc(m.opp)+' – Stellenbosch FC'}${m.postponed?'<span class="moved pp" title="Postponed; was '+esc(fxLong(m.date,m.time))+'">POSTPONED</span>':m.moved&&!past?'<span class="moved" title="Date or kick-off changed">CHANGED</span>':''}</div><div class="meta">${esc(m.comp)}${m.home?' · '+esc(venueOf(m).name)+(m.venue!=='danie'?', '+esc(venueOf(m).city):''):''}</div></div>
+      <div><div class="opp">${m.home?'Stellenbosch FC – '+esc(m.opp):esc(m.opp)+' – Stellenbosch FC'}${m.postponed?'<span class="moved pp" title="Postponed; was '+esc(fxLong(m.date,m.time))+'">POSTPONED</span>':m.moved&&!past?'<span class="moved" title="Date or kick-off changed">CHANGED</span>':''}</div><div class="meta">${esc(m.comp)}${m.home&&!awayGround(m)?' · '+esc(venueOf(m).name)+(m.venue!=='danie'?', '+esc(venueOf(m).city):''):''}</div></div>
       <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)]); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `<br>${r?`<span class="tag st" style="background:${r.c}">${esc(r.l)}</span> `:''}<span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })():''}</div>
       <button class="edt" title="Change date / time">✎</button><button class="del" title="Delete match">×</button>
     </div>`;
@@ -2957,7 +2958,7 @@ function renderDropdown(){
   for(const m of list){
     const d=mDay(m); const mk=MONTHS[d.getMonth()]+' '+d.getFullYear(); const n=planCount(db.plans[planKey(m)]);
     if(mk!==lastM){ h+=`<div class="mm">${mk}</div>`; lastM=mk; }
-    h+=`<div class="mi ${m.id===currentId?'cur':''} ${!m.postponed&&kickoff(m).getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3):m.score?'result '+esc(m.score):'kick-off '+esc(m.time)} · ${esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)]); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `${r?`<span class="n" style="background:${r.c};color:#fff;margin-right:3px">${esc(r.l.replace(' risk',''))}</span>`:''}<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })()}</div>`;
+    h+=`<div class="mi ${m.id===currentId?'cur':''} ${!m.postponed&&kickoff(m).getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3):m.score?'result '+esc(m.score):'kick-off '+esc(m.time)}${awayGround(m)?'':' · '+esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)]); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `${r?`<span class="n" style="background:${r.c};color:#fff;margin-right:3px">${esc(r.l.replace(' risk',''))}</span>`:''}<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })()}</div>`;
   }
   const dd=$('#mdd'); dd.innerHTML=h||'<div class="mm">No home matches</div>';
   const r=$('#matchPill').getBoundingClientRect(); dd.style.left=Math.max(8,Math.min(r.left, innerWidth-350))+'px'; dd.style.top=isMob()?(r.bottom+6)+'px':'';
