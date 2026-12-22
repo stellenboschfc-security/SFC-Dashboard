@@ -1960,26 +1960,70 @@ function drawBase(){
   BASE_GEO.labels.forEach(([t,ll,a])=>L.marker(ll,{pane:'base',interactive:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div style="transform:translate(-50%,-50%) rotate(${a}deg);white-space:nowrap;font:600 11px Inter,sans-serif;color:#3b3530;text-shadow:0 0 3px #fff,0 0 3px #fff">${t}</div>`})}).addTo(baseLayer));
 }
 const LL3D0=(()=>{ const A=[[0.78042, 0.28496, -3.14286], [0.23066, -0.84665, -9.81501]], CP=[[-10.3, -7.3, 13.3, 6.0], [-30.1, 103.2, -2.8, -15.4], [-260.5, 56.7, 2.3, -7.1], [-269.3, -94.6, -2.7, -10.2], [-211.1, -48.0, -5.4, -0.1], [-461.3, 120.7, 16.8, 7.4], [-215.2, 17.7, 0.0, -7.6], [-93.6, 18.9, -15.2, 5.4], [-81.9, -13.1, -15.2, -0.4], [-70.3, -44.0, -15.5, 6.8], [-44.1, -18.9, -1.0, 4.0], [66.5, -7.3, 15.3, -11.7], [-33.6, 96.3, 1.9, 7.1], [10.0, -119.0, 29.3, 1.8], [-90.7, 32.3, -10.3, 10.1], [-50.0, -77.1, -10.9, 4.0]]; return (e,n)=>{ let x=A[0][0]*e+A[0][1]*n+A[0][2], z=A[1][0]*e+A[1][1]*n+A[1][2], sw=0, rx=0, rz=0; for(const p of CP){ const w=1/((e-p[0])**2+(n-p[1])**2+400); sw+=w; rx+=w*p[2]; rz+=w*p[3]; } return [x+rx/sw, z+rz/sw]; }; })();
-/* Check 22 dec: bij de tribunes van Danie Craven kwam een post van de kaart in 3D gemiddeld 12 m naast de goede plek uit (bv. een steward op de oosttribune op het veld).
-   Tweede stap met punten die op de luchtfoto zijn gemeten: [echt x, echt z, model x, model z], echt = meters in het stadionkader (16 graden gedraaid, oorsprong e -1,65 / n -7,4).
-   Gladde interpolatie (Wendland, straal 120 m); de punten van DC_FIX0 houden de omgeving (velden, parkeerplaatsen, wegen) precies waar die was. */
-const LL3D=(()=>{ const ca=Math.cos(16*Math.PI/180), sa=Math.sin(16*Math.PI/180), R=120, EN=(x,z)=>[x*ca+z*sa-1.65, x*sa-z*ca-7.4];
-  const DC_FIX=[[36,0,45,1],[34,-45,44.5,-38],[28,-79,31,-67],[-9,-85,0,-74],[-45,-79,-31,-69],[-50,-70,-39,-58],[-53,-62,-43,-48],[-57,-3,-44,0],[-51,51,-43,48],[-74.5,-62,-76,-48],[-77.5,-6,-76.5,0],[-73.5,51,-76,48],[-81.1,-50.6,-86,-42],[-78.7,-16.6,-86,-18],[-76.1,16.3,-86,18],[-46,76,-33,66],[-8,79.5,1.5,72.5],[30,75,34,65],[36,40,43,40],[-8,104,0,98.5],[-53,92,-43,83],[38,95,49,90],[45,104,56,101],[49,50,58,46],[49.5,0,60,1],[46,-45,59,-39],[39,-82,42,-76],[-10,-99,-1,-90],[-45,-92,-32,-83],[-2.1,-108.5,1,-98],[3.1,-114.2,1.5,-106]];
-  const DC_FIX0=[[-130,-120],[-130,-60],[-130,0],[-130,60],[-130,120],[110,-130],[110,-60],[110,0],[110,60],[110,130],[-70,-150],[0,-160],[70,-150],[-70,155],[0,160],[70,155],[-110,-20],[-110,40],[-110,-90]];
-  const C=[], M=[], k=d=>{ d/=R; return d>=1?0:(1-d)**4*(4*d+1); };
-  for(const [x,z,mx,mz] of DC_FIX){ const c=EN(x,z), o=LL3D0(c[0],c[1]); C.push([c[0],c[1],mx-o[0],mz-o[1]]); } for(const [x,z] of DC_FIX0) C.push([...EN(x,z),0,0]);
-  const n=C.length; C.forEach((p,i)=>M.push(C.map((q,j)=>k(Math.hypot(p[0]-q[0],p[1]-q[1]))+(i===j?0.002:0)).concat(p[2],p[3])));
-  for(let i=0;i<n;i++){ let b=i; for(let r=i+1;r<n;r++) if(Math.abs(M[r][i])>Math.abs(M[b][i])) b=r; [M[i],M[b]]=[M[b],M[i]]; for(let r=0;r<n;r++) if(r!==i){ const f=M[r][i]/M[i][i]; if(f) for(let c=i;c<n+2;c++) M[r][c]-=f*M[i][c]; } }
-  const W=M.map((r,i)=>[C[i][0],C[i][1],r[n]/r[i],r[n+1]/r[i]]);
-  return (e,nn)=>{ let [x,z]=LL3D0(e,nn); for(const w of W){ const a=e-w[0], b=nn-w[1]; if(a>R||a<-R||b>R||b<-R) continue; const q=k(Math.sqrt(a*a+b*b)); x+=q*w[2]; z+=q*w[3]; } return [x,z]; }; })();
-// kaart <- 3D (Danie Craven): omgekeerde van LL3D, numeriek
-function LL3Dinv(x,z){ const a=0.78042,b=0.28496,c=0.23066,d=-0.84665,det=a*d-b*c; let e=(d*(x+3.14286)-b*(z+9.81501))/det, n=(-c*(x+3.14286)+a*(z+9.81501))/det;
-  let [x1,z1]=LL3D(e,n), err=Math.hypot(x-x1,z-z1);
-  for(let i=0;i<40&&err>1e-4;i++){ const h=.05, p=LL3D(e+h,n), q=LL3D(e,n+h), A=(p[0]-x1)/h, B=(q[0]-x1)/h, C=(p[1]-z1)/h, D=(q[1]-z1)/h, dt=A*D-B*C, dx=x-x1, dz=z-z1; let de=(D*dx-B*dz)/dt, dn=(-C*dx+A*dz)/dt, s=1;
-    for(;s>.02;s/=2){ const r=LL3D(e+s*de,n+s*dn), er=Math.hypot(x-r[0],z-r[1]); if(er<err){ e+=s*de; n+=s*dn; [x1,z1]=r; err=er; break; } } if(s<=.02) break; }
-  return [e,n]; }
+/* Danie Craven op echte maten (22 dec): de 3D-wereld is nu in echte meters. Het model is getekend in 'tekenmaten' (te klein en deels verschoven);
+   DCW zet een punt uit de tekening om naar de echte plek (stadionframe: middenstip = 0, x = oost, z = zuid, 16 graden gedraaid), DCWinv is de weg terug.
+   Alle punten hieronder zijn gemeten op de luchtfoto (Esri z19/z20): [tekening x, z, echt x, echt z]. Kaart <-> 3D (LL3D/LL3Dinv) is daardoor een zuivere draaiing. */
+const DC_ROT=16*Math.PI/180, DC_CA=Math.cos(DC_ROT), DC_SA=Math.sin(DC_ROT), DC_OX=9.8, DC_OZ=3.5;
+const LL3D=(e,n)=>[(e+1.65)*DC_CA+(n+7.4)*DC_SA+DC_OX, (e+1.65)*DC_SA-(n+7.4)*DC_CA+DC_OZ];
+const LL3Dinv=(x,z)=>{ x-=DC_OX; z-=DC_OZ; return [x*DC_CA+z*DC_SA-1.65, x*DC_SA-z*DC_CA-7.4]; };
+const DC_OUT={ // voorkant onderste trede (rondom het veld) en buitenrand looppad, met de klok mee vanaf het midden van de oostkant; k = ankers [hoek in graden in de tekening, index]
+  wall:[[48.4,0],[48.2,13.5],[47.6,23.5],[47,33.5],[45.8,43.5],[44.5,53.5],[43,63.5],[42.3,68.5],[41.3,73.5],[39,78],[34.8,79.6],[24.8,81.2],[14.8,82.5],[9.8,83],[-.2,83.5],[-10.2,83.2],[-20.2,82.2],[-30.2,80.7],[-33.4,80],[-36.4,78.2],[-37.8,75.5],[-38.7,70.5],[-40.2,63.5],[-41.7,56.2],[-43.1,48.5],[-45.2,33.5],[-46.6,18.5],[-47.5,3.5],[-47.4,-11.5],[-47,-26.5],[-46.1,-41.5],[-45.3,-46.5],[-43.7,-54.5],[-42.4,-62],[-41.2,-70],[-40.4,-75],[-38.4,-78.2],[-35.2,-79.6],[-32.2,-80.2],[-20.2,-82.2],[-10.2,-83.2],[-2.7,-83.6],[1.8,-83.5],[9.8,-82.8],[19.8,-82],[29.8,-80.4],[34.8,-79.1],[37.8,-77.3],[39.8,-73.8],[41.3,-66.5],[42.9,-60.5],[44.3,-55.5],[45.6,-46.5],[47.2,-32],[48,-16.5]],
+  keys:[[0,0,-1],[45,9.6],[90,14],[135,19.4],[0,23.4,48],[0,32.4,-48],[225,36.4],[270,41.4],[315,46.6]],
+  lipS:[[58,3],[58.2,13.5],[58.4,23.5],[58.8,43.5],[59.2,63.5],[59.3,73.5],[59.1,78],[57.8,83.5],[55.8,88.5],[49.8,96],[44.8,98.5],[29.8,102.2],[19.8,104.5],[9.8,106.5],[-.2,108],[-10.2,109],[-20.2,109.5],[-30.2,108.3],[-36.2,105.5],[-39.7,102],[-42.7,95.5],[-45.7,88.5],[-47.2,78.5],[-47.7,68.5]] };
+const DC_WEND=(P,R,lam)=>{ const k=d=>{ d/=R; return d>=1?0:(1-d)**4*(4*d+1); }, n=P.length, M=P.map((p,i)=>P.map((q,j)=>k(Math.hypot(p[0]-q[0],p[1]-q[1]))+(i===j?p[4]||lam:0)).concat(p[2],p[3]));
+  for(let i=0;i<n;i++){ let b=i; for(let r=i+1;r<n;r++) if(Math.abs(M[r][i])>Math.abs(M[b][i])) b=r; [M[i],M[b]]=[M[b],M[i]]; for(let r=i+1;r<n;r++){ const f=M[r][i]/M[i][i]; if(f) for(let c=i;c<n+2;c++) M[r][c]-=f*M[i][c]; } }
+  for(let i=n-1;i>=0;i--) for(const c of [n,n+1]){ let s=M[i][c]; for(let j=i+1;j<n;j++) s-=M[i][j]*M[j][c]; M[i][c]=s/M[i][i]; }
+  return (x,z)=>{ let a=0,b=0; for(let i=0;i<n;i++){ const p=P[i], u=x-p[0], v=z-p[1]; if(u>R||u<-R||v>R||v<-R) continue; const q=k(Math.sqrt(u*u+v*v)); if(q){ a+=q*M[i][n]; b+=q*M[i][n+1]; } } return [a,b]; }; };
+const DC_SE=(th,d=0)=>{ const c=Math.cos(th), s=Math.sin(th), x=44*Math.sign(c)*Math.sqrt(Math.abs(c)), z=72*Math.sign(s)*Math.sqrt(Math.abs(s)); let nx=Math.sign(x)*Math.abs(x/44)**3/44, nz=Math.sign(z)*Math.abs(z/72)**3/72; const l=Math.hypot(nx,nz)||1; return [x+nx/l*d,z+nz/l*d]; };
+/* omtrek van de tribune: per hoek th (0 = oost, 90 = zuid, 180 = west, 270 = noord, zoals in de tekening) het echte punt, de normaal naar buiten en het aantal extra rijen */
+const DC_BOWL=(()=>{ const W=DC_OUT.wall, n=W.length, S=[], IX=[]; // gladde gesloten lijn, stap ~0,5 m
+  for(let i=0;i<n;i++){ const p0=W[(i+n-1)%n],p1=W[i],p2=W[(i+1)%n],p3=W[(i+2)%n], m=Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/0.5); IX.push(S.length);
+    const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t), D=(a,b)=>Math.sqrt(Math.hypot(b[0]-a[0],b[1]-a[1])), d1=D(p0,p1),d2=D(p1,p2),d3=D(p2,p3);
+    for(let k=0;k<m;k++){ const t=k/m, h=c=>{ const m1=d2*((p1[c]-p0[c])/d1-(p2[c]-p0[c])/(d1+d2)+(p2[c]-p1[c])/d2), m2=d2*((p2[c]-p1[c])/d2-(p3[c]-p1[c])/(d2+d3)+(p3[c]-p2[c])/d3); return (2*t**3-3*t*t+1)*p1[c]+(t**3-2*t*t+t)*m1+(-2*t**3+3*t*t)*p2[c]+(t**3-t*t)*m2; }; S.push([h(0),h(1)]); } }
+  const N=S.length, sm=(A,w)=>A.map((_,i)=>{ let a=0,b=0,s=0; for(let k=-w;k<=w;k++){ const q=A[(i+k+N)%N], g=1-Math.abs(k)/(w+1); a+=q[0]*g; b+=q[1]*g; s+=g; } return [a/s,b/s]; });
+  const P=sm(S,4), T=sm(P,8), nr=P.map((_,i)=>{ const a=T[(i+N-3)%N], b=T[(i+3)%N], l=Math.hypot(b[0]-a[0],b[1]-a[1]); return [(b[1]-a[1])/l,-(b[0]-a[0])/l]; });
+  const ix=f=>{ const i=Math.floor(f), t=f-i, a=IX[i%n]+(i>=n?N:0), b=(i+1)%n?IX[(i+1)%n]+(i>=n?N:0):N*(i>=n?2:1); return a+(b-a)*t; };
+  // booglengte van de tekening per hoek, zodat hoek -> plek gelijkmatig verdeeld is tussen de ankers
+  const Q=3600, L=[0]; let pr=DC_SE(0); for(let i=1;i<=Q;i++){ const p=DC_SE(i/Q*2*Math.PI); L.push(L[i-1]+Math.hypot(p[0]-pr[0],p[1]-pr[1])); pr=p; }
+  const thW=z=>{ let b=0,bd=1e9; for(let i=Q*.38|0;i<Q*.62;i++){ const d=Math.abs(DC_SE(i/Q*2*Math.PI)[1]-z); if(d<bd){bd=d;b=i;} } return b; };
+  const K=DC_OUT.keys.map(([deg,i,zw])=>[L[Math.abs(zw)===48?thW(zw):Math.round(deg/360*Q)],ix(i)]).sort((a,b)=>a[0]-b[0]); K.push([L[Q],K[0][1]+N]);
+  // monotone (PCHIP) verdeling
+  const m=K.length-1, dl=[], tg=[]; for(let i=0;i<m;i++) dl.push((K[i+1][1]-K[i][1])/(K[i+1][0]-K[i][0])); for(let i=0;i<=m;i++){ const a=dl[(i+m-1)%m], b=dl[i%m]; tg.push(2*a*b/(a+b)); }
+  const LU=[]; for(let i=0,j=0;i<=Q;i++){ while(j<m-1&&L[i]>K[j+1][0]) j++; const h=K[j+1][0]-K[j][0], t=(L[i]-K[j][0])/h; LU.push((2*t**3-3*t*t+1)*K[j][1]+(t**3-2*t*t+t)*h*tg[j]+(-2*t**3+3*t*t)*K[j+1][1]+(t**3-t*t)*h*tg[j+1]); }
+  const lip=DC_OUT.lipS, ext=P.map((p,i)=>{ let b=1e9; const [nx,nz]=nr[i]; for(let k=0;k<lip.length-1;k++){ const a=lip[k], c=lip[k+1], ux=c[0]-a[0], uz=c[1]-a[1], de=nx*uz-nz*ux; if(Math.abs(de)<1e-9) continue; const wx=a[0]-p[0], wz=a[1]-p[1], t=(wx*uz-wz*ux)/de, s=(wx*nz-wz*nx)/de; if(s>=0&&s<=1&&t>5&&t<b) b=t; } return [b>40?0:Math.max(0,b-10.3)/0.75,0]; }), EX=sm(ext,14).map(e=>e[0]<0.6?0:e[0]);
+  return (th,out)=>{ let t=th/(2*Math.PI); t=(t-Math.floor(t))*Q; const a=Math.min(Q-1,Math.floor(t)), f=t-a; let s=LU[a]+(LU[a+1]-LU[a])*f; s=((s%N)+N)%N; const i=Math.floor(s)%N, j=(i+1)%N, g=s-Math.floor(s), l=(A,c)=>A[i][c]+(A[j][c]-A[i][c])*g; out=out||{}; out.x=l(P,0); out.z=l(P,1); const nx=l(nr,0), nz=l(nr,1), q=Math.hypot(nx,nz); out.nx=nx/q; out.nz=nz/q; out.ex=EX[i]+(EX[j]-EX[i])*g; return out; }; })();
+const DCW_RAW=(()=>{ const inv0=(x,z)=>{ const a=0.78042,b=0.28496,c=0.23066,d=-0.84665,det=a*d-b*c; let e=(d*(x+3.14286)-b*(z+9.81501))/det, n=(-c*(x+3.14286)+a*(z+9.81501))/det; for(let i=0;i<25;i++){ const p=LL3D0(e,n), dx=x-p[0], dz=z-p[1]; if(Math.abs(dx)+Math.abs(dz)<1e-3) break; e+=.8*(d*dx-b*dz)/det; n+=.8*(-c*dx+a*dz)/det; } return LL3D(e,n); };
+  const FAR=[[53,-142,61.8,-143.5],[-243,-2,-274,13.5],[-205,-47,-228,-41.5],[-169,2,-183,11.5],[-222,-183,-257,-211.5],[-208,-80,-243,-79.5],[-162,-172,-182,-209.5],[-90,-172,-94,-209.5],[-162,-70,-182,-82],[-90,-70,-94,-81.5],[-160,-55,-176,-74.5],[-102,-55,-98,-74.5],[-160,45,-176,75],[-102,45,-98,75],[-296,-207.5,-375,-244.5],[-36.6,-212.6,-42,-248.5],[-20.6,-268,-28,-296.5],[-109,-188.8,-137,-231],[-204,-193,-250,-239.5],[-34,214,-15,246.5],[-190,73,-225,108.5],[-270,40,-315,60],[86,-121,74,-121],[86,0,74,0],[78,30,68.5,30],[78,142,73,146],[162,-121,150,-121],[162,0,150,0],[156,70,144,70],[160,155,149,155],[240,-110,228,-110],[240,50,228,50],[320,-88,308,-88],[320,168,308,168],[320,40,308,40]];
+  const N=[]; // stadion
+  for(const g of [0,90,270]){ const th=g*Math.PI/180, m=DC_SE(th), b=DC_BOWL(th), o=DC_SE(th,17.7+(g===90?10.4:0)), r=9.9+b.ex*.75; N.push([m[0],m[1],b.x-b.nx*1.2,b.z-b.nz*1.2],[o[0],o[1],b.x+b.nx*r,b.z+b.nz*r]); } // midden oost, zuid en noord; de rest van de ring komt rechtstreeks uit DC_BOWL (ovalPt)
+  for(const x of [-34,0,34]) for(const z of [-52.5,-26,0,26,52.5]) N.push([x,z,x,z]); // het veld zelf blijft 105 x 68 m
+  { const zs=[-48,-39,-26,-13,0,13,26,39,48], fz=[-54.7,-46.7,-30.2,-14.8,.4,16.8,32.4,48.1,56.2], bz=[-56.8,-48.8,-31.3,-15.2,.8,17.6,33.8,50.5,58.9], fx=[-43.7,-45.4,-46.8,-47.4,-47.5,-46.7,-45.3,-43.2,-41.7];
+    zs.forEach((z,i)=>{ const a=Math.atan2(bz[i]-fz[i],-26), c=-Math.cos((bz[i]-fz[i])/26); // haaks op de tribune
+      for(const [d,r] of [[0,0],[10.4,9],[20.8,18.1],[26.8,22.4],[31.9,26.1]]) N.push([-44-d,z,fx[i]-r*Math.sqrt(1-((bz[i]-fz[i])/26)**2),fz[i]+(bz[i]-fz[i])*r/26]); }); }
+  for(const [z,Z] of [[-42,-50],[-18,-20.5],[0,.8],[18,23],[42,54]]) for(const [x,X] of [[-81.3,-78.5],[-86,-83.2]]) N.push([x,z,X+(Math.abs(z)>30?2.5:0),Z]); // trappen Entrance 1-4
+  N.push([0,-89,-.6,-94],[0,-105,-1,-108],[.3,-120,-1.2,-120.5],[-4,-119.5,-6,-120],[2.5,-117,1.5,-120],[31,-121,30,-121],[-16,-108,-10.5,-110],[60.4,-64,61.5,-51],[60.4,-72,65,-68.8],[60.35,-79,63.5,-78],[47,88,48.8,97],[53,98,53.5,105],[57.5,104,58,109.5],[62.5,99.5,61.5,101],[-39.2,11,-44,11.5],[-39.2,-11,-44,-11.5],[-70.3,-48,-66,-57],[-69.5,-62,-64.5,-72],[-67.6,-92,-61,-100],[-70.3,50,-66,62],[-78.3,-60,-73,-66],[-78.3,60,-71,68]);
+  const AN=[]; for(let g=0;g<360;g+=15){ const t=g*Math.PI/180; AN.push([150*Math.cos(t),165*Math.sin(t)]); }
+  const f1=DC_WEND(FAR.map(([x,z,X,Z])=>{ const p=inv0(x,z); return [x,z,X-p[0],Z-p[1]]; }),260,.004), b1=(x,z)=>{ const p=inv0(x,z), q=f1(x,z); return [p[0]+q[0],p[1]+q[1]]; };
+  const f2=DC_WEND(N.concat(FAR.filter(p=>Math.hypot(p[0],p[1])<230).map(p=>[...p,.02])).map(([x,z,X,Z,l])=>{ const p=b1(x,z); return [x,z,X-p[0],Z-p[1],l]; }).concat(AN.map(a=>[a[0],a[1],0,0])),90,.003);
+  const W=(x,z)=>{ const p=b1(x,z), q=f2(x,z); return [p[0]+q[0],p[1]+q[1]]; }; W.N=N; W.FAR=FAR; return W; })();
+/* hoofdtribune: licht gebogen voorkant en rechte dwarslijnen (gemeten); gaat aan de randen vloeiend over in de rest */
+const DC_MS=(()=>{ const pch=(X,Y)=>{ const n=X.length, d=[], m=[]; for(let i=0;i<n-1;i++) d.push((Y[i+1]-Y[i])/(X[i+1]-X[i])); for(let i=0;i<n;i++) m.push(i===0?d[0]:i===n-1?d[n-2]:2*d[i-1]*d[i]/(d[i-1]+d[i]));
+    return x=>{ if(x<=X[0]) return Y[0]+(x-X[0])*m[0]; if(x>=X[n-1]) return Y[n-1]+(x-X[n-1])*m[n-1]; let i=0; while(x>X[i+1]) i++; const h=X[i+1]-X[i], t=(x-X[i])/h; return (2*t**3-3*t*t+1)*Y[i]+(t**3-2*t*t+t)*h*m[i]+(-2*t**3+3*t*t)*Y[i+1]+(t**3-t*t)*h*m[i+1]; }; };
+  const zF=pch([-48,-39,-26,-13,0,13,26,39,48],[-54.7,-46.7,-30.2,-14.8,.4,16.8,32.4,48.1,56.2]), rD=pch([0,10.4,20.8,31.9,42],[0,9.05,18.1,26.1,36.2]);
+  const S=(a,b,v)=>{ v=Math.min(1,Math.max(0,(v-a)/(b-a))); return v*v*(3-2*v); };
+  return {w:(x,z)=>x>-34||x<-96||z>62||z<-62?0:S(-34,-43.9,x)*S(-96,-88,x)*(1-S(48.6,60,Math.abs(z))), at:(x,z)=>{ const u=z/48, fx=-47.442+u*(1.591+u*(4.804+u*(-.543-.063*u))), dz=(.217+u*(2.505+u*(.012-.007*u)))/26, r=rD(-44-x), c=Math.sqrt(1-dz*dz); return [fx-r*c,zF(z)+r*dz]; }}; })();
+/* snelle versie: raster van 5 m, gladde (Catmull-Rom) interpolatie; pas gemaakt als de 3D-weergave het nodig heeft */
+const DCW_G=(()=>{ const X0=-620,Z0=-420,H=5,NX=249,NZ=181; let G=null; const w=[0,0,0,0], v=[0,0,0,0], cr=(t,o)=>{ const a=t*t,b=a*t; o[0]=.5*(-b+2*a-t); o[1]=.5*(3*b-5*a+2); o[2]=.5*(-3*b+4*a+t); o[3]=.5*(b-a); };
+  return (x,z)=>{ const u=(x-X0)/H, q=(z-Z0)/H, i=Math.floor(u), j=Math.floor(q); if(!(i>0&&j>0&&i<NX-2&&j<NZ-2)) return DCW_RAW(x,z);
+    if(!G) G=new Float64Array(NX*NZ*2).fill(NaN); cr(u-i,w); cr(q-j,v); let a=0,b=0;
+    for(let n=0;n<4;n++) for(let m=0;m<4;m++){ const k=((j+n-1)*NX+i+m-1)*2; if(G[k]!==G[k]){ const p=DCW_RAW(X0+(i+m-1)*H,Z0+(j+n-1)*H); G[k]=p[0]; G[k+1]=p[1]; } const c=w[m]*v[n]; a+=c*G[k]; b+=c*G[k+1]; } return [a,b]; }; })();
+const DCW=(x,z)=>{ const p=DCW_G(x,z), w=DC_MS.w(x,z); if(w>0){ const q=DC_MS.at(x,z); p[0]+=(q[0]-p[0])*w; p[1]+=(q[1]-p[1])*w; } return p; };
+const DCWinv=(X,Z)=>{ let x=X*.87,z=Z*.87,p=DCW(x,z),er=Math.hypot(X-p[0],Z-p[1]); const h=.05;
+  for(let i=0;i<40&&er>1e-4;i++){ const a=DCW(x+h,z), b=DCW(x,z+h), A=(a[0]-p[0])/h,B=(b[0]-p[0])/h,C=(a[1]-p[1])/h,D=(b[1]-p[1])/h,dt=A*D-B*C,dx=X-p[0],dz=Z-p[1],ux=(D*dx-B*dz)/dt,uz=(A*dz-C*dx)/dt; let s=1; for(;s>.02;s/=2){ const r=DCW(x+s*ux,z+s*uz), e=Math.hypot(X-r[0],Z-r[1]); if(e<er){ x+=s*ux; z+=s*uz; p=r; er=e; break; } } if(s<=.02) break; }
+  return [x,z]; };
 const DC_C=[-33.94,18.87361], DC_K=111320*Math.cos(DC_C[0]*Math.PI/180);
-const dcLL=(x,z)=>{ const [e,n]=LL3Dinv(x,z); return [DC_C[0]+n/111320, DC_C[1]+e/DC_K]; };
+// tekenmaten -> kaart (posten, routes en stromen van Danie Craven staan in tekenmaten)
+const dcLL=(x,z)=>{ const [e,n]=LL3Dinv(...DCW(x,z)); return [DC_C[0]+n/111320, DC_C[1]+e/DC_K]; };
 // looproute Durban City (dc073) begon bij het zwembad; Jurre 2 dec: onlogisch -> vanaf het grote parkeerterrein over de zandweg naar de noordwesthoek en het pad achter de hoofdtribune (Entrance 1)
 { const NEW=[[-192,-140],[-192,-90],[-172,-78],[-164,-67],[-140,-65],[-110,-62],[-97,-60],[-89,-58],[-89,-42],[-86,-42]].map(([x,z])=>dcLL(x,z).map(v=>+v.toFixed(6)));
   const fix=r=>{ if(!r || !r.pts || !r.pts.length) return; const a=r.pts[0]; if(Math.abs(a[0]+33.940693)<0.0002 && Math.abs(a[1]-18.870474)<0.0002){ r.pts=NEW.map(p=>p.slice()); if(r.name==='Walking route public car park → main stand') r.name='Walking route big car park → main stand'; } };
@@ -4039,23 +4083,28 @@ function grouped(parent,id,label,fn){ const before=parent.children.length; fn();
 
 /* ---------- Danie Craven Stadium: gedetailleerd model ---------- */
 let DC_GROUND=()=>0; // hoogte van het maaiveld rond Danie Craven (oostkant ligt tegen de helling)
-const DC = { R:44, A:72, n:4, rows:16, tread:0.8, rise:0.36, bank:4, standN:-48, standS:48, gapX:[-3,3] };
-const isGap = th=>{ const [x,z]=ovalPt(th,0); return z<-50 && x>DC.gapX[0] && x<DC.gapX[1]; };
-function ovalPt(th, d){
-  const {R,A,n}=DC; const c=Math.cos(th), s=Math.sin(th);
-  const x=R*Math.sign(c)*Math.pow(Math.abs(c),2/n), z=A*Math.sign(s)*Math.pow(Math.abs(s),2/n);
-  let nx=Math.sign(x)*Math.pow(Math.abs(x/R),n-1)/R, nz=Math.sign(z)*Math.pow(Math.abs(z/A),n-1)/A;
-  const l=Math.hypot(nx,nz)||1; nx/=l; nz/=l;
-  return [x+nx*d, z+nz*d];
+// op echte maten (22 dec): 10 rijen van 0,75 m diep en 0,40 m hoog, onderste rij op 0,5 m, looppad op 4,1 m (gelijk met de omloop van de hoofdtribune); d = echte meters vanaf het gras langs de onderste trede
+const DC = { R:44, A:72, n:4, rows:10, tread:0.75, rise:0.4, y0:0.5, bank:4, standN:-48, standS:48, gapX:[-2.7,1.8] };
+const isGap = th=>{ const b=DC_BOWL(th); return b.z<-70 && b.x>DC.gapX[0] && b.x<DC.gapX[1]; };
+const dcOval=new Map();
+// opening in de noordtribune (luchtfoto z20 + IMG_3193, 3227, 3229), echte x: rand van het pad, waar de bovenste rij stopt (daartussen een glad schuin betonvlak), en de trap van het looppad naar buiten [boven van, boven tot, onder van, onder tot]
+const DC_NG=[{s:-1,e:-2.7,a:-8.1,t:[-14.7,-8.1,-8.1,-2.7]},{s:1,e:1.8,a:6.6,t:[13.4,6.6,8.4,1.8]}];
+const dcNGap=th=>{ const b=DC_BOWL(th); return b.z<-70?(b.x<-.45?DC_NG[0]:DC_NG[1]):null; };
+const dcNCut=(th,f)=>{ const g=dcNGap(th); return !!g && (DC_BOWL(th).x-(g.e+(g.a-g.e)*f))*g.s<-1e-4; }; // ligt deze hoek binnen het schuine vlak, op hoogte f (0..1)?
+const dcNStair=th=>{ const g=dcNGap(th); return !!g && (DC_BOWL(th).x-g.t[0])*g.s<-1e-4; };
+function ovalPt(th, d){ // punt op de gemeten omtrek, d echte meters naar buiten; terug in tekenmaten (de hele tekening gaat na het bouwen door DCW)
+  let m=dcOval.get(th); if(!m){ if(dcOval.size>20000) dcOval.clear(); dcOval.set(th,m={b:DC_BOWL(th,{}),p:new Map()}); }
+  let q=m.p.get(d); if(!q){ const b=m.b; m.p.set(d,q=DCWinv(b.x+b.nx*(d-1.2),b.z+b.nz*(d-1.2))); } return [q[0],q[1]];
 }
 function terraceAngles(){
   const out=[]; const N=300;
   const all=[]; for(let i=0;i<=N;i++) all.push(Math.PI+i/N*2*Math.PI);
   // fijne stappen rond de splitsing achter het doel (daar verandert x heel snel)
-  const c=1.5*Math.PI, edge=Math.asin(Math.pow(DC.gapX[1]/DC.R,2));
-  for(const s of [-1,1]){ for(const dt of [edge*0.999, edge*1.001, edge*1.5, edge*2.5, edge*4, 0.008, 0.012, 0.016]) all.push(c+s*dt); }
+  const c=1.5*Math.PI;
+  for(const g of DC_NG) for(const X of [g.t[0],...Array.from({length:11},(_,r)=>g.e+(g.a-g.e)*r/10)].slice(0,12)){ let a=0, b=0.6; for(let i=0;i<45;i++){ const m=(a+b)/2; if((DC_BOWL(c+g.s*m).x-X)*g.s<0) a=m; else b=m; } all.push(c+g.s*(b+1e-7)); }
+  for(const s of [-1,1]){ let a=0, b=0.05; const ex=s<0?DC.gapX[0]:DC.gapX[1]; for(let i=0;i<40;i++){ const m=(a+b)/2; if((DC_BOWL(c+s*m).x-ex)*s<0) a=m; else b=m; } for(const dt of [a-1e-7,b+1e-7,a*0.5,a*0.15,b*1.6,b*2.6,b*4]) all.push(c+s*dt); }
   all.sort((a,b)=>a-b);
-  for(const th of all){ const [x,z]=ovalPt(th,0); if(!(x<0 && z>DC.standN && z<DC.standS)) out.push(th); }
+  for(const th of all){ const [x,z]=DC_SE(th); if(!(x<0 && z>DC.standN && z<DC.standS)) out.push(th); }
   return out;
 }
 function splitRuns(ths, skip){ // skip(th) → true = hier onderbreken
@@ -4083,7 +4132,7 @@ function textTex(text,w,h,bg,fg,font){
 
 // ---- brandveiligheid, EHBO, nooduitgangen en verzamelpunten (Danie Craven) ----
 function buildDCSafety(group){
-  const g=new THREE.Group(); g.name='safety';
+  const g=new THREE.Group(); g.name='safety'; g.userData.dcWarp=true;
   const red=new THREE.MeshStandardMaterial({color:0xc62828,roughness:.45}), grey=new THREE.MeshStandardMaterial({color:0x9a9da2,roughness:.6,metalness:.3}), cont=new THREE.MeshStandardMaterial({color:0xc4c7cb,roughness:.6,metalness:.25});
   const fireM=new THREE.MeshBasicMaterial({map:textTex('FIRE',128,64,'#c62828','#ffffff','700 34px Inter, sans-serif')});
   const aidTex=canvasTex(128,128,c=>{ c.fillStyle='#1e8a4c'; c.fillRect(0,0,128,128); c.fillStyle='#fff'; c.fillRect(50,20,28,88); c.fillRect(20,50,88,28); });
@@ -4104,7 +4153,7 @@ function buildDCSafety(group){
     g.add(o); }
   // verzamelpunten: groen bord op een paal
   const apTex=canvasTex(128,128,c=>{ c.fillStyle='#1f7a3d'; c.fillRect(0,0,128,128); c.strokeStyle='#fff'; c.lineWidth=6; c.strokeRect(10,10,108,108); c.fillStyle='#fff'; for(const [x,r] of [[44,11],[64,13],[84,11]]){ c.beginPath(); c.arc(x,52,r*0.75,0,7); c.fill(); c.fillRect(x-r*0.8,64,r*1.6,30); } });
-  for(const a of DC_ASSEMBLY){ const [x,z]=LL3D((a.ll[1]-DC_C[1])*DC_K,(a.ll[0]-DC_C[0])*111320); if(Math.hypot(x,z)>320) continue;
+  for(const a of DC_ASSEMBLY){ const [x,z]=DCWinv(...LL3D((a.ll[1]-DC_C[1])*DC_K,(a.ll[0]-DC_C[0])*111320)); if(Math.hypot(x,z)>320) continue;
     const o=new THREE.Group(); o.position.set(x,DC_GROUND(x,z),z); vBox(o,0,1.4,0,0.1,2.8,0.1,grey);
     const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,0.06),[cont,cont,cont,cont,new THREE.MeshBasicMaterial({map:apTex}),new THREE.MeshBasicMaterial({map:apTex})]); b.position.y=3.2; o.add(b); o.lookAt(0,0,0);
     const l=labelSprite(a.n,'#1f7a3d','#ffffff',1.3); l.material.depthTest=true; l.position.set(0,5.4,0); o.add(l); g.add(o); }
@@ -4133,17 +4182,17 @@ const DC_SANDNE=[[-74.1,-86],[-74.1,-113],[-66,-116.5],[-58,-120],[-46,-126],[-3
 const DC_WFIELDS=[[-162,-90,-172,-70],[-160,-102,-55,45]];
 function dcOnWField(x,z,m=0){ return DC_WFIELDS.some(([x0,x1,z0,z1])=>x>x0-m&&x<x1+m&&z>z0-m&&z<z1+m); }
 function dcNearFlow(x,z,r){ const D=(typeof FLOW_DEF!=='undefined')&&FLOW_DEF.danie; if(!D) return false; for(const [,p] of D.paths) for(let i=0;i<p.length-1;i++){ const [ax,az]=p[i],[bx,bz]=p[i+1], dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz, t=L2?Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2)):0; if(Math.hypot(ax+dx*t-x,az+dz*t-z)<r) return true; } return false; }
-// ---- echte omgeving Danie Craven (Jurre 3 dec 'nog nauwkeuriger'): hoogte uit hoogtedata (SRTM via Terrarium-tegels, t.o.v. het veld, x0,86 = modelschaal),
+// ---- echte omgeving Danie Craven (Jurre 3 dec 'nog nauwkeuriger'): hoogte uit hoogtedata (SRTM via Terrarium-tegels, t.o.v. het veld),
 // begroeiing/paden/stuwmeer uit de luchtfoto (Esri z18, 4 m-raster, 16 kleuren), en de horizon (Stellenbosch Mountain, Jonkershoek, Simonsberg) per halve graad in 4 afstandsbanden
 const DCENV=(()=>{ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const dem=b64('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RUVHR0ZFRkZEQkFBQkNFRkdKTEtKSUdGRkdIS0xOUFJTVVdZWVlZWVhWVFJQT0tHQ0A8OTc3Ojg1MzEuLCooJCIgHx4fHyAhIyUnKSwuMDM1Njg6Ojs7Ozw+P0BAQEFCQ0RFRUREREVFR0hIR0hIRkNCQ0NERUZIS0xMS0lIR0dISUtNUFNVV1haW1paWltaWFVSUE5KRkI/PTo5OTw7OTYzMCwrKickIiEgISEhIiQmKCksLjAyNDU2ODg5Ojo6PD4/Pz9BQkNERERDQ0RFRkdISUpJSEZEQ0RFREVHSEtMS0pJSEhISUpMT1JVV1laXF1dXV1cW1lVUk9MSUVBPz48OztAPjw5NjIuLCspJyUkJCQkJCUmJygqLC4wMjM0NjY3Nzg4ODo9Pj4/QEJDQ0NDQ0NERUZHSEpKSUhGRURERUVGSElKTEtKSklJSUpMTlFUV1haXF1eX2BfXl1ZVVJOS0hEQkA/Pj0+Q0E/PDk0MS8tKykoJycnJycoKCgpKy0vMTIzNDU2NjY2Nzc5PD09PkBCQ0NDRENDQ0RGR0hKSkhIR0ZFRUZGR0lKS0xMS0tLSktLTU9TVlhaXF5fX2FiYWBeWlZSTktIRUJAPz8/QEVEQT47NzQxLy4sKiopKSkqKiopKy0uMDIzMzQ1NTU1Njc4Ojw8PT5BQ0NEREVERERERUdHSElISEhIR0ZGR0hKS0xNTk5NTU1NTU5QU1ZZW15hYWFjY2NhX1tXUk5LSUZDQkFBQkJGRUNAPTk1MzIwLi0sKysrKysrKy0uMDIzNTU1NjU1NTY4OTo7PD0/QkNERUZGRkVFRUVFRkdISUlISEdGRklKTE1NT1BPT1BQUVFRU1ZYW11gYmNkZGVkY2BcV1JOS0lHRUREQ0RFR0ZFQj46NjQzMjAuLS0tLCwsLS4uMDIzNTc3NzY2NjY3ODk6Oz0+QENFRUZHSEdGRUVDQ0VGR0hIR0dHRkhLTU1OUFFSUVFSU1RUVFZZXF5gYmRlZmZmZmRgXFhTTktKSEdHRkZHSUhIR0RAOzc1NDMxMC4tLS0tLS4vMDIzNTc4OTg4ODg4ODk6Ozw+QEJFRkdISUpJR0ZEQ0NFRkdHR0ZGR0hKTU9PUVNUVFRVVldXV1haXWBiZGVmZ2hnZ2dlYV1YU09MSklISElJSktJSUhGQz05NjU0MjAuLS0tLi4vMDEzNTc4Ojo6Ojo6Ojo6Ojs9P0FDRUhKS0xMSkhHRURERUZGRkZHSElKTE5QUlRVVldYWVpbW1xcXmBjZWZnZ2hpaGhoZmJdWFNPTEpKSUpLTExOS0pJR0RBPTo4NjMxLy4uLy8vLzAyNDY4Ojs8PDs6Ozw7Ozo8PkBCREdKTE5OTUxKSUhHR0dHR0dHSUtMTU5QUlRVV1laW11fYGFhYmNkZmdnaGpqamloZ2ViXVhTT0xLSkpLTE5PUE1LSkhHRUI+Ojg2NDIxMDAwMDAxMzU3OTs8PDw8Ozw8Ozo7PD9BQ0ZKTE1PUE9NS0pKSklISEhJSkxOUFBRUlRVV1pcXl9hY2RlZmdoaWppaWtsbGxqaGdlYV1YU1BNTEtLTE1PUVNOTUxLSklFQT07OTc1NTQyMjIyMjQ2ODo7PD0+Pj08PDo6Oz1AQ0VIS01NT1FQT01MTEtKSkpLTE5PUVJTVFVWV1pdYGFiZGdoaWprbG1tbGxubm5samhnZWFcWFRRT05NTU5PUVNWTk5OTUxKSERBPz06OTg3NjU0MjI0Njg5Oz0/QEA+PDs6Ojw+QkRGSExOT1BRUVFQT09OTUxNT1BRUlNVVldYWVteYWJkZmhqa21vcHBwb25ub29ubWpoZ2VgXFlVUlFQT09QUlRXWU9QUE9NS0pHQ0FAPj08Ozk3NDIyMzY3OTs9QEFAPjw7Ojs9P0JFR0pNT1BRUlNTU1JRUU9PUFJTVVZXWFpaXF1fYmRlaGlrbW9xc3R0dHNycHBvbm1raWhlYV1aVlRSUVFSU1ZYWl1QUVFQTk1MSkZEQ0JAPz47ODUzMjM1Nzg5PD9APz07Ojo7PUBCRUhLTU9QUVJTVFRUVFRTUlNUVldZWlxdXV5gYmVnaWptbnJ0dnh5eXh3dXNzcW9ubGpoZWFeW1hWVFRUVldZXF9hUlJSUlBOTk1KR0ZEQkJAPTo3NTQzNTc4OTs9Pj48Ozo6PD5AQkZIS01PUVJTVFVWVldWVVVVVlhaW11eX2BiZGZoa2xtcXR3eXt9fn59e3l2dXRxb25raGRiX1xZV1ZXWFlaXGBjZFRUVFNRUVFQTUpIR0VEQj88Ojg2NTY4ODk7PD09PDs6Ozw/QUNFR0pMT1FSU1RWWFhZWFdXV1haXF5fYWJjZmhrbW5vcXV5fH+Bg4OCgoB8eXd1c3Fva2dkYmBcWlhYWltdX2FjZmdWVlZVVFRUUlBOS0hGRUNAPTs6Ojk4OTk6Ozw8PDw7Ozs8PkFCQ0ZIS05RUlNUV1paWlpZWVlbXV9gYmNlZ2ltcHJzdHZ5fYGEh4iHhoaEgHx5d3VycGxoZWJgXVtaW1xeYGNkZWhrV1hYV1dXV1ZUUU1JR0VDQT8+Pj49Ozs7Ojs8PDw8PDw8PD5AQUNGSEtOUVNTVVhaW1xcW1xdX2FjY2RmZ2ltcXR2d3h7foKGiYqLioqKiISBfXp3dHFuaWVjYF5dXV1eYGNlZmlrbVhZWVlZWVlZVlNPS0hGRUNCQkFBQT89PDw8PDw8PD08PD0+P0FDRUdKTlBSVFVYWlxdXl5fYWNlZmdnaGpscHV4eXt9gYSGiYuNjo6NjIqIhIB8eXZzb2pmY2BfXl5fYGJlZ2hrbW9ZWltbW1tbWlhUUExJSEdFRUZFRENCQD8+PT09PDw8PDw9Pj9AQUNGSk5QUlRWWFpcXmBiY2RnaWpqamttb3N3e36Ag4aIioyOkZKRkI6NioeCf3x5dXFrZ2RhYF9eYGFjZmhqbW9xW1tcXV1dXVxaVVFNSklISElJSEdGREJCQT8/Pj08PD09PT9AQEBCRkpOUVNVV1lbXV9iZWZoamtsbW1tb3J1en+ChYeKjI2PkZKTkpGPjoyJhYJ/e3dxbGhlY2JgX2FjZGdqbG9ydFxdXV5fX19dW1dSTktKSktLS0pKSEZFRENBQD49PD0+Pj4/QEBAQkZLTlFTVlhZW11gY2dpamxub29vcHF0eH2ChomLjpCQkZKTkpKRkI+OjIiFgX13cW1oZWRjYWBiZGZoa25xdXhdXl9gYGBfXlxYVFBNS0xNTU1MTEtJSEdFQ0E/Pj4+Pj4+P0BAQkRHS01QUlVXWVpdYGRnamxub3BxcXJzdXp/g4eLjpCSk5OUk5OTkpGQkI2KhoJ9d3JtaWZkY2JiZGZoam5xdHh7XV9gYWFhYF5cWVZTUE5NTk5OT09OTUxKSEZEQkA+Pj4/P0BBQkRGSEpMTlFUVlhaXWBjZmlsb3FzdHR0dHd7gYWJjZCSlJWUlJWUlJOSkpCOi4eBfHdybmpnZWVkZWZnam1wdHh7fV1fYWJiYmBfXVpYVVJQT09QUFJSUlFPTUpIRkRBPz8/QEFCREVGR0hJS01QU1VYWl1fYmRobHFzdXZ1dXd7foKGio6RlJaXlpaWlpWVlJKQjouGgXx4c25qaGdnZmdoaW1wdHd7foBdX2FiY2JhYF5cWldVU1FRUlNUVlVUUk9NS0hFQ0FBQUJERkZHR0hISUpMTlFUVlhbXmBkaG1xdHZ2dnd6foCDh4uPkpWYmpqZmZiXl5aTkI6KhYB8eHNuamppaWhpamxwdHd7foCBXV5hYmJiYmFgXlxaWFZVVFRVV1hYVlRSUE1JR0VEQkNFSEhJSUlJSUhJS0xPUlRWWl1fY2htcXR3eHl6foGDhomNkJOXm52enZuamZiXlJGNiYR/e3dzb2xra2pqamxvc3d6fYCCg11eYGJiYmNiYmFfXVxaWVhYWFlaWVdWVFJPTElHRkVGSEpKS0tLSklISUlKTVBSVVlcXmJnbHF1eXt8foGEhoiMkJOVmZyfoaCdnJuamJWRjIeCfXp2cm9tbG1tbGxucnd6fX+ChIZdXmBiY2NkZGRjYWBfXVxbWltbW1pYV1ZUUU5KSUlJSUtMTU1NTEtKSUhISUtOUVVYW11hZmxyd3t9f4KEhomMjpGUl5qdoKKioZ+fnJmWkYyGgX15dnJvbm5ubm5ucXZ6fX+BhYeJ'), lcP=b64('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'), hor=b64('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NjY0NTY1NTMxMC8tKiYiIB8eHBsaGRgYFxYWFRUUFBISERERERAQEBAPDw8PDw4ODg4ODg4ODg4ODQ0NDQ0NDQwMDAwLCwsLCwoKCgoKCgsKCgkJCQkJCQkJCQkJCgoLCwsLCwsLCwsLDAwMCwsLCwsKCgoKCQkJCAgICAcHBgcHCAgICQkJCgoKCwsLDAwMDAwMDAwMDAsMDAwMDA0NDg4ODg4ODg4PDxARERAPDg0NDQ4ODw8QEBESEhQVFRUVFBQWGBkZGRkYGBkaGhoaGRkYGBgYGBgYGRobHBwdHR0eHh0cGxoZGBcWFxgYGBgYFxYWFBUVFhYXGBgYGBgYGBgXFxYXFxcWFhYWFRQSEhEQEA8ODg4NDAwMDAwMDAwMDAwMDAsLCwwMDA0ODg8QEBEREhMTFBQUFBQUFBQSEhEREhISEhITExMUFBQVFhYXGBkaHB0fICEgICEjIyIiISEgHyAgIiQkDw8PDg4ODg4ODw8PEBESExUWFxYWFRUVFBUUFBQUFBQTFBMUExISEhEREhMUExQUFBcVFRQTEhISFBUUEg8QExUYGRwcHBwaGhocHR4eHRwfHh4gIB8gISEiJCYlJSUkIyIhISEhIR8fICMjJCYmJSYlJiYmJiUkJCQiJicoKCcnJSMnJyUkJSQlJycoJyYmJiQjJCYoJiUnLjQ0NDY4Ojs7PDw8PT5AQkVFREJAPj07ODc1NDMxLiwpKCksLzEzNjg7PD0+P0BAQEJDREVEQ0RCQkA9OTo8Pz9AQkNFRUJCREdIR0ZDPjo2Njc5Ojo4NjY2NTg4NTIxMTIzNDMzNDQ2ODk6Ojw/QUBAPz0+Pj5BQTw6OTo6ODg0NTc2MjExMzQxLy8yNDMvMC8vMTAtKyklIyMlJyUfHR0cGxoaGRgYFhYVFBQVFRQSExQUExQUFRUWFhYXFxgYGRoZGBgZGxoaGhwcGhgWFRYVFBQVFhYWFhUWFxcWFhYWFRQTFBQUExMSERAPDw8PDw8ODg4NDQwMDAwLCwoKCgoJCQkJCQgICAgICAgICAcHBwcHBwcHCAgHCAgICAgICQkJCgoKCgoJCQkJCQwNDQ0ODQ0NDQ0NDA0MCwsKCgoJCgoKCgoKCgoKCgoKCgsMDQ0NDA0NDAsMDAwMDQ4PDw8PEBESEA8ODQ4ODg0LDAwNDxAQEBAREhIUFBUVFRMSEREQEBAQEBAREhQUFBQUFBMTEhEQDw8QEBAPDg4ODg4ODg4ODQ0NDQ4ODg8ODQwMDQ0MDAwMDQ0NDw8PDg4NDQ0MDAwLCwsMCwwMDQ4ODQsLCwsLDAsLCwsLCwsMDQ0LCwoKCgoKCgoKCgoKCgoLCwsLCwwLCwsLCwsLCwsLCwwMDAwMDAwMDAwNDAwMDAwMDAwMDA0NDg4PDw8ODw8PEBAQERITFBYXGRoaGRcVFBQUEhEQEA8P');
   const pal=['2f3f23', 'b7a787', '26391d', '586d55', '162812', '050b06', '27451f', '364529', '5e6144', '456a39', '404c31', '2c632a', '4c553a', '0d1b0d', '8a8162', '1d3317'].map(h=>{ const c=parseInt(h,16); return [((c>>16)&255)/255,((c>>8)&255)/255,(c&255)/255]; }), cls='BSBWFFBBBGBGBFSF';
-  // hoogte (model-eenheden boven het veld), raster x -280..536 stap 8, z 60..436 stap 8
-  const demAt=(x,z)=>{ const u=Math.min(101.999,Math.max(0,(x+280)/8)), v=Math.min(46.999,Math.max(0,(z-60)/8)), i=Math.floor(u), j=Math.floor(v), fu=u-i, fv=v-j, g=(a,b)=>dem[b*103+a]/2;
+  // hoogte (meters boven het veld), raster x -280..536 stap 8, z 60..436 stap 8
+  const demAt=(x,z)=>{ const u=Math.min(101.999,Math.max(0,(x+280)/8)), v=Math.min(46.999,Math.max(0,(z-60)/8)), i=Math.floor(u), j=Math.floor(v), fu=u-i, fv=v-j, g=(a,b)=>dem[b*103+a]/1.72; // halve modelmeters -> echte meters
     return (g(i,j)*(1-fu)+g(i+1,j)*fu)*(1-fv)+(g(i,j+1)*(1-fu)+g(i+1,j+1)*fu)*fv; };
   // luchtfoto-klasse en kleur, raster x -280..540 stap 4, z 60..440 stap 4
   const lcIdx=(x,z)=>{ const i=Math.round((x+280)/4), j=Math.round((z-60)/4); if(i<0||i>205||j<0||j>95) return -1; const k=j*206+i, b=lcP[k>>1]; return (k&1)?(b&15):(b>>4); };
-  const RES=[[-34,214],[-58,222],[-158,306],[-150,322],[-100,352],[-40,372],[-4,378],[0,370],[-30,218]], RES_LEV=27.2; // stuwmeer op de heuvel ten zuiden van het stadion (luchtfoto), waterpeil uit de hoogtedata
+  const RES=[[-34,214],[-58,222],[-158,306],[-150,322],[-100,352],[-40,372],[-4,378],[0,370],[-30,218]], RES_LEV=31.6; // stuwmeer op de heuvel ten zuiden van het stadion (luchtfoto), waterpeil uit de hoogtedata
   const inPolyL=(x,z,P)=>{ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const a=P[i], b=P[j]; if((a[1]>z)!==(b[1]>z) && x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; };
   const resD=(x,z)=>{ let d=1e9; for(let i=0;i<RES.length;i++){ const a=RES[i], b=RES[(i+1)%RES.length], dx=b[0]-a[0], dz=b[1]-a[1], t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))); d=Math.min(d,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)); } return inPolyL(x,z,RES)?-d:d; };
   const cl=(x,z)=>{ const k=lcIdx(x,z); if(k<0) return ''; const c=cls[k]; return c==='W' && resD(x,z)>0 ? 'B' : c; };
@@ -4156,14 +4205,14 @@ function buildDanieCraven(group, scenery){
   const runs=splitRuns(ths,isGap);
   // terrassen en grasbank lopen dicht door tot tegen de kopse kant van de hoofdtribune
   const zN=DC.standN-0.36, zS2=DC.standS+0.36;
-  // luchtfoto: de zuidtribune (kopse kant) is ca. 27 m diep tegen ca. 12-14 m aan de oost- en noordkant, dus daar extra rijen (geleidelijk vanaf de hoeken)
-  const XR=13, extR=th=>{ const [x,z]=ovalPt(th,0); const a=Math.min(1,Math.max(0,(z-46)/22)), b=Math.min(1,Math.max(0,(x+30)/14)); return XR*a*a*(3-2*a)*b; };
+  // luchtfoto: de zuidtribune (kopse kant) is ca. 26 m diep tegen ca. 10 m aan de oost- en noordkant, dus daar extra rijen (geleidelijk vanaf de hoeken)
+  const XR=21, extR=th=>ovalPt(th,0)&&dcOval.get(th).b.ex; // gemeten: 0 aan de oostkant, tot ca. 21 extra rijen achter het zuiddoel
   const ovalB=(th,d)=>ovalPt(th, d>=dTop-1e-6 ? d+extR(th)*DC.tread : d);
-  const line=(arr,d,y,raw)=>arr.map(th=>{ const e=raw?0:extR(th), y2=(!raw && y>=yTop-1e-6)?y+e*DC.rise:y; let [x,z]=raw?ovalPt(th,d):ovalB(th,d); const z0=ovalPt(th,0)[1]; if(x<-20){ if((z>zN||z0>DC.standN-1.2) && z0<-20) z=zN; if((z<zS2||z0<DC.standS+1.2) && z0>20) z=zS2; } return [x,y2,z]; });
+  const line=(arr,d,y,raw)=>arr.map(th=>{ const e=raw?0:extR(th), y2=(!raw && y>=yTop-1e-6)?y+e*DC.rise:y; let [x,z]=raw?ovalPt(th,d):ovalB(th,d); const z0=DC_SE(th)[1]; if(x<-20){ if((z>zN||z0>DC.standN-1.2) && z0<-20) z=zN; if((z<zS2||z0<DC.standS+1.2) && z0>20) z=zS2; } return [x,y2,z]; });
   const lineRow=(arr,r,dd,dy)=>arr.map(th=>{ const e=extR(th), top=r+1<=DC.rows+e, part=!top && r<DC.rows+e; // part: laatste, onvolledige rij sluit naadloos aan op het looppad (geen kier waar je doorheen valt, Jurre 1 dec)
-    if(part){ const [x,z]=ovalPt(th, dd>0 ? dTop+e*DC.tread : 1.2+r*DC.tread); return [x, dy<0 ? 1.1+(r-1)*DC.rise : yTop+e*DC.rise, z]; }
-    const [x,z]=ovalPt(th, top?1.2+r*DC.tread+dd : dTop+e*DC.tread); return [x, top?1.1+r*DC.rise+dy : yTop+e*DC.rise, z]; });
-  const dTop=1.2+DC.rows*DC.tread, yTop=1.1+(DC.rows-1)*DC.rise, dLip=dTop+2.5, dFoot=dLip+DC.bank, dFence=dFoot+2.5;
+    if(part){ const [x,z]=ovalPt(th, dd>0 ? dTop+e*DC.tread : 1.2+r*DC.tread); return [x, dy<0 ? DC.y0+(r-1)*DC.rise : yTop+e*DC.rise, z]; }
+    const [x,z]=ovalPt(th, top?1.2+r*DC.tread+dd : dTop+e*DC.tread); return [x, top?DC.y0+r*DC.rise+dy : yTop+e*DC.rise, z]; });
+  const dTop=1.2+DC.rows*DC.tread, yTop=DC.y0+(DC.rows-1)*DC.rise, dLip=dTop+2.5, dFoot=dLip+DC.bank, dFence=dFoot+2.5;
   // ---- maaiveld (foto's 27 nov 2026): de oostkant is in de helling gegraven. Achter het looppad aan de lange oostkant een gegalvaniseerde leuning en een kort grastalud
   // (ca. 2,6 m) naar het hoger gelegen oefenveld; in de noordoostbocht een muur van betonnen stapelblokken met daarachter de begroeide helling; verder oostelijk loopt de berg op.
   const S01=v=>{ v=Math.min(1,Math.max(0,v)); return v*v*(3-2*v); };
@@ -4171,8 +4220,12 @@ function buildDanieCraven(group, scenery){
   const hP=yTop-2.6;
   // heuvel (stapelblokkenmuur + begroeide helling) achter de diepe zuidtribune, van de hoek bij de hoofdtribune tot de uitgang in het zuidoosten (Jurre, 27 nov 2026)
   const cribW=(x,z)=>S01((z-50)/10)*S01((24-x)/6)*S01((x+34)/6);
-  const baseC=[]; for(let i=0;i<720;i++){ const t=i/720*Math.PI*2; const p=ovalPt(t,0); baseC.push([t,p[0],p[1]]); }
-  const dEffAt=(x,z)=>{ let bd=1e18,bt=0; for(const c of baseC){ const d=(c[1]-x)*(c[1]-x)+(c[2]-z)*(c[2]-z); if(d<bd){bd=d;bt=c[0];} } const inside=Math.pow(Math.abs(x)/DC.R,4)+Math.pow(Math.abs(z)/DC.A,4)<1; dEffAt.th=bt; return (inside?-1:1)*Math.sqrt(bd)-extR(bt)*DC.tread; };
+  const baseC=[]; for(let i=0;i<1080;i++){ const t=i/1080*Math.PI*2, c=DC_BOWL(t,{}); baseC.push([t,c.x-c.nx*1.2,c.z-c.nz*1.2,c.nx,c.nz]); }
+  // afstand (echte meters) tot het gras langs de onderste trede, zonder de extra rijen; dEffAt.th = hoek waar dat punt bij hoort
+  const dReal=(X,Z)=>{ let bd=1e18,bi=0; for(let i=0;i<1080;i++){ const c=baseC[i], u=c[1]-X, v=c[2]-Z, d=u*u+v*v; if(d<bd){bd=d;bi=i;} } const c=baseC[bi], c0=baseC[(bi+1079)%1080], c1=baseC[(bi+1)%1080], tx=c1[1]-c0[1], tz=c1[2]-c0[2], f=Math.max(-.5,Math.min(.5,((X-c[1])*tx+(Z-c[2])*tz)/(tx*tx+tz*tz)));
+    const th=c[0]+f*2/1080*2*Math.PI; dEffAt.th=(th+2*Math.PI)%(2*Math.PI); return (X-c[1])*c[3]+(Z-c[2])*c[4]>0 ? Math.sqrt(Math.max(0,bd-f*f*(tx*tx+tz*tz))) : -Math.sqrt(bd); };
+  const dEffAt=(x,z)=>{ const [X,Z]=DCW(x,z), d=dReal(X,Z); return d-extR(dEffAt.th)*DC.tread; };
+  const thReal=(X,Z)=>{ dReal(X,Z); return dEffAt.th; }; // hoek op de tribune bij een echte plek
   // oostkant (IMG_3218, 3222, 3225): vanaf het looppad met de leuning een doorlopend grastalud van ca. 9 m breed omlaag naar het oefenveld; het hek staat onderaan
   const bankMemo=new Map(), bankW=th=>{ let v=bankMemo.get(th); if(v!==undefined) return v; const x0=ovalPt(th,0)[0], lp=ovalB(th,dLip); v=(x0>14 && cribW(lp[0],lp[1])<0.05)?DC.bank+5*S01((x0-30)/8):0; bankMemo.set(th,v); return v; };
   const bankProf=t=>{ t=Math.min(1,Math.max(0,t)); return 0.5*t+0.5*t*t*(3-2*t); };
@@ -4187,7 +4240,7 @@ function buildDanieCraven(group, scenery){
     // achter vak 5 en 6 sluit de heuvel naadloos aan op de bovenste rand van de tribune en loopt daarachter verder op; bij de hoek met de hoofdtribune loopt hij af naar het maaiveld (Jurre, 30 nov)
     if(x>-82 && x<52 && z>30 && z<160){ const d2=dEffAt(x,z), th=dEffAt.th, a=S01((th-1.22)/0.1)*S01((2.42-th)/0.24); if(a>0.001 && d2>dLip-0.5){ const o=d2-dLip, top=yTop+extR(th)*DC.rise, west=S01((-34-x)/14), up=top+0.15+0.35*Math.min(o,10)+0.1*Math.max(0,Math.min(o,34)-10), hz=up*(1-west*S01((o-2)/14)); h=Math.max(h,hz*a*S01((o+0.5)/0.5)); } }
     // de heuvel sluit ten westen van de zuidoosttrap direct aan op de bovenkant van de tribunebank (Jurre, 30 nov: geen dal tussen bank en heuvel)
-    if(x>18 && x<56 && z>84 && z<126){ const p=(x-46.76)*0.812-(z-88.8)*0.583, w=S01((-p-9)/5)*S01((x-18)/4); if(w>0.001){ const d2=dEffAt(x,z); if(d2>dLip-0.5) h=Math.max(h,11.2*w*S01((d2-dLip+0.5)/2)); } }
+    if(x>18 && x<56 && z>84 && z<126){ const p=(x-46.76)*0.812-(z-88.8)*0.583, w=S01((-p-9)/5)*S01((x-18)/4); if(w>0.001){ const d2=dEffAt(x,z); if(d2>dLip-0.5) h=Math.max(h,(yTop+extR(dEffAt.th)*DC.rise)*w*S01((d2-dLip+0.5)/2)); } }
     { // echte heuvel ten zuiden/zuidoosten volgens de hoogtedata (was hier vlak); de handgemaakte aansluiting achter de tribune blijft zoals hij is
       if(z>64 && x>-276 && x<532 && z<432){ let w=S01((z-70)/30)*S01((x+276)/40)*S01((532-x)/40)*S01((436-z)/40);
         { const rx=Math.max(-218-x,0,x+92), rz=Math.max(36-z,0,z-124); w*=S01((Math.hypot(rx,rz)-3)/42); } // sportcentrum en zwembad zuidwest blijven vlak, heuvel loopt daarachter geleidelijk op
@@ -4208,23 +4261,26 @@ function buildDanieCraven(group, scenery){
   const galvM=new THREE.MeshStandardMaterial({color:0xb7bcc1,metalness:.7,roughness:.35});
   const railSeg=pts=>{ let acc=0; for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i]; for(const h of [0.55,1.05]) boxBetween(group,[a[0],a[2]],[b[0],b[2]],0.05,0.05,a[1]+h,galvM); acc+=Math.hypot(b[0]-a[0],b[2]-a[2]); if(acc>2.2){ acc=0; vBox(group,b[0],b[1]+0.53,b[2],0.06,1.06,0.06,galvM); } } };
   const treads=[], risers=[], walls=[], walks=[], lips=[], banks=[], caps=[], cribs=[], exitPosts=[];
+  const endCaps=[];
   for(const run of runs){
-    for(let r=0;r<DC.rows;r++){
-      const d0=1.2+r*DC.tread, d1=d0+DC.tread, y=1.1+r*DC.rise;
-      if(r>0) risers.push(ribbon(line(run,d0,y-DC.rise,true),line(run,d0,y,true))); // rij 0: de voormuur is al de stootbord (anders z-fighting aan de rand)
-      treads.push(ribbon(line(run,d0,y,true),line(run,d1,y,true)));
+    const runT=run.filter(th=>!dcNCut(th,1)), runO=run.filter(th=>!dcNStair(th)); // looppad tot aan het schuine vlak, talud en leuning tot aan de trap
+    for(let r=0;r<DC.rows;r++){ const rn=run.filter(th=>!dcNCut(th,r/DC.rows));
+      const d0=1.2+r*DC.tread, d1=d0+DC.tread, y=DC.y0+r*DC.rise;
+      for(const th of [rn[0],rn[rn.length-1]]) if(dcNGap(th)){ const p=ovalPt(th,d0), q=ovalPt(th,d1); endCaps.push(ribbon([[p[0],y-DC.rise-.12,p[1]],[q[0],y-DC.rise-.12,q[1]]],[[p[0],y,p[1]],[q[0],y,q[1]]])); }
+      if(r>0) risers.push(ribbon(line(rn,d0,y-DC.rise,true),line(rn,d0,y,true))); // rij 0: de voormuur is al de stootbord (anders z-fighting aan de rand)
+      treads.push(ribbon(line(rn,d0,y,true),line(rn,d1,y,true)));
     }
     if(run.some(th=>extR(th)>0.01)) for(let r=DC.rows;r<DC.rows+XR;r++){ risers.push(ribbon(lineRow(run,r,0,-DC.rise),lineRow(run,r,0,0))); treads.push(ribbon(lineRow(run,r,0,0),lineRow(run,r,DC.tread,0))); } // extra rijen zuid
-    walls.push(ribbon(line(run,1.2,0),line(run,1.2,1.1)));
+    walls.push(ribbon(line(run,1.2,0),line(run,1.2,DC.y0)));
     walks.push(ribbon(line(run,0,0.04),line(run,1.2,0.04)));
-    lips.push(ribbon(line(run,dTop,yTop),line(run,dLip,yTop)));
+    lips.push(ribbon(line(runT,dTop,yTop),line(runT,dLip,yTop)));
     { // borstwering bovenop: open bij de deur en waar de buitentrappen (bij de poorten) bovenkomen
       const stairTops=[[-68.78,-63.84],[-68.78,63.84]].map(gp=>{ let b=null,bd=1e9; for(const th of ths){ const p=ovalPt(th,dLip-0.4), d=Math.hypot(p[0]-gp[0],p[1]-gp[1]); if(d<bd){bd=d;b=p;} } return b; });
       const keep=th=>{ const [x,z]=ovalPt(th,0); if(x<-20 && ((z<-20 && z>DC.standN-2.4)||(z>20 && z<DC.standS+2.4))) return false; const p=ovalPt(th,dLip); return !stairTops.some(b=>Math.hypot(p[0]-b[0],p[1]-b[1])<1.8); };
       const cat=th=>{ const mp=ovalPt(th,dLip), m0=ovalPt(th,0); return cribW(mp[0],mp[1])>0.5?2:((m0[1]<40 || m0[0]>14) && m0[0]>-18?1:0); }; // oostkant overal de gegalvaniseerde leuning (IMG_3213, 3218)
       let seg=[], cc=-1; const flush=()=>{ if(seg.length>1){ const mid=ovalPt(seg[Math.floor(seg.length/2)],0); if(cc===2){ cribs.push(ribbon(line(seg,dLip,yTop),line(seg,dLip,yTop+0.9),1.2)); cribs.push(ribbon(line(seg,dLip,yTop+0.9),line(seg,dLip+0.5,yTop+0.9),1.2)); railSeg(line(seg,dLip-0.35,yTop)); exitPosts.push(...line(seg,dLip-0.6,yTop)); } else if(cc===1) railSeg(line(seg,dLip-0.1,yTop)); else lips.push(ribbon(line(seg,dLip,yTop),line(seg,dLip,yTop+1.0))); } seg=[]; };
-      for(const th of run){ if(!keep(th)){ flush(); cc=-1; continue; } const k=cat(th); if(cc!==-1 && k!==cc){ const last=seg[seg.length-1]; flush(); seg=last!==undefined?[last]:[]; } cc=k; seg.push(th); } flush(); }
-    { const segs=[]; let cur=[], ce=null; for(const th of run){ const e=bankW(th)>0; if(ce!==null && e!==ce){ segs.push([ce,cur]); cur=[cur[cur.length-1]]; } ce=e; cur.push(th); } if(cur.length) segs.push([ce,cur]);
+      for(const th of runO){ if(!keep(th)){ flush(); cc=-1; continue; } const k=cat(th); if(cc!==-1 && k!==cc){ const last=seg[seg.length-1]; flush(); seg=last!==undefined?[last]:[]; } cc=k; seg.push(th); } flush(); }
+    { const segs=[]; let cur=[], ce=null; for(const th of runO){ const e=bankW(th)>0; if(ce!==null && e!==ce){ segs.push([ce,cur]); cur=[cur[cur.length-1]]; } ce=e; cur.push(th); } if(cur.length) segs.push([ce,cur]);
       const PA=1.12, PB=2.66, cut=sg=>{ const out=[]; let cur=[]; for(let i=0;i<sg.length;i++){ const t=sg[i], ins=t>PA && t<PB; if(ins){ if(cur.length){ cur.push(cur[cur.length-1]<=PA?PA:PB); out.push(cur); cur=[]; } } else { if(!cur.length && i>0 && sg[i-1]>PA && sg[i-1]<PB) cur.push(t>=PB?PB:PA); cur.push(t); } } if(cur.length) out.push(cur); return out.filter(c=>c.length>1); };
       for(const [e,sg0] of segs) for(const sg of cut(sg0)){ if(sg.length<2) continue;
         if(!e){ // grasbank in stroken die de vorm van het maaiveld/de heuvel volgen en doorlopen tot over de rand van het maaiveld (geen lagere strook of kier)
@@ -4235,33 +4291,52 @@ function buildDanieCraven(group, scenery){
         let prev=row(0); for(let k=1;k<=K+1;k++){ const nx=row(k); banks.push(ribbon(prev,nx)); prev=nx; } } }
     // eindmuren bij de splitsing en bij de hoofdtribune
     for(const th of [run[0],run[run.length-1]]){
-      if(ovalPt(th,0)[0]<-20) continue; // geen schuine eindmuur bij de hoofdtribune
+      if(ovalPt(th,0)[0]<-20||dcNGap(th)) continue; // geen schuine eindmuur bij de hoofdtribune; bij de opening noord het schuine vlak hieronder
       const a=ovalPt(th,1.2), b=ovalPt(th,dFoot);
       { // eindmuur volgt het profiel van het terras (laag bij het veld, hoog bovenaan, aflopend over de grasbank)
-        const prof=[[1.2,0],[1.2,1.3],[dTop,yTop+0.3],[dLip,yTop+1.0],[dFoot,0]].map(([d,y])=>{ const p=ovalPt(th,d); return [p[0],y,p[1]]; });
+        const prof=[[1.2,0],[1.2,DC.y0+0.2],[dTop,yTop+0.3],[dLip,yTop+1.0],[dFoot,0]].map(([d,y])=>{ const p=ovalPt(th,d); return [p[0],y,p[1]]; });
         const pos=[]; prof.forEach(p=>pos.push(...p)); const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex([0,1,2, 0,2,3, 0,3,4]); g.computeVertexNormals(); caps.push(g); }
     }
   }
   const add=(geos,mat,shadow)=>{ const m=new THREE.Mesh(mergeGeos(geos),mat); m.receiveShadow=true; if(shadow) m.castShadow=true; group.add(m); return m; };
-  add(treads,concrete,true); add(risers,concreteD); add(walls,white); add(walks,new THREE.MeshStandardMaterial({color:0x6f9a45,roughness:1,side:THREE.DoubleSide})); // grasstrook tussen hek en onderste trede (IMG_3209, 3230)
-  add(lips,concrete,true); add(banks,grassBank); add(caps,concrete,true);
+  add(treads,concrete,true); add(risers,concreteD,true); add(walls,white); add(walks,new THREE.MeshStandardMaterial({color:0x6f9a45,roughness:1,side:THREE.DoubleSide})); // grasstrook tussen hek en onderste trede (IMG_3209, 3230)
+  add(banks,grassBank); if(caps.length) add(caps,concrete,true); add(endCaps,concreteD,true);
+  { // opening noord: aan beide kanten een glad schuin betonvlak en een trap van het looppad naar het zandplein
+    const Zf=-83.3, Zt=-91.9, Zb=-98.6, W3=(x,y,z)=>{ const p=DCWinv(x,z); return [p[0],y,p[1]]; }, slab=[], st=[], sd=[], nS=22, redR=new THREE.MeshStandardMaterial({color:0x9c2f2b,roughness:.55,metalness:.3});
+    const pipe=(a,b,m)=>{ const p=W3(...a), q=W3(...b), v=new THREE.Vector3(q[0]-p[0],q[1]-p[1],q[2]-p[2]), c=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,v.length(),6),m); c.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()); group.add(c); };
+    for(const g of DC_NG){ const e=g.e, a=g.a, L=(i,t)=>g.t[i]+(g.t[i+2]-g.t[i])*t, lerpX=t=>e+(a-e)*t;
+      slab.push(ribbon([W3(e,.03,Zf),W3(e,.03,(Zf+Zb)/2),W3(e,.03,Zb)],[W3(lerpX(.05),.03+.05*yTop,Zf-.4),W3(a,yTop+.01,Zt+1.2),W3(L(1,.97),.12,Zb+.2)]));
+      slab.push(ribbon([W3(a,yTop+.01,Zt+1.2),W3(a,yTop+.01,Zt)],[W3(L(1,.97),.12,Zb+.2),W3(L(1,.97),.12,Zb+.2)]));
+      { const th=thReal(a,-90.5), p=ovalPt(th,dTop); slab.push(ribbon([W3(lerpX(.05),.03+.05*yTop,Zf-.4),W3(a,yTop+.01,Zt+1.2)],[W3(lerpX(.05)+g.s*.12,.05*yTop-.1,Zf-.4),W3(a+g.s*.12,yTop-.1,Zt+1.2)])); }
+      const y=k=>yTop*(1-k/nS), z=k=>Zt+(Zb-Zt)*k/nS;
+      for(let k=0;k<nS;k++){ const y0=y(k+1), a0=L(0,k/nS), b0=L(1,k/nS), a1=L(0,(k+1)/nS), b1=L(1,(k+1)/nS);
+        if(y0>.01) st.push(ribbon([W3(a0,y0,z(k)),W3(b0,y0,z(k))],[W3(a1,y0,z(k+1)),W3(b1,y0,z(k+1))])); sd.push(ribbon([W3(a0,y0,z(k)),W3(b0,y0,z(k))],[W3(a0,y(k),z(k)),W3(b0,y(k),z(k))]));
+        sd.push(ribbon([W3(a0,0,z(k)),W3(a1,0,z(k+1))],[W3(a0,y0,z(k)),W3(a1,y0,z(k+1))])); sd.push(ribbon([W3(b0,Math.max(0,y0-.5),z(k)),W3(b1,Math.max(0,y0-.5),z(k+1))],[W3(b0,y0,z(k)),W3(b1,y0,z(k+1))])); }
+      // looppad doortrekken tot de bovenste traptrede
+      { const n=6, A=[], B=[]; for(let i=0;i<=n;i++){ const x=g.t[0]+(a-g.t[0])*i/n, th=thReal(x,-91), b=DC_BOWL(th,{}), zl=b.z+b.nz*(dLip-1.3); A.push(W3(x,yTop+.004,Math.max(zl,Zt))); B.push(W3(x,yTop+.004,Zt)); } lips.push(ribbon(A,B)); sd.push(ribbon(B.map(p=>[p[0],yTop-.3,p[2]]),B)); }
+      // rode leuningen langs de trap, gegalvaniseerde leuning langs de rand van het schuine vlak
+      for(const i of [0,1]){ const o=i?-g.s*-.12:-g.s*.12; for(const h of [.5,1]) pipe([L(i,0)+o,yTop+h,Zt],[L(i,1)+o,h,Zb],redR); for(let k=0;k<=5;k++){ const x=L(i,k/5)+o, yy=yTop*(1-k/5), zz=Zt+(Zb-Zt)*k/5; pipe([x,yy-.15,zz],[x,yy+1,zz],redR); } }
+      for(const h of [.55,1.05]) pipe([lerpX(.12)+g.s*.25,.12*yTop+.35+h,Zf-.9],[a+g.s*.25,yTop+h,Zt+1.3],galvM); for(let k=0;k<=3;k++){ const t=k/3, x=lerpX(.12)+(a-lerpX(.12))*t+g.s*.25, yy=.12*yTop+.35+(yTop-.12*yTop-.35)*t, zz=Zf-.9+(Zt+2.2-Zf)*t; pipe([x,yy-.3,zz],[x,yy+1.05,zz],galvM); } }
+    add(lips,concrete,true); add(slab,new THREE.MeshStandardMaterial({color:0xc3bfb4,roughness:.95,side:THREE.DoubleSide}),true); add(st,concrete,true); add(sd,concreteD,true); }
+
   if(cribs.length){ const ct=canvasTex(128,64,c=>{ c.fillStyle='#7d7465'; c.fillRect(0,0,128,64); for(let r=0;r<4;r++){ for(let k=-1;k<4;k++){ const x=k*36+(r%2)*18; c.fillStyle=['#d3cab6','#c2b8a3','#dcd3c0'][(r+k+3)%3]; c.fillRect(x+2,r*16+2,32,12); } } }); ct.wrapS=THREE.RepeatWrapping; const cm=new THREE.MeshStandardMaterial({map:ct,roughness:.95,side:THREE.DoubleSide}); cribs.forEach(g=>{ const m=new THREE.Mesh(g,cm); m.castShadow=m.receiveShadow=true; group.add(m); }); }
   // groene nooduitgangbordjes op paaltjes langs de bovenrand tegen de heuvel (IMG_3208, 3224)
   { const em=new THREE.MeshBasicMaterial({map:textTex('EXIT  ➜',128,48,'#1f7a3d','#ffffff','700 26px Inter, sans-serif')}), pm=new THREE.MeshStandardMaterial({color:0xb7bcc1,metalness:.7,roughness:.35}); let acc=99, prev=null;
     for(const p of exitPosts){ if(prev) acc+=Math.hypot(p[0]-prev[0],p[2]-prev[2]); prev=p; if(acc<14) continue; acc=0; vBox(group,p[0],p[1]+1.3,p[2],0.08,2.6,0.08,pm); const sg=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.25,0.05),[pm,pm,pm,pm,em,em]); sg.position.set(p[0],p[1]+2.4,p[2]); sg.lookAt(0,p[1]+2.4,0); group.add(sg); } }
   // afvoergaatjes onderaan elke optrede (foto's): kleine donkere rechthoekjes, om en om verspringend
-  { const pts=[]; for(const run of runs) for(let r=1;r<DC.rows;r++){ const d0=1.2+r*DC.tread, y=1.1+(r-1)*DC.rise+0.08; let acc=(r%2)*1.3, prev=null;
-      for(const th of run){ const p=ovalPt(th,d0-0.02); if(prev){ acc+=Math.hypot(p[0]-prev[0],p[1]-prev[1]); if(acc>=2.6){ acc=0; const q=ovalPt(th+0.002,d0-0.02); pts.push([p[0],y,p[1],Math.atan2(q[0]-p[0],q[1]-p[1])]); } } prev=p; } }
+  { const pts=[]; for(const run of runs) for(let r=1;r<DC.rows;r++){ const d0=1.2+r*DC.tread, y=DC.y0+(r-1)*DC.rise+0.08; let acc=(r%2)*1.3, prev=null;
+      for(const th of run){ if(dcNCut(th,r/DC.rows+.02)) continue; const p=ovalPt(th,d0-0.02); if(prev){ acc+=Math.hypot(p[0]-prev[0],p[1]-prev[1]); if(acc>=2.6){ acc=0; const q=ovalPt(th+0.002,d0-0.02); pts.push([p[0],y,p[1],Math.atan2(q[0]-p[0],q[1]-p[1])]); } } prev=p; } }
     const nm=new THREE.InstancedMesh(new THREE.BoxGeometry(0.04,0.1,0.22),new THREE.MeshStandardMaterial({color:0x4a453e,roughness:1}),pts.length); const o=new THREE.Object3D();
     pts.forEach((p,i)=>{ o.position.set(p[0],p[1],p[2]); o.rotation.set(0,p[3],0); o.updateMatrix(); nm.setMatrixAt(i,o.matrix); }); group.add(nm); }
 
   // trappen door de terrassen
   const stairM=new THREE.MeshStandardMaterial({color:0xd9d4ca,roughness:.9}), noseY=new THREE.MeshStandardMaterial({map:(()=>{ const t=canvasTex(64,16,c=>{ for(let x=-16;x<64;x+=16){ c.fillStyle='#e8b923'; c.beginPath(); c.moveTo(x,16); c.lineTo(x+8,0); c.lineTo(x+16,0); c.lineTo(x+8,16); c.fill(); } c.fillStyle='#161616'; for(let x=-8;x<64;x+=16){ c.beginPath(); c.moveTo(x,16); c.lineTo(x+8,0); c.lineTo(x+16,0); c.lineTo(x+8,16); c.fill(); } }); t.wrapS=THREE.RepeatWrapping; t.repeat.set(3,1); return t; })(),roughness:.7}); // betonnen trappen met geel-zwart gestreepte trapneuzen (IMG_3209/3210)
-  for(let th=Math.PI*1.12; th<Math.PI*2.9; th+=0.19){
-    { const [px,pz]=ovalPt(th,0); if((px<-20 && Math.abs(pz)<60) || (pz<-60 && Math.abs(px)<9)) continue; } const [x0,z0]=ovalPt(th,1.2), [x1,z1]=ovalPt(th,dTop);
+  const stairTh=[]; { let acc=6, p=DC_BOWL(Math.PI,{}); for(let th=Math.PI;th<Math.PI*3;th+=0.0005){ const q=DC_BOWL(th,{}); acc+=Math.hypot(q.x-p.x,q.z-p.z); p=q; if(acc>=11){ acc-=11; stairTh.push(th); } } } // om de 11 m een trap
+  for(const th of stairTh){
+    { const [px,pz]=ovalPt(th,0); if((px<-20 && Math.abs(pz)<60) || (pz<-60 && Math.abs(px)<10)) continue; } const [x0,z0]=ovalPt(th,1.2), [x1,z1]=ovalPt(th,dTop);
     // trap volgt de treden: per rij een lichte trede plus een tussentrede (geen rechte balk die uitsteekt)
-    for(let r=0;r<DC.rows+Math.floor(extR(th));r++){ const d0=1.2+r*DC.tread, d1=d0+DC.tread, y=1.1+r*DC.rise;
-      if(r===0){ const gm=new THREE.MeshStandardMaterial({color:0x111213,metalness:.4,roughness:.5}); for(const dt of [-0.011,0.011]){ const q=ovalPt(th+dt,-0.3); vBox(group,q[0],1.15,q[1],0.09,2.3,0.09,gm); } const qa=ovalPt(th-0.011,-0.3), qb=ovalPt(th+0.011,-0.3); boxBetween(group,qa,qb,0.07,0.07,2.28,gm); boxBetween(group,qa,qb,0.05,0.05,1.1,gm); }
+    for(let r=0;r<DC.rows+Math.floor(extR(th));r++){ const d0=1.2+r*DC.tread, d1=d0+DC.tread, y=DC.y0+r*DC.rise;
+      if(r===0){ const gm=new THREE.MeshStandardMaterial({color:0x111213,metalness:.4,roughness:.5}); const pw=ovalPt(th,-0.3), pe=ovalPt(th+0.001,-0.3), kd=0.0007/Math.hypot(pe[0]-pw[0],pe[1]-pw[1]); for(const dt of [-kd,kd]){ const q=ovalPt(th+dt,-0.3); vBox(group,q[0],1.15,q[1],0.09,2.3,0.09,gm); } const qa=ovalPt(th-kd,-0.3), qb=ovalPt(th+kd,-0.3); boxBetween(group,qa,qb,0.07,0.07,2.28,gm); boxBetween(group,qa,qb,0.05,0.05,1.1,gm); }
       const pa=ovalPt(th,d0), pb=ovalPt(th,d1), pn=ovalPt(th,d0+0.1); boxBetween(group,pa,pb,1.4,0.04,y+0.02,stairM); boxBetween(group,pa,pn,1.4,0.02,y+0.05,noseY);
       if(r>0){ const pc=ovalPt(th,d0-DC.tread/2), pm=ovalPt(th,d0-DC.tread/2+0.1); boxBetween(group,pc,pa,1.4,DC.rise/2,y-DC.rise*0.75,stairM); boxBetween(group,pc,pm,1.4,0.02,y-DC.rise/2+0.01,noseY); } }
   }
@@ -4290,9 +4365,9 @@ function buildDanieCraven(group, scenery){
       if(free.length>1){
         const thG=free.reduce((b,th)=>{ const p=ovalPt(th,0.45), q=ovalPt(b,0.45); return Math.hypot(p[0]+DC.R,p[1]-zN)<Math.hypot(q[0]+DC.R,q[1]-zN)?th:b; }, free[0]);
         group.add(new THREE.Mesh(ribbon(line(free,-0.25,0.07),line(free,1.15,0.07)),grassC));
-        const top=line(free,1.25,2.1), mid=line(free,1.25,1.6);
-        for(let i=1;i<top.length;i++){ boxBetween(group,[top[i-1][0],top[i-1][2]],[top[i][0],top[i][2]],0.06,0.06,2.1,railMr); boxBetween(group,[mid[i-1][0],mid[i-1][2]],[mid[i][0],mid[i][2]],0.05,0.05,1.6,railMr); }
-        top.forEach(p=>{ const po=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.0,0.06),railMr); po.position.set(p[0],1.6,p[2]); group.add(po); });
+        const top=line(free,1.25,DC.y0+1.0), mid=line(free,1.25,DC.y0+0.5);
+        for(let i=1;i<top.length;i++){ boxBetween(group,[top[i-1][0],top[i-1][2]],[top[i][0],top[i][2]],0.06,0.06,DC.y0+1.0,railMr); boxBetween(group,[mid[i-1][0],mid[i-1][2]],[mid[i][0],mid[i][2]],0.05,0.05,DC.y0+0.5,railMr); }
+        top.forEach(p=>{ const po=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.0,0.06),railMr); po.position.set(p[0],DC.y0+0.5,p[2]); group.add(po); });
         // zwart toegangshek met gaas erboven, deur staat op een kier
         grouped(group,'hekNW','Access gate north-west corner',()=>{
           const a=line([thG],-0.3,0)[0], b=line([thG],1.2,0)[0];
@@ -4326,11 +4401,11 @@ function buildDanieCraven(group, scenery){
   // noordwest: bakstenen muur (met prikkeldraad) vanaf de hoek van de hoofdtribune, eerst bijna parallel aan de tribune, dan in een boog naar het noordoosten
   const wallN=[[-70.3,-48],[-69.5,-62],[-67.6,-92],[-60.4,-98.2],[-48,-107],[-37,-111.5],[-17,-118],[-3.5,-119.5]]; // Street View dec 2014 (Jurre 1 dec): muur loopt ca. 9,5 m oost van het hart van de weg evenwijdig mee tot bij het voertuighek, buigt daar naar het noordoosten; het bakstenen gebouw zit in die muur net na de knik
   // zuidwest: gespiegeld (geen luchtfoto van deze kant)
-  const thAtF=(fx,fz)=>{ let b=0,bd=1e9; for(let i=0;i<720;i++){ const t=i/720*Math.PI*2, p=ovalPt(t,0), d=fx!=null?(Math.abs(p[0]-fx)+(p[1]>0?0:500)):(Math.abs(p[1]-fz)+(p[0]>0?0:500)); if(d<bd){bd=d;b=t;} } return b; };
   const toeAt=th=>dLip+(bankW(th)||DC.bank)+0.25;
   // poort zuidoost: onderaan de trap met rode leuningen een betonpad naar de poort in het hek (IMG_3213)
-  const seG=(()=>{ const th=thAtF(31,null), a=ovalB(th,dLip), b=ovalB(th,dFence+8), ux=b[0]-a[0], uz=b[1]-a[1], L=Math.hypot(ux,uz), u=[ux/L,uz/L], A=ovalB(thAtF(null,20),toeAt(thAtF(null,20))), fb=[A[0]-6.9,104], dl=Math.hypot(A[0]-fb[0],A[1]-fb[1]), sd=[(A[0]-fb[0])/dl,(A[1]-fb[1])/dl], n=[-sd[1],sd[0]]; return {th,a,u,fb,sd,n,L:9,R:16}; })();
-  const gateN={th:thAtF(null,5)}; gateN.b=ovalB(gateN.th,toeAt(gateN.th)+0.5); const gateMid={th:thAtF(null,-60), b:[60.35,-72], c:[60.35,-74]};
+  // gemeten op de luchtfoto (echte meters): bovenkant trap (48.8, 97), draaihekken (60.8, 101.5), toiletgebouw (49.3, 114)
+  const seG=(()=>{ const th=thReal(48.8,97), a=ovalB(th,dLip), b=ovalB(th,dFence+8), ux=b[0]-a[0], uz=b[1]-a[1], L=Math.hypot(ux,uz), u=[ux/L,uz/L], fb=DCWinv(57.8,104.8), A=DCWinv(60.8,101.5), dl=Math.hypot(A[0]-fb[0],A[1]-fb[1]), sd=[(A[0]-fb[0])/dl,(A[1]-fb[1])/dl], n=[-sd[1],sd[0]]; return {th,a,u,fb,sd,n,L:9,R:16}; })();
+  const gateN={th:thReal(60,-1.5)}; gateN.b=ovalB(gateN.th,toeAt(gateN.th)+0.5); const gateMid={th:thReal(55,-68.8), b:[60.35,-72], c:[60.35,-74]};
   const fenceE=[[30.7,-124.7],[56.4,-121.1],[59.9,-97.9],[60.3,-82],[60.35,-79.2],[60.35,-68.8]]; // Jurre 2 dec: hek begint op de noordoosthoek van het lange gebouw en loopt recht naar het oosten, dan recht langs het veld; geen hekje om het oranje blok
   { // langs de voet van het talud naar het zuiden; waar de voet de lijn van de zuidoostpoort nadert, buigt het hek naar die lijn (IMG_3213: het hek loopt links van de poort recht door langs het veld)
     const u=[-seG.sd[1],seG.sd[0]]; let last=null; for(let th=5.56;th<2*Math.PI+1.2;th+=0.02){ const t=th%(2*Math.PI), [x,z]=ovalB(t,toeAt(t)+0.5); if(z>78 && z<100) break; if(z<-68.3) continue; fenceE.push([x,z]); last=[x,z]; }
@@ -4398,7 +4473,7 @@ function buildDanieCraven(group, scenery){
   const maroonM=new THREE.MeshStandardMaterial({color:MAROON,roughness:.7});
 
   // ---- splitsing noordkant: looppad, betonnen trap ernaast ----
-  { const arr=ths.filter(th=>{ const [x,z]=ovalPt(th,0); return z<-50 && x>DC.gapX[0]-0.5 && x<DC.gapX[1]+0.5; });
+  { const arr=ths.filter(th=>{ const [x,z]=ovalPt(th,0); const b=DC_BOWL(th); return b.z<-70 && b.x>DC.gapX[0]-0.5 && b.x<DC.gapX[1]+0.5; });
     add([ribbon(line(arr,0,0.06),line(arr,dFence+5,0.06))],new THREE.MeshStandardMaterial({color:0xb7b0a3,roughness:1,side:THREE.DoubleSide})); }
   const [gx0,gz0]=ovalPt(gapC,0);
   // pad door naar de clubgebouwen
@@ -4406,7 +4481,7 @@ function buildDanieCraven(group, scenery){
   // ruimte tussen terras en hek: bijgebouwtjes, grote boom en de poort met bakstenen muren
   { const bm2=new THREE.MeshStandardMaterial({color:0xd8c3a0,roughness:.95}), rf2=new THREE.MeshStandardMaterial({color:0x9aa2a8,roughness:.6});
     const small=(x,z,w,d,h,ry)=>grouped(group,'gebouw'+x+'_'+z,'Building',()=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),bm2); b.position.set(x,h/2,z); b.rotation.y=ry; b.castShadow=true; group.add(b); const r=new THREE.Mesh(new THREE.BoxGeometry(w+0.4,0.3,d+0.4),rf2); r.position.set(x,h+0.15,z); r.rotation.y=ry; group.add(r); });
-    small(-12,-110,6,4,2.8,0.25); small(-18,-104,5,5,2.6,0.25); small(-9,-102,4,3.5,2.4,0.25); small(-21,-112,5,4,2.6,0.25); small(-14,-96,4,3,2.3,0.25);
+    for(const [X,Z,w,d] of [[-15.5,-114,5,3],[-5.5,-112,3,6],[-17,-107.5,4.5,2.6],[-11,-107.5,3,2.8]]){ const p=DCWinv(X,Z); small(+p[0].toFixed(2),+p[1].toFixed(2),w,d,2.5,0); } // containers en cabines (luchtfoto, IMG_3229)
     small(17,-118.5,29,8,4,0.157); // lange bakstenen gebouw op de hekgrens
     small(-8,-118,9,3,2.8,0.157);   // muur/gebouwtje links van de poort
     boxBetween(group,[-3.72,-119.27],[-2.4,-119.47],0.35,2.6,1.3,bm2); // muurstuk tussen gebouwtje en Maties-poort, zodat de hekgrens dicht is
@@ -4423,19 +4498,11 @@ function buildDanieCraven(group, scenery){
       for(let x=-14;x<14;x+=1.1){ const t=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.02,4,10),wireM); t.position.set(x,4.5,-3.6); o.add(t); }
       register(o,'tickets','Ticket windows 9–14 + toilets'); }
     // grote boom achter het noordterras
-    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.1,6,8),new THREE.MeshStandardMaterial({color:0x5b4632})); trunk.position.set(18,3,-101); group.add(trunk);
-    const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(7.5,1),new THREE.MeshStandardMaterial({color:0x2f5a2c,roughness:1,flatShading:true})); crown.position.set(18,10,-102); crown.scale.set(1,.7,1); crown.castShadow=true; group.add(crown);
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.6,6,8),new THREE.MeshStandardMaterial({color:0x5b4632})); { const p=DCWinv(31.8,-101.5); trunk.position.set(p[0],3,p[1]); } group.add(trunk);
+    { const cm=new THREE.MeshStandardMaterial({color:0x2f5a2c,roughness:1,flatShading:true}); for(const [dx,dy,dz,r] of [[0,11.5,0,8.5],[-6.5,9.5,2,6.5],[6.5,9.3,-1,6.8],[1.5,9,7,6.2],[-2,9.2,-7,6.4],[7,8.6,6,5],[-7.5,8.4,-5,4.8]]){ const c=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),cm); c.position.set(trunk.position.x+dx*.87,dy,trunk.position.z+dz*.87); c.scale.set(1,.72,1); c.castShadow=true; group.add(c); } } // brede kroon van ca. 26 m (luchtfoto)
   }
-  // schuine betonnen wig aan de westkant van het pad: smal bij het veld, breed bovenaan, glad over de treden
-  { const x0=DC.gapX[0]-0.05, zf=ovalPt(gapC,1.2)[1], zb=ovalPt(gapC,dTop)[1], wTop=7, yF=1.15, yB=yTop+0.05;
-    const tri=(a,b,c)=>[a,b,c];
-    const A=[x0,yF,zf], B=[x0,yB,zb], C=[x0-wTop,yB,zb], A0=[x0,0,zf], B0=[x0,0,zb], C0=[x0-wTop,0,zb];
-    const faces=[tri(A,B,C), tri(A0,B0,B),tri(A0,B,A), tri(B0,C0,C),tri(B0,C,B), tri(A0,C,C0),tri(A0,A,C)];
-    const pos=[]; faces.forEach(f=>f.forEach(v=>pos.push(...v)));
-    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.computeVertexNormals();
-    const wedge=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xd6d1c7,roughness:.95,side:THREE.DoubleSide})); wedge.castShadow=true; group.add(wedge); }
   // scorebord op het noordterras (westelijk deel)
-  { const sth=ths.find(th=>{ const [x,z]=ovalPt(th,0); return z<-60 && x>-27; }); const [sx,sz]=ovalPt(sth,dTop-1);
+  { const [sx,sz]=DCWinv(-17,-92);
     const sb=new THREE.Group(); sb.position.set(sx,yTop,sz);
     for(const lx of [-3.5,3.5]){ const leg=new THREE.Mesh(new THREE.BoxGeometry(0.5,4,0.5),new THREE.MeshStandardMaterial({color:0x3a3a3a,metalness:.5})); leg.position.set(lx,2,0); sb.add(leg); }
     const scr=new THREE.Mesh(new THREE.BoxGeometry(10,4.5,0.6),[maroonM,maroonM,maroonM,maroonM,new THREE.MeshStandardMaterial({map:textTex('SFC  0 – 0',512,230,'#111111','#cf9d42','700 90px "Barlow Condensed", Inter, sans-serif'),emissive:0x221a10}),new THREE.MeshStandardMaterial({color:0x2a2a2a})]);
@@ -4445,7 +4512,7 @@ function buildDanieCraven(group, scenery){
   // ---- hoofdtribune (west, overdekt) ----
   const L=DC.standS-DC.standN, zc=(DC.standS+DC.standN)/2, rows=24, rd=0.85, rs=0.42, base=1.6, front=-DC.R;
   const TZ=-zc; // spelerstunnel precies op de middenlijn (z=0)
-  const ms=new THREE.Group(); ms.position.set(front,0,zc); group.add(ms);
+  const ms=new THREE.Group(); ms.position.set(front,0,zc); ms.userData.dcWarp=true; group.add(ms);
   const seat=new THREE.MeshStandardMaterial({color:MAROON,roughness:.75});
   const seatAlt=new THREE.MeshStandardMaterial({color:0x5a0a24,roughness:.75});
   const seatG=new THREE.MeshStandardMaterial({color:0xaeb2b6,roughness:.7}), seatG2=new THREE.MeshStandardMaterial({color:0x9da1a6,roughness:.7});
@@ -4862,26 +4929,22 @@ function buildDanieCraven(group, scenery){
       const mB=new THREE.MeshStandardMaterial({color:0x6e0c2c,roughness:.6}); const sign=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.0,4.4),[mB,new THREE.MeshStandardMaterial({map:et,roughness:.6}),mB,mB,mB,mB]); sign.position.set(xStart-0.9,HB+2.75,z0); ms.add(sign); }
     for(const dz of [-1.9,1.9]){ const pp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.7),new THREE.MeshStandardMaterial({color:0xcccccc,metalness:.6})); pp.position.set(xStart-0.9,HB+1.35,z0+dz); ms.add(pp); }
   }));
-  // dak: 8 panelen op kolommen
+  // dak op echte maten (luchtfoto + IMG_3165, 3169, 3194, 3235): 7 vakken van ruim 16 m, alleen boven de achterste rijen (van 10 tot 24 m achter de voormuur); de onderste ca. 10 m stoelen liggen in de open lucht
   const roofM=new THREE.MeshStandardMaterial({color:0xc4c8c6,metalness:.35,roughness:.5,side:THREE.DoubleSide}); // lichtgrijs/zilver dak (luchtfoto)
-  const panelW=L/8, roofDepth=depth+9, roofY=top+7;
-  for(let i=0;i<8;i++){
-    const p=new THREE.Mesh(new THREE.BoxGeometry(roofDepth,0.35,panelW-0.25),roofM);
-    p.position.set(-roofDepth/2+3,roofY,-L/2+panelW*(i+.5)); p.rotation.z=-0.07; p.castShadow=true; ms.add(p);
-    const rib=new THREE.Mesh(new THREE.BoxGeometry(roofDepth,0.9,0.25),new THREE.MeshStandardMaterial({color:0x8e9396,metalness:.5})); rib.position.set(-roofDepth/2+3,roofY+0.5,-L/2+panelW*i); rib.rotation.z=-0.07; ms.add(rib);
-  }
-  const fascia=new THREE.Mesh(new THREE.BoxGeometry(0.3,1.6,L),new THREE.MeshStandardMaterial({color:0x5a1424,roughness:.6})); // effen bordeaux daklijst zonder tekst (IMG_2877, 2883)
-  fascia.position.set(3.1,roofY-0.3,0); ms.add(fascia);
+  const NB=7, panelW=L/NB, rXF=-11.5, rXB=-28.9, roofY=16.5, rSl=0.02, yRoof=x=>roofY+rSl*(x-rXF), roofA=Math.atan(rSl), roofDepth=rXF-rXB;
+  for(let i=0;i<NB;i++){ const p=new THREE.Mesh(new THREE.BoxGeometry(roofDepth,0.35,panelW-0.25),roofM);
+    p.position.set((rXF+rXB)/2,yRoof((rXF+rXB)/2),-L/2+panelW*(i+.5)); p.rotation.z=roofA; p.castShadow=true; ms.add(p); }
+  const fascia=new THREE.Mesh(new THREE.BoxGeometry(0.3,1.1,L),new THREE.MeshStandardMaterial({color:0x5a1424,roughness:.6})); // effen bordeaux daklijst zonder tekst (IMG_2877, 2883)
+  fascia.position.set(rXF+0.12,roofY-0.2,0); ms.add(fascia);
   const colM=new THREE.MeshStandardMaterial({color:0x9a9d9f,roughness:.85}); // grijze betonnen kolommen (IMG_3233, 3235, 3236)
-  const frameX=backX-WALK-0.6, frameTop=roofY+3;
-  for(let i=0;i<=8;i++){ const zf=-L/2+panelW*i; if(Math.abs(zf-TZ)<4.5) continue; // geen paal voor de tunneluitgang
+  const frameX=backX-WALK-0.6, frameTop=17.6;
+  for(let i=0;i<=NB;i++){ const zf=-L/2+panelW*i; if(Math.abs(zf-TZ)<4.5) continue; // geen paal voor de tunneluitgang
     const c=new THREE.Mesh(new THREE.BoxGeometry(0.9,frameTop,1.1),colM); c.position.set(frameX,frameTop/2,zf); c.castShadow=true; ms.add(c);
     const foot=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.6,1.6),concM); foot.position.set(frameX,0.3,zf); ms.add(foot);
-    const dx=3-frameX, dy=(roofY+0.6)-frameTop, len=Math.hypot(dx,dy);
-    const beam=new THREE.Mesh(new THREE.BoxGeometry(len,0.9,0.8),colM); beam.position.set((frameX+3)/2,(frameTop+roofY+0.6)/2,zf); beam.rotation.z=Math.atan2(dy,dx); beam.castShadow=true; ms.add(beam); }
+    const y0=frameTop-0.45, y1=roofY+0.45, x1=rXF+0.2, dx=x1-frameX, dy=y1-y0, len=Math.hypot(dx,dy); // ligger over het dak, van de kolom tot de dakrand (de ribben op de luchtfoto)
+    const beam=new THREE.Mesh(new THREE.BoxGeometry(len,0.9,0.8),colM); beam.position.set((frameX+x1)/2,(y0+y1)/2,zf); beam.rotation.z=Math.atan2(dy,dx); beam.castShadow=true; ms.add(beam); }
   // ---- uiteinden van de hoofdtribune: zijwand, glazen wand met muurschildering, trap en deur ----
-  { const yRoof=x=>roofY-Math.tan(0.07)*(x-(-roofDepth/2+3));
-    const muralTex=canvasTex(1024,512,g=>{ g.fillStyle='#c9dbe6'; g.fillRect(0,0,1024,512);
+  { const muralTex=canvasTex(1024,512,g=>{ g.fillStyle='#c9dbe6'; g.fillRect(0,0,1024,512);
       const cols=['#6e0c2c','#cf9d42','#ffffff','#1d1b22','#a3202c'], rnd2=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647;})();
       for(let i=0;i<70;i++){ const x=rnd2()*1024, base=512, h=120+rnd2()*260*(x/1024+0.4); g.fillStyle=cols[i%cols.length];
         g.fillRect(x-18,base-h,36,h); g.beginPath(); g.arc(x,base-h-16,17,0,Math.PI*2); g.fill(); g.lineWidth=10; g.strokeStyle=g.fillStyle;
@@ -4896,7 +4959,7 @@ function buildDanieCraven(group, scenery){
       const prof=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(0,base+0.3),new THREE.Vector2(-depth,top+0.3),new THREE.Vector2(-depth,0)]);
       const wall=new THREE.Mesh(new THREE.ExtrudeGeometry(prof,{depth:0.35,bevelEnabled:false}),endM); wall.position.z=zE+(sg>0?0:-0.35); wall.castShadow=true; ms.add(wall);
       // glazen wand met muurschildering tussen tribune en dak
-      const xf=-depth*0.42, yf=base+0.3+(top-base)*(-xf/depth), GH=4.2; const pts=[[xf,yf],[-depth,top+0.3],[-depth,yRoof(-depth)-0.15],[xf,yRoof(xf)-0.15]]; // gedecoreerd glas tot aan het dak
+      const xf=rXF, yf=base+0.3+(top-base)*(-xf/depth), GH=4.2; const pts=[[xf,yf],[-depth,top+0.3],[-depth,yRoof(-depth)-0.15],[xf,yRoof(xf)-0.15]]; // gedecoreerd glas tot aan het dak
       const gs=new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x,y])=>new THREE.Vector2(x,y))));
       const pa=gs.attributes.position, uv=[]; for(let i=0;i<pa.count;i++){ { const u=(pa.getX(i)-xf)/(-depth-xf), yb=yf+(top+0.3-yf)*u, yt=yRoof(pa.getX(i))-0.15; uv.push(u, (pa.getY(i)-yb)/Math.max(0.1,yt-yb)); } } gs.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
       const gw=new THREE.Mesh(gs,glassM); gw.position.z=zE+sg*0.2; ms.add(gw);
@@ -4918,10 +4981,8 @@ function buildDanieCraven(group, scenery){
       const hinge=new THREE.Group(); hinge.position.set(-21.5,DY+1.15,zE+sg*0.06); const leaf=new THREE.Mesh(new THREE.BoxGeometry(0.88,2.3,0.1),doorM); leaf.position.x=-0.45; hinge.add(leaf); hinge.rotation.y=sg*0.45; ms.add(hinge); // rechterdeur staat op een kier
       const dframe=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.18,0.2),endM); dframe.position.set(-22.4,DY+2.4,zE+sg*0.06); ms.add(dframe);
       // pad vanaf de bovenkant van het terras naar de deur (massief onderbouw, niet zwevend)
-      const pad=new THREE.Mesh(new THREE.BoxGeometry(11.4,DY,2.35),new THREE.MeshStandardMaterial({color:0xc4c0b8,roughness:.95})); pad.position.set(-18.3,DY/2,zE+sg*1.175); pad.castShadow=true; ms.add(pad);
-      const padTop=new THREE.Mesh(new THREE.BoxGeometry(11.4,0.08,2.35),new THREE.MeshStandardMaterial({color:0xb7b0a3,roughness:1})); padTop.position.set(-18.3,DY+0.04,zE+sg*1.175); ms.add(padTop);
-      // treden van het bordes (deurhoogte) omhoog naar het looppad bovenop het terras
-      { const yW=6.5, n=13, xa=-17.4, xb=-13.4, tt=(xb-xa)/n; for(let i=1;i<=n;i++){ const hh=(yW-DY)*i/n; const st=new THREE.Mesh(new THREE.BoxGeometry(xb-(xa+(i-1)*tt)+0.8,hh,2.0),new THREE.MeshStandardMaterial({color:0xc4c0b8,roughness:.95})); st.position.set((xa+(i-1)*tt+xb+0.8)/2,DY+hh/2,zE+sg*1.35); ms.add(st); } }
+      const pad=new THREE.Mesh(new THREE.BoxGeometry(15.4,DY-0.02,2.35),new THREE.MeshStandardMaterial({color:0xc4c0b8,roughness:.95})); pad.position.set(-16.3,DY/2-0.01,zE+sg*1.175); pad.castShadow=true; ms.add(pad);
+      const padTop=new THREE.Mesh(new THREE.BoxGeometry(15.4,0.08,2.35),new THREE.MeshStandardMaterial({color:0xb7b0a3,roughness:1})); padTop.position.set(-16.3,DY+0.04,zE+sg*1.175); ms.add(padTop);
       rod(new THREE.Vector3(-12.6,DY+1,zE+sg*2.3),new THREE.Vector3(-24,DY+1,zE+sg*2.3),0.04); rod(new THREE.Vector3(-24,DY+1,zE+sg*2.3),new THREE.Vector3(-24,DY+1,zE),0.04);
       for(const px of [-12.6,-18.3,-24]) rod(new THREE.Vector3(px,DY,zE+sg*2.3),new THREE.Vector3(px,DY+1,zE+sg*2.3),0.04);
       // onzichtbare botsrand zodat je bij rondlopen niet over de leuning stapt
@@ -4958,7 +5019,7 @@ function buildDanieCraven(group, scenery){
   adTex.wrapS=THREE.RepeatWrapping;
   const adM=(len)=>{ const t=adTex.clone(); t.needsUpdate=true; t.repeat.set(len/72,1); return new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide}); };
   const tz0=zc-3.6, tz1=zc+3.6;
-  for(const [x,z,len,ry] of [[37.5,0,96,Math.PI/2],[0,57,56,0],[-15.75,-57,24.5,Math.PI],[15.75,-57,24.5,Math.PI]]){ const bk=new THREE.MeshStandardMaterial({color:0x2a2a2c,roughness:.8}), b=new THREE.Mesh(new THREE.BoxGeometry(len,0.9,0.06),[bk,bk,bk,bk,adM(len),bk]); b.position.set(x,0.45,z); b.rotation.y=ry+Math.PI; group.add(b); }
+  for(const [x,z,len,ry] of [[37.5,0,96,Math.PI/2],[0,57,56,0],[-15.75,-57,24.5,Math.PI],[15.75,-57,24.5,Math.PI]]){ const bk=new THREE.MeshStandardMaterial({color:0x2a2a2c,roughness:.8}), b=new THREE.Mesh(new THREE.BoxGeometry(len,0.9,0.06),[bk,bk,bk,bk,adM(len),bk]); b.position.set(x,0.45,z); b.rotation.y=ry+Math.PI; b.userData.dcKeep=true; group.add(b); } // staan recht langs het veld, al in echte meters
 
   // ---- camerasteiger op wedstrijddagen: steigertoren met groen doek op het gras achter het noorddoel, precies achter het midden van het doel (Jurre 3 dec 2026; video 8 nov en IMG_3263, 3265) ----
   { const g=new THREE.Group(); g.position.set(0,0,-61.5);
@@ -4973,8 +5034,7 @@ function buildDanieCraven(group, scenery){
     group.add(g); register(g,'camtower','Camera scaffold (match days)'); }
 
   // ---- VOC (venue operations centre): twee gestapelde bordeaux containers op het grastalud achter het oostterras, wit dak dat naar het veld uitsteekt, buitentrap en gaashek (foto's 27 nov 2026) ----
-  { const th=ths.reduce((b,t)=>{ const p=ovalPt(t,0); return (p[0]>0 && Math.abs(p[1]+28)<Math.abs(ovalPt(b,0)[1]+28))?t:b; }, ths[0]);
-    const gx=57.0, gz=-64; const gy=hP+0.75; const g=new THREE.Group(); g.position.set(gx+3.4,gy,gz);
+  { const gx=57.0, gz=-64; const gy=hP+0.75; const g=new THREE.Group(); g.position.set(gx+3.4,gy,gz);
     const ribT=canvasTex(256,64,c=>{ c.fillStyle='#6a1626'; c.fillRect(0,0,256,64); for(let x=0;x<256;x+=16){ c.fillStyle='#561020'; c.fillRect(x,0,6,64); } }); ribT.wrapS=THREE.RepeatWrapping; ribT.repeat.set(3,1);
     const ribM=new THREE.MeshStandardMaterial({map:ribT,roughness:.7,metalness:.15}), dark=new THREE.MeshStandardMaterial({color:0x2b2f33,roughness:.25,metalness:.3}), whiteM=new THREE.MeshStandardMaterial({color:0xf1efe9,roughness:.6}), blk=new THREE.MeshStandardMaterial({color:0x1c1c1e,roughness:.6}), blocks=new THREE.MeshStandardMaterial({color:0xcbbfa6,roughness:.95});
     vBox(g,0,1.3,0,2.44,2.6,6.1,ribM); vBox(g,0,3.92,0,2.44,2.6,6.1,ribM);
@@ -4990,7 +5050,7 @@ function buildDanieCraven(group, scenery){
     const vl=labelSprite('VOC · control room','#6e0c2c','#ffffff',1.0); vl.userData.noLift=true; vl.material.depthTest=true; vl.position.set(gx+3.4,gy+7.5,gz); group.add(vl); }
 
   // ---- toegangen en uitgangen volgens de luchtfoto: pad door het hek aan de oostkant, hellingbaan + kassahokje in de zuidoosthoek, twee uitgangen achter de diepe zuidtribune ----
-  { const thAt=(fx,fz)=>{ let b=0,bd=1e9; for(let i=0;i<720;i++){ const t=i/720*Math.PI*2, p=ovalPt(t,0), d=fx!=null?(Math.abs(p[0]-fx)+(p[1]>0?0:500)):(Math.abs(p[1]-fz)+(p[0]>0?0:500)); if(d<bd){bd=d;b=t;} } return b; };
+  {
     const pathM=new THREE.MeshStandardMaterial({color:0xb7b0a3,roughness:1}), postM=new THREE.MeshStandardMaterial({color:0x3d3a3a,metalness:.5,roughness:.5}), ex=new THREE.MeshStandardMaterial({color:0x1f9d55,emissive:0x1f9d55,emissiveIntensity:.8});
     const lbl=(t,p,y,bg)=>{ const l=labelSprite(t,bg||'#6e0c2c','#ffffff',1.1); l.material.depthTest=true; l.position.set(p[0],y,p[1]); group.add(l); };
 
@@ -5002,9 +5062,9 @@ function buildDanieCraven(group, scenery){
     const rail3=(o,p,q,m)=>{ const v=new THREE.Vector3(q[0]-p[0],q[1]-p[1],q[2]-p[2]), c=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,v.length(),6),m); c.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()); o.add(c); };
     const eastGate=(th,a,b,turn,noStair)=>{ const ux=b[0]-a[0], uz=b[1]-a[1], Lu=Math.hypot(ux,uz), r=Math.atan2(ux/Lu,uz/Lu);
       // trap van het looppad naar beneden (massief), met rode leuningen, en bovenaan een gegalvaniseerd EXIT-portaal
-      const sg=new THREE.Group(); sg.position.set(a[0],0,a[1]); sg.rotation.y=r; sg.userData.noLift=true; if(!noStair) group.add(sg); const y0=yTop+extR(th)*DC.rise, run=Lu-1.2, yb=gH(a[0]+ux/Lu*run,a[1]+uz/Lu*run), n=Math.max(4,Math.round((y0-yb)/0.18)), rM=galvM, sw=turn===true?3.6:2.6; // Maties-poort: gegalvaniseerde leuning (IMG_3222)
+      const sg=new THREE.Group(); sg.position.set(a[0],0,a[1]); sg.rotation.y=r; sg.userData.noLift=true; if(!noStair) group.add(sg); const y0=yTop+extR(th)*DC.rise, run=Math.min(Lu-1.2,9.5), yb=gH(a[0]+ux/Lu*run,a[1]+uz/Lu*run), n=Math.max(4,Math.round((y0-yb)/0.18)), rM=galvM, sw=turn===true?3.6:2.6; // Maties-poort: gegalvaniseerde leuning (IMG_3222)
       for(let k=0;k<n;k++){ const top=y0-k*((y0-yb)/n); vBox(sg,turn===true?-1.2:0,top/2,(k+0.5)*run/n,sw,top,run/n+0.01,stairM); }
-      vBox(sg,turn===true?-1.2:0,yb+0.03,run+0.6,sw,0.06,1.4,pathM);
+      vBox(sg,turn===true?-1.2:0,yb+0.03,(run-0.1+Lu)/2,sw,0.06,Lu-run+0.1,pathM);
       for(const sx of (turn===true?[-3.0,0.6]:[-1.35,1.35])){ rail3(sg,[sx,y0+0.95,0],[sx,yb+0.95,run],rM); for(let k=0;k<=4;k++){ const zz=k*run/4, yy=y0-(y0-yb)*k/4; rail3(sg,[sx,yy,zz],[sx,yy+0.95,zz],rM); } }
       for(const sx of [-1.7,1.7]) vBox(sg,sx,y0+1.4,-0.3,0.12,2.8,0.12,galvM); vBox(sg,0,y0+2.8,-0.3,3.6,0.16,0.16,galvM); { const e=new THREE.Mesh(new THREE.PlaneGeometry(0.8,0.3),exitS); e.position.set(0,y0+2.55,-0.2); sg.add(e); }
       if(turn==='none') return;
@@ -5031,11 +5091,11 @@ function buildDanieCraven(group, scenery){
           for(const [x0,z0,x1,z1] of [[-15.2,-0.6,-15.2,-6.4],[-15.2,-6.4,-5.8,-6.4],[-5.8,-6.4,-5.8,-0.6]]){ const L=Math.hypot(x1-x0,z1-z0), m=new THREE.Mesh(new THREE.PlaneGeometry(L,2.2),fenceM(L)); m.position.set((x0+x1)/2,1.1,(z0+z1)/2); m.rotation.y=Math.atan2(-(z1-z0),x1-x0); gg.add(m); for(const [px,pz] of [[x0,z0],[x1,z1]]) vBox(gg,px,1.15,pz,0.08,2.3,0.08,blkM); } } }
     };
     // oostkant (Stellenbosch FC: open tribunes via de oostkant)
-    { const th=gateMid.th, b=gateMid.b, a=[b[0]-10,b[1]];
+    { const th=gateMid.th, b=gateMid.b, a=ovalB(th,dLip);
       lbl('Turnstiles 15/16 + exit gate',ovalB(th,dFence+9),5.5); eastGate(th,a,b,true); }
     { const th=gateN.th, a=ovalB(th,dLip), b=gateN.b; eastGate(th,a,b,false); lbl('Exit gate · practice field',ovalB(th,dFence+9),5); }
     // zuidoosthoek: uitgang met een brede betonnen trap de grasbank af (drie rode leuningen, stapelblokkenmuur ernaast, EXIT-portaal bovenaan) en het bord "The Home of SFC" ernaast (foto's)
-    { const th=thAt(31,null), a=ovalB(th,dLip), b=ovalB(th,dFence+8), ux=b[0]-a[0], uz=b[1]-a[1], Lu=Math.hypot(ux,uz), y0=yTop+extR(th)*DC.rise, run=11, yb=gH(a[0]+ux/Lu*run,a[1]+uz/Lu*run), n=Math.max(8,Math.round((y0-yb)/0.17));
+    { const th=seG.th, a=ovalB(th,dLip), b=ovalB(th,dFence+8), ux=b[0]-a[0], uz=b[1]-a[1], Lu=Math.hypot(ux,uz), y0=yTop+extR(th)*DC.rise, run=11, yb=gH(a[0]+ux/Lu*run,a[1]+uz/Lu*run), n=Math.max(8,Math.round((y0-yb)/0.17));
       const sg=new THREE.Group(); sg.position.set(a[0],0,a[1]); sg.rotation.y=Math.atan2(ux/Lu,uz/Lu); sg.userData.noLift=true; group.add(sg);
       for(let k=0;k<n;k++){ const top=y0-k*((y0-yb)/n); vBox(sg,0,top/2,(k+0.5)*run/n,3.6,top,run/n+0.01,stairM); }
       for(const sx of [-1.75,0,1.75]){ rail3(sg,[sx,y0+0.95,0.2],[sx,yb+0.95,run],railR); for(let k=0;k<=4;k++){ const zz=0.2+k*(run-0.2)/4, yy=y0-(y0-yb)*k/4; rail3(sg,[sx,yy,zz],[sx,yy+0.95,zz],railR); } }
@@ -5050,7 +5110,7 @@ function buildDanieCraven(group, scenery){
         const lp=[a[0]+ux/Lu*(run+3)+uz/Lu*3.5,a[1]+uz/Lu*(run+3)-ux/Lu*3.5]; vBox(group,lp[0],3.5,lp[1],0.12,7,0.12,galvM); vBox(group,lp[0],7.05,lp[1],0.8,0.15,0.35,new THREE.MeshStandardMaterial({color:0xeeeeee,emissive:0x444433})); }
       lbl('Exit south-east · turnstiles 17/18 + exit gate',ovalB(th,dFence+12),5.5); }
   // bord "The Home of Stellenbosch Football Club" met cabine erachter op rode stalen poten, ladder en vlaggenmast, bij de uitgang in de zuidoosthoek (Jurre, 27 nov 2026)
-    { const th0=thAt(31,null), a0=ovalB(th0,dLip); let th=th0; while(th>th0-0.4){ const q=ovalB(th,dLip); if(Math.hypot(q[0]-a0[0],q[1]-a0[1])>=10.2) break; th-=0.002; } // rand trap (1,8) + 5 m + half bord (3,2)
+    { const th=thReal(55.8,87.5);
     const [bx,bz]=ovalB(th,dLip+3.2); const g=new THREE.Group(); g.position.set(bx,0,bz); g.lookAt(0,0,0);
     const redM=new THREE.MeshStandardMaterial({color:0x9c2f2b,roughness:.55,metalness:.3}), corr=new THREE.MeshStandardMaterial({color:0x8e959b,roughness:.5,metalness:.5}), H=yTop+extR(th)*DC.rise+3.0;
     for(const lx of [-2.7,-0.9,0.9,2.7]) for(const lz of [-1.0,0.8]) vBox(g,lx,H/2,lz,0.22,H,0.22,redM);
@@ -5070,17 +5130,18 @@ function buildDanieCraven(group, scenery){
   const mm=new THREE.MeshStandardMaterial({color:0x4a2522,metalness:.4,roughness:.5}), mBase=new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:.95}), mPlate=new THREE.MeshStandardMaterial({color:0x151515,metalness:.5,roughness:.5});
   const lampM=new THREE.MeshStandardMaterial({color:0xfffbe6,emissive:0xfff3c0,emissiveIntensity:.7});
   // zuidoostmast: een flink stuk voorbij het SFC-bord (vanaf 17/18 eerst het bord, dan de mast: IMG_3215, 3261)
-  const thSE=(()=>{ const t0=thAtF(31,null), a0=ovalB(t0,dLip); let t=t0; while(t>t0-0.8){ const q=ovalB(t,dLip); if(Math.hypot(q[0]-a0[0],q[1]-a0[1])>=28) break; t-=0.002; } return t; })();
-  for(const th of [thSE,Math.PI*0.72,Math.PI*1.28,Math.PI*1.72]) grouped(group,'mast'+(th===thSE?'0.88':th.toFixed(2)),'Floodlight mast',()=>{
-    const [x,z]=ovalB(th,dTop+6); const h=42;
+    const MASTS=[['0.88',60.8,67.5],['2.26',-51.7,71],['4.02',-55.2,-70],['5.40',55.3,-71.1]].map(([k,X,Z])=>[k,...DCWinv(X,Z),...DCWinv(X*1.045,Z*1.03)]); // voet van de vier masten, gemeten op de luchtfoto
+  for(const [mk,x,z,bx,bz] of MASTS) grouped(group,'mast'+mk,'Floodlight mast',()=>{
+    const h=42;
     const m=new THREE.Mesh(new THREE.CylinderGeometry(.45,.9,h,10),mm); m.position.set(x,h/2,z); m.castShadow=true; group.add(m);
-    { const bp=ovalB(th,dTop+9); vBox(group,bp[0],0.55,bp[1],0.45,1.1,0.35,new THREE.MeshStandardMaterial({color:0xa9adb0,roughness:.6})); }
+    { vBox(group,bx,0.55+gH(bx,bz),bz,0.45,1.1,0.35,new THREE.MeshStandardMaterial({color:0xa9adb0,roughness:.6})); }
     { const yb=x>0?Math.max(gH(x-1.3,z),gH(x,z))+0.5:yTop/8+1.2; const bs=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,3.2,24),mBase); bs.position.set(x,yb-1.6,z); bs.userData.noLift=true; group.add(bs); const pl=new THREE.Mesh(new THREE.CylinderGeometry(0.95,1.35,0.7,8),mPlate); pl.position.set(x,yb+0.35,z); pl.userData.noLift=true; group.add(pl); }
     const hd=new THREE.Group(); hd.position.set(x,h+1.5,z);
     hd.add(new THREE.Mesh(new THREE.BoxGeometry(7,4,0.5),mm));
     for(let i=0;i<4;i++) for(let j=0;j<3;j++){ const l=new THREE.Mesh(new THREE.BoxGeometry(1.4,1,0.3),lampM); l.position.set(-2.4+i*1.6,-1.2+j*1.2,0.35); hd.add(l); }
     hd.lookAt(0,-20,0); group.add(hd);
   });
+  for(const c of group.children) if(/^mast/.test(c.userData.editId||'')) c.userData.noLift=true; // staat al op de goede hoogte
 
   // ---- clubgebouwen met kleedkamers + witte koepel ----
   const bm=new THREE.MeshStandardMaterial({color:0xece8e1,roughness:.9}), roofG=new THREE.MeshStandardMaterial({color:0x8f9aa3,roughness:.6});
@@ -5105,7 +5166,7 @@ function buildDanieCraven(group, scenery){
   // automatische check (2 dec): geen bomen op wegen, stoepen, het plein bij de clubgebouwen, in gebouwen, op het parkeerterrein of op de tribune
   const DC_NOTREE=(x,z)=>(segD(x,z,DC_SUIDWAL)<6.5||segD(x,z,DC_NWE_EXT)<6.5||segD(x,z,DC_NOORDWAL_W)<6.5||segD(x,z,DC_NOORDWAL_E)<6.5||segD(x,z,DC_STALRD)<5.5||segD(x,z,DC_RIVER)<9||segD(x,z,DC_JCT_P)<5.5) || (x>-52&&x<12&&z>-192&&z<-138) || inRB(x,z,-45,-162,14,50,-0.55,2) || inRB(x,z,-15,-170,40,13,0.62,2) || inRB(x,z,25,-160,12,18,-0.2,2) || (x>-211&&x<-163&&z>-188&&z<-79) || dEffAt(x,z)<dLip+1.5;
   const onEastField=(x,z)=>[[123.2,-60.1],[202.2,-47.2],[284.2,-27.3],[114.3,80.9],[195.9,96.8],[280.8,107.0]].some(([fx,fz])=>Math.abs(x-fx)<39&&Math.abs(z-fz)<63);
-  const nearMast=(x,z)=>[thSE,Math.PI*0.72,Math.PI*1.28,Math.PI*1.72].some(th=>{ const p=ovalB(th,dTop+6); return Math.hypot(x-p[0],z-p[1])<4.5; });
+  const nearMast=(x,z)=>MASTS.some(m=>Math.hypot(x-m[1],z-m[2])<4.5);
   for(let i=spots.length-1;i>=0;i--) if(onEastField(spots[i][0],spots[i][1])||nearMast(spots[i][0],spots[i][1])||(spots[i][0]>-40&&spots[i][1]>-92&&spots[i][1]<-70)||DC_NOTREE(spots[i][0],spots[i][1])||dcOnWField(spots[i][0],spots[i][1],3)||(spots[i][0]>-165&&spots[i][0]<-88&&spots[i][1]>-175&&spots[i][1]<48)) spots.splice(i,1); // geen bomen op de rugbyvelden
   const trunkG=new THREE.CylinderGeometry(.35,.5,3,6), crownG=new THREE.IcosahedronGeometry(3.2,1);
   const trunks=new THREE.InstancedMesh(trunkG,new THREE.MeshStandardMaterial({color:0x5b4632}),spots.length);
@@ -5489,13 +5550,57 @@ function buildDanieCraven(group, scenery){
   // de echte bergen rondom (hoogtedata): Stellenbosch Mountain (zuidoost), Jonkershoek (oost), Simonsberg (noordoost), Papegaaiberg (west); per afstandsband een silhouet op vaste hoek, schuift met de camera mee
   { const hz=new THREE.Group(); hz.userData.noLift=true; const fogC=new THREE.Color(0xcfe0ee), cols=[0x52694a,0x667a5f,0x86958f,0xa3aea8], R=[2050,2150,2250,2350];
     for(let b=0;b<4;b++){ const pos=[], col=[], idx=[], c=new THREE.Color(cols[b]), top=c.clone().lerp(fogC,0.12), bot=fogC;
-      for(let k=0;k<=720;k++){ const a=k/2*Math.PI/180, e=Math.sin(a), n=Math.cos(a); let mx=0.78042*e+0.28496*n, mz=0.23066*e-0.84665*n; const L=Math.hypot(mx,mz); mx/=L; mz/=L;
+      for(let k=0;k<=720;k++){ const a=k/2*Math.PI/180, e=Math.sin(a), n=Math.cos(a); let mx=DC_CA*e+DC_SA*n, mz=DC_SA*e-DC_CA*n; const L=Math.hypot(mx,mz); mx/=L; mz/=L;
         const y=R[b]*Math.tan(Math.max(-0.6,DCENV.horAt(b,k/2))*Math.PI/180);
         pos.push(mx*R[b],-420,mz*R[b], mx*R[b],y,mz*R[b]); col.push(bot.r,bot.g,bot.b, top.r,top.g,top.b); if(k<720){ const q=k*2; idx.push(q,q+1,q+2, q+1,q+3,q+2); } }
       const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.setIndex(idx);
       const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide})); m.raycast=()=>{}; m.frustumCulled=false; hz.add(m); }
     hz.userData.noBake=true; group.add(hz); DC_HZ=hz; }
 }
+
+// tekening van Danie Craven -> echte meters (22 dec): elk punt, elke boom en elk los voorwerp gaat één keer door DCW. Lange vlakken worden eerst opgedeeld waar de omrekening buigt (per rand beslist, dus zonder kieren);
+// kleine losse dingen (mast, bord, dug-out, auto, bus, trap) houden hun eigen maat en worden alleen verplaatst en meegedraaid.
+function dcToReal(root,n0){
+  root.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(), v=new THREE.Vector3(), nv=new THREE.Vector3(), nm=new THREE.Matrix3();
+  const rot=(x,z)=>{ const h=.5, a=DCW(x-h,z), b=DCW(x+h,z), c=DCW(x,z-h), d=DCW(x,z+h); return Math.atan2((b[1]-a[1])-(d[0]-c[0]),(b[0]-a[0])+(d[1]-c[1])); }; // draaiing x->z
+  const move=(M)=>{ const x=M.elements[12], z=M.elements[14], w=DCW(x,z), R=new THREE.Matrix4().makeRotationY(-rot(x,z)); M.setPosition(0,M.elements[13],0); const y=M.elements[13]; M.premultiply(R); M.setPosition(w[0],y,w[1]); return M; };
+  const place=(o,PM,M)=>{ new THREE.Matrix4().copy(PM).invert().multiply(M).decompose(o.position,o.quaternion,o.scale); o.updateMatrix(); };
+  const bb=new THREE.Box3(), t3=new THREE.Vector3(), I4=new THREE.Matrix4();
+  const warpGeo=(o,M)=>{ const g0=o.geometry, src=g0.attributes, names=Object.keys(src), nI=g0.index, cnt=src.position.count, nF=nm.getNormalMatrix(M).clone();
+    const A={}; for(const k of names){ const a=src[k], it=a.itemSize, r=new Array(cnt*it); for(let i=0;i<cnt*it;i++) r[i]=a.array[i]; A[k]={it,r}; }
+    const P=A.position.r, N=A.normal&&A.normal.r, W=[]; const add=i=>{ v.set(P[i*3],P[i*3+1],P[i*3+2]).applyMatrix4(M); P[i*3]=v.x; P[i*3+1]=v.y; P[i*3+2]=v.z; const w=DCW(v.x,v.z); W[i*2]=w[0]; W[i*2+1]=w[1]; }; for(let i=0;i<cnt;i++) add(i);
+    let n=cnt; const mids=new Map(), split=(a,b)=>{ const k=a<b?a*4194304+b:b*4194304+a; let m=mids.get(k); if(m!==undefined) return m; const ax=P[a*3],az=P[a*3+2],bx=P[b*3],bz=P[b*3+2], L=Math.abs(ax-bx)+Math.abs(az-bz);
+      if(L<1.5){ mids.set(k,-1); return -1; } const mx=(ax+bx)/2, mz=(az+bz)/2, w=DCW(mx,mz), e=Math.hypot(w[0]-(W[a*2]+W[b*2])/2,w[1]-(W[a*2+1]+W[b*2+1])/2), far=Math.max(Math.abs(mx),Math.abs(mz));
+      if(L<24&&e<(far<150?.08:.3)||L<60&&far>300&&e<1){ mids.set(k,-1); return -1; } m=n++; for(const q of names){ const {it,r}=A[q]; for(let c=0;c<it;c++) r[m*it+c]=(r[a*it+c]+r[b*it+c])/2; } W[m*2]=w[0]; W[m*2+1]=w[1]; mids.set(k,m); return m; };
+    const gr=Array.isArray(o.material)&&g0.groups.length?g0.groups:[{start:0,count:nI?nI.count:cnt,materialIndex:0}], idx=[], groups=[];
+    const tri=(a,b,c,d)=>{ if(d>9){ idx.push(a,b,c); return; } const x=split(a,b), y=split(b,c), z=split(c,a); if(x<0&&y<0&&z<0){ idx.push(a,b,c); return; } d++;
+      if(x>=0&&y>=0&&z>=0){ tri(a,x,z,d); tri(x,b,y,d); tri(z,y,c,d); tri(x,y,z,d); } else if(x>=0&&y>=0){ tri(x,b,y,d); tri(a,x,y,d); tri(a,y,c,d); } else if(y>=0&&z>=0){ tri(y,c,z,d); tri(b,y,z,d); tri(b,z,a,d); } else if(z>=0&&x>=0){ tri(z,a,x,d); tri(c,z,x,d); tri(c,x,b,d); }
+      else if(x>=0){ tri(a,x,c,d); tri(x,b,c,d); } else if(y>=0){ tri(b,y,a,d); tri(y,c,a,d); } else { tri(c,z,b,d); tri(z,a,b,d); } };
+    for(const q of gr){ const s0=idx.length, e=Math.min(nI?nI.count:cnt,q.start+q.count); for(let i=q.start;i+2<e;i+=3){ if(nI) tri(nI.getX(i),nI.getX(i+1),nI.getX(i+2),0); else tri(i,i+1,i+2,0); } groups.push([s0,idx.length-s0,q.materialIndex]); }
+    // middelpunt van het voorwerp blijft zijn eigen nulpunt (nodig voor 'op het maaiveld', selecteren en samenvoegen)
+    const ox=M.elements[12], oy=M.elements[13], oz=M.elements[14], w0=DCW(ox,oz), flip=M.determinant()<0; if(flip) for(let i=0;i<idx.length;i+=3){ const t=idx[i+1]; idx[i+1]=idx[i+2]; idx[i+2]=t; }
+    const g=new THREE.BufferGeometry(); for(const k of names){ const {it,r}=A[k], f=new Float32Array(n*it);
+      if(k==='position') for(let i=0;i<n;i++){ f[i*3]=W[i*2]-w0[0]; f[i*3+1]=r[i*3+1]-oy; f[i*3+2]=W[i*2+1]-w0[1]; }
+      else if(k==='normal'){ let lx=1e9,lz=1e9,c=1,s=0; for(let i=0;i<n;i++){ nv.set(r[i*3],r[i*3+1],r[i*3+2]).applyMatrix3(nF).normalize(); const x=P[i*3], z=P[i*3+2]; if(Math.abs(x-lx)+Math.abs(z-lz)>1){ const a=rot(x,z); c=Math.cos(a); s=Math.sin(a); lx=x; lz=z; } f[i*3]=nv.x*c-nv.z*s; f[i*3+1]=nv.y; f[i*3+2]=nv.x*s+nv.z*c; } }
+      else f.set(r); g.setAttribute(k,new THREE.BufferAttribute(f,it)); }
+    g.setIndex(idx); if(Array.isArray(o.material)&&g0.groups.length) for(const q of groups) g.addGroup(...q); o.geometry=g; return new THREE.Matrix4().makeTranslation(w0[0],oy,w0[1]); };
+  const isCar=g=>{ const p=g&&g.parameters; return !!p&&p.height===1.35&&p.depth===4.3; };
+  const go=(o,PM,top)=>{ // PM = nieuwe matrix van de ouder (t.o.v. het stadion)
+    if(o.userData.noBake||o.userData.dcKeep) return; const M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+    if(o.isInstancedMesh){ const a=new THREE.Matrix4(); for(let i=0;i<o.count;i++){ o.getMatrixAt(i,a); a.premultiply(M); o.setMatrixAt(i,move(a)); } o.instanceMatrix.needsUpdate=true; o.boundingSphere=o.boundingBox=null; place(o,PM,I4); return; }
+    if(o.isSprite){ place(o,PM,move(M)); return; }
+    let rigid=false; const id=o.userData.editId||'';
+    if(/^(rugby|cricket)/.test(id)){ // sportvelden blijven recht: verplaatsen, draaien en in twee richtingen op maat
+      bb.setFromObject(o).applyMatrix4(inv); const cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2, hx=(bb.max.x-bb.min.x)/2, hz=(bb.max.z-bb.min.z)/2, q=(a,b)=>DCW(cx+a*hx,cz+b*hz), A=q(-1,-1), B=q(1,-1), C=q(-1,1), D=q(1,1);
+      const ux=(B[0]+D[0]-A[0]-C[0])/2, uz=(B[1]+D[1]-A[1]-C[1])/2, wx=(C[0]+D[0]-A[0]-B[0])/2, wz=(C[1]+D[1]-A[1]-B[1])/2, a=Math.atan2(uz-wx,ux+wz), mx=(A[0]+B[0]+C[0]+D[0])/4, mz=(A[1]+B[1]+C[1]+D[1])/4;
+      let sx=Math.hypot(ux,uz)/(2*hx), sz=Math.hypot(wx,wz)/(2*hz); if(id[0]==='c') sx=sz=Math.sqrt(sx*sz);
+      place(o,PM,new THREE.Matrix4().makeTranslation(mx,0,mz).multiply(new THREE.Matrix4().makeRotationY(-a)).multiply(new THREE.Matrix4().makeScale(sx,1,sz)).multiply(new THREE.Matrix4().makeTranslation(-cx,0,-cz)).multiply(M)); return; }
+    if(!o.isMesh||o.children.length){ if(top!=='w'&&!o.userData.dcWarp&&!id.startsWith('hek')){ rigid=/^(gebouw|tickets)/.test(id); if(!rigid){ bb.setFromObject(o); bb.getSize(t3); rigid=Math.max(t3.x,t3.z)<=13; } } }
+    else { const g=o.geometry; if(isCar(g)||/^(Icosa|Sphere|Cone)/.test(g.type)) rigid=true; else { if(!g.boundingBox) g.computeBoundingBox(); bb.copy(g.boundingBox).applyMatrix4(M).getSize(t3); rigid=Math.max(t3.x,t3.z)<0.36; } }
+    if(rigid){ place(o,PM,move(M)); return; }
+    const kids=[...o.children]; let NM=M; if(o.isMesh) NM=warpGeo(o,M); place(o,PM,NM); for(const c of kids) go(c,NM,top==='w'||o.userData.dcWarp?'w':'s'); };
+  for(const c of root.children.slice(n0)) go(c,I4,'s');
+  root.updateMatrixWorld(true); }
 
 let builtVenue=null, naAdded=false, scenery=null, groundPlane=null, resetView=null;
 // ---- DHL Stadium en Athlone Stadium: alleen stadion en eigen terrein, nagebouwd naar luchtfoto's (1 eenheid = 1 m, x = oost, z = zuid) ----
@@ -5524,13 +5629,11 @@ function vAds(group,hw,hd){ const tex=canvasTex(512,32,g=>{ const cols=['#1d1d1d
   for(const [x,z,w,d] of [[-hw,0,0.25,hd*2],[hw,0,0.25,hd*2],[0,-hd,hw*2,0.25],[0,hd,hw*2,0.25]]){ const b=vBox(group,x,0.5,z,w,1,d,m); b.material=m.clone(); b.material.map=tex.clone(); b.material.map.repeat.set(Math.max(w,d)/24,1); b.material.map.needsUpdate=true; } }
 
 // atletiekbaan Coetzenburg ten noordwesten van het stadion, via dezelfde ijking als de kaart (LL3D)
-// 3D: de baan via LL3D stond 11 graden scheef t.o.v. de weg langs het parkeerterrein en sneed die af (Jurre 2 dec); in het model 11 graden om het middelpunt draaien zodat het rechte stuk evenwijdig aan de weg loopt
-function dcTrackRot(p){ const cx=-264.3, cz=-109.2, r=11*Math.PI/180, dx=p[0]-cx, dz=p[1]-cz; return [cx+dx*Math.cos(r)+dz*Math.sin(r), cz-dx*Math.sin(r)+dz*Math.cos(r)]; }
 // buitenrand van de atletiekbaan (incl. graskant) in modelcoördinaten: hier mogen geen auto's staan
-function dcTrackPoly(){ if(dcTrackPoly.P) return dcTrackPoly.P; const c0=[-33.94,18.87361], k=111320*Math.cos(c0[0]*Math.PI/180), c=DC_TRACK.c, oe=(c[1]-c0[1])*k, on=(c[0]-c0[0])*111320; return dcTrackPoly.P=trackEN(DC_TRACK.r+DC_TRACK.w+3.5,32).map(([e,n])=>dcTrackRot(LL3D(oe+e,on+n))); }
+function dcTrackPoly(){ if(dcTrackPoly.P) return dcTrackPoly.P; const c0=[-33.94,18.87361], k=111320*Math.cos(c0[0]*Math.PI/180), c=DC_TRACK.c, oe=(c[1]-c0[1])*k, on=(c[0]-c0[0])*111320; return dcTrackPoly.P=trackEN(DC_TRACK.r+DC_TRACK.w+3.5,32).map(([e,n])=>DCWinv(...LL3D(oe+e,on+n))); }
 function addDCTrack(group){
   const c0=[-33.94,18.87361], k=111320*Math.cos(c0[0]*Math.PI/180), c=DC_TRACK.c, oe=(c[1]-c0[1])*k, on=(c[0]-c0[0])*111320;
-  const P=rad=>trackEN(rad,32).map(([e,n])=>dcTrackRot(LL3D(oe+e,on+n)));
+  const P=rad=>trackEN(rad,32).map(([e,n])=>(LL3D(oe+e,on+n)));
   const ring=(r0,r1,y,mat)=>{ const A=P(r0), B=P(r1), pos=[], idx=[]; for(let i=0;i<A.length;i++){ pos.push(A[i][0],y,A[i][1], B[i][0],y,B[i][1]); const j=(i+1)%A.length; idx.push(i*2,j*2,i*2+1, i*2+1,j*2,j*2+1); }
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); const m=new THREE.Mesh(g,mat); m.receiveShadow=true; group.add(m); return m; };
   const T=DC_TRACK, dbl=THREE.DoubleSide;
@@ -5541,7 +5644,7 @@ function addDCTrack(group){
   { const A=P(T.r), pos=[], idx=[]; let cx=0,cz=0; A.forEach(p=>{cx+=p[0];cz+=p[1];}); cx/=A.length; cz/=A.length; pos.push(cx,0.055,cz); A.forEach(p=>pos.push(p[0],0.055,p[1])); for(let i=0;i<A.length;i++) idx.push(0,i+1,(i+1)%A.length+1);
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x4f8f3e,roughness:1,side:dbl})); m.receiveShadow=true; group.add(m); }
   // overdekte tribune langs het westelijke rechte stuk (groen dak), 135 m lang
-  const a=T.brg*Math.PI/180, at=(u,v)=>{ const e=u*Math.sin(a)+v*Math.cos(a), n=u*Math.cos(a)-v*Math.sin(a); return dcTrackRot(LL3D(oe+e,on+n)); };
+  const a=T.brg*Math.PI/180, at=(u,v)=>{ const e=u*Math.sin(a)+v*Math.cos(a), n=u*Math.cos(a)-v*Math.sin(a); return (LL3D(oe+e,on+n)); };
   const p0=at(-66,-(T.r+T.w+9)), p1=at(70,-(T.r+T.w+9)), q=at(2,-(T.r+T.w+2)), len=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]), ry=Math.atan2(p1[0]-p0[0],p1[1]-p0[1]);
   const sg=new THREE.Group(); sg.position.set((p0[0]+p1[0])/2,0,(p0[1]+p1[1])/2); sg.rotation.y=ry; group.add(sg);
   const side=Math.sign((q[0]-sg.position.x)*Math.cos(ry)-(q[1]-sg.position.z)*Math.sin(ry))||1; // +x lokaal wijst naar de baan
@@ -6974,8 +7077,8 @@ function buildStadium(){
     const net=new THREE.Mesh(new THREE.BoxGeometry(7.32,2.44,2),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.18,side:THREE.DoubleSide})); net.position.set(0,1.22,s*1); gg.add(net);
     gg.position.z=z; stadium.add(gg);
   }
-  if(detailed){ buildDanieCraven(stadium, scenery); addDCTrack(stadium); buildDCSafety(stadium); // Stellenbosch FC: hoofdtribune via poort 1–8, open tribunes via de oostkant
-    for(const [t,x,z] of [['Main stand · gates 1–8',-84,0]]){ const l=labelSprite(t,'#6e0c2c','#ffffff',1.8); l.material.depthTest=true; l.position.set(x,9,z); stadium.add(l); } }
+  if(detailed){ const n0=stadium.children.length; buildDanieCraven(stadium, scenery); buildDCSafety(stadium); dcToReal(stadium,n0); addDCTrack(stadium); // Stellenbosch FC: hoofdtribune via poort 1–8, open tribunes via de oostkant
+    for(const [t,x,z] of [['Main stand · gates 1–8',-81,0.8]]){ const l=labelSprite(t,'#6e0c2c','#ffffff',1.8); l.material.depthTest=true; l.position.set(x,9,z); stadium.add(l); } }
   else if(V.id==='dhl'){ buildDHL(stadium); buildDHLSite(scenery); buildDHLContext(scenery); }
   else if(V.id==='athlone'){ buildAthlone(stadium); }
   else {
@@ -7018,7 +7121,7 @@ window.__SFC_NORTH=()=>{ const d=northDir(); return [d.x,d.z]; };
 /* 3D -> kaart (omgekeerde van llToWorld) */
 function worldToLL(v){ const V=window.__SFC_VENUE();
   if(V.id!=='danie'){ const c=curState.config.center; const k=111320*Math.cos(c[0]*Math.PI/180); return [+(c[0]-v.z/111320).toFixed(7), +(c[1]+v.x/k).toFixed(7)]; }
-  const t=stadium?stadium.rotation.y:0, x=v.x*Math.cos(t)-v.z*Math.sin(t), z=v.x*Math.sin(t)+v.z*Math.cos(t); const ll=dcLL(x,z); return [+ll[0].toFixed(7), +ll[1].toFixed(7)]; }
+  const t=stadium?stadium.rotation.y:0, x=v.x*Math.cos(t)-v.z*Math.sin(t), z=v.x*Math.sin(t)+v.z*Math.cos(t); const [e,n]=LL3Dinv(x,z); return [+(DC_C[0]+n/111320).toFixed(7), +(DC_C[1]+e/DC_K).toFixed(7)]; }
 window.__SFC_W2L=(x,z)=>worldToLL(new THREE.Vector3(x,0,z)); window.__SFC_L2W=ll=>{ const p=llToWorld(ll); return [p.x,p.z]; };
 /* waar je in 3D klikt: eerste zichtbare oppervlak (geen markers, routes, stroom of labels) */
 function groundHit(ray){ const skip=new Set([markerGroup,routeGroup,flowMesh,naAdded,selBox].filter(Boolean));
@@ -7275,8 +7378,8 @@ function goView(v,help){
   if(hang){ const c=toWorld(0,18,0), f=toWorld(-1,18-0.38,0).sub(c).normalize(); camera.position.copy(c); controls.target.copy(c).addScaledVector(f,0.05); controls.update(); }
   if(walk){
     const dc=window.__SFC_VENUE().id==='danie'; // Danie Craven: op het veld voor de spelerstunnel, kijkend naar de tunnel (Jurre 1 dec)
-    const start=dc?toWorld(-33,1.7,0):toWorld(-30,1.7,-20); camera.position.copy(start); feetY=groundAt(start.x,start.z,30); camera.position.y=feetY+EYE;
-    const dir=new THREE.Vector3().subVectors(dc?toWorld(-44,1.7,0):toWorld(0,1.7,0),start); yaw=Math.atan2(-dir.x,-dir.z); pitchA=0;
+    const start=dc?toWorld(-35.5,1.7,0.4):toWorld(-30,1.7,-20); camera.position.copy(start); feetY=groundAt(start.x,start.z,30); camera.position.y=feetY+EYE;
+    const dir=new THREE.Vector3().subVectors(dc?toWorld(-47.5,1.7,0.4):toWorld(0,1.7,0),start); yaw=Math.atan2(-dir.x,-dir.z); pitchA=0;
   }
   help.innerHTML = TOUCH3 ? (walk
     ? '<b>Walk around:</b> use the round stick bottom-left to walk · drag anywhere else to look around · tap a sphere for details'
