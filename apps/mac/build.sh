@@ -1,5 +1,6 @@
 #!/bin/bash
 # Builds "SFC Security.app" and SFC-Security-mac.dmg. Runs on a Mac (GitHub Actions macos runner or any Mac with Xcode command line tools).
+# (23 Dec 2026: app version 1.1)
 set -euo pipefail
 cd "$(dirname "$0")"
 rm -rf build && mkdir -p build
