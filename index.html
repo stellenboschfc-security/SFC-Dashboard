@@ -4220,6 +4220,7 @@ function pitchTexture(){
     for(let i=0;i<24;i++){ g.fillStyle=i%2?'#3f8f3a':'#4a9c42'; g.fillRect(0,i*50,800,50); }
     g.strokeStyle='#fff'; g.lineWidth=2.4; const ox=60, oz=75, W=680, Lh=1050;
     g.strokeRect(ox,oz,W,Lh);
+    for(const [cx,cy,q] of [[ox,oz,0],[ox+W,oz,1],[ox+W,oz+Lh,2],[ox,oz+Lh,3]]){ g.beginPath(); g.arc(cx,cy,10,q*Math.PI/2,(q+1)*Math.PI/2); g.stroke(); } // kwartcirkels van 1 m bij de hoeken
     g.beginPath(); g.moveTo(ox,oz+Lh/2); g.lineTo(ox+W,oz+Lh/2); g.stroke();
     g.beginPath(); g.arc(400,600,91.5,0,Math.PI*2); g.stroke();
     g.fillStyle='#fff'; g.beginPath(); g.arc(400,600,4,0,Math.PI*2); g.fill();
@@ -5358,19 +5359,20 @@ function buildDanieCraven(group, scenery){
     // (geen trappen achter de zuidtribune: daar ligt de heuvel)
   }
   // ---- lichtmasten ----
-  const mm=new THREE.MeshStandardMaterial({color:0x4a2522,metalness:.4,roughness:.5}), mBase=new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:.95}), mPlate=new THREE.MeshStandardMaterial({color:0x151515,metalness:.5,roughness:.5});
-  const lampM=new THREE.MeshStandardMaterial({color:0xfffbe6,emissive:0xfff3c0,emissiveIntensity:.7});
+  const mm=new THREE.MeshStandardMaterial({color:0x3f2220,metalness:.4,roughness:.5}), mBase=new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:.95}), mPlate=new THREE.MeshStandardMaterial({color:0x151515,metalness:.5,roughness:.5});
+  const lampM=new THREE.MeshStandardMaterial({color:0xb9c2bd,roughness:.45}), cageM=new THREE.MeshStandardMaterial({color:0x7d8482,metalness:.4,roughness:.5}); // lampen en kooien: grijs (foto's)
   // zuidoostmast: een flink stuk voorbij het SFC-bord (vanaf 17/18 eerst het bord, dan de mast: IMG_3215, 3261)
     const MASTS=[['0.88',60.8,67.5],['2.26',-51.7,71],['4.02',-55.2,-70],['5.40',55.3,-71.1]].map(([k,X,Z])=>[k,...DCWinv(X,Z),...DCWinv(X*1.045,Z*1.03)]); // voet van de vier masten, gemeten op de luchtfoto
   for(const [mk,x,z,bx,bz] of MASTS) grouped(group,'mast'+mk,'Floodlight mast',()=>{
-    const h=42;
-    const m=new THREE.Mesh(new THREE.CylinderGeometry(.45,.9,h,10),mm); m.position.set(x,h/2,z); m.castShadow=true; group.add(m);
+    const h=43.5;
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(.28,.62,h,8),mm); m.position.set(x,h/2,z); m.castShadow=true; group.add(m);
     { vBox(group,bx,0.55+gH(bx,bz),bz,0.45,1.1,0.35,new THREE.MeshStandardMaterial({color:0xa9adb0,roughness:.6})); }
     { const yb=x>0?Math.max(gH(x-1.3,z),gH(x,z))+0.5:yTop/8+1.2; const bs=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,3.2,24),mBase); bs.position.set(x,yb-1.6,z); bs.userData.noLift=true; group.add(bs); const pl=new THREE.Mesh(new THREE.CylinderGeometry(0.95,1.35,0.7,8),mPlate); pl.position.set(x,yb+0.35,z); pl.userData.noLift=true; group.add(pl); }
-    const hd=new THREE.Group(); hd.position.set(x,h+1.5,z);
-    hd.add(new THREE.Mesh(new THREE.BoxGeometry(7,4,0.5),mm));
-    for(let i=0;i<4;i++) for(let j=0;j<3;j++){ const l=new THREE.Mesh(new THREE.BoxGeometry(1.4,1,0.3),lampM); l.position.set(-2.4+i*1.6,-1.2+j*1.2,0.35); hd.add(l); }
-    hd.lookAt(0,-20,0); group.add(hd);
+    /* kop (IMG_3165, 3207, 3220, 3245-3249): paal loopt door tot boven, drie kooien van 5,4 x 1,8 m om de 2,5 m aan de veldkant, per kooi twee rijen van 3+3 lampen, naar buiten uitwaaierend */
+    const hd=new THREE.Group(); hd.position.set(x,h,z); const bar=(px,py,pz,w,hh,d)=>{ const q=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),cageM); q.position.set(px,py,pz); hd.add(q); };
+    for(const y of [-1.1,-3.6,-6.1]){ bar(0,y,.75,5.4,.14,.5); for(const e of [.85,-.75]) bar(0,y+e,.4,5.4,.08,.08); for(const sx of [-1,1]){ bar(sx*2.68,y+.05,.4,.08,1.65,.08); bar(sx*2.68,y+.05,1.1,.08,1.65,.08); for(const e of [.85,-.75]) bar(sx*2.68,y+e,.75,.08,.08,.75); if(y>-6) bar(sx*1.2,y-1.25,.4,.07,1,.07);
+        for(let i=0;i<3;i++) for(const e of [.42,-.42]){ const l=new THREE.Mesh(new THREE.BoxGeometry(.62,.62,.3),lampM); l.position.set(sx*(.62+i*.78),y+e,1.12-i*.1); l.rotation.set(.35,sx*i*.28,0,'YXZ'); hd.add(l); } } }
+    hd.lookAt(0,h,0); group.add(hd);
   });
   for(const c of group.children) if(/^mast/.test(c.userData.editId||'')) c.userData.noLift=true; // staat al op de goede hoogte
 
@@ -7315,6 +7317,9 @@ function buildStadium(){
     const net=new THREE.Mesh(new THREE.BoxGeometry(7.32,2.44,2),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.18,side:THREE.DoubleSide})); net.position.set(0,1.22,s*1); gg.add(net);
     gg.position.z=z; stadium.add(gg);
   }
+  if(detailed){ // cornervlaggen: witte paal van 1,5 m met gele vlag (IMG_3208, IMG_3224)
+    const fm=new THREE.MeshStandardMaterial({color:0xf2b90f,roughness:.8,side:THREE.DoubleSide});
+    for(const x of [-34,34]) for(const z of [-52.5,52.5]){ const fg=new THREE.Group(); const p=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.5,8),gm); p.position.y=.75; p.castShadow=true; fg.add(p); const fl=new THREE.Mesh(new THREE.PlaneGeometry(.4,.36),fm); fl.position.set(.2,1.31,0); fg.add(fl); fg.position.set(x,0.05,z); fg.rotation.y=.6; stadium.add(fg); } }
   if(detailed){ const n0=stadium.children.length; buildDanieCraven(stadium, scenery); buildDCSafety(stadium); dcToReal(stadium,n0); addDCTrack(stadium); // Stellenbosch FC: hoofdtribune via poort 1–8, open tribunes via de oostkant
     for(const [t,x,z] of [['Main stand · gates 1–8',-81,0.8]]){ const l=labelSprite(t,'#6e0c2c','#ffffff',1.8); l.material.depthTest=true; l.position.set(x,9,z); stadium.add(l); } }
   else if(V.id==='dhl'){ buildDHL(stadium); buildDHLSite(scenery); buildDHLContext(scenery); }
