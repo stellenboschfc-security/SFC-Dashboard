@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://unpkg.com; connect-src 'self' https://tsciugixmeydodybvmqv.supabase.co https://cdn.jsdelivr.net https://unpkg.com https://server.arcgisonline.com https://tile.openstreetmap.org; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://unpkg.com; connect-src 'self' https://tsciugixmeydodybvmqv.supabase.co https://api.pwnedpasswords.com https://cdn.jsdelivr.net https://unpkg.com https://server.arcgisonline.com https://tile.openstreetmap.org; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#6e0c2c">
 <link rel="manifest" href="manifest.webmanifest">
@@ -3278,6 +3278,21 @@ const acctEmail = n => { n=String(n||'').trim().toLowerCase(); if(n.includes('@'
 const acctName = e => String(e||'').endsWith('@sfc-dashboard.local') ? String(e).slice(0,-20) : String(e||'');
 // inlognaam zoals een mens hem typt: spaties i.p.v. streepjes (Jurre 7 dec); inloggen werkt met beide vormen
 const acctShow = (e,label) => { if(label && acctEmail(label)===String(e||'').toLowerCase()) return String(label).trim(); const n=acctName(e); return String(e||'').endsWith('@sfc-dashboard.local') ? n.split('-').filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ') : n; }; // hoofdletter per woord, zoals de andere accounts (Jurre 7 dec)
+// Nieuw wachtwoord: minstens 8 tekens en niet bekend uit een datalek (Have I Been Pwned). Alleen de eerste 5 tekens van de
+// SHA-1-code gaan naar de dienst; het vergelijken gebeurt hier. Dienst niet bereikbaar: niet tegenhouden.
+async function pwLeaked(pw){
+  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),5000);
+  try{
+    const h=[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(pw)))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const r=await fetch('https://api.pwnedpasswords.com/range/'+h.slice(0,5),{headers:{'Add-Padding':'true'},signal:ac.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!r.ok) return false;
+    return (await r.text()).split('\n').some(l=>{ const [c,n]=l.trim().split(':'); return c===h.slice(5) && +n>0; }); // regels met 0 zijn opvulling
+  }catch(e){ return false; } finally{ clearTimeout(tm); }
+}
+async function checkNewPw(pw){
+  if(String(pw).length<8) throw new Error('The password needs at least 8 characters');
+  if(await pwLeaked(String(pw))) throw new Error('This password is known from a data leak. Choose a different password.');
+}
 const Auth = (()=>{
   let s=null; try{ s=JSON.parse(localStorage.getItem(SESS_KEY)); }catch(e){}
   let stw=null; // steward info {label, expires_at, match}
@@ -3325,7 +3340,7 @@ const Auth = (()=>{
     s=null; saveS(); clearData(); try{ localStorage.removeItem(OWNER_KEY); }catch(e){} location.reload();
   }
   function lost(msg){ s=null; saveS(); Cloud.stop && Cloud.stop(); Gate.login(msg||'Your session has ended. Please sign in again.'); }
-  async function changePassword(pw){ if(String(pw).length<8) throw new Error('The password needs at least 8 characters'); const t=await token(); await aReq('user',{password:pw},{method:'PUT',tok:t}); }
+  async function changePassword(pw){ await checkNewPw(pw); const t=await token(); await aReq('user',{password:pw},{method:'PUT',tok:t}); }
   // steward-link
   async function stewardFetch(pw){ let t=''; try{ t=localStorage.getItem(STW_KEY)||''; if(pw==null) pw=localStorage.getItem('sfc-steward-pw')||''; }catch(e){}
     let r; try{ r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({t,p:pw}),cache:'no-store'}); }
@@ -3398,12 +3413,13 @@ const Gate = (()=>{
       <button id="gGo">Create account</button><div class="gmsg" id="gMsg"></div>`);
     const go=async()=>{ const b=$('#gGo'), m=$('#gMsg'); m.textContent='';
       if($('#gPw').value!==$('#gPw2').value){ m.textContent='The two passwords are not the same'; return; }
-      busy(b,true,'Creating…');
-      try{ const em=acctEmail($('#gName').value); if(!em) throw new Error('Choose an account name');
-        const r=await fetch(SB.url+'/rest/v1/rpc/sfc_redeem',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({c:code,e:em,pw:$('#gPw').value})});
+      const name=$('#gName').value, pw=$('#gPw').value; busy(b,true,'Creating…');
+      try{ const em=acctEmail(name); if(!em) throw new Error('Choose an account name');
+        await checkNewPw(pw);
+        const r=await fetch(SB.url+'/rest/v1/rpc/sfc_redeem',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({c:code,e:em,pw})});
         const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.message||'Something went wrong');
         try{ sessionStorage.removeItem('sfc-setup'); localStorage.removeItem(STW_KEY); }catch(e){}
-        await Auth.signIn($('#gName').value,$('#gPw').value); location.reload();
+        await Auth.signIn(name,pw); location.reload();
       }catch(e){ m.textContent=e.message==='Failed to fetch'?'No internet connection':e.message; busy(b,false,'Create account'); } };
     $('#gGo').onclick=go; body().querySelectorAll('input').forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter') go(); });
   }
@@ -3574,9 +3590,9 @@ const Acct = (()=>{
     $('#naGo').onclick=async()=>{ const m=$('#naMsg'); const name=$('#naName').value.trim()||$('#naLabel').value.trim();
       const matches=$('#naScope').value==='pick'?[...$('#naPick').querySelectorAll('input:checked')].map(x=>x.value):null;
       if(!name){ m.textContent='Fill in a name'; return; }
-      $('#naGo').disabled=true; m.textContent='Creating…';
-      try{ await Auth.rpc('sfc_admin_create',{e:acctEmail(name),pw:$('#naPw').value,r:$('#naRole').value,lbl:$('#naLabel').value.trim()||name,ms:matches});
-        const pw=$('#naPw').value; await people(); showSecret('Account created',`Sign-in name: ${name}\nPassword: ${pw}`); }
+      const pw=$('#naPw').value, r=$('#naRole').value, lbl=$('#naLabel').value.trim()||name; $('#naGo').disabled=true; m.textContent='Creating…';
+      try{ await checkNewPw(pw); await Auth.rpc('sfc_admin_create',{e:acctEmail(name),pw,r,lbl,ms:matches});
+        await people(); showSecret('Account created',`Sign-in name: ${name}\nPassword: ${pw}`); }
       catch(e){ m.textContent=e.message; $('#naGo').disabled=false; } };
     body().querySelectorAll('tr[data-u]').forEach(tr=>{ const u=tr.dataset.u, p=rows.find(x=>x.user_id===u);
       const patch=async(o)=>{ try{ await Auth.rest('sfc_profiles?user_id=eq.'+u,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(o)}); toast('Saved'); }catch(e){ toast(e.message.includes('admin')?'There must always be at least one admin':'Not saved: '+e.message); } people(); };
@@ -3586,7 +3602,7 @@ const Acct = (()=>{
         if(a==='scope'){ const td=b.parentElement; td.innerHTML=`<select class="sc"><option value="all" ${!p.matches?'selected':''}>All matches</option><option value="pick" ${p.matches?'selected':''}>Only these:</option></select>${matchPicker(p.matches||[])}<button class="btn mini pri" style="margin-top:6px">Save</button>`;
           td.querySelector('.btn').onclick=()=>patch({matches: td.querySelector('.sc').value==='all'?null:[...td.querySelectorAll('input:checked')].map(x=>x.value)}); }
         if(a==='pw'){ const pw=prompt('New password for “'+(p.label||acctShow(p.email))+'” (at least 8 characters). Everyone signed in with this account is signed out.', genPw()); if(!pw) return;
-          try{ await Auth.rpc('sfc_admin_password',{u,pw}); showSecret('Password changed',`Sign-in name: ${acctShow(p.email,p.label)}\nPassword: ${pw}`); }catch(e){ toast(e.message); } }
+          try{ await checkNewPw(pw); await Auth.rpc('sfc_admin_password',{u,pw}); showSecret('Password changed',`Sign-in name: ${acctShow(p.email,p.label)}\nPassword: ${pw}`); }catch(e){ toast(e.message); } }
         if(a==='del'){ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Sure?'; setTimeout(()=>{ delete b.dataset.armed; b.textContent='Delete'; },3000); return; }
           try{ await Auth.rpc('sfc_admin_delete',{u}); toast('Account deleted'); people(); }catch(e){ toast(e.message); } }
       }); });
@@ -3630,7 +3646,8 @@ const Acct = (()=>{
     open('Change my password',`<div class="frow"><div><label>New password (at least 8 characters)</label><input id="cpA" type="password" autocomplete="new-password" style="width:220px"></div><div><label>Repeat</label><input id="cpB" type="password" autocomplete="new-password" style="width:220px"></div><button class="btn pri" id="cpGo">Save</button></div><p class="hint" id="cpMsg"></p>
       <p class="hint">Note: if this is a group account, everyone in the group needs the new password.</p>`);
     $('#cpGo').onclick=async()=>{ if($('#cpA').value!==$('#cpB').value){ $('#cpMsg').textContent='The two passwords are not the same'; return; }
-      try{ await Auth.changePassword($('#cpA').value); $('#cpMsg').textContent='Password changed.'; toast('Password changed'); }catch(e){ $('#cpMsg').textContent=e.message; } };
+      const b=$('#cpGo'), m=$('#cpMsg'); b.disabled=true; m.textContent='';
+      try{ await Auth.changePassword($('#cpA').value); m.textContent='Password changed.'; toast('Password changed'); }catch(e){ m.textContent=e.message; } b.disabled=false; };
   }
   document.addEventListener('DOMContentLoaded',()=>{});
   return { people, links, password, close };
