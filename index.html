@@ -1439,7 +1439,9 @@ body.mob #opsForm .hint{display:none}
 .ops-cat{color:#fff;border-radius:999px;padding:1px 8px;font-weight:600}
 .ops-pri,.ops-ph{font-weight:700}
 .ops-e.oq{background:#e8f6f8}.ops-e.oq .ops-act{flex-wrap:wrap}.ops-e.oq .ops-uin{flex:1 1 100%}.ops-day.ops-qh{color:#0b7285;font-weight:700}.st-ko{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff4e0;font-size:12.5px;line-height:1.45}.st-ko summary{cursor:pointer;font-weight:600;margin-top:5px}.st-ko table{width:100%;border-collapse:collapse}.st-ko td{padding:2px 6px 2px 0;vertical-align:top}.st-ko td+td{white-space:nowrap}.st-ko ul{margin:4px 0 0;padding-left:18px}
-.ops-st{margin-left:auto;border-radius:999px;padding:1px 8px;font-weight:700}.ops-st.o{background:#fde7e5;color:#b3261e}.ops-st.c{background:#e6f2ea;color:#1e6b3c}
+.ops-st{margin-left:auto;border-radius:999px;padding:1px 8px;font-weight:700}.ops-st.o{background:#fde7e5;color:#b3261e}.ops-st.c{background:#e6f2ea;color:#1e6b3c}.ops-st.a{background:#ece8e3;color:#5f5a57}
+.ops-e.ar{background:#f6f4f1;border-style:dashed;border-left-style:solid}.ops-ar{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.45;word-break:break-word}
+.dlg-why{width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit}
 .ops-tx{margin:5px 0 2px;font-size:13.5px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
 .ops-loc{font-size:12px;color:var(--ink)}
 .ops-u{font-size:12.5px;margin-top:4px;padding-left:8px;border-left:2px solid var(--line);white-space:pre-wrap;word-break:break-word}.ops-u i{color:var(--muted);font-style:normal}
@@ -2946,6 +2948,7 @@ function renderMenu(){
     el.onclick=e=>{ if(e.target.classList.contains('del')||e.target.classList.contains('edt')) return; if(m.home) openPlan(m.id); };
     el.querySelector('.edt').onclick=e=>{ e.stopPropagation(); editFx(m.id); };
     el.querySelector('.del').onclick=e=>{ e.stopPropagation(); const b=e.target;
+      if(Object.keys(db.plans).some(k=>(k===m.id||k.startsWith(m.id+'@'))&&((db.plans[k]||{}).log||[]).length)){ toast('This match has a log, so it can’t be deleted. Use ✎ to mark it as postponed'); return; }
       if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='?'; b.title='Click again to delete'; setTimeout(()=>{delete b.dataset.armed; b.textContent='×';},2500); return; }
       db.matches=db.matches.filter(x=>x!==m); Object.keys(db.plans).forEach(k=>{ if(k===m.id||k.startsWith(m.id+'@')) delete db.plans[k]; }); save(); renderMenu(); toast('Match deleted'); };
   });
@@ -3671,7 +3674,13 @@ const opsWho = ()=>{ try{ const i=Auth.info(); return (i&&i.label)||''; }catch(e
 const opsT = iso => { const d=new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Johannesburg'}); };
 const opsD = iso => { const d=new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Africa/Johannesburg'}); };
 const opsIsStw = ()=> SFC_MODE==='steward';
-const opsLog = ()=> Array.isArray(state.log) ? state.log.filter(e=>e&&e.id&&(!opsIsStw()||e.stw===true)) : []; /* steward-link: alleen regels met 'Visible to stewards' (Jurre 14 dec) */
+// Jurre 24 dec: een logregel wordt nooit verwijderd maar gearchiveerd (alleen admin, met reden): e.arch {by, at, why, stw}. De inhoud blijft staan.
+// De database bewaakt dit ook (trigger sfc_docs_log): naam en tijd komen daar vandaan, en een weggelaten of herschreven regel wordt teruggezet.
+const isArch=e=>!!(e&&e.arch);
+const logLive=p=>(p&&Array.isArray(p.log)?p.log:[]).filter(e=>e&&e.id&&!isArch(e));
+const opsArch = ()=> opsIsStw()||!Array.isArray(state.log) ? [] : state.log.filter(e=>e&&e.id&&isArch(e));
+function archive(e,why){ e.arch={by:opsWho(),at:new Date().toISOString(),why:String(why).trim().slice(0,300)}; if(e.stw){ e.arch.stw=true; delete e.stw; } }
+const opsLog = ()=> logLive(state).filter(e=>!opsIsStw()||e.stw===true); /* steward-link: alleen regels met 'Visible to stewards' (Jurre 14 dec) */
 const opsChk = ()=> Array.isArray(state.check) ? state.check.filter(e=>e&&e.id) : [];
 function opsPhaseAt(iso){ const T=phaseTimes(); const d=new Date(iso); const day=d.toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'});
   if(T.date && day!==T.date) return day<T.date ? 'prep' : 'post';
@@ -3709,34 +3718,35 @@ function opsAdd(){ if(opsIsStw()){ opsAddStw(); return; } if(!opsWrite()){ toast
   if(e.cat==='info' && e.pri==='low') e.st='closed'; // gewone melding: hoeft niet afgesloten te worden
   if(!Array.isArray(state.log)) state.log=[]; state.log.push(e); opsSeen && opsSeen.add(e.id);
   tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; save(); opsRender(); tx.focus(); }
-function opsCsv(){ const L=opsLog().slice().sort((a,b)=>String(a.t).localeCompare(String(b.t)));
+function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | ')]));
+  const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates','Archived','Archived by','Reason']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.arch?'Archived':e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | '),e.arch?opsD(e.arch.at)+' '+opsT(e.arch.at):'',e.arch?e.arch.by:'',e.arch?e.arch.why:'']));
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='match-log-'+currentKey().replace(/[^a-z0-9@_-]/gi,'')+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
 function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role()==='admin'; }catch(e){ return false; } })();
-  let L=opsLog().slice().sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+  const A=opsArch(); if(opsFilter==='arch' && !A.length) opsFilter='all'; const inA=opsFilter==='arch';
+  let L=(inA?A:opsLog()).slice().sort((a,b)=>String(b.t).localeCompare(String(a.t)));
   const nOpen=L.filter(e=>e.st!=='closed').length;
   if(opsFilter==='open') L=L.filter(e=>e.st!=='closed'); else if(LOG_CATS[opsFilter]) L=L.filter(e=>e.cat===opsFilter);
   if(opsFilter==='all'){ const q=L.filter(isOpenQ); L=[...q.filter(e=>!hasAnswer(e)),...q.filter(hasAnswer),...L.filter(e=>!isOpenQ(e))]; } // open vragen bovenaan
-  let h=`<div class="ops-bar"><select id="opsFilt"><option value="all">All entries</option><option value="open" ${opsFilter==='open'?'selected':''}>Open only (${nOpen})</option>${Object.entries(LOG_CATS).map(([k,v])=>`<option value="${k}" ${opsFilter===k?'selected':''}>${v.l}</option>`).join('')}</select>
-    ${opsIsStw()?'':`<button class="btn" id="opsCsvBtn" title="Download the log as a spreadsheet (CSV) for the match report" ${opsLog().length?'':'disabled'}>⬇ CSV</button>`}</div>`;
+  let h=`<div class="ops-bar"><select id="opsFilt"><option value="all">All entries</option><option value="open" ${opsFilter==='open'?'selected':''}>Open only (${nOpen})</option>${Object.entries(LOG_CATS).map(([k,v])=>`<option value="${k}" ${opsFilter===k?'selected':''}>${v.l}</option>`).join('')}${A.length?`<option value="arch" ${inA?'selected':''}>Archived (${A.length})</option>`:''}</select>
+    ${opsIsStw()?'':`<button class="btn" id="opsCsvBtn" title="Download the log as a spreadsheet (CSV) for the match report" ${opsLog().length||A.length?'':'disabled'}>⬇ CSV</button>`}</div>`;
   if(!L.length) h+=`<p class="ops-empty">${opsLog().length?'No entries match this filter.':'Nothing logged yet.'}</p>`;
   let lastDay='', inQ=false;
   for(const e of L){ const C=LOG_CATS[e.cat]||LOG_CATS.info, P=LOG_PRI[e.pri]||LOG_PRI.low, cl=e.st==='closed', day=opsD(e.t);
     if(opsFilter==='all' && isOpenQ(e)){ if(!inQ){ h+=`<div class="ops-day ops-qh">${esc(openQText(L))}</div>`; inQ=true; } }
     else if(day!==lastDay){ h+=`<div class="ops-day">${esc(day)}</div>`; lastDay=day; }
     const upd=(Array.isArray(e.upd)?e.upd:[]).filter(u=>u&&u.text);
-    const fresh=opsSeen && !opsSeen.has(e.id);
-    h+=`<div class="ops-e ${isOpenQ(e)?'oq':''} ${cl?'cl':''} ${fresh?'new':''}" data-id="${esc(e.id)}" style="border-left-color:${C.c}">
+    const fresh=!inA && opsSeen && !opsSeen.has(e.id);
+    h+=`<div class="ops-e ${inA?'ar':isOpenQ(e)?'oq':''} ${cl?'cl':''} ${fresh?'new':''}" data-id="${esc(e.id)}" style="border-left-color:${C.c}">
       <div class="ops-h"><b class="ops-time">${esc(opsT(e.t))}</b><span class="ops-cat" style="background:${C.c}">${esc(C.l)}</span>${e.pri!=='low'?`<span class="ops-pri" style="color:${P.c}">● ${esc(P.l)}</span>`:''}${PHASES[e.ph]?`<span class="ops-ph" style="color:${PHASES[e.ph].color}">${esc(PHASES[e.ph].label)}</span>`:''}${e.src==='steward'?'<span class="ops-sw" title="Sent from a steward link; everyone sees it">From stewards</span>':e.stw&&!opsIsStw()?'<span class="ops-sw" title="Steward links for this match see this entry">Stewards</span>':''}
-        <span class="ops-st ${cl?'c':'o'}">${cl?'Closed':e.cat==='question'?(hasAnswer(e)?'Answered · open':'Unanswered'):'Open'}</span></div>
+        <span class="ops-st ${inA?'a':cl?'c':'o'}">${inA?'Archived':cl?'Closed':e.cat==='question'?(hasAnswer(e)?'Answered · open':'Unanswered'):'Open'}</span></div>
       <div class="ops-tx">${esc(e.text)}</div>
       ${e.loc?`<div class="ops-loc">📍 ${esc(e.loc)}</div>`:''}
       ${upd.map(u=>`<div class="ops-u"><b>${esc(opsT(u.t))}</b> ${esc(u.text)}${u.by?` <i>· ${esc(u.by)}</i>`:''}</div>`).join('')}
       <div class="ops-meta">${e.by?'Logged by '+esc(e.by):''}${cl&&e.ct?' · closed '+esc(opsT(e.ct))+(e.cb?' by '+esc(e.cb):''):''}</div>
-      ${w?`<div class="ops-act">${opsUpd===e.id?`<input class="ops-uin" maxlength="1000" placeholder="${isOpenQ(e)?'Your answer…':'Update, e.g. medic on scene / resolved…'}">${isOpenQ(e)?'<button class="btn pri ops-usave" data-close="1">Answer and close</button><button class="btn ops-usave">Answer, keep open</button>':'<button class="btn pri ops-usave">Add</button>'}<button class="btn ops-ucancel">Cancel</button>`
-        :`<button class="lnk ops-upd">${isOpenQ(e)?'Answer':'+ Update'}</button><button class="lnk ops-tog">${cl?'Re-open':'Close'}</button>${e.src==='steward'?'':`<button class="lnk ops-sws">${e.stw?'Hide from stewards':'Show to stewards'}</button>`}${isAdm?`<button class="lnk ops-del ${opsDel===e.id?'sure':''}">${opsDel===e.id?'Click again to delete':'Delete'}</button>`:''}`}</div>`:''}
+      ${inA?`<div class="ops-ar"><b>Archived${e.arch.by?' by '+esc(e.arch.by):''} · ${esc(opsD(e.arch.at)+' '+opsT(e.arch.at))}</b><br>Reason: ${esc(e.arch.why)}</div>`:w?`<div class="ops-act">${opsDel===e.id&&isAdm?`<input class="ops-uin" maxlength="300" placeholder="Reason for archiving…" aria-label="Reason for archiving"><button class="btn pri ops-asave">Archive</button><button class="btn ops-ucancel">Cancel</button>`:opsUpd===e.id?`<input class="ops-uin" maxlength="1000" placeholder="${isOpenQ(e)?'Your answer…':'Update, e.g. medic on scene / resolved…'}">${isOpenQ(e)?'<button class="btn pri ops-usave" data-close="1">Answer and close</button><button class="btn ops-usave">Answer, keep open</button>':'<button class="btn pri ops-usave">Add</button>'}<button class="btn ops-ucancel">Cancel</button>`
+        :`<button class="lnk ops-upd">${isOpenQ(e)?'Answer':'+ Update'}</button><button class="lnk ops-tog">${cl?'Re-open':'Close'}</button>${e.src==='steward'?'':`<button class="lnk ops-sws">${e.stw?'Hide from stewards':'Show to stewards'}</button>`}${isAdm?`<button class="lnk ops-del" title="Moves this entry to the archive, with your name, the time and a reason">Archive</button>`:''}`}</div>`:''}
     </div>`; }
   return h; }
 function opsRenderChk(){ const w=opsWrite(), C=opsChk(); const done=C.filter(c=>c.done).length;
@@ -3775,7 +3785,7 @@ function opsBind(){ const body=$('#opsBody');
   body.addEventListener('keydown',ev=>{ const t=ev.target; if(ev.key!=='Enter') return;
     if(t.matches('.ops-cadd input[data-g]')){ ev.preventDefault(); const v=t.value.trim(); if(!v||!opsWrite()) return; if(!Array.isArray(state.check)) state.check=[];
       state.check.push({id:'c'+uid()+uid(), g:t.dataset.g, text:v.slice(0,300), done:false}); save(); opsRender(); const n=$('#opsBody .ops-cadd input[data-g="'+t.dataset.g+'"]'); if(n) n.focus(); }
-    else if(t.matches('.ops-uin')){ ev.preventDefault(); const b=t.parentElement.querySelector('.ops-usave'); b && b.click(); } });
+    else if(t.matches('.ops-uin')){ ev.preventDefault(); const b=t.parentElement.querySelector('.ops-usave,.ops-asave'); b && b.click(); } });
   body.addEventListener('click',ev=>{ const t=ev.target; const w=opsWrite();
     if(t.id==='opsCsvBtn'){ opsCsv(); return; }
     if((t.id==='opsStd'||t.id==='opsStdAdd') && w){ const n=chkAddStd(state); save(); opsRender(); if(t.id==='opsStdAdd') toast(n+' standard item'+(n===1?'':'s')+' added'); return; }
@@ -3783,10 +3793,11 @@ function opsBind(){ const body=$('#opsBody');
     const card=t.closest('.ops-e'); if(!card||!w) return; const e=opsLog().find(x=>x.id===card.dataset.id); if(!e) return;
     if(t.classList.contains('ops-tog')){ if(e.st==='closed'){ e.st='open'; delete e.ct; delete e.cb; } else { e.st='closed'; e.ct=new Date().toISOString(); e.cb=opsWho(); } save(); opsRender(); }
     else if(t.classList.contains('ops-sws')){ if(e.stw) delete e.stw; else e.stw=true; save(); opsRender(); toast(e.stw?'Stewards now see this entry':'Hidden from stewards'); }
-    else if(t.classList.contains('ops-upd')){ opsUpd=e.id; opsRender(); const i=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(e.id)+'"] .ops-uin'); i&&i.focus(); }
-    else if(t.classList.contains('ops-ucancel')){ opsUpd=null; opsRender(); }
+    else if(t.classList.contains('ops-upd')){ opsUpd=e.id; opsDel=null; opsRender(); const i=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(e.id)+'"] .ops-uin'); i&&i.focus(); }
+    else if(t.classList.contains('ops-ucancel')){ opsUpd=opsDel=null; opsRender(); }
     else if(t.classList.contains('ops-usave')){ const v=card.querySelector('.ops-uin').value.trim(); if(!v) return; if(!Array.isArray(e.upd)) e.upd=[]; e.upd.push({id:'u'+uid()+uid(), t:new Date().toISOString(), by:opsWho(), text:v.slice(0,1000)}); if(t.dataset.close){ e.st='closed'; e.ct=new Date().toISOString(); e.cb=opsWho(); } opsUpd=null; save(); opsRender(); }
-    else if(t.classList.contains('ops-del')){ try{ if(Auth.role()!=='admin') return; }catch(x){ return; } if(opsDel!==e.id){ opsDel=e.id; opsRender(); return; } state.log=opsLog().filter(x=>x.id!==e.id); opsDel=null; save(); opsRender(); } });
+    else if(t.classList.contains('ops-del')){ if(!isAdmin()) return; opsDel=e.id; opsUpd=null; opsRender(); const i=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(e.id)+'"] .ops-uin'); i&&i.focus(); }
+    else if(t.classList.contains('ops-asave')){ if(!isAdmin()) return; const i=card.querySelector('.ops-uin'), v=i.value.trim(); if(!v){ i.focus(); toast('Give a reason first'); return; } archive(e,v); opsDel=null; save(); opsRender(); toast('Entry archived'); } });
   $('#opsAdd').onclick=opsAdd;
   $('#opsText').addEventListener('keydown',ev=>{ if(ev.key==='Enter' && (ev.ctrlKey||ev.metaKey)){ ev.preventDefault(); opsAdd(); } });
   $('#opsBtn').onclick=opsToggle; $('#opsClose').onclick=opsClose;
@@ -3798,7 +3809,7 @@ let menuOpsOpen=false, menuOpsTab='chk';
 function menuChk(nh){ const el=$('#menuChk'); if(!el) return; let r=null; try{ r=Auth.role(); }catch(e){}
   if(!nh || !r || r==='steward'){ el.style.display='none'; return; }
   const key=planKey(nh), p=db.plans[key], C=(p&&Array.isArray(p.check)?p.check:[]).filter(c=>c&&c.id), w=Auth.canWrite('plan:'+key);
-  const L=(p&&Array.isArray(p.log)?p.log:[]).filter(e=>e&&e.id), lOpen=L.filter(e=>e.st!=='closed').length;
+  const L=logLive(p), lOpen=L.filter(e=>e.st!=='closed').length;
   const done=C.filter(c=>c.done).length, open=C.filter(c=>!c.done);
   // Jurre 10 dec: afgevinkt blijft staan (doorgestreept), onderaan zijn eigen groep
   const ordered=C.map((c,i)=>({c,i})).sort((a,b)=>((chkG(a.c.g)==='prep'?0:2)+(a.c.done?1:0))-((chkG(b.c.g)==='prep'?0:2)+(b.c.done?1:0)) || a.i-b.i).map(x=>x.c);
@@ -4149,12 +4160,15 @@ function clearAsk(){ if(!canWriteCur()){ toast('Your account can only view this 
     ['pr','Priorities & risks (all match moments)',plural(f.pr,'line'),f.pr,false],
     ['tl','Timeline',plural(f.tl,'line'),(state.sched||[]).length,false],
     ['chk','Checklist',f.chkN?`${plural(f.chkN,'item')}, ${f.chkDone} ticked`:'empty',f.chkN,false],
-    ['log','Live log',plural(L,'entry','entries')+(adm?'':' · only an admin can delete the log'),L,false]];
+    ['log','Live log',plural(L,'entry','entries')+(adm?' · moved to the archive, not deleted':' · only an admin can archive the log'),L,false]];
   dlg({title:'Clear parts of this plan', ok:'Delete selected', okCls:'danger',
     body:`<p class="who">${esc(state.event.match||'This plan')}</p><p class="hint" style="margin-top:0">Tick what should be deleted. This is deleted for everyone who uses this plan. Tip: <button class="lnk" id="clrExp">Export a backup</button> first.</p>`+
       opt.map(([k,l,d,n,def])=>`<label class="dlg-opt ${!n||(k==='log'&&!adm)?'dis':''}"><input type="checkbox" data-k="${k}" ${def&&n?'checked':''} ${!n||(k==='log'&&!adm)?'disabled':''}><span><b>${esc(l)}</b><small>${esc(d)}</small></span></label>`).join('')+
-      `<p class="dlg-sum" id="clrSum"></p>`,
-    onRender:box=>{ const upd=()=>{ const sel=[...box.querySelectorAll('input[data-k]:checked')].map(i=>opt.find(o=>o[0]===i.dataset.k)); box.querySelector('#clrSum').innerHTML=sel.length?'Will be deleted: <b>'+esc(sel.map(o=>o[1]+' ('+o[2].replace(/ · only.*/,'')+')').join('; '))+'</b>':'Nothing selected.'; $('#dlgOk').disabled=!sel.length; };
+      `<input class="dlg-why" id="clrWhy" maxlength="300" placeholder="Reason for archiving the log…" aria-label="Reason for archiving the log" style="display:none"><p class="dlg-sum" id="clrSum"></p>`,
+    onRender:box=>{ const upd=()=>{ const sel=[...box.querySelectorAll('input[data-k]:checked')].map(i=>opt.find(o=>o[0]===i.dataset.k)); const del=sel.filter(o=>o[0]!=='log'), lg=sel.length>del.length, why=box.querySelector('#clrWhy'); why.style.display=lg?'':'none';
+        box.querySelector('#clrSum').innerHTML=[del.length?'Will be deleted: <b>'+esc(del.map(o=>o[1]+' ('+o[2]+')').join('; '))+'</b>':'', lg?'Will be archived: <b>Live log ('+plural(L,'entry','entries')+')</b>':''].filter(Boolean).join('<br>')||'Nothing selected.';
+        $('#dlgOk').textContent=lg?(del.length?'Delete and archive':'Archive log'):'Delete selected'; $('#dlgOk').disabled=!sel.length||(lg&&!why.value.trim()); };
+      box.querySelector('#clrWhy').oninput=upd;
       box.querySelectorAll('input[data-k]').forEach(i=>i.onchange=upd); upd(); const e=box.querySelector('#clrExp'); if(e) e.onclick=()=>{ $('#modalText').value=exportJSON(); $('#modal').classList.add('show'); }; },
     onOk:box=>{ const k=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!k.size) return false;
       if(k.has('map')){ state.items=[]; state.routes=[]; state.zones=[]; }
@@ -4162,7 +4176,7 @@ function clearAsk(){ if(!canWriteCur()){ toast('Your account can only view this 
       if(k.has('pr')) state.phaseText={};
       if(k.has('tl')){ state.sched=[]; delete state.schedStd; }
       if(k.has('chk')) state.check=[];
-      if(k.has('log') && adm) state.log=[];
+      if(k.has('log') && adm){ const why=box.querySelector('#clrWhy').value; logLive(state).forEach(e=>archive(e,why)); }
       save(); closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); toast('Deleted: '+[...k].map(x=>opt.find(o=>o[0]===x)[1]).join(', ')); } }); }
 
 /* ---- 7. set-up overnemen van een gekozen wedstrijd, met overzicht van wat er wordt overgenomen ---- */
