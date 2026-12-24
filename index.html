@@ -1353,7 +1353,7 @@ body.mob .hbtn{width:36px}
 .stb{display:inline-block;color:#fff;font-weight:700;font-size:11px;letter-spacing:.03em;padding:2px 9px;border-radius:999px;vertical-align:1px;white-space:nowrap}
 .stb.sm{font-size:10px;padding:1px 7px}
 .st-sec h3{margin-bottom:6px}
-.st-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.st-row small{color:var(--muted);font-size:11.5px}
+.st-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.st-row small{color:var(--muted);font-size:11.5px}.st-row+.st-row{margin:5px 0}
 .st-facts{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;color:var(--muted);margin:8px 0 4px}.st-facts b{color:var(--ink)}
 .st-gaps{margin:4px 0 6px;padding-left:18px;font-size:12px;color:#8a5a00}
 .st-note{font-size:12px;color:#b3261e;margin:4px 0}
@@ -2916,7 +2916,7 @@ function renderMenu(){
       <div class="vs"><div class="tm">Stellenbosch FC</div><div class="v">vs</div><div class="tm">${esc(nh.opp)}</div></div>
       <div class="nextmeta">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · kick-off ${esc(nh.time)}${awayGround(nh)?'':' · '+esc(venueOf(nh).name)}</div>
       <div class="cd" id="cd"></div>
-      <div class="nextmeta nst">${riskBadge(p)}${stBadge(planStatus(p,nh).k)}</div>
+      <div class="nextmeta nst">${riskBadge(p)}${(S=>stBadge(S.k)+(S.rv?stBadge('review'):''))(planStatus(p,nh))}</div>
       <button class="go">Open security map →</button><br><button class="chdt" id="nextChdt">✎ Change date / time</button>`;
     $('#nextCard').onclick=()=>openPlan(nh.id);
     $('#nextChdt').onclick=e=>{ e.stopPropagation(); editFx(nh.id); };
@@ -2936,7 +2936,7 @@ function renderMenu(){
     h+=`<div class="fx ${m.home?'':'away'} ${past?'past':''}" data-id="${m.id}">
       <div class="dt">${m.postponed?'<b>PP</b><span>was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+'</span>':`<b>${d.getDate()}</b><span>${DAYS[d.getDay()]}${m.time?' · '+esc(m.time):''}</span>`}</div>
       <div><div class="opp">${m.home?'Stellenbosch FC – '+esc(m.opp):esc(m.opp)+' – Stellenbosch FC'}${m.postponed?'<span class="moved pp" title="Postponed; was '+esc(fxLong(m.date,m.time))+'">POSTPONED</span>':m.moved&&!past?'<span class="moved" title="Date or kick-off changed">CHANGED</span>':''}</div><div class="meta">${esc(m.comp)}${m.home&&!awayGround(m)?' · '+esc(venueOf(m).name)+(m.venue!=='danie'?', '+esc(venueOf(m).city):''):''}</div></div>
-      <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)],m); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `<br>${r?`<span class="tag st" style="background:${r.c}">${esc(r.l)}</span> `:''}<span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })():''}</div>
+      <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)],m); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `<br>${r?`<span class="tag st" style="background:${r.c}">${esc(r.l)}</span> `:''}<span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(stLbl(S))}</span>`; })():''}</div>
       <button class="edt" title="Change date / time">✎</button><button class="del" title="Delete match">×</button>
     </div>`;
   }
@@ -3064,7 +3064,7 @@ function renderDropdown(){
   for(const m of list){
     const d=mDay(m); const mk=MONTHS[d.getMonth()]+' '+d.getFullYear(); const n=planCount(db.plans[planKey(m)]);
     if(mk!==lastM){ h+=`<div class="mm">${mk}</div>`; lastM=mk; }
-    h+=`<div class="mi ${m.id===currentId?'cur':''} ${!m.postponed&&kickoff(m).getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3):m.score?'result '+esc(m.score):'kick-off '+esc(m.time)}${awayGround(m)?'':' · '+esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)],m); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `${r?`<span class="n" style="background:${r.c};color:#fff;margin-right:3px">${esc(r.l.replace(' risk',''))}</span>`:''}<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })()}</div>`;
+    h+=`<div class="mi ${m.id===currentId?'cur':''} ${!m.postponed&&kickoff(m).getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3):m.score?'result '+esc(m.score):'kick-off '+esc(m.time)}${awayGround(m)?'':' · '+esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)],m); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `${r?`<span class="n" style="background:${r.c};color:#fff;margin-right:3px">${esc(r.l.replace(' risk',''))}</span>`:''}<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(stLbl(S))}</span>`; })()}</div>`;
   }
   const dd=$('#mdd'); dd.innerHTML=h||'<div class="mm">No home matches</div>';
   const r=$('#matchPill').getBoundingClientRect(); dd.style.left=Math.max(8,Math.min(r.left, innerWidth-350))+'px'; dd.style.top=isMob()?(r.bottom+6)+'px':'';
@@ -3212,12 +3212,15 @@ const Cloud = (()=>{
       rerender(changed);
     }
   }
+  // de database kan een niet toegestane goedkeuring terugzetten (trigger sfc_docs_approval): dan is opgeslagen anders dan verstuurd,
+  // en haalt de volgende ronde de opgeslagen versie op (versienummer blijft daarvoor op het vorige staan)
+  const same=(rows,j)=>{ const o=Array.isArray(rows)&&rows[0]; return !o || !('data' in o) || J(o.data)===j; };
   async function pushOne(id,data,tries){
     const j=J(data), B=base[id];
     if(!B){ const r=await req('',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({id,data,version:1,updated_by:dev})});
-      if(r.status===409) return false; base[id]={v:1,j}; return true; }
+      if(r.status===409) return false; const ok=same(await r.json(),j); base[id]={v:ok?1:0,j}; return ok; }
     const r=await req('?id=eq.'+enc(id)+'&version=eq.'+B.v,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({data,version:B.v+1,updated_by:dev})});
-    const out=await r.json(); if(Array.isArray(out)&&out.length){ base[id]={v:B.v+1,j}; return true; } return false;
+    const out=await r.json(); if(Array.isArray(out)&&out.length){ const ok=same(out,j); base[id]={v:ok?B.v+1:B.v,j}; return ok; } return false;
   }
   async function push(){
     const L=docs(); let conflict=false, bad=null; // een document dat de database weigert mag de rest niet tegenhouden
@@ -3911,6 +3914,14 @@ window.__SFC_OPS={render:opsRender, toggle:opsToggle};
 const stJ=x=>JSON.stringify(x===undefined?null:x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k2)=>(o[k2]=v[k2],o),{}):v);
 const hashS=s=>{ let h=2166136261>>>0; s=String(s); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36); };
 const canWriteCur=()=>{ try{ return Auth.canWrite('plan:'+currentKey()); }catch(e){ return false; } };
+// SHA-256 (hex), direct berekend: de vingerafdruk van een goedgekeurd plan is hiermee niet na te maken
+const sha256=(()=>{ const K=[],H=[]; for(let n=2;K.length<64;n++){ let p=true; for(let i=2;i*i<=n;i++) if(n%i===0){ p=false; break; } if(p){ if(H.length<8) H.push((Math.sqrt(n)%1)*4294967296>>>0); K.push((Math.cbrt(n)%1)*4294967296>>>0); } }
+  return str=>{ const b=new TextEncoder().encode(String(str)), L=((b.length+72)>>6)<<6, m=new Uint8Array(L), h=H.slice(), w=new Int32Array(64); m.set(b); m[b.length]=128; const dv=new DataView(m.buffer); dv.setUint32(L-8,Math.floor(b.length/536870912)); dv.setUint32(L-4,(b.length<<3)>>>0);
+    for(let o=0;o<L;o+=64){ let [A,B,C,D,E,F,G,I]=h;
+      for(let i=0;i<64;i++){ if(i<16) w[i]=dv.getInt32(o+i*4); else { const x=w[i-15], y=w[i-2]; w[i]=(w[i-16]+w[i-7]+((x>>>7|x<<25)^(x>>>18|x<<14)^x>>>3)+((y>>>17|y<<15)^(y>>>19|y<<13)^y>>>10))|0; }
+        const t1=(I+((E>>>6|E<<26)^(E>>>11|E<<21)^(E>>>25|E<<7))+((E&F)^(~E&G))+K[i]+w[i])|0, t2=(((A>>>2|A<<30)^(A>>>13|A<<19)^(A>>>22|A<<10))+((A&B)^(A&C)^(B&C)))|0; I=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0; }
+      [A,B,C,D,E,F,G,I].forEach((v,i)=>{ h[i]=(h[i]+v)>>>0; }); }
+    return h.map(v=>v.toString(16).padStart(8,'0')).join(''); }; })();
 const isAdmin=()=>{ try{ return Auth.role()==='admin'; }catch(e){ return false; } };
 const plural=(n,w,ws)=>n+' '+(n===1?w:(ws||w+'s'));
 
@@ -3925,15 +3936,18 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#dlg') && $('
 
 /* ---- 1. status van een wedstrijdplan (Not started / In progress / Ready for review / Approved) ----
    Niet started en In progress volgen uit de inhoud; Ready for review zet iemand die het plan mag bewerken;
-   Approved zet alleen een admin. Verandert de inhoud na goedkeuring, dan staat er 'Changed after approval'. */
+   Approved zet alleen een admin. Verandert de inhoud na goedkeuring, dan staat er 'Changed after approval'.
+   De database (trigger sfc_docs_approval) bewaakt dit ook: een partner kan alleen Ready for review zetten of terugnemen,
+   de goedkeuring zelf blijft staan zoals de admin die gaf. Na een wijziging kan een partner opnieuw aanbieden: approval.req {by, at, for: tijd van die goedkeuring}. */
 const ST_META={none:{l:'Not started',c:'#7d878d'},prog:{l:'In progress',c:'#c77c00'},review:{l:'Ready for review',c:'#2f7fb8'},ok:{l:'Approved',c:'#1e8a4c'},changed:{l:'Changed after approval',c:'#b3261e'}};
 const parkFacts=p=>Object.entries((p&&p.park)||{}).filter(([,o])=>o&&PARK_ST[o.st]).map(([k,o])=>[k,o.st==='off'?0:1]).sort((a,b)=>a[0]<b[0]?-1:1); // in gebruik of niet hoort bij het plan; 'vol' is de stand van dat moment en verandert de goedkeuring niet
 const typesUsed=p=>{ const u=new Set(((p&&p.items)||[]).map(i=>i.ct).filter(Boolean)); return planTypes(p).filter(t=>u.has(t.id)); }; // een eigen soort die nergens staat, verandert de goedkeuring niet
 // checklist zoals die meetelt voor de goedkeuring (groep + tekst, geen vinkjes). Staat sinds 24 dec los van planSig: beveiligers krijgen de checklist niet,
 // dus vergelijkt de database (sfc_steward) hem met approval.chk en stuurt alleen approval.chkOk ja/nee mee.
 const chkSnap=p=>cleanData(((p&&p.check)||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text||'']));
-function planSig(p,v2){ p=cleanData(p||{}); const e=p.event||{};
-  return hashS(stJ({i:p.items||[],r:p.routes||[],z:p.zones||[],s:(p.sched||[]).filter(x=>x&&x.id),t:p.phaseText||{},...(v2?{}:{c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text])}),e:[e.gates||'',e.visitors||''],...(p.risk?{k:p.risk}:{}),...(parkFacts(p).length?{pk:parkFacts(p)}:{}),...(typesUsed(p).length?{ty:typesUsed(p)}:{})})); }
+function planCore(p,v2){ p=cleanData(p||{}); const e=p.event||{};
+  return stJ({i:p.items||[],r:p.routes||[],z:p.zones||[],s:(p.sched||[]).filter(x=>x&&x.id),t:p.phaseText||{},...(v2?{}:{c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text])}),e:[e.gates||'',e.visitors||''],...(p.risk?{k:p.risk}:{}),...(parkFacts(p).length?{pk:parkFacts(p)}:{}),...(typesUsed(p).length?{ty:typesUsed(p)}:{})}); }
+const planSig=(p,v2)=>hashS(planCore(p,v2));
 function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c&&c.id), S=(p.sched||[]).filter(r=>r&&r.id&&String(r.label||'').trim());
   const pt=p.phaseText||{}; let pr=0; for(const k in pt) for(const w of ['pri','risk']) pr+=(Array.isArray((pt[k]||{})[w])?pt[k][w]:[]).filter(x=>String(x).trim()).length;
   return {posts:I.length, tasked:I.filter(i=>String(i.tasks||'').trim()||String(i.role||'').trim()||String(i.responsibilities||'').trim()).length, routes:(p.routes||[]).length, zones:(p.zones||[]).length,
@@ -3944,15 +3958,18 @@ const koOf=(p,m)=>{ const e=m||(p&&p.event)||{}; return {date:e.date||'', time:e
 function apprDiff(p,m){ const a=(p&&p.approval)||{};
   if(a.v!==2) return {plan:a.sig!==planSig(p), ko:null};
   const now=koOf(p,m), was=a.ko||now, chk=SFC_MODE==='steward' ? a.chkOk!==false : stJ(chkSnap(p))===stJ(a.chk||[]);
-  return {plan:a.sig!==planSig(p,true)||!chk, ko:was.date!==now.date||was.time!==now.time?{was,now}:null}; }
+  const core=planCore(p,true);
+  return {plan:a.sig!==hashS(core)||(!!a.sx&&a.sx!==sha256(core))||!chk, ko:was.date!==now.date||was.time!==now.time?{was,now}:null}; }
 function planStatus(p,m){ const f=planFacts(p), a=(p&&p.approval)||{};
-  if(a.st==='approved'){ const d=apprDiff(p,m); return {k: d.plan||d.ko?'changed':'ok', a, f, d}; }
+  if(a.st==='approved'){ const d=apprDiff(p,m); const ch=!!(d.plan||d.ko); return {k: ch?'changed':'ok', rv: ch&&!!a.req&&a.req.for===a.at, a, f, d}; }
   if(a.st==='review') return {k:'review', a, f};
   const empty=!f.posts&&!f.routes&&!f.zones&&!f.chkN&&!f.tl&&!f.pr&&!f.pk;
   return {k: empty?'none':'prog', a, f}; }
 // risico van de wedstrijd (Jurre 14 dec): Low / Medium / High, per wedstrijdplan, gedeeld
 const RISK={low:{l:'Low risk',c:'#2e8b57'},med:{l:'Medium risk',c:'#d98a00'},high:{l:'High risk',c:'#c62828'}};
 const riskBadge=(p,cls)=>{ const r=p&&RISK[p.risk]; return r?`<span class="stb rk ${cls||''}" style="background:${r.c}">${esc(r.l)}</span>`:''; };
+const stLbl=S=>S.rv?'Changed · for review':ST_META[S.k].l; // kort, voor de lijsten
+const apprHist=(a,e)=>{ const h=[...(Array.isArray(a.hist)?a.hist:[]),e]; return h.filter((x,i)=>x&&(x.st==='approved'||i>=h.length-20)); }; // goedkeuringen blijven altijd in de geschiedenis (zelfde regel als in de database)
 const stBadge=(k,cls)=>`<span class="stb ${cls||''}" style="background:${ST_META[k].c}">${esc(ST_META[k].l)}</span>`;
 function factLine(f){ return [plural(f.posts,'post'), SFC_MODE==='steward'?'':f.chkN?'checklist '+f.chkDone+'/'+f.chkN:'no checklist', f.tl?'timeline '+plural(f.tl,'line'):'no timeline'].filter(Boolean).join(' · '); }
 // wat er nog ontbreekt (alleen ter informatie; goedkeuren blijft een eigen afweging)
@@ -3980,44 +3997,51 @@ function koBox(p,d,w){ const M=koMoves(p,d), same=d.was.time===d.now.time;
     (M.moved.length?`<details open><summary>${plural(M.moved.length,'timeline line')} moved</summary><table>${M.moved.map(x=>`<tr><td>${esc(x.l)}</td><td>${esc(x.o||'—')}</td><td>→ <b>${esc(x.n||'—')}</b></td></tr>`).join('')}</table></details>`:'')+
     (w&&M.fixed.length?`<details><summary>${plural(M.fixed.length,'fixed time')} to check (did not move)</summary><ul>${M.fixed.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:'')+'</div>'; }
 function setApproval(st){ const w=canWriteCur(); if(!w){ toast('Your account can only view this plan'); return; }
-  if(st==='approved' && !isAdmin()){ toast('Only an admin can approve a plan'); return; }
+  if(!isAdmin() && (st==='approved' || (state.approval||{}).st==='approved')){ toast(st==='approved'?'Only an admin can approve a plan':'Only an admin can change the approval'); return; }
   const a=Object.assign({},state.approval||{}), t=new Date().toISOString(), by=opsWho();
-  const hist=Array.isArray(a.hist)?a.hist.slice(-19):[];
-  if(st){ a.st=st; a.by=by; a.at=t; ['sig','v','chk','ko'].forEach(k=>delete a[k]);
-    if(st==='approved'){ a.v=2; a.sig=planSig(state,true); a.chk=chkSnap(state); a.ko=koOf(state,matchById(currentId)); } }
-  else { ['st','sig','v','chk','ko'].forEach(k=>delete a[k]); a.by=by; a.at=t; }
-  hist.push({st:st||'prog', by, at:t}); a.hist=hist; state.approval=a; save(); renderStatus(); }
+  const hist=apprHist(a,{st:st||'prog', by, at:t}); delete a.req;
+  if(st){ a.st=st; a.by=by; a.at=t; ['sig','sx','v','chk','ko'].forEach(k=>delete a[k]);
+    if(st==='approved'){ a.v=2; a.sig=planSig(state,true); a.sx=sha256(planCore(state,true)); a.chk=chkSnap(state); a.ko=koOf(state,matchById(currentId)); } }
+  else { ['st','sig','sx','v','chk','ko'].forEach(k=>delete a[k]); a.by=by; a.at=t; }
+  a.hist=hist; state.approval=a; save(); renderStatus(); }
+// gewijzigd na goedkeuring: opnieuw ter beoordeling aanbieden (of terugnemen), de goedkeuring blijft staan
+function askReview(on){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
+  const a=Object.assign({},state.approval||{}), at=new Date().toISOString(), by=opsWho(); if(a.st!=='approved') return;
+  if(on) a.req={by,at,for:a.at}; else delete a.req;
+  a.hist=apprHist(a,{st:on?'review':'unreview',by,at}); state.approval=a; save(); renderStatus(); }
 function statusAsk(st){ const f=planFacts(state), g=planGaps(f), D=planStatus(state,matchById(currentId)).d;
   const what = st==='approved' ? 'Approve this plan' : 'Mark this plan ready for review';
   dlg({title:what, ok: st==='approved'?'Approve':'Mark ready for review', okCls:'pri',
     body:`<p class="who">${esc(state.event.match||'This plan')}</p><p>${esc(factLine(f))}${f.routes||f.zones?' · '+plural(f.routes,'route')+' · '+plural(f.zones,'zone'):''}</p>`+
       (st==='approved'&&D&&D.ko?koBox(state,D.ko,true):'')+
       (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+
-      (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':'<p class="hint">An admin then reviews and approves the plan.</p>'),
-    onOk:()=>{ setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); } }); }
+      (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
+    onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); } }); }
 function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=matchById(currentId);
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
   const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f);
   const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
     : `<div class="rk-row"><span>Match risk</span>${rk&&RISK[rk]?riskBadge(state):'<i class="rk-none">not set'+(w?' · set it in ✎ Edit':'')+'</i>'}</div>`;
-  let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>
+  let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
   if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
   if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko,w):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`;
   if(w){ h+='<div class="st-act">';
-    if(S.k==='none'||S.k==='prog') h+=`<button class="btn" id="stReview">Mark ready for review</button>`;
+    if(S.k==='none'||S.k==='prog'||(S.k==='changed'&&!S.rv&&!adm)) h+=`<button class="btn" id="stReview">Mark ready for review</button>`;
     if(S.k==='review') h+=`<button class="btn" id="stBack">Back to in progress</button>`;
+    if(S.rv) h+=`<button class="btn" id="stUnrev">Undo ready for review</button>`;
     if(adm && S.k!=='ok' && S.k!=='none') h+=`<button class="btn pri" id="stApprove">${S.k==='changed'?'Approve again':'Approve'}</button>`;
     if(adm && (S.k==='ok'||S.k==='changed')) h+=`<button class="btn" id="stWithdraw">Withdraw approval</button>`;
     if(!adm && S.k!=='none' && S.k!=='prog' && S.k!=='review') h+=`<span class="hint">Only an admin can approve.</span>`;
     h+='</div>'; }
   const H=(Array.isArray(state.hist)?state.hist:[]).filter(x=>x&&x.t).slice(-12).reverse(), AH=(Array.isArray(a.hist)?a.hist:[]).slice(-6).reverse();
-  if(H.length||AH.length) h+=`<details class="st-hist"><summary>Change history</summary>${AH.map(x=>`<div><b>${esc(opsD(x.at)+' '+opsT(x.at))}</b> ${esc((ST_META[x.st==='approved'?'ok':x.st]||ST_META.prog).l)}${x.by?' · '+esc(x.by):''}</div>`).join('')}${H.map(x=>`<div><b>${esc(opsD(x.t)+' '+opsT(x.t))}</b> ${esc((x.s||[]).map(s=>SECS[s]||s).join(', '))}${x.by?' · '+esc(x.by):''}</div>`).join('')}</details>`;
+  if(H.length||AH.length) h+=`<details class="st-hist"><summary>Change history</summary>${AH.map(x=>`<div><b>${esc(opsD(x.at)+' '+opsT(x.at))}</b> ${esc(x.st==='unreview'?'Ready for review undone':(ST_META[x.st==='approved'?'ok':x.st]||ST_META.prog).l)}${x.by?' · '+esc(x.by):''}</div>`).join('')}${H.map(x=>`<div><b>${esc(opsD(x.t)+' '+opsT(x.t))}</b> ${esc((x.s||[]).map(s=>SECS[s]||s).join(', '))}${x.by?' · '+esc(x.by):''}</div>`).join('')}</details>`;
   el.innerHTML=h;
   const on=(id,fn)=>{ const b=$('#'+id); if(b) b.onclick=fn; };
   el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
   on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
+  on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
 
 /* ---- templates per risiconiveau (Jurre 21 dec): beginnen leeg; invullen als een gewoon plan, daarna met 'Copy from…' naar een wedstrijd ---- */
