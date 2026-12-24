@@ -1061,6 +1061,7 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 #matchPill:hover{background:rgba(255,255,255,.2)}
 #matchPill .car{margin-left:6px;color:var(--gold-l);font-size:11px}
 #mdd,#vdd{position:absolute;top:58px;z-index:1200;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 14px 40px rgba(40,10,20,.3);width:340px;max-height:430px;overflow:auto;padding:6px;display:none;border-top:3px solid var(--gold)}
+#mdd{width:400px}
 #mdd.show,#vdd.show{display:block}
 #venuePill{cursor:pointer;user-select:none}
 #venuePill:hover{background:rgba(255,255,255,.2)}
@@ -1084,7 +1085,9 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 #mdd .mi .o{font-weight:600;font-size:13px}
 #mdd .mi .s{font-size:11px;color:var(--muted)}
 #mdd .mm{font-family:"Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;font-size:12px;color:var(--muted);padding:8px 9px 2px}
-#mdd .mi .n{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#f6efe3;color:#9a6b1f}
+#mdd .mi .ns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:144px} /* risico + planstatus samen in één vak; lange status komt onder het risico */
+@media (max-width:360px){#mdd .mi{grid-template-columns:46px 1fr}#mdd .mi .ns{grid-column:2;justify-content:flex-start;max-width:none;margin-top:-5px}}
+#mdd .mi .n{white-space:nowrap;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#f6efe3;color:#9a6b1f}
 #mdd .mi .n.ok{background:#e3f3e8;color:#1e7a43}
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(30,8,16,.5);z-index:2000;display:none;place-items:center}
@@ -3097,10 +3100,10 @@ function renderDropdown(){
   for(const m of list){
     const d=mDay(m); const mk=MONTHS[d.getMonth()]+' '+d.getFullYear(); const n=planCount(db.plans[planKey(m)]);
     if(mk!==lastM){ h+=`<div class="mm">${mk}</div>`; lastM=mk; }
-    h+=`<div class="mi ${m.id===currentId?'cur':''} ${!m.postponed&&kickoff(m).getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3):m.score?'result '+esc(m.score):'kick-off '+esc(m.time)}${awayGround(m)?'':' · '+esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)],m); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `${r?`<span class="n" style="background:${r.c};color:#fff;margin-right:3px">${esc(r.l.replace(' risk',''))}</span>`:''}<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(stLbl(S))}</span>`; })()}</div>`;
+    h+=`<div class="mi ${m.id===currentId?'cur':''} ${!m.postponed&&kickoff(m).getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3):m.score?'result '+esc(m.score):'kick-off '+esc(m.time)}${awayGround(m)?'':' · '+esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)],m); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `<div class="ns">${r?`<span class="n" style="background:${r.c};color:#fff">${esc(r.l.replace(' risk',''))}</span>`:''}<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(stLbl(S))}</span></div>`; })()}</div>`;
   }
   const dd=$('#mdd'); dd.innerHTML=h||'<div class="mm">No home matches</div>';
-  const r=$('#matchPill').getBoundingClientRect(); dd.style.left=Math.max(8,Math.min(r.left, innerWidth-350))+'px'; dd.style.top=isMob()?(r.bottom+6)+'px':'';
+  const r=$('#matchPill').getBoundingClientRect(); dd.style.left=Math.max(8,Math.min(r.left, innerWidth-410))+'px'; dd.style.top=isMob()?(r.bottom+6)+'px':'';
   dd.querySelectorAll('.mi').forEach(el=>el.onclick=()=>{ dd.classList.remove('show'); if(el.dataset.id!==currentId) openPlan(el.dataset.id, true); });
   const c=dd.querySelector('.mi.cur'); if(c) setTimeout(()=>c.scrollIntoView({block:'center'}),0);
 }
