@@ -748,6 +748,8 @@ header #matchPill{flex-shrink:1;min-width:0;max-width:380px;overflow:hidden;text
 @media (max-width:1500px){ .brand{display:none} } /* was 1350; check 13 dec: op 1366-1440 px viel de Edit-knop rechts buiten beeld */
 /* kopbalk op laptopbreedte (check 13 dec): wedstrijd- en stadionknop korte tekst, zodat de wedstrijd niet tot 'S..' wegvalt als Match moment aan staat */
 @media (max-width:1700px){ body:not(.mob) #matchPill .ml,body:not(.mob) #venuePill .vl{display:none} body:not(.mob) #matchPill .ms,body:not(.mob) #venuePill .vs2{display:inline} header #matchPill{min-width:150px} }
+/* tablet liggend / smal venster: alle knoppen, ook Edit en de drie match-momenten, moeten in beeld blijven (check 24 dec) */
+@media (max-width:1200px){ body:not(.mob) header{gap:6px;padding-left:10px;padding-right:10px} body:not(.mob) header>img{display:none} body:not(.mob) .viewtabs{margin-left:0!important} body:not(.mob) .viewtabs button{padding:7px 12px} body:not(.mob) header #matchPill{min-width:0} body:not(.mob) #syncPill{font-size:0;padding:8px 10px} body:not(.mob) #syncPill i{font-size:12px} }
 @media (max-width:1100px){ #venuePill{display:none} .main{grid-template-columns:280px minmax(0,1fr)} }
 .osml{pointer-events:none}.osml span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:italic 600 11px/1.1 Inter,Arial,sans-serif;color:#555;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;display:none}
 .osm-z16 .osma span{display:block;color:#3b6b4b}.osm-z17 .osmr span{display:block;font-style:normal;font-weight:500;color:#444;font-size:10.5px}
@@ -914,8 +916,14 @@ table.zt tr.z:hover td{background:#faf3ea}
 #banner button{background:transparent;border:0;color:var(--gold-l);font-weight:700;padding:0;margin-left:6px}
 
 /* drawer */
-#drawer{position:absolute;top:0;right:0;bottom:0;width:370px;background:#fff;z-index:1000;box-shadow:-8px 0 30px rgba(40,10,20,.18);transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
-#drawer.open{transform:none}
+#drawer{position:absolute;top:0;right:0;bottom:0;width:370px;background:#fff;z-index:1000;box-shadow:-8px 0 30px rgba(40,10,20,.18);transform:translateX(105%);display:flex;flex-direction:column}
+/* dicht (ook tijdens het wegschuiven) vangt een paneel geen klikken en geen toetsenbord meer */
+#drawer{visibility:hidden;pointer-events:none;transition:transform .22s ease,visibility 0s linear .22s}
+#drawer.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .22s ease,visibility 0s}
+/* de objectbalk maakt plaats voor het open paneel */
+body:not(.mob) #toolbar:has(~ #drawer.open){left:calc((100% - 370px)/2);max-width:calc(100% - 370px - 110px)}
+@media (max-width:1500px){body:not(.mob) #toolbar:has(~ #drawer.open) .lib{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}body:not(.mob) #toolbar:has(~ #drawer.open) .lib button{flex:none}}
+body.mob #toolbar:has(~ #drawer.open){display:none}
 .dhead{padding:16px 18px 14px;color:#fff;position:relative}
 .dhead .ty{font-family:"Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;font-size:13px;opacity:.9;display:flex;align-items:center;gap:8px}
 .dhead h2{margin:6px 0 0;font-family:"Barlow Condensed";font-size:28px;line-height:1.05;font-weight:700}
@@ -1400,8 +1408,8 @@ body.mob #opsForm .hint{display:none}
 .opsbtn.on{background:var(--gold);color:var(--maroon-d);border-color:var(--gold)}
 .opsbtn .n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:#e0362c;color:#fff;font-size:11px;line-height:18px;padding:0 5px;font-weight:700}
 #ops{position:absolute;top:0;right:0;bottom:0;width:390px;background:#fff;z-index:1002;box-shadow:-8px 0 30px rgba(40,10,20,.18);transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
-#ops{visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s}
-#ops.open{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
+#ops{visibility:hidden;pointer-events:none;transition:transform .22s ease,visibility 0s linear .22s}
+#ops.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .22s ease,visibility 0s}
 .stage{overflow:clip}
 .ops-head{display:flex;align-items:flex-start;gap:10px;background:var(--maroon);color:#fff;padding:12px 14px;border-bottom:3px solid var(--gold)}
 .ops-head b{font-family:"Barlow Condensed";font-size:20px;letter-spacing:.05em;text-transform:uppercase;display:block}
@@ -1868,10 +1876,10 @@ function phaseNow(){ // welk moment het nu is, als het vandaag wedstrijddag is (
   if(n<T.start||n>T.clear) return {min:n,ph:null};
   return {min:n, ph: n<T.ko?'pre': n<T.ft?'live':'post'};
 }
-function setMoment(on){ const old=markerSnap(); momentOn=!!on; db.momentOn=momentOn; save(); flowRebuild(); renderPhase(); renderMap(); moveMarkers(old); renderList(); window.__SFC_ANIM3D=true; refresh3D(); if(selected) openDrawer(); }
+function setMoment(on){ const old=markerSnap(); momentOn=!!on; db.momentOn=momentOn; save(); flowRebuild(); renderPhase(); renderMap(); moveMarkers(old); renderList(); window.__SFC_ANIM3D=true; refresh3D(); if(selected) drawerRedraw(); }
 /* prioriteiten en risico's per wedstrijdplan en per moment (in het plan, dus gedeeld) */
 function phText(k,w){ const t=state.phaseText||(state.phaseText={}); const p=t[k]||(t[k]={}); return Array.isArray(p[w])?p[w]:(p[w]=[]); }
-function setPhase(p){ if(!PHASE_KEYS.includes(p)) return; const old=markerSnap(); curPhase=p; db.phase=p; save(); flowRebuild(); renderPhase(); renderMap(); moveMarkers(old); renderList(); window.__SFC_ANIM3D=true; refresh3D(); if(selected) openDrawer(); }
+function setPhase(p){ if(!PHASE_KEYS.includes(p)) return; const old=markerSnap(); curPhase=p; db.phase=p; save(); flowRebuild(); renderPhase(); renderMap(); moveMarkers(old); renderList(); window.__SFC_ANIM3D=true; refresh3D(); if(selected) drawerRedraw(); }
 function renderPhase(){
   const P=PHASES[curPhase], T=phaseTimes(), V=curVenue();
   $('#phaseTabs').classList.toggle('mon',momentOn);
@@ -2646,7 +2654,18 @@ function select(kind,id,fly){
   renderMap(); openDrawer();
   if(view==='3d' && window.Stadium3D) window.Stadium3D.highlight(id);
 }
-function closeDrawer(){ $('#drawer').classList.remove('open'); selected=null; renderMap(); if(window.Stadium3D) window.Stadium3D.highlight(null); }
+function closeDrawer(){ const d=$('#drawer'); d.classList.remove('open'); if(d.contains(document.activeElement)) document.activeElement.blur(); selected=null; renderMap(); if(window.Stadium3D) window.Stadium3D.highlight(null); }
+/* velden in het paneel: f.init = de waarde uit het plan. Alleen wat hier echt is getypt wordt opgeslagen of bewaard,
+   zodat een wijziging van iemand anders in een ander veld van dezelfde post blijft staan */
+const drawerFields = () => [...$('#drawer').querySelectorAll('[data-f]')];
+const drawerVal = (o,k) => k==='type'&&selected.kind==='item' ? typeKey(o) : k==='norm' ? (o.norm||2) : o[k];
+function drawerInit(){ drawerFields().forEach(f=>f.init=f.value); }
+const drawerChanged = () => $('#drawer').classList.contains('open') && drawerFields().some(f=>f.value!==f.init);
+function drawerRedraw(){ const keep=drawerFields().filter(f=>f.value!==f.init).map(f=>[f.dataset.f,f.value]); openDrawer(); drawerFields().forEach(f=>{ const k=keep.find(x=>x[0]===f.dataset.f); if(k) f.value=k[1]; }); }
+function drawerRefresh(){ // online wijziging binnengekomen terwijl het paneel open staat
+  const o=selected&&find(selected.kind,selected.id); if(!o||!$('#drawer').classList.contains('open')) return; const F=drawerFields(); if(!F.length){ openDrawer(); return; }
+  F.forEach(f=>{ const v=drawerVal(o,f.dataset.f); const n=v==null?'':String(v).replace(/\r\n?/g,'\n'); if(n===f.init) return; if(f.value===f.init) f.value=n; f.init=n; });
+  const ph=phasesOf(selected.kind,o); $('#drawer').querySelectorAll('[data-ph]').forEach(c=>c.checked=ph.includes(c.dataset.ph)); }
 const val = v => v ? `<dd>${esc(v)}</dd>` : '<dd class="e">to be filled in</dd>';
 const bullets = (txt) => { const l=String(txt||'').split('\n').map(s=>s.trim()).filter(Boolean); return l.length?'<ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<div class="none">Not filled in yet</div>'; };
 
@@ -2710,13 +2729,13 @@ function openDrawer(){
     : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${'<button class="btn" id="dEdit">✎ Edit</button>'}`;
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
   d.classList.add('open');
-  $('#dClose').onclick=closeDrawer;
+  $('#dClose').onclick=closeDrawer; drawerInit();
   if(editMode){
     d.querySelectorAll('.ph-checks input').forEach(c=>c.onchange=()=>{ const chk=[...d.querySelectorAll('.ph-checks input')].filter(x=>x.checked).map(x=>x.dataset.ph); const au=autoPhases(selected.kind,o);
-      if(!chk.length){ c.checked=true; toast('Pick at least one moment'); return; } if(chk.join()!==au.join()) o.phases=chk; else delete o.phases; save(); renderPhase(); renderMap(); renderList(); refresh3D(); openDrawer(); });
-    { const pr=$('#posReset'); if(pr) pr.onclick=e=>{ e.preventDefault(); if(o.pos){ delete o.pos[curPhase]; if(!Object.keys(o.pos).length) delete o.pos; } save(); renderMap(); refresh3D(); openDrawer(); }; }
-    { const pa=$('#phAuto'); if(pa) pa.onclick=e=>{ e.preventDefault(); delete o.phases; save(); renderAll(); openDrawer(); }; }
-    $('#dSave').onclick=()=>{ d.querySelectorAll('[data-f]').forEach(f=>{ if(selected.kind==='item' && f.dataset.f==='type') setTypeKey(o,f.value); else o[f.dataset.f]=f.value; });
+      if(!chk.length){ c.checked=true; toast('Pick at least one moment'); return; } if(chk.join()!==au.join()) o.phases=chk; else delete o.phases; save(); renderPhase(); renderMap(); renderList(); refresh3D(); drawerRedraw(); });
+    { const pr=$('#posReset'); if(pr) pr.onclick=e=>{ e.preventDefault(); if(o.pos){ delete o.pos[curPhase]; if(!Object.keys(o.pos).length) delete o.pos; } save(); renderMap(); refresh3D(); drawerRedraw(); }; }
+    { const pa=$('#phAuto'); if(pa) pa.onclick=e=>{ e.preventDefault(); delete o.phases; save(); renderAll(); drawerRedraw(); }; }
+    $('#dSave').onclick=()=>{ drawerFields().forEach(f=>{ if(f.value===f.init) return; if(selected.kind==='item' && f.dataset.f==='type') setTypeKey(o,f.value); else o[f.dataset.f]=f.value; });
       { const chk=[...d.querySelectorAll('.ph-checks input')].filter(c=>c.checked).map(c=>c.dataset.ph); const au=autoPhases(selected.kind,o);
         if(chk.length && chk.join()!==au.join()) o.phases=chk; else if(chk.join()===au.join()) delete o.phases; }
       save(); closeDrawer(); renderAll(); toast('Saved'); };
@@ -2735,7 +2754,7 @@ function moveItemTo(it,v){
       it.pos[k]=v; toast(`Now also used ${PHASES[k].label.toLowerCase()} the match, at this spot. ${ph.map(q=>PHASES[q].label).join(' and ')} unchanged.`); }
     else { it.pos=it.pos||{}; it.pos[k]=v; }
   } else it.ll=v;
-  save(); renderMap(); renderList(); renderPhase(); refresh3D(); if(selected?.id===it.id) openDrawer(); }
+  save(); renderMap(); renderList(); renderPhase(); refresh3D(); if(selected?.id===it.id) drawerRedraw(); }
 window.__SFC_MOVE3D=(id,ll)=>{ const it=state.items.find(i=>i.id===id); if(it) moveItemTo(it,ll); };
 window.__SFC_DRAG3D=()=>editMode && view==='3d';
 function posBlk(o){
@@ -2767,6 +2786,7 @@ function updateToolMsg(){
   const f=$('#finishDraw'); if(f) f.onclick=finishDrawing;
 }
 function setEdit(on){
+  if(!on && editMode && drawerChanged()) $('#dSave').click(); // 'Done' met nog niet opgeslagen tekst in het paneel: eerst opslaan
   editMode=on; $('#editBtn').classList.toggle('on',on); $('#editBtn').textContent=on?(isMob()?'✓ Done':'✓ Done editing'):'✎ Edit'; // telefoon liggend: korte tekst, anders valt Match moment van het scherm (check-up 19 dec)
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
   if(!on){ tool=null; cancelDrawing(); map.getContainer().style.cursor=''; }
@@ -3141,7 +3161,14 @@ const Cloud = (()=>{
       if(db.plans[k]) applyIn(db.plans[k],data); else db.plans[k]=clone(data); }
   }
   // gebruiker is bezig (typen, tekenen, slepen): online wijzigingen even laten wachten
-  function userBusy(){ const a=document.activeElement; return !!(drawing || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('#drawer,.sec,#addFx,#modal,#fxEdit,#opsBody,#dlg')) || document.querySelector('.leaflet-dragging')); }
+  // het zijpaneel (#drawer) hoort hier niet bij: dat werkt zichzelf bij zonder getypte tekst te raken (drawerRefresh).
+  // Een cursor die 20 s stilstaat in een veld zonder nieuwe tekst telt niet meer als bezig
+  let fEl=null, fVal='', fT=0; const fv=e=>e.type==='checkbox'||e.type==='radio'?String(e.checked):e.value;
+  document.addEventListener('focusin',e=>{ fEl=e.target; fVal=fv(fEl); fT=Date.now(); });
+  document.addEventListener('change',e=>{ if(e.target===fEl) fVal=fv(fEl); });
+  ['input','keydown','pointerdown'].forEach(t=>document.addEventListener(t,()=>{ fT=Date.now(); },true));
+  const idle=a=>a===fEl && fv(a)===fVal && Date.now()-fT>20000;
+  function userBusy(){ const a=document.activeElement; return !!(drawing || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !idle(a) && a.closest('.sec,#addFx,#modal,#fxEdit,#opsBody,#dlg')) || document.querySelector('.leaflet-dragging')); }
   function rerender(ids){
     const curK='plan:'+currentKey(), inPlan=$('#menu').classList.contains('hide');
     if(ids.includes('plan:'+currentKey()) && !db.plans[currentKey()] && inPlan){ showMenu(); toast('This plan was removed by someone else'); return; }
@@ -3151,7 +3178,7 @@ const Cloud = (()=>{
       if(currentKey()!==stateKey || (db.plans[currentKey()] && db.plans[currentKey()]!==state)){ const ch=currentKey()!==stateKey; openPlan(currentId,true); if(ch) syncNote('The stadium of this match was changed to <b>'+esc(curVenue().name)+'</b> by someone else. The plan for that stadium is now open.','venue'); return; }
     }
     try{ secReset(); }catch(e){}
-    if(selected){ const arr=selected.kind==='item'?state.items:selected.kind==='route'?state.routes:state.zones; if(!arr.some(o=>o.id===selected.id)) closeDrawer(); }
+    if(selected){ const arr=selected.kind==='item'?state.items:selected.kind==='route'?state.routes:state.zones; if(!arr.some(o=>o.id===selected.id)){ closeDrawer(); toast('This was removed by someone else'); } else drawerRefresh(); }
     if(!$('#menu').classList.contains('hide')) renderMenu();
     if(ids.includes(curK) || ids.includes('matches')){ try{ renderEvent(); renderAll(); updatePill(); updateBanner(); }catch(e){} try{ opsRender(); }catch(e){} }
   }
@@ -4046,10 +4073,10 @@ function typeAsk(id){ if(!canWriteCur()){ toast('Your account can only view this
       [N,G].forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter'&&!$('#dlgOk').disabled){ e.preventDefault(); $('#dlgOk').click(); } });
       box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ color=b.dataset.c; upd(); });
       box.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{ const t=[...before.values()].find(x=>x.id===b.dataset.re); state.types=[...planTypes(state),t]; save(); dlgClose(); typePlace(t.id); });
-      const del=box.querySelector('#tyDel'); if(del) del.onclick=()=>{ state.types=planTypes(state).filter(t=>t.id!==id); state.items.forEach(i=>{ if(i.ct===id) delete i.ct; }); save(); dlgClose(); renderAll(); if(selected) openDrawer(); toast(cur.label+' deleted'); };
+      const del=box.querySelector('#tyDel'); if(del) del.onclick=()=>{ state.types=planTypes(state).filter(t=>t.id!==id); state.items.forEach(i=>{ if(i.ct===id) delete i.ct; }); save(); dlgClose(); renderAll(); if(selected) drawerRedraw(); toast(cur.label+' deleted'); };
       upd(); if(!isMob()||!before.size) N.focus(); },
     onOk:box=>{ const label=typeTxt(box.querySelector('#tyName').value,40), g=typeTxt(box.querySelector('#tyG').value,2)||typeLetter(label), all=planTypes(state);
-      if(cur){ state.types=all.map(t=>t.id===id?{id,label,color,g}:t); save(); renderAll(); if(selected) openDrawer(); toast('Saved'); return; }
+      if(cur){ state.types=all.map(t=>t.id===id?{id,label,color,g}:t); save(); renderAll(); if(selected) drawerRedraw(); toast('Saved'); return; }
       let k=stdId('x',low(label)); if(all.some(t=>t.id===k)) k='x'+uid()+uid(); // vaste id per naam: dezelfde soort in twee wedstrijden, of door twee mensen tegelijk gemaakt, is ook dezelfde
       state.types=[...all,{id:k,label,color,g}]; save(); typePlace(k); toast(label+' added'); } }); }
 
