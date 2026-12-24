@@ -757,6 +757,15 @@ header #matchPill{flex-shrink:1;min-width:0;max-width:380px;overflow:hidden;text
 .next .mlabel span{font-family:Inter;letter-spacing:0;text-transform:none;font-size:12px;font-weight:600;opacity:.8}
 .pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:999px;font-size:13px;white-space:nowrap}
 .pill b{color:var(--gold-l)}
+/* balk bij verbindingsverlies (Jurre 24 dec): boven alles van het dashboard en het startscherm, onder vensters */
+#netBar{position:fixed;top:0;left:0;right:0;z-index:1600;display:none;align-items:center;justify-content:center;gap:4px 14px;background:#ffb648;color:#2a1018;padding:7px 14px;font-size:13.5px;line-height:1.35;box-shadow:0 2px 8px rgba(40,10,20,.3)}
+#netBar b{font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#netBar button{flex:none;border:1px solid #2a1018;background:transparent;color:inherit;border-radius:8px;padding:5px 12px;font:inherit;font-weight:600;cursor:pointer}
+#netBar button:hover{background:rgba(42,16,24,.12)}
+body.netoff #netBar{display:flex}
+body.netoff .app{margin-top:var(--nb,0px);height:calc(100vh - var(--nb,0px))}
+body.netoff #menu{top:var(--nb,0px)}
+body.netoff #syncNote{top:calc(64px + var(--nb,0px))}
 .pill.sync{cursor:pointer;font-size:12px;padding:5px 10px}.pill.sync i{font-style:normal;font-size:10px;margin-right:2px}.pill.sync.ok i{color:#5fd38a}.pill.sync.busy i{color:#f0c25a}.pill.sync.off i{color:#ff8a65}.pill.sync.off{border-color:#ff8a65}
 #clock{font-family:"Barlow Condensed";font-size:22px;font-weight:600;letter-spacing:.04em;min-width:86px;text-align:right}
 .editbtn{border:1px solid var(--gold);background:transparent;color:var(--gold-l);padding:8px 14px;border-radius:8px;font-weight:600}
@@ -1176,6 +1185,12 @@ body.mob #sideTog{display:none}
 body.mob{font-size:14px;-webkit-text-size-adjust:100%}
 body.mob .app{height:100dvh;grid-template-rows:auto minmax(0,1fr)}
 body.mob header{flex-wrap:wrap;gap:6px 8px;padding:6px 8px 7px;padding-top:max(6px,env(safe-area-inset-top));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+body.mob.netoff .app{height:calc(100dvh - var(--nb,0px))}
+body.mob.netoff aside{top:var(--nb,0px)}
+body.mob.netoff header,body.mob.netoff .mwrap,body.mob.netoff .sidehead{padding-top:8px}
+body.mob #netBar{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top));justify-content:space-between;font-size:12.5px}
+body.mob #netBar b{display:block;font-size:14px;white-space:normal}
+body.mob #netBar button{padding:8px 12px}
 body.mob header>img{height:34px;order:1}
 body.mob .brand,body.mob #clock{display:none}
 body.mob #toMenu{order:1;display:none}
@@ -1509,6 +1524,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
  </div>
 </div>
 
+<div id="netBar" role="status" aria-live="polite"><div><b id="netT"></b> <span id="netS"></span></div><button id="netGo">Try again</button></div>
 <div class="app">
 <header>
   <button class="hbtn" id="sideBtn" title="Plan, layers and lists" aria-label="Open panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -1695,7 +1711,7 @@ const SFC_UNLOCK='__SFC_UNLOCK__';
 const SESS_KEY='sfc-auth-v1', STW_KEY='sfc-steward-token', OWNER_KEY='sfc-data-owner';
 (function(){ const h=location.hash||''; let m, strip=false;
   try{
-    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]) localStorage.removeItem('sfc-steward-v1'); localStorage.setItem(STW_KEY,m[1]); strip=true; }
+    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]){ localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); } localStorage.setItem(STW_KEY,m[1]); strip=true; }
     if((m=h.match(/[#&]setup=([0-9a-f]{32})/))){ sessionStorage.setItem('sfc-setup',m[1]); strip=true; }
   }catch(e){}
   if(strip) try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
@@ -3097,22 +3113,30 @@ document.addEventListener('click',e=>{ if(!e.target.closest('#vdd')) $('#vdd').c
 // Deze browser houdt altijd een kopie (localStorage) en werkt dus ook zonder internet; zodra er weer verbinding is
 // worden wijzigingen samengevoegd per post/route/zone (wie iets anders heeft aangepast, blijft behouden).
 // Klaar voor stap 4 (rollen): één document per wedstrijdplan, zodat toegang later per plan kan worden geregeld.
+// Een verzoek dat blijft hangen (slecht bereik in het stadion) wordt na ms afgebroken, zodat het als 'geen verbinding' telt
+const tmo = ms => { try{ return AbortSignal.timeout(ms); }catch(e){ return undefined; } };
 const SYNC = { url:SB.url, key:SB.key, table:'sfc_docs', every:6000 };
 const Cloud = (()=>{
   const on = /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(SYNC.url) && SYNC.key.length>20;
   const BASE_KEY='sfc-sync-base-v1', DEV_KEY='sfc-sync-device';
+  let started=false, stopped=false;
   let base={}; try{ base=JSON.parse(localStorage.getItem(BASE_KEY))||{}; }catch(e){}
   let dev=''; try{ dev=localStorage.getItem(DEV_KEY)||''; if(!dev){ dev='d-'+uid()+uid(); localStorage.setItem(DEV_KEY,dev); } }catch(e){ dev='d-'+uid(); }
-  let status='local', lastOk=0, busy=false, again=false, timer=null, pollT=null, lastErr='';
+  // lastOk = laatste keer dat de gedeelde versie echt is opgehaald; blijft bewaard, ook als de app zonder internet opnieuw wordt geopend
+  const SEEN_KEY=STORE_KEY+'-seen'; let lastOk=0; try{ lastOk=+localStorage.getItem(SEEN_KEY)||0; }catch(e){}
+  let lastNet=0, visAt=0, tickAt=0, fails=0, why='Offline', barOn=false, retryT=null;
+  const seen=()=>{ lastOk=lastNet=Date.now(); try{ localStorage.setItem(SEEN_KEY,String(lastOk)); }catch(e){} };
+  const seenTxt=()=>{ if(!lastOk) return ''; const a=sastNow(new Date(lastOk)); return (a.date===sastNow().date?'':new Date(lastOk).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Africa/Johannesburg'})+', ')+a.hm; };
+  let status='local', busy=false, again=false, timer=null, pollT=null, lastErr='';
   const J=x=>JSON.stringify(x===undefined?null:x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k2)=>(o[k2]=v[k2],o),{}):v); // vaste volgorde van velden
   const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
   const saveBase=()=>{ try{ localStorage.setItem(BASE_KEY, JSON.stringify(base)); }catch(e){} };
   const ep=q=>SYNC.url+'/rest/v1/'+SYNC.table+(q||'');
   const enc=id=>encodeURIComponent(id);
   async function req(q,opt,retried){ const t=await Auth.token();
-    const r=await fetch(ep(q),{...opt,headers:{apikey:SYNC.key,Authorization:'Bearer '+(t||SYNC.key),'Content-Type':'application/json',...(opt&&opt.headers||{})},cache:'no-store'});
+    const r=await fetch(ep(q),{signal:tmo(!opt && /^\?select=id(,version)?(&limit=1)?$/.test(q)?15000:60000),...opt,headers:{apikey:SYNC.key,Authorization:'Bearer '+(t||SYNC.key),'Content-Type':'application/json',...(opt&&opt.headers||{})},cache:'no-store'});
     if(r.status===401 && !retried){ await Auth.refresh().catch(e=>{ if(!e.net) Auth.lost(); throw e; }); return req(q,opt,true); }
-    if(!r.ok && r.status!==409){ throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120)); } return r; }
+    if(!r.ok && r.status!==409){ throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120)); } lastNet=Date.now(); return r; }
 
   // --- documenten uit/naar db ---
   function docs(){ const o={matches:db.matches, venueRot:db.venueRot||{}, model3d:db.model3d||{}}; for(const k in db.plans) o['plan:'+k]=db.plans[k]; return o; }
@@ -3186,10 +3210,27 @@ const Cloud = (()=>{
   }
   function show(s,msg){ status=s; if(msg!=null) lastErr=msg; const p=document.getElementById('syncPill'); if(!p) return;
     p.style.display=on?'':'none';
-    const t={ok:['●',SFC_MODE==='steward'?'Live':'Shared',(SFC_MODE==='steward'?'You see the latest version of this match plan. ':'Everyone sees the same version. ')+'Last synced '+(lastOk?new Date(lastOk).toLocaleTimeString('en-GB'):'—')],
+    const t={ok:['●',SFC_MODE==='steward'?'Live':'Shared',(SFC_MODE==='steward'?'You see the latest version of this match plan. ':'Everyone sees the same version. ')+'Last synchronised at '+(seenTxt()||'—')],
              busy:['●','Saving…','Sending your change to the shared version'],
-             off:['●','Offline','No connection to the shared version. Your changes are kept on this device and sent as soon as the connection is back.'+(lastErr?' ('+lastErr+')':'')]}[s]||['●','…',''];
-    p.className='pill sync '+s; p.innerHTML='<i>'+t[0]+'</i> '+t[1]; p.title=t[2]; }
+             off:['●','Offline','No connection to the shared version. Your changes are kept on this device and sent as soon as the connection is back.'+(lastErr?' ('+lastErr+')':'')],
+             ref:['●','Not saved','The shared version did not accept your last change.'+(lastErr?' ('+lastErr+')':'')]}[s]||['●','…',''];
+    p.className='pill sync '+(s==='ref'?'off':s); p.innerHTML='<i>'+t[0]+'</i> '+t[1]; p.title=t[2]; bar(); }
+  // Balk 'Offline – Last synchronised at …' (Jurre 24 dec). Verbinding weg = toestel meldt offline, twee verzoeken achter elkaar mislukt,
+  // of te lang geen antwoord (hangende verbinding). Na slaapstand/ander tabblad begint die wachttijd opnieuw.
+  function bar(){
+    if(!started) return; const now=Date.now(); if(now-tickAt>10000) visAt=now; tickAt=now;
+    const down=!stopped && (fails>1 || (document.visibilityState==='visible' && now-Math.max(lastNet,visAt)>(SFC_MODE==='steward'?45000:20000)));
+    if(down && (status==='ok'||status==='busy')){ show('off'); return; }
+    const el=document.getElementById('netBar'), set=(id,t)=>{ const e=document.getElementById(id); if(e.textContent!==t) e.textContent=t; };
+    if(down){ const t=seenTxt(); set('netT',why+(t?' – Last synchronised at '+t:''));
+      set('netS','New messages and deployment changes may be unavailable.'+(SFC_MODE!=='steward' && hasPending()?' Your own changes are sent when the connection is back.':'')); }
+    if(down!==barOn){ barOn=down; document.body.classList.toggle('netoff',down); if(!down && !stopped) toast('Back online · last synchronised at '+seenTxt()); }
+    if(down) document.documentElement.style.setProperty('--nb',el.offsetHeight+'px');
+  }
+  // één mislukt verzoek kan toeval zijn: na 3 seconden nog eens proberen, pas daarna de balk
+  function failed(e){ const off=navigator.onLine===false; fails=off?Math.max(2,fails+1):fails+1; why='Offline';
+    if(fails===1){ clearTimeout(retryT); retryT=setTimeout(sync,3000); }
+    show('off', off?'no internet':String(e.message||e).slice(0,80)); }
 
   async function pull(){
     const r=await req('?select=id,version'); const rows=await r.json();
@@ -3227,18 +3268,19 @@ const Cloud = (()=>{
     const one=async(id,d)=>{ try{ if(!await pushOne(id,d)) conflict=true; }catch(e){ if(!/^HTTP 4(?!01|29)/.test(String(e.message))) throw e; bad=bad||e; } };
     for(const id in L){ if(!Auth.canWrite(id)) continue; const B=base[id]; if(B && B.j===J(L[id])) continue; await one(id,L[id]); }
     for(const id in base){ if(Auth.canWrite(id) && id.startsWith('plan:') && !(id in L) && base[id].j!=='null') await one(id,null); }
-    saveBase(); if(bad) throw bad; return conflict;
+    saveBase(); if(bad){ bad.refused=true; throw bad; } return conflict;
   }
   async function sync(){
     if(!on || stopped) return; if(SFC_MODE==='steward') return stewardSync(); if(busy){ again=true; return; } busy=true;
     try{
-      if(userBusy()){ /* alleen versturen, niet ophalen */ }
-      else await pull();
+      if(userBusy()) await req('?select=id&limit=1'); // alleen versturen, niet ophalen; wel kijken of er verbinding is
+      else { await pull(); seen(); }
+      fails=0;
       revertRO();
       const pending=hasPending();
       if(pending){ show('busy'); let n=0; while(await push() && n++<3){ if(userBusy()) break; await pull(); } }
-      if(hasPending()) show('busy'); else { lastOk=Date.now(); show('ok',''); } // check-up 18 dec: niet 'Shared' tonen zolang een wijziging nog niet verstuurd is (bv. tijdens tekenen)
-    }catch(e){ show('off', navigator.onLine===false?'no internet':String(e.message||e).slice(0,80)); }
+      if(hasPending()) show('busy'); else show('ok',''); // check-up 18 dec: niet 'Shared' tonen zolang een wijziging nog niet verstuurd is (bv. tijdens tekenen)
+    }catch(e){ if(e.refused) show('ref',String(e.message||e).slice(0,80)); else failed(e); }
     finally{ busy=false; if(again){ again=false; queue(300); } }
   }
   // alleen-lezen documenten (rol): lokale wijzigingen terugzetten naar de gedeelde versie
@@ -3252,20 +3294,21 @@ const Cloud = (()=>{
   // steward-link: alleen lezen, één wedstrijd
   function stewardApply(d){ d=cleanData(d); const ch=[]; const mj=[d.match]; if(J(db.matches)!==J(mj)){ db.matches=clone(mj); ch.push('matches'); }
     for(const id in d.docs){ const k=id.slice(5); if(J(db.plans[k])!==J(d.docs[id])){ setDoc(id,d.docs[id]); ch.push(id); } }
-    if(ch.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(ch); } lastOk=Date.now(); show('ok',''); }
-  async function stewardSync(){ if(stopped) return; try{ const d=await Auth.stewardFetch(); if(stopped) return;
-      if(d && d.locked){ show('off','link paused for a few minutes after too many wrong passwords'); return; }
+    if(ch.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(ch); } fails=0; seen(); show('ok',''); }
+  async function stewardSync(){ if(stopped || busy) return; busy=true; try{ const d=await Auth.stewardFetch(); if(stopped) return;
+      if(d && d.locked){ fails=2; why='Updates paused'; show('off','link paused for a few minutes after too many wrong passwords'); return; }
       if(d && d.error==='password'){ Auth.stewardWrongPw('The password for this link was changed.'); return; }
       if(!d || !d.match){ Auth.stewardEnded(); return; } stewardApply(d); }
-    catch(e){ show('off', navigator.onLine===false?'no internet':String(e.message||e).slice(0,80)); } }
-  let stopped=false;
-  function stop(){ stopped=true; clearInterval(pollT); clearTimeout(timer); }
+    catch(e){ failed(e); } finally{ busy=false; } }
+  function stop(){ stopped=true; clearInterval(pollT); clearTimeout(timer); clearTimeout(retryT); bar(); }
   function queue(ms){ if(!on || SFC_MODE==='steward') return; clearTimeout(timer); timer=setTimeout(sync, ms==null?700:ms); } // 'Saving…' alleen als er echt iets verstuurd wordt (zie sync)
-  function start(){ show(on?'busy':'local'); if(!on) return; sync();
+  function start(){ show(on?'busy':'local'); if(!on) return; started=true; tickAt=visAt=Date.now(); sync(); setInterval(bar,3000); addEventListener('resize',bar);
     pollT=setInterval(()=>{ if(document.visibilityState==='visible') sync(); }, SFC_MODE==='steward'?20000:SYNC.every);
-    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') sync(); });
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ visAt=Date.now(); sync(); } });
     window.addEventListener('online',()=>sync());
-    const p=document.getElementById('syncPill'); if(p) p.onclick=()=>{ sync(); toast(status==='off'?'Trying to reconnect…':'Synchronising…'); };
+    window.addEventListener('offline',()=>{ failed(new Error('no internet')); sync(); });
+    const p=document.getElementById('syncPill'); const again1=async()=>{ if(status==='off') toast('Trying to reconnect…'); await sync(); if(!barOn && status==='ok') toast('Up to date · last synchronised at '+seenTxt()); };
+    if(p) p.onclick=again1; document.getElementById('netGo').onclick=again1;
   }
   return { on, queue, start, sync, merge, stop, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
 })();
@@ -3283,10 +3326,11 @@ const Auth = (()=>{
   let stw=null; // steward info {label, expires_at, match}
   const saveS=()=>{ try{ s?localStorage.setItem(SESS_KEY,JSON.stringify(s)):localStorage.removeItem(SESS_KEY); }catch(e){} };
   async function aReq(path,body,opt){ opt=opt||{}; let r;
-    try{ r=await fetch(SB.url+'/auth/v1/'+path,{method:opt.method||'POST',headers:{apikey:SB.key,'Content-Type':'application/json',...(opt.tok?{Authorization:'Bearer '+opt.tok}:{})},body:JSON.stringify(body||{}),cache:'no-store'}); }
+    try{ r=await fetch(SB.url+'/auth/v1/'+path,{method:opt.method||'POST',headers:{apikey:SB.key,'Content-Type':'application/json',...(opt.tok?{Authorization:'Bearer '+opt.tok}:{})},body:JSON.stringify(body||{}),cache:'no-store',signal:tmo(20000)}); }
     catch(e){ const er=new Error('No internet connection'); er.net=true; throw er; }
     const j=await r.json().catch(()=>({})); if(!r.ok){ const er=new Error(j.error_description||j.msg||j.message||('HTTP '+r.status)); er.status=r.status; er.code=j.error_code||j.error; throw er; } return j; }
-  function setTok(j){ s={...(s||{}), at:j.access_token, rt:j.refresh_token, exp:Date.now()+(j.expires_in||3600)*1000, uid:(j.user&&j.user.id)||(s&&s.uid), email:(j.user&&j.user.email)||(s&&s.email)}; saveS(); }
+  function setTok(j){ if(!j||!j.access_token){ const er=new Error('No internet connection'); er.net=true; throw er; } // antwoord half binnen: oude sessie houden
+    s={...(s||{}), at:j.access_token, rt:j.refresh_token, exp:Date.now()+(j.expires_in||3600)*1000, uid:(j.user&&j.user.id)||(s&&s.uid), email:(j.user&&j.user.email)||(s&&s.email)}; saveS(); }
   let refreshing=null;
   function refresh(){
     if(!s||!s.rt) return Promise.reject(Object.assign(new Error('Not signed in'),{status:401}));
@@ -3306,7 +3350,7 @@ const Auth = (()=>{
     return r.status===204 ? null : r.json().catch(()=>null); }
   const rpc=(name,args)=>rest('rpc/'+name,{method:'POST',body:JSON.stringify(args)});
   async function profile(){ const rows=await rest('sfc_profiles?select=role,label,matches,active&user_id=eq.'+encodeURIComponent(s.uid)); const p=rows&&rows[0]; return p&&p.active?p:null; }
-  function clearData(){ try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem('sfc-sync-base-v1'); }catch(e){} }
+  function clearData(){ try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY+'-seen'); localStorage.removeItem('sfc-sync-base-v1'); }catch(e){} }
   async function signIn(name,pw){
     const email=acctEmail(name); if(!email) throw new Error('Enter your account name');
     let j; try{ j=await aReq('token?grant_type=password',{email,password:pw}); }
@@ -3328,13 +3372,13 @@ const Auth = (()=>{
   async function changePassword(pw){ if(String(pw).length<8) throw new Error('The password needs at least 8 characters'); const t=await token(); await aReq('user',{password:pw},{method:'PUT',tok:t}); }
   // steward-link
   async function stewardFetch(pw){ let t=''; try{ t=localStorage.getItem(STW_KEY)||''; if(pw==null) pw=localStorage.getItem('sfc-steward-pw')||''; }catch(e){}
-    let r; try{ r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({t,p:pw}),cache:'no-store'}); }
+    let r; try{ r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({t,p:pw}),cache:'no-store',signal:tmo(30000)}); }
     catch(e){ const er=new Error('No internet connection'); er.net=true; throw er; }
     if(!r.ok) throw new Error('HTTP '+r.status); const d=await r.json(); if(d&&d.match){ stw=d; try{ localStorage.setItem('sfc-steward-info',JSON.stringify({label:d.label,expires_at:d.expires_at})); }catch(e){} } return d; }
-  const STW_ALL=[STW_KEY,'sfc-steward-v1','sfc-steward-info','sfc-steward-pw'];
+  const STW_ALL=[STW_KEY,'sfc-steward-v1','sfc-steward-v1-seen','sfc-steward-info','sfc-steward-pw'];
   function stewardEnded(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} Cloud.stop && Cloud.stop(); Gate.expired(); }
   function exitSteward(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} location.reload(); }
-  function stewardWrongPw(msg){ try{ localStorage.removeItem('sfc-steward-pw'); localStorage.removeItem('sfc-steward-v1'); }catch(e){} Cloud.stop && Cloud.stop(); Gate.stewardPw(msg); }
+  function stewardWrongPw(msg){ try{ localStorage.removeItem('sfc-steward-pw'); localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); }catch(e){} Cloud.stop && Cloud.stop(); Gate.stewardPw(msg); }
   function role(){ return SFC_MODE==='steward' ? 'steward' : (s&&s.role)||null; }
   function scope(){ return SFC_MODE==='steward' ? null : (s&&s.matches)||null; }
   function canSee(id){ const sc=scope(); if(!sc || !id.startsWith('plan:') || id==='plan:base') return true; return sc.includes(id.slice(5).split('@')[0]); }
