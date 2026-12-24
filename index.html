@@ -3150,7 +3150,7 @@ const Cloud = (()=>{
   const ep=(q,path)=>SYNC.url+'/rest/v1/'+(path||SYNC.table)+(q||''), VIEW={path:'rpc/sfc_docs_view'};
   const enc=id=>encodeURIComponent(id);
   async function req(q,opt,retried){ const t=await Auth.token();
-    const r=await fetch(ep(q,opt&&opt.path),{signal:tmo(!opt && /^\?select=id(,version)?(&limit=1)?$/.test(q)?15000:60000),...opt,headers:{apikey:SYNC.key,Authorization:'Bearer '+(t||SYNC.key),'Content-Type':'application/json',...(opt&&opt.headers||{})},cache:'no-store'});
+    const r=await fetch(ep(q,opt&&opt.path),{signal:tmo(!(opt&&opt.method) && /^\?select=id(,version)?(&limit=1)?$/.test(q)?15000:60000),...opt,headers:{apikey:SYNC.key,Authorization:'Bearer '+(t||SYNC.key),'Content-Type':'application/json',...(opt&&opt.headers||{})},cache:'no-store'});
     if(r.status===401 && !retried){ await Auth.refresh().catch(e=>{ if(!e.net) Auth.lost(); throw e; }); return req(q,opt,true); }
     if(!r.ok && r.status!==409){ throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120)); } lastNet=Date.now(); return r; }
 
