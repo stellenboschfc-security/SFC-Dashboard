@@ -1438,6 +1438,7 @@ body.mob #opsForm .hint{display:none}
 .ops-time{font-family:"Barlow Condensed";font-size:17px}
 .ops-cat{color:#fff;border-radius:999px;padding:1px 8px;font-weight:600}
 .ops-pri,.ops-ph{font-weight:700}
+.ops-e.oq{background:#e8f6f8}.ops-e.oq .ops-act{flex-wrap:wrap}.ops-e.oq .ops-uin{flex:1 1 100%}.ops-day.ops-qh{color:#0b7285;font-weight:700}.st-ko{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff4e0;font-size:12.5px;line-height:1.45}.st-ko summary{cursor:pointer;font-weight:600;margin-top:5px}.st-ko table{width:100%;border-collapse:collapse}.st-ko td{padding:2px 6px 2px 0;vertical-align:top}.st-ko td+td{white-space:nowrap}.st-ko ul{margin:4px 0 0;padding-left:18px}
 .ops-st{margin-left:auto;border-radius:999px;padding:1px 8px;font-weight:700}.ops-st.o{background:#fde7e5;color:#b3261e}.ops-st.c{background:#e6f2ea;color:#1e6b3c}
 .ops-tx{margin:5px 0 2px;font-size:13.5px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
 .ops-loc{font-size:12px;color:var(--ink)}
@@ -1613,7 +1614,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   <div id="ops"><div class="ops-head"><div><b>Match log</b><small id="opsSub"></small></div><button class="x" id="opsClose" title="Close" aria-label="Close">×</button></div>
     <div class="ops-tabs" id="opsTabs"></div>
     <div class="ops-form" id="opsForm">
-      <div class="ops-row"><select id="opsCat" title="Category"><option value="incident">Incident</option><option value="medical">Medical</option><option value="crowd">Crowd</option><option value="security">Security</option><option value="fire">Fire / safety</option><option value="police">Police / arrest</option><option value="ejection">Ejection</option><option value="lost">Lost / found</option><option value="weather">Weather</option><option value="info" selected>Info / message</option></select>
+      <div class="ops-row"><select id="opsCat" title="Category"><option value="incident">Incident</option><option value="medical">Medical</option><option value="crowd">Crowd</option><option value="security">Security</option><option value="fire">Fire / safety</option><option value="police">Police / arrest</option><option value="ejection">Ejection</option><option value="lost">Lost / found</option><option value="weather">Weather</option><option value="question">Question</option><option value="info" selected>Info / message</option></select>
         <select id="opsPri" title="Priority"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select>
         <input id="opsTime" type="time" title="Leave empty for the current time"></div>
       <input id="opsLoc" list="opsLocs" maxlength="120" placeholder="Location (post, zone, gate…) – optional"><datalist id="opsLocs"></datalist>
@@ -2726,7 +2727,7 @@ function openDrawer(){
   }
   foot = editMode
     ? `<button class="btn pri" id="dSave">Save</button><button class="btn danger" id="dDel">Delete</button>`
-    : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${'<button class="btn" id="dEdit">✎ Edit</button>'}`;
+    : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
   d.classList.add('open');
   $('#dClose').onclick=closeDrawer; drawerInit();
@@ -2742,7 +2743,7 @@ function openDrawer(){
     $('#dDel').onclick=()=>{ const arr=selected.kind==='item'?state.items:selected.kind==='route'?state.routes:state.zones; arr.splice(arr.indexOf(o),1); save(); closeDrawer(); renderAll(); toast('Deleted'); };
   } else {
     $('#dZoom').onclick=()=>{ setView('map'); select(selected.kind,selected.id,true); };
-    $('#dEdit').onclick=()=>setEdit(true);
+    { const b=$('#dEdit'); if(b) b.onclick=()=>setEdit(true); }
     const b3=$('#d3d'); if(b3) b3.onclick=()=>{ const id=selected.id; setView('3d'); setTimeout(()=>window.Stadium3D&&window.Stadium3D.focus(id),60); };
   }
 }
@@ -2787,6 +2788,7 @@ function updateToolMsg(){
 }
 function setEdit(on){
   if(!on && editMode && drawerChanged()) $('#dSave').click(); // 'Done' met nog niet opgeslagen tekst in het paneel: eerst opslaan
+  if(on && !canWriteCur()){ toast('Your account can only view this plan'); on=false; } // kijkers en steward-links nooit in de bewerkstand (Jurre 24 dec)
   editMode=on; $('#editBtn').classList.toggle('on',on); $('#editBtn').textContent=on?(isMob()?'✓ Done':'✓ Done editing'):'✎ Edit'; // telefoon liggend: korte tekst, anders valt Match moment van het scherm (check-up 19 dec)
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
   if(!on){ tool=null; cancelDrawing(); map.getContainer().style.cursor=''; }
@@ -2914,7 +2916,7 @@ function renderMenu(){
       <div class="vs"><div class="tm">Stellenbosch FC</div><div class="v">vs</div><div class="tm">${esc(nh.opp)}</div></div>
       <div class="nextmeta">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · kick-off ${esc(nh.time)}${awayGround(nh)?'':' · '+esc(venueOf(nh).name)}</div>
       <div class="cd" id="cd"></div>
-      <div class="nextmeta nst">${riskBadge(p)}${stBadge(planStatus(p).k)}</div>
+      <div class="nextmeta nst">${riskBadge(p)}${stBadge(planStatus(p,nh).k)}</div>
       <button class="go">Open security map →</button><br><button class="chdt" id="nextChdt">✎ Change date / time</button>`;
     $('#nextCard').onclick=()=>openPlan(nh.id);
     $('#nextChdt').onclick=e=>{ e.stopPropagation(); editFx(nh.id); };
@@ -2934,7 +2936,7 @@ function renderMenu(){
     h+=`<div class="fx ${m.home?'':'away'} ${past?'past':''}" data-id="${m.id}">
       <div class="dt">${m.postponed?'<b>PP</b><span>was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+'</span>':`<b>${d.getDate()}</b><span>${DAYS[d.getDay()]}${m.time?' · '+esc(m.time):''}</span>`}</div>
       <div><div class="opp">${m.home?'Stellenbosch FC – '+esc(m.opp):esc(m.opp)+' – Stellenbosch FC'}${m.postponed?'<span class="moved pp" title="Postponed; was '+esc(fxLong(m.date,m.time))+'">POSTPONED</span>':m.moved&&!past?'<span class="moved" title="Date or kick-off changed">CHANGED</span>':''}</div><div class="meta">${esc(m.comp)}${m.home&&!awayGround(m)?' · '+esc(venueOf(m).name)+(m.venue!=='danie'?', '+esc(venueOf(m).city):''):''}</div></div>
-      <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)]); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `<br>${r?`<span class="tag st" style="background:${r.c}">${esc(r.l)}</span> `:''}<span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })():''}</div>
+      <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)],m); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `<br>${r?`<span class="tag st" style="background:${r.c}">${esc(r.l)}</span> `:''}<span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })():''}</div>
       <button class="edt" title="Change date / time">✎</button><button class="del" title="Delete match">×</button>
     </div>`;
   }
@@ -2999,8 +3001,8 @@ $('#fxeSave').onclick=()=>{
   // het plan van deze wedstrijd (ook op een ander stadion) volgt de nieuwe datum/aftrap
   Object.keys(db.plans).forEach(k=>{ const p=db.plans[k]; if(!p||!(k===m.id||k.startsWith(m.id+'@'))) return; p.event=p.event||{}; p.event.date=date; p.event.time=time; });
   save(); fxeClose(); renderMenu();
-  if(currentId===m.id){ try{ renderEvent(); renderPhase(); renderStats(); }catch(e){} }
-  toast('Moved to '+fxLong(date,time));
+  if(currentId===m.id){ try{ renderEvent(); renderPhase(); renderStats(); renderStatus(); opsRender(); }catch(e){} }
+  toast('Moved to '+fxLong(date,time)+(m.home&&planStatus(db.plans[planKey(m)],m).k==='changed'?' · the plan needs approval again':''));
   fxStewardLinks(m, old);
 };
 // steward-links die vóór de nieuwe wedstrijddag zouden verlopen: geldig maken t/m 23:59 van de nieuwe dag (zelfde link en wachtwoord)
@@ -3062,7 +3064,7 @@ function renderDropdown(){
   for(const m of list){
     const d=mDay(m); const mk=MONTHS[d.getMonth()]+' '+d.getFullYear(); const n=planCount(db.plans[planKey(m)]);
     if(mk!==lastM){ h+=`<div class="mm">${mk}</div>`; lastM=mk; }
-    h+=`<div class="mi ${m.id===currentId?'cur':''} ${!m.postponed&&kickoff(m).getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3):m.score?'result '+esc(m.score):'kick-off '+esc(m.time)}${awayGround(m)?'':' · '+esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)]); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `${r?`<span class="n" style="background:${r.c};color:#fff;margin-right:3px">${esc(r.l.replace(' risk',''))}</span>`:''}<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })()}</div>`;
+    h+=`<div class="mi ${m.id===currentId?'cur':''} ${!m.postponed&&kickoff(m).getTime()<now?'past':''}" data-id="${m.id}"><div class="d"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div><div><div class="o">vs ${esc(m.opp)}</div><div class="s">${m.postponed?'postponed · was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3):m.score?'result '+esc(m.score):'kick-off '+esc(m.time)}${awayGround(m)?'':' · '+esc(venueOf(m).name)}</div></div>${(()=>{ const S=planStatus(db.plans[planKey(m)],m); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `${r?`<span class="n" style="background:${r.c};color:#fff;margin-right:3px">${esc(r.l.replace(' risk',''))}</span>`:''}<span class="n st-${S.k}" title="${esc(factLine(S.f))}">${esc(ST_META[S.k].l)}</span>`; })()}</div>`;
   }
   const dd=$('#mdd'); dd.innerHTML=h||'<div class="mm">No home matches</div>';
   const r=$('#matchPill').getBoundingClientRect(); dd.style.left=Math.max(8,Math.min(r.left, innerWidth-350))+'px'; dd.style.top=isMob()?(r.bottom+6)+'px':'';
@@ -3637,8 +3639,11 @@ $('#menuUser').onclick=userMenu;
 /* ============ START ============ */
 /* ============ LIVE LOG & CHECKLIST (Jurre 9 dec) ============ */
 // Per wedstrijdplan, in het plan-document (plan.log / plan.check), dus gedeeld via Cloud en afgeschermd per wedstrijd zoals de plannen.
-// Schrijven: admin en partner (zelfde regel als plannen). Kijkers: alleen lezen. Steward-link: niet zichtbaar.
-const LOG_CATS={incident:{l:'Incident',c:'#d32f2f'},medical:{l:'Medical',c:'#1e8a4c'},crowd:{l:'Crowd',c:'#cf9d42'},security:{l:'Security',c:'#6e0c2c'},fire:{l:'Fire / safety',c:'#e8600f'},police:{l:'Police / arrest',c:'#1f4e9c'},ejection:{l:'Ejection',c:'#7b3fa0'},lost:{l:'Lost / found',c:'#5b5f97'},weather:{l:'Weather',c:'#3d8bbd'},info:{l:'Info / message',c:'#5f5a57'}};
+// Schrijven: admin en partner (zelfde regel als plannen). Kijkers: alleen lezen. Steward-link: alleen vrijgegeven regels, mag berichten toevoegen.
+const LOG_CATS={incident:{l:'Incident',c:'#d32f2f'},medical:{l:'Medical',c:'#1e8a4c'},crowd:{l:'Crowd',c:'#cf9d42'},security:{l:'Security',c:'#6e0c2c'},fire:{l:'Fire / safety',c:'#e8600f'},police:{l:'Police / arrest',c:'#1f4e9c'},ejection:{l:'Ejection',c:'#7b3fa0'},lost:{l:'Lost / found',c:'#5b5f97'},weather:{l:'Weather',c:'#3d8bbd'},question:{l:'Question',c:'#0b7285'},info:{l:'Info / message',c:'#5f5a57'}};
+// een vraag blijft open tot een admin of partner hem afsluit, ook na een antwoord (Jurre 24 dec)
+const isOpenQ=e=>e.cat==='question'&&e.st!=='closed', hasAnswer=e=>Array.isArray(e.upd)&&e.upd.some(u=>u&&u.text);
+const openQText=L=>{ const q=L.filter(isOpenQ), n=q.filter(e=>!hasAnswer(e)).length; return n?plural(n,'unanswered question'):q.length?plural(q.length,'open question'):''; };
 const LOG_PRI={low:{l:'Low',c:'#9aa5ad'},med:{l:'Medium',c:'#f0a020'},high:{l:'High',c:'#e0362c'}};
 // Jurre 10 dec (avond): korte voorbeeldlijst in twee groepen: voorbereiding (dagen ervoor) en wedstrijddag.
 // Oude groepen pre/live/post tellen als 'day' (chkG), zodat bestaande lijsten gewoon blijven werken.
@@ -3674,13 +3679,14 @@ function opsClose(){ opsOpen=false; const p=$('#ops'); if(p) p.classList.remove(
 function opsToggle(){ if(opsOpen){ opsClose(); return; } if(document.body.classList.contains('mob')) document.body.classList.remove('side'); if(selected) closeDrawer(); opsOpen=true; $('#ops').classList.add('open'); $('#opsBtn').classList.add('on'); opsRender(true); }
 function opsForm(){ const w=opsWrite(), f=$('#opsForm'); if(!f) return;
   f.style.display = (opsTab==='log' && (w||opsIsStw())) ? '' : 'none';
-  { const sw=$('#opsStw'); if(sw) sw.closest('label').style.display = opsIsStw() ? 'none' : ''; const tm=$('#opsTime'); if(tm) tm.style.display = opsIsStw() ? 'none' : ''; const ab=$('#opsAdd'); if(ab) ab.textContent = opsIsStw() ? 'Send' : 'Log'; }
+  { const sw=$('#opsStw'); if(sw) sw.closest('label').style.display = opsIsStw() ? 'none' : ''; const tm=$('#opsTime'); if(tm) tm.style.display = opsIsStw() ? 'none' : ''; const cs=$('#opsCat'); if(cs && opsIsStw() && !cs.querySelector('[value=""]')){ cs.insertAdjacentHTML('afterbegin','<option value="">Choose type…</option>'); cs.insertBefore(cs.querySelector('[value=info]'),cs.children[1]); cs.insertBefore(cs.querySelector('[value=question]'),cs.children[1]); cs.value=''; } /* beveiligers kiezen zelf: vraag, mededeling of melding */ const ab=$('#opsAdd'); if(ab) ab.textContent = opsIsStw() ? 'Send' : 'Log'; }
   const dl=$('#opsLocs'); if(dl){ const names=[...new Set([...(state.items||[]).map(o=>o.name),...(state.zones||[]).map(o=>o.name)].map(x=>String(x||'').trim()).filter(Boolean))].slice(0,300);
     dl.innerHTML=names.map(n=>'<option value="'+esc(n)+'">').join(''); } }
 /* beveiligers (steward-link) voegen een logregel toe via de database-functie sfc_steward_log: alleen toevoegen, voor iedereen zichtbaar (Jurre 14 dec) */
 let opsStwBusy=false;
 async function opsAddStw(){ const tx=$('#opsText'), text=tx.value.trim(); if(!text){ tx.focus(); return; } if(opsStwBusy) return; opsStwBusy=true;
   const cat=$('#opsCat').value, pri=$('#opsPri').value, iso=new Date().toISOString();
+  if(!cat){ opsStwBusy=false; $('#opsCat').focus(); toast('Choose a type first, for example Question or Info'); return; }
   let t='',pw=''; try{ t=localStorage.getItem(STW_KEY)||''; pw=localStorage.getItem('sfc-steward-pw')||''; }catch(e){}
   try{ const r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward_log',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},cache:'no-store',
       body:JSON.stringify({t,p:pw,k:currentKey(),cat,pri,loc:$('#opsLoc').value.trim().slice(0,120),txt:text.slice(0,1000),ph:opsPhaseAt(iso)})});
@@ -3688,7 +3694,7 @@ async function opsAddStw(){ const tx=$('#opsText'), text=tx.value.trim(); if(!te
     if(!r.ok){ toast(r.status===404 ? 'Adding messages from a steward link is not switched on yet' : 'Could not send. Check your connection and try again'); return; }
     if(!d || !d.ok){ toast(d&&d.error==='busy' ? 'Too many messages in a short time. Wait a few minutes' : d&&d.error==='password' ? 'The password for this link was changed' : 'Could not send this message'); return; }
     const e=cleanData({log:[d.entry]}).log[0]; if(e){ if(!Array.isArray(state.log)) state.log=[]; if(!state.log.some(x=>x.id===e.id)) state.log.push(e); }
-    tx.value=''; $('#opsLoc').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; toast('Sent: everyone sees this message'); opsRender(); try{ Cloud.sync(); }catch(x){}
+    tx.value=''; $('#opsLoc').value=''; $('#opsCat').value=''; $('#opsPri').value='low'; toast(cat==='question'?'Question sent: it stays open until it is handled':'Sent: everyone sees this message'); opsRender(); try{ Cloud.sync(); }catch(x){}
   }catch(e){ toast('Could not send. Check your connection and try again'); }
   finally{ opsStwBusy=false; } }
 function opsAdd(){ if(opsIsStw()){ opsAddStw(); return; } if(!opsWrite()){ toast('Your account can only view this log'); return; }
@@ -3709,23 +3715,25 @@ function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role(
   let L=opsLog().slice().sort((a,b)=>String(b.t).localeCompare(String(a.t)));
   const nOpen=L.filter(e=>e.st!=='closed').length;
   if(opsFilter==='open') L=L.filter(e=>e.st!=='closed'); else if(LOG_CATS[opsFilter]) L=L.filter(e=>e.cat===opsFilter);
+  if(opsFilter==='all'){ const q=L.filter(isOpenQ); L=[...q.filter(e=>!hasAnswer(e)),...q.filter(hasAnswer),...L.filter(e=>!isOpenQ(e))]; } // open vragen bovenaan
   let h=`<div class="ops-bar"><select id="opsFilt"><option value="all">All entries</option><option value="open" ${opsFilter==='open'?'selected':''}>Open only (${nOpen})</option>${Object.entries(LOG_CATS).map(([k,v])=>`<option value="${k}" ${opsFilter===k?'selected':''}>${v.l}</option>`).join('')}</select>
     ${opsIsStw()?'':`<button class="btn" id="opsCsvBtn" title="Download the log as a spreadsheet (CSV) for the match report" ${opsLog().length?'':'disabled'}>⬇ CSV</button>`}</div>`;
   if(!L.length) h+=`<p class="ops-empty">${opsLog().length?'No entries match this filter.':'Nothing logged yet.'}</p>`;
-  let lastDay='';
+  let lastDay='', inQ=false;
   for(const e of L){ const C=LOG_CATS[e.cat]||LOG_CATS.info, P=LOG_PRI[e.pri]||LOG_PRI.low, cl=e.st==='closed', day=opsD(e.t);
-    if(day!==lastDay){ h+=`<div class="ops-day">${esc(day)}</div>`; lastDay=day; }
+    if(opsFilter==='all' && isOpenQ(e)){ if(!inQ){ h+=`<div class="ops-day ops-qh">${esc(openQText(L))}</div>`; inQ=true; } }
+    else if(day!==lastDay){ h+=`<div class="ops-day">${esc(day)}</div>`; lastDay=day; }
     const upd=(Array.isArray(e.upd)?e.upd:[]).filter(u=>u&&u.text);
     const fresh=opsSeen && !opsSeen.has(e.id);
-    h+=`<div class="ops-e ${cl?'cl':''} ${fresh?'new':''}" data-id="${esc(e.id)}" style="border-left-color:${C.c}">
+    h+=`<div class="ops-e ${isOpenQ(e)?'oq':''} ${cl?'cl':''} ${fresh?'new':''}" data-id="${esc(e.id)}" style="border-left-color:${C.c}">
       <div class="ops-h"><b class="ops-time">${esc(opsT(e.t))}</b><span class="ops-cat" style="background:${C.c}">${esc(C.l)}</span>${e.pri!=='low'?`<span class="ops-pri" style="color:${P.c}">● ${esc(P.l)}</span>`:''}${PHASES[e.ph]?`<span class="ops-ph" style="color:${PHASES[e.ph].color}">${esc(PHASES[e.ph].label)}</span>`:''}${e.src==='steward'?'<span class="ops-sw" title="Sent from a steward link; everyone sees it">From stewards</span>':e.stw&&!opsIsStw()?'<span class="ops-sw" title="Steward links for this match see this entry">Stewards</span>':''}
-        <span class="ops-st ${cl?'c':'o'}">${cl?'Closed':'Open'}</span></div>
+        <span class="ops-st ${cl?'c':'o'}">${cl?'Closed':e.cat==='question'?(hasAnswer(e)?'Answered · open':'Unanswered'):'Open'}</span></div>
       <div class="ops-tx">${esc(e.text)}</div>
       ${e.loc?`<div class="ops-loc">📍 ${esc(e.loc)}</div>`:''}
       ${upd.map(u=>`<div class="ops-u"><b>${esc(opsT(u.t))}</b> ${esc(u.text)}${u.by?` <i>· ${esc(u.by)}</i>`:''}</div>`).join('')}
       <div class="ops-meta">${e.by?'Logged by '+esc(e.by):''}${cl&&e.ct?' · closed '+esc(opsT(e.ct))+(e.cb?' by '+esc(e.cb):''):''}</div>
-      ${w?`<div class="ops-act">${opsUpd===e.id?`<input class="ops-uin" maxlength="1000" placeholder="Update, e.g. medic on scene / resolved…"><button class="btn pri ops-usave">Add</button><button class="btn ops-ucancel">Cancel</button>`
-        :`<button class="lnk ops-upd">+ Update</button><button class="lnk ops-tog">${cl?'Re-open':'Close'}</button>${e.src==='steward'?'':`<button class="lnk ops-sws">${e.stw?'Hide from stewards':'Show to stewards'}</button>`}${isAdm?`<button class="lnk ops-del ${opsDel===e.id?'sure':''}">${opsDel===e.id?'Click again to delete':'Delete'}</button>`:''}`}</div>`:''}
+      ${w?`<div class="ops-act">${opsUpd===e.id?`<input class="ops-uin" maxlength="1000" placeholder="${isOpenQ(e)?'Your answer…':'Update, e.g. medic on scene / resolved…'}">${isOpenQ(e)?'<button class="btn pri ops-usave" data-close="1">Answer and close</button><button class="btn ops-usave">Answer, keep open</button>':'<button class="btn pri ops-usave">Add</button>'}<button class="btn ops-ucancel">Cancel</button>`
+        :`<button class="lnk ops-upd">${isOpenQ(e)?'Answer':'+ Update'}</button><button class="lnk ops-tog">${cl?'Re-open':'Close'}</button>${e.src==='steward'?'':`<button class="lnk ops-sws">${e.stw?'Hide from stewards':'Show to stewards'}</button>`}${isAdm?`<button class="lnk ops-del ${opsDel===e.id?'sure':''}">${opsDel===e.id?'Click again to delete':'Delete'}</button>`:''}`}</div>`:''}
     </div>`; }
   return h; }
 function opsRenderChk(){ const w=opsWrite(), C=opsChk(); const done=C.filter(c=>c.done).length;
@@ -3774,7 +3782,7 @@ function opsBind(){ const body=$('#opsBody');
     else if(t.classList.contains('ops-sws')){ if(e.stw) delete e.stw; else e.stw=true; save(); opsRender(); toast(e.stw?'Stewards now see this entry':'Hidden from stewards'); }
     else if(t.classList.contains('ops-upd')){ opsUpd=e.id; opsRender(); const i=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(e.id)+'"] .ops-uin'); i&&i.focus(); }
     else if(t.classList.contains('ops-ucancel')){ opsUpd=null; opsRender(); }
-    else if(t.classList.contains('ops-usave')){ const v=card.querySelector('.ops-uin').value.trim(); if(!v) return; if(!Array.isArray(e.upd)) e.upd=[]; e.upd.push({id:'u'+uid()+uid(), t:new Date().toISOString(), by:opsWho(), text:v.slice(0,1000)}); opsUpd=null; save(); opsRender(); }
+    else if(t.classList.contains('ops-usave')){ const v=card.querySelector('.ops-uin').value.trim(); if(!v) return; if(!Array.isArray(e.upd)) e.upd=[]; e.upd.push({id:'u'+uid()+uid(), t:new Date().toISOString(), by:opsWho(), text:v.slice(0,1000)}); if(t.dataset.close){ e.st='closed'; e.ct=new Date().toISOString(); e.cb=opsWho(); } opsUpd=null; save(); opsRender(); }
     else if(t.classList.contains('ops-del')){ try{ if(Auth.role()!=='admin') return; }catch(x){ return; } if(opsDel!==e.id){ opsDel=e.id; opsRender(); return; } state.log=opsLog().filter(x=>x.id!==e.id); opsDel=null; save(); opsRender(); } });
   $('#opsAdd').onclick=opsAdd;
   $('#opsText').addEventListener('keydown',ev=>{ if(ev.key==='Enter' && (ev.ctrlKey||ev.metaKey)){ ev.preventDefault(); opsAdd(); } });
@@ -3793,7 +3801,7 @@ function menuChk(nh){ const el=$('#menuChk'); if(!el) return; let r=null; try{ r
   const ordered=C.map((c,i)=>({c,i})).sort((a,b)=>((chkG(a.c.g)==='prep'?0:2)+(a.c.done?1:0))-((chkG(b.c.g)==='prep'?0:2)+(b.c.done?1:0)) || a.i-b.i).map(x=>x.c);
   const gl=g=>(CHK_GROUPS.find(x=>x[0]===g)||CHK_GROUPS[0])[1];
   const T=tlSorted(tlRows(p,nh)), n=tlToday(p,nh), nx=n!=null?T.find(x=>x.a.t!=null&&x.a.t>=n):null;
-  const sum=[C.length?`✓ ${done}/${C.length}`:'', nx?`⏱ ${esc(nx.r.label)} ${hm(nx.a.t)}`:'', lOpen?`<b class="mc-lo">📋 ${lOpen} open</b>`:''].filter(Boolean).join(' · ');
+  const sum=[C.length?`✓ ${done}/${C.length}`:'', nx?`⏱ ${esc(nx.r.label)} ${hm(nx.a.t)}`:'', openQText(L)?`<b class="mc-lo">❓ ${openQText(L)}</b>`:'', lOpen>L.filter(isOpenQ).length?`<b class="mc-lo">📋 ${lOpen-L.filter(isOpenQ).length} open</b>`:''].filter(Boolean).join(' · ');
   let h=`<button class="mc-head" id="mcHead" aria-expanded="${menuOpsOpen}"><span class="mlabel">Checklist · Timeline · Log</span><span class="mc-sum">${sum}</span><span class="mc-car">${menuOpsOpen?'▴':'▾'}</span></button>`;
   if(menuOpsOpen){
     h+=`<div class="mc-tabs">${[['chk','Checklist'],['tl','Timeline'],['log','Live log']].map(([k,l])=>`<button data-t="${k}" class="${menuOpsTab===k?'on':''}">${l}</button>`).join('')}</div>`;
@@ -3812,7 +3820,7 @@ function menuChk(nh){ const el=$('#menuChk'); if(!el) return; let r=null; try{ r
         h+=`<div class="mc-t ${past?'past':''} ${nx&&x.r.id===nx.r.id?'next':''}"><span>${esc(tm)}</span><b>${esc(x.r.label)}</b>${x.r.note&&!has?`<i>${esc(x.r.note)}</i>`:''}</div>`; }
     } else {
       if(!L.length) h+=`<p class="mc-empty">Nothing in the log yet.</p>`;
-      else { const S=L.slice().sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,6);
+      else { const S=L.slice().sort((a,b)=>(isOpenQ(b)-isOpenQ(a))||String(b.t).localeCompare(String(a.t))).slice(0,6);
         for(const e of S){ const Cc=LOG_CATS[e.cat]||LOG_CATS.info; h+=`<div class="mc-l ${e.st==='closed'?'cl':''}"><span>${esc(opsT(e.t))}</span><i style="background:${Cc.c}">${esc(Cc.l)}</i><b>${esc(String(e.text||'').slice(0,90))}</b></div>`; }
         if(L.length>6) h+=`<p class="mc-empty">+ ${L.length-6} older entries</p>`; }
     }
@@ -3921,14 +3929,24 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#dlg') && $('
 const ST_META={none:{l:'Not started',c:'#7d878d'},prog:{l:'In progress',c:'#c77c00'},review:{l:'Ready for review',c:'#2f7fb8'},ok:{l:'Approved',c:'#1e8a4c'},changed:{l:'Changed after approval',c:'#b3261e'}};
 const parkFacts=p=>Object.entries((p&&p.park)||{}).filter(([,o])=>o&&PARK_ST[o.st]).map(([k,o])=>[k,o.st==='off'?0:1]).sort((a,b)=>a[0]<b[0]?-1:1); // in gebruik of niet hoort bij het plan; 'vol' is de stand van dat moment en verandert de goedkeuring niet
 const typesUsed=p=>{ const u=new Set(((p&&p.items)||[]).map(i=>i.ct).filter(Boolean)); return planTypes(p).filter(t=>u.has(t.id)); }; // een eigen soort die nergens staat, verandert de goedkeuring niet
-function planSig(p){ p=p||{}; const e=p.event||{};
-  return hashS(stJ({i:p.items||[],r:p.routes||[],z:p.zones||[],s:(p.sched||[]).filter(x=>x&&x.id),t:p.phaseText||{},c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text]),e:[e.gates||'',e.visitors||''],...(p.risk?{k:p.risk}:{}),...(parkFacts(p).length?{pk:parkFacts(p)}:{}),...(typesUsed(p).length?{ty:typesUsed(p)}:{})})); }
+// checklist zoals die meetelt voor de goedkeuring (groep + tekst, geen vinkjes). Staat sinds 24 dec los van planSig: beveiligers krijgen de checklist niet,
+// dus vergelijkt de database (sfc_steward) hem met approval.chk en stuurt alleen approval.chkOk ja/nee mee.
+const chkSnap=p=>cleanData(((p&&p.check)||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text||'']));
+function planSig(p,v2){ p=cleanData(p||{}); const e=p.event||{};
+  return hashS(stJ({i:p.items||[],r:p.routes||[],z:p.zones||[],s:(p.sched||[]).filter(x=>x&&x.id),t:p.phaseText||{},...(v2?{}:{c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text])}),e:[e.gates||'',e.visitors||''],...(p.risk?{k:p.risk}:{}),...(parkFacts(p).length?{pk:parkFacts(p)}:{}),...(typesUsed(p).length?{ty:typesUsed(p)}:{})})); }
 function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c&&c.id), S=(p.sched||[]).filter(r=>r&&r.id&&String(r.label||'').trim());
   const pt=p.phaseText||{}; let pr=0; for(const k in pt) for(const w of ['pri','risk']) pr+=(Array.isArray((pt[k]||{})[w])?pt[k][w]:[]).filter(x=>String(x).trim()).length;
   return {posts:I.length, tasked:I.filter(i=>String(i.tasks||'').trim()||String(i.role||'').trim()||String(i.responsibilities||'').trim()).length, routes:(p.routes||[]).length, zones:(p.zones||[]).length,
     chkN:C.length, chkDone:C.filter(c=>c.done).length, prepOpen:C.filter(c=>chkG(c.g)==='prep'&&!c.done).length, tl:S.length, pr, pk:parkFacts(p).length}; }
-function planStatus(p){ const f=planFacts(p), a=(p&&p.approval)||{};
-  if(a.st==='approved') return {k: a.sig===planSig(p)?'ok':'changed', a, f};
+// aftrap waarmee een plan nu rekent: uit het wedstrijdschema, anders uit het plan zelf
+const koOf=(p,m)=>{ const e=m||(p&&p.event)||{}; return {date:e.date||'', time:e.time||''}; };
+// wat is er anders dan bij de goedkeuring? plan = inhoud, ko = datum/aftrap (Jurre 24 dec)
+function apprDiff(p,m){ const a=(p&&p.approval)||{};
+  if(a.v!==2) return {plan:a.sig!==planSig(p), ko:null};
+  const now=koOf(p,m), was=a.ko||now, chk=SFC_MODE==='steward' ? a.chkOk!==false : stJ(chkSnap(p))===stJ(a.chk||[]);
+  return {plan:a.sig!==planSig(p,true)||!chk, ko:was.date!==now.date||was.time!==now.time?{was,now}:null}; }
+function planStatus(p,m){ const f=planFacts(p), a=(p&&p.approval)||{};
+  if(a.st==='approved'){ const d=apprDiff(p,m); return {k: d.plan||d.ko?'changed':'ok', a, f, d}; }
   if(a.st==='review') return {k:'review', a, f};
   const empty=!f.posts&&!f.routes&&!f.zones&&!f.chkN&&!f.tl&&!f.pr&&!f.pk;
   return {k: empty?'none':'prog', a, f}; }
@@ -3936,37 +3954,56 @@ function planStatus(p){ const f=planFacts(p), a=(p&&p.approval)||{};
 const RISK={low:{l:'Low risk',c:'#2e8b57'},med:{l:'Medium risk',c:'#d98a00'},high:{l:'High risk',c:'#c62828'}};
 const riskBadge=(p,cls)=>{ const r=p&&RISK[p.risk]; return r?`<span class="stb rk ${cls||''}" style="background:${r.c}">${esc(r.l)}</span>`:''; };
 const stBadge=(k,cls)=>`<span class="stb ${cls||''}" style="background:${ST_META[k].c}">${esc(ST_META[k].l)}</span>`;
-function factLine(f){ return [plural(f.posts,'post'), f.chkN?'checklist '+f.chkDone+'/'+f.chkN:'no checklist', f.tl?'timeline '+plural(f.tl,'line'):'no timeline'].join(' · '); }
+function factLine(f){ return [plural(f.posts,'post'), SFC_MODE==='steward'?'':f.chkN?'checklist '+f.chkDone+'/'+f.chkN:'no checklist', f.tl?'timeline '+plural(f.tl,'line'):'no timeline'].filter(Boolean).join(' · '); }
 // wat er nog ontbreekt (alleen ter informatie; goedkeuren blijft een eigen afweging)
 function planGaps(f){ const g=[];
   if(!f.posts) g.push('No posts on the map yet'); else if(f.tasked<f.posts) g.push(plural(f.posts-f.tasked,'post')+' without role or tasks');
-  if(!f.chkN) g.push('No checklist'); else if(f.prepOpen) g.push(plural(f.prepOpen,'preparation item')+' on the checklist still open');
+  if(SFC_MODE==='steward'){ /* beveiligers krijgen de checklist niet */ } else if(!f.chkN) g.push('No checklist'); else if(f.prepOpen) g.push(plural(f.prepOpen,'preparation item')+' on the checklist still open');
   if(!f.tl) g.push('No timeline');
   if(!f.pr) g.push('No priorities or risks per match moment');
   return g; }
+// gevolgen van een andere datum/aftrap: welke regels schuiven mee, en welke vaste tijden moet iemand zelf nalopen
+const HAS_TIME=/(^|[^\d])([01]?\d|2[0-3])[:.h][0-5]\d(?!\d)/;
+function koMoves(p,d){ const A=tlRows(p,{time:d.was.time}), B=tlRows(p,{time:d.now.time}), rng=x=>x.a.t==null?'':hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):'');
+  const old=new Map(A.map(x=>[x.r.id,rng(x)])), moved=[], fixed=[];
+  if(d.was.time!==d.now.time){
+    for(const x of tlSorted(B)){ const o=old.get(x.r.id), n=rng(x); if(o!==n) moved.push({l:x.r.label,o,n}); if((x.a.t!=null&&!x.a.rel)||(x.b.t!=null&&!x.b.rel)) fixed.push('Timeline: '+(x.r.label||'line')+' '+n); else if(HAS_TIME.test(x.r.note||'')) fixed.push('Timeline note: '+(x.r.label||'line')); }
+    const T=planTypes(p);
+    for(const o of (p.items||[])){ const nm=o.name||(T.find(t=>t.id===o.ct)||{}).label||(TYPES[o.type]||{}).label||'Post';
+      if(String(o.shift||'').trim()) fixed.push('Post: '+nm+', shift '+String(o.shift).trim()); else if(HAS_TIME.test([o.tasks,o.responsibilities,o.notes].join('\n'))) fixed.push('Post: '+nm+', time in the text'); }
+    for(const o of [...(p.routes||[]),...(p.zones||[])]) if(HAS_TIME.test(o.notes||'')) fixed.push((o.type?'Route: ':'Zone: ')+(o.name||'without a name')+', time in the text');
+    for(const k in (p.phaseText||{})) for(const w of ['pri','risk']) for(const x of (Array.isArray((p.phaseText[k]||{})[w])?p.phaseText[k][w]:[])) if(HAS_TIME.test(x)) fixed.push((w==='pri'?'Priority: ':'Risk: ')+x);
+  }
+  return {moved,fixed}; }
+function koBox(p,d,w){ const M=koMoves(p,d), same=d.was.time===d.now.time;
+  return `<div class="st-ko"><b>${same?'Match date':'Kick-off'} changed</b><div>${esc(same?fxLong(d.was.date):d.was.date===d.now.date?d.was.time||'—':fxLong(d.was.date,d.was.time))} → <b>${esc(same?fxLong(d.now.date):d.was.date===d.now.date?d.now.time||'—':fxLong(d.now.date,d.now.time))}</b></div>`+
+    (M.moved.length?`<details open><summary>${plural(M.moved.length,'timeline line')} moved</summary><table>${M.moved.map(x=>`<tr><td>${esc(x.l)}</td><td>${esc(x.o||'—')}</td><td>→ <b>${esc(x.n||'—')}</b></td></tr>`).join('')}</table></details>`:'')+
+    (w&&M.fixed.length?`<details><summary>${plural(M.fixed.length,'fixed time')} to check (did not move)</summary><ul>${M.fixed.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:'')+'</div>'; }
 function setApproval(st){ const w=canWriteCur(); if(!w){ toast('Your account can only view this plan'); return; }
   if(st==='approved' && !isAdmin()){ toast('Only an admin can approve a plan'); return; }
   const a=Object.assign({},state.approval||{}), t=new Date().toISOString(), by=opsWho();
   const hist=Array.isArray(a.hist)?a.hist.slice(-19):[];
-  if(st){ a.st=st; a.by=by; a.at=t; if(st==='approved') a.sig=planSig(state); else delete a.sig; }
-  else { delete a.st; delete a.sig; a.by=by; a.at=t; }
+  if(st){ a.st=st; a.by=by; a.at=t; ['sig','v','chk','ko'].forEach(k=>delete a[k]);
+    if(st==='approved'){ a.v=2; a.sig=planSig(state,true); a.chk=chkSnap(state); a.ko=koOf(state,matchById(currentId)); } }
+  else { ['st','sig','v','chk','ko'].forEach(k=>delete a[k]); a.by=by; a.at=t; }
   hist.push({st:st||'prog', by, at:t}); a.hist=hist; state.approval=a; save(); renderStatus(); }
-function statusAsk(st){ const f=planFacts(state), g=planGaps(f);
+function statusAsk(st){ const f=planFacts(state), g=planGaps(f), D=planStatus(state,matchById(currentId)).d;
   const what = st==='approved' ? 'Approve this plan' : 'Mark this plan ready for review';
   dlg({title:what, ok: st==='approved'?'Approve':'Mark ready for review', okCls:'pri',
     body:`<p class="who">${esc(state.event.match||'This plan')}</p><p>${esc(factLine(f))}${f.routes||f.zones?' · '+plural(f.routes,'route')+' · '+plural(f.zones,'zone'):''}</p>`+
+      (st==='approved'&&D&&D.ko?koBox(state,D.ko,true):'')+
       (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+
-      (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. If anyone changes the plan afterwards, it shows “Changed after approval” until it is approved again.</p>':'<p class="hint">An admin then reviews and approves the plan.</p>'),
+      (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':'<p class="hint">An admin then reviews and approves the plan.</p>'),
     onOk:()=>{ setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); } }); }
 function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=matchById(currentId);
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
-  const S=planStatus(state), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f);
+  const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f);
   const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
     : `<div class="rk-row"><span>Match risk</span>${rk&&RISK[rk]?riskBadge(state):'<i class="rk-none">not set'+(w?' · set it in ✎ Edit':'')+'</i>'}</div>`;
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>
-    <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span><span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span><span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
+    <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
   if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
-  if(S.k==='changed') h+=`<p class="st-note">The plan was changed after it was approved. An admin needs to approve it again.</p>`;
+  if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko,w):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`;
   if(w){ h+='<div class="st-act">';
     if(S.k==='none'||S.k==='prog') h+=`<button class="btn" id="stReview">Mark ready for review</button>`;
     if(S.k==='review') h+=`<button class="btn" id="stBack">Back to in progress</button>`;
@@ -4118,7 +4155,7 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
   const f0=planFacts(state);
   const facts=f=>`${esc(plural(f.posts,'post'))}, ${esc(plural(f.routes,'route'))}, ${esc(plural(f.zones,'zone'))} · ${esc(f.tl?'timeline '+plural(f.tl,'line'):'no timeline')} · ${esc(f.chkN?'checklist '+f.chkN:'no checklist')} · ${esc(f.pr?plural(f.pr,'priority/risk','priorities/risks'):'no priorities/risks')}`;
   const tpRow=x=>{ const ok=planHas(x.p); return `<label class="dlg-src ${ok?'':'dis'}"><input type="radio" name="cpSrc" value="${esc(x.key)}" ${ok?'':'disabled'}><span><b>${esc(x.m.opp)}</b><br><small>${ok?facts(planFacts(x.p)):'Empty'}</small></span></label>`; };
-  const row=x=>{ const S=planStatus(x.p), f=S.f, d=x.m?mDay(x.m):null, past=d&&kickoff(x.m).getTime()<now;
+  const row=x=>{ const S=planStatus(x.p,x.m), f=S.f, d=x.m?mDay(x.m):null, past=d&&kickoff(x.m).getTime()<now;
     return `<label class="dlg-src"><input type="radio" name="cpSrc" value="${esc(x.key)}"><span><b>${x.m?'vs '+esc(x.m.opp):'Default set-up'}</b>${d?` <small>${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()} · ${x.m.postponed?'postponed':past?'played':'<i class="fut">upcoming</i>'}</small>`:''}<br>${stBadge(S.k,'sm')} <small>${facts(f)}</small></span></label>`; };
   const parts=[['map','Map objects (posts, routes, zones)',true],['pk','Car parks in use / not in use',true],['pr','Priorities & risks per match moment',true],['tl','Timeline',!f0.tl],['chk','Checklist (copied unticked)',false]];
   dlg({title:'Copy from a template or another match', ok:'Copy', okCls:'pri',
