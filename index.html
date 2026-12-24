@@ -787,7 +787,7 @@ aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto
 .layer input{accent-color:var(--maroon);margin:0}
 #layers .ty-ed{border:0;background:none;color:var(--muted);font-size:13px;line-height:1;padding:3px 5px;cursor:pointer;margin-left:auto}#layers .ty-ed:hover{color:var(--maroon)}#layers .ty-ed+.n{margin-left:0}
 .layer .ln{min-width:0;overflow-wrap:anywhere}
-.ty-add{display:block;width:100%;margin:4px 0 8px;padding:7px 9px;border:1px dashed var(--maroon);border-radius:8px;background:none;color:var(--maroon);font:600 12.5px/1.2 Inter,sans-serif;text-align:left;cursor:pointer}.ty-add:hover{background:#f6e9ee}
+.ty-add{display:block;width:100%;margin:8px 0 0;padding:7px 9px;border:1px dashed var(--maroon);border-radius:8px;background:none;color:var(--maroon);font:600 12.5px/1.2 Inter,sans-serif;text-align:left;cursor:pointer}.ty-add:hover{background:#f6e9ee}
 #lib .ty-new{border-style:dashed!important;color:var(--maroon)}#lib .ty-new .dot{background:var(--maroon)}
 .ty-pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.ty-pre button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:5px 10px 5px 5px;font:600 12.5px/1.2 Inter,sans-serif;cursor:pointer}.ty-pre button:hover{border-color:var(--maroon)}
 .ty-form{padding-bottom:12px}.ty-form label{display:block;font-size:12px;font-weight:600;margin:10px 0 4px}.ty-form input{border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:500 16px/1.2 Inter,sans-serif;color:var(--ink);background:#fff}.ty-form #tyName{width:100%;box-sizing:border-box}.ty-g{display:flex;align-items:center;gap:10px}.ty-g input{width:76px}.ty-g .dot{width:30px;height:30px;font-size:13px}
@@ -2598,12 +2598,11 @@ function renderStats(){
   const vi=$('#stVis'); if(vi){ vi.oninput=()=>{ state.event.visitors=vi.value.replace(/[^0-9]/g,'').slice(0,6); save(); }; vi.onchange=()=>{ flowRebuild(); refresh3D(); renderStats(); }; }
 }
 function renderLayers(){
-  const w=canWriteCur(); let h='';
+  const w=editMode&&canWriteCur(); let h=''; // eigen soorten toevoegen/wijzigen: alleen in Edit, voor admin en Can edit plans (Jurre 24 dec)
   for(const [k,t] of Object.entries(TYPES)){
     const n=state.items.filter(i=>typeKey(i)===k).length;
     h+=`<label class="layer"><input type="checkbox" data-k="${k}" ${visible[k]?'checked':''}><span class="dot" style="background:${t.color}">${t.g}</span><span class="ln">${t.plural}</span>${t.own&&w?`<button class="ty-ed" data-ty="${k}" title="Change or delete this type" aria-label="Change ${t.label}">✎</button>`:''}<span class="n">${n}</span></label>`;
   }
-  if(w) h+='<button class="ty-add" data-tyadd>+ Add your own post type</button>';
   for(const [k,t] of Object.entries(ROUTE_TYPES)){
     const n=state.routes.filter(r=>r.type===k).length;
     h+=`<label class="layer"><input type="checkbox" data-k="r_${k}" ${visible['r_'+k]?'checked':''}><span class="lineswatch ${t.dash?'dash':''}" style="border-color:${t.color}"></span>${t.label}<span class="n">${n}</span></label>`;
@@ -2612,6 +2611,7 @@ function renderLayers(){
   if(curVenue().id==='danie' && !document.getElementById('tab3d').classList.contains('on')) h+=`<label class="layer"><input type="checkbox" data-k="safety" ${visible.safety?'checked':''}><span class="dot" style="background:#d32f2f">H</span>Fire safety, first aid &amp; exits<span class="n">${DC_SAFETY.length+DC_ASSEMBLY.length}</span></label>`;
   if(curVenue().id==='dhl' && !document.getElementById('tab3d').classList.contains('on')) h+=`<label class="layer"><input type="checkbox" data-k="safety" ${visible.safety?'checked':''}><span class="dot" style="background:#1e8a4c">+</span>Safety &amp; operations (floor plans)<span class="n">${DHL_SAFETY.length}</span></label><label class="layer"><input type="checkbox" data-k="blocks" ${visible.blocks?'checked':''}><span class="dot" style="background:#3f7fc0">#</span>Seating blocks &amp; seats (bowl map)<span class="n">${DHL_BLK.list.length}</span></label>`;
   h+=`<label class="layer"><input type="checkbox" data-k="parking" ${visible.parking!==false?'checked':''}><span class="dot" style="background:#1f5fbf">P</span>Car parks<span class="n">${parksOf(curVenue().id).length}</span></label>`;
+  if(w) h+='<button class="ty-add" data-tyadd>+ Add your own post type</button>';
   $('#layers').innerHTML=h; typeBind($('#layers'));
   $('#layers').querySelectorAll('input').forEach(i=>i.onchange=()=>{ visible[i.dataset.k]=i.checked; if(i.dataset.k==='outline') drawPitch(); if(i.dataset.k==='r_walking') flowRebuild(); applyVisibility(); refresh3D(); });
 }
@@ -2820,7 +2820,7 @@ function setEdit(on){
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
   if(!on){ tool=null; cancelDrawing(); map.getContainer().style.cursor=''; }
   if(!on && state.phaseText){ let ch=false; for(const k in state.phaseText) for(const w of ['pri','risk']){ const a=state.phaseText[k][w]; if(Array.isArray(a)){ const b=a.map(x=>String(x).trim()).filter(Boolean); if(b.length!==a.length||b.some((x,i)=>x!==a[i])){ state.phaseText[k][w]=b; ch=true; } } } if(ch) save(); }
-  renderLib(); updateToolMsg(); renderMap(); renderPhase(); renderStats(); renderStatus(); if(selected) openDrawer();
+  renderLib(); updateToolMsg(); renderMap(); renderPhase(); renderStats(); renderLayers(); renderStatus(); if(selected) openDrawer();
 }
 $('#editBtn').onclick=()=>setEdit(!editMode);
 
