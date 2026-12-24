@@ -757,6 +757,15 @@ header #matchPill{flex-shrink:1;min-width:0;max-width:380px;overflow:hidden;text
 .next .mlabel span{font-family:Inter;letter-spacing:0;text-transform:none;font-size:12px;font-weight:600;opacity:.8}
 .pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:999px;font-size:13px;white-space:nowrap}
 .pill b{color:var(--gold-l)}
+/* balk bij verbindingsverlies (Jurre 24 dec): boven alles van het dashboard en het startscherm, onder vensters */
+#netBar{position:fixed;top:0;left:0;right:0;z-index:1600;display:none;align-items:center;justify-content:center;gap:4px 14px;background:#ffb648;color:#2a1018;padding:7px 14px;font-size:13.5px;line-height:1.35;box-shadow:0 2px 8px rgba(40,10,20,.3)}
+#netBar b{font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#netBar button{flex:none;border:1px solid #2a1018;background:transparent;color:inherit;border-radius:8px;padding:5px 12px;font:inherit;font-weight:600;cursor:pointer}
+#netBar button:hover{background:rgba(42,16,24,.12)}
+body.netoff #netBar{display:flex}
+body.netoff .app{margin-top:var(--nb,0px);height:calc(100vh - var(--nb,0px))}
+body.netoff #menu{top:var(--nb,0px)}
+body.netoff #syncNote{top:calc(64px + var(--nb,0px))}
 .pill.sync{cursor:pointer;font-size:12px;padding:5px 10px}.pill.sync i{font-style:normal;font-size:10px;margin-right:2px}.pill.sync.ok i{color:#5fd38a}.pill.sync.busy i{color:#f0c25a}.pill.sync.off i{color:#ff8a65}.pill.sync.off{border-color:#ff8a65}
 #clock{font-family:"Barlow Condensed";font-size:22px;font-weight:600;letter-spacing:.04em;min-width:86px;text-align:right}
 .editbtn{border:1px solid var(--gold);background:transparent;color:var(--gold-l);padding:8px 14px;border-radius:8px;font-weight:600}
@@ -1176,6 +1185,12 @@ body.mob #sideTog{display:none}
 body.mob{font-size:14px;-webkit-text-size-adjust:100%}
 body.mob .app{height:100dvh;grid-template-rows:auto minmax(0,1fr)}
 body.mob header{flex-wrap:wrap;gap:6px 8px;padding:6px 8px 7px;padding-top:max(6px,env(safe-area-inset-top));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+body.mob.netoff .app{height:calc(100dvh - var(--nb,0px))}
+body.mob.netoff aside{top:var(--nb,0px)}
+body.mob.netoff header,body.mob.netoff .mwrap,body.mob.netoff .sidehead{padding-top:8px}
+body.mob #netBar{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top));justify-content:space-between;font-size:12.5px}
+body.mob #netBar b{display:block;font-size:14px;white-space:normal}
+body.mob #netBar button{padding:8px 12px}
 body.mob header>img{height:34px;order:1}
 body.mob .brand,body.mob #clock{display:none}
 body.mob #toMenu{order:1;display:none}
@@ -1446,7 +1461,9 @@ body.mob #opsForm .hint{display:none}
 .ops-cat{color:#fff;border-radius:999px;padding:1px 8px;font-weight:600}
 .ops-pri,.ops-ph{font-weight:700}
 .ops-e.oq{background:#e8f6f8}.ops-e.oq .ops-act{flex-wrap:wrap}.ops-e.oq .ops-uin{flex:1 1 100%}.ops-day.ops-qh{color:#0b7285;font-weight:700}.st-ko{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff4e0;font-size:12.5px;line-height:1.45}.st-ko summary{cursor:pointer;font-weight:600;margin-top:5px}.st-ko table{width:100%;border-collapse:collapse}.st-ko td{padding:2px 6px 2px 0;vertical-align:top}.st-ko td+td{white-space:nowrap}.st-ko ul{margin:4px 0 0;padding-left:18px}
-.ops-st{margin-left:auto;border-radius:999px;padding:1px 8px;font-weight:700}.ops-st.o{background:#fde7e5;color:#b3261e}.ops-st.c{background:#e6f2ea;color:#1e6b3c}
+.ops-st{margin-left:auto;border-radius:999px;padding:1px 8px;font-weight:700}.ops-st.o{background:#fde7e5;color:#b3261e}.ops-st.c{background:#e6f2ea;color:#1e6b3c}.ops-st.a{background:#ece8e3;color:#5f5a57}
+.ops-e.ar{background:#f6f4f1;border-style:dashed;border-left-style:solid}.ops-ar{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.45;word-break:break-word}
+.dlg-why{width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit}
 .ops-tx{margin:5px 0 2px;font-size:13.5px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
 .ops-loc{font-size:12px;color:var(--ink)}
 .ops-u{font-size:12.5px;margin-top:4px;padding-left:8px;border-left:2px solid var(--line);white-space:pre-wrap;word-break:break-word}.ops-u i{color:var(--muted);font-style:normal}
@@ -1516,6 +1533,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
  </div>
 </div>
 
+<div id="netBar" role="status" aria-live="polite"><div><b id="netT"></b> <span id="netS"></span></div><button id="netGo">Try again</button></div>
 <div class="app">
 <header>
   <button class="hbtn" id="sideBtn" title="Plan, layers and lists" aria-label="Open panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -1702,7 +1720,7 @@ const SFC_UNLOCK='__SFC_UNLOCK__';
 const SESS_KEY='sfc-auth-v1', STW_KEY='sfc-steward-token', OWNER_KEY='sfc-data-owner';
 (function(){ const h=location.hash||''; let m, strip=false;
   try{
-    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]) localStorage.removeItem('sfc-steward-v1'); localStorage.setItem(STW_KEY,m[1]); strip=true; }
+    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]){ localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); } localStorage.setItem(STW_KEY,m[1]); strip=true; }
     if((m=h.match(/[#&]setup=([0-9a-f]{32})/))){ sessionStorage.setItem('sfc-setup',m[1]); strip=true; }
   }catch(e){}
   if(strip) try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
@@ -2959,6 +2977,7 @@ function renderMenu(){
     el.onclick=e=>{ if(e.target.classList.contains('del')||e.target.classList.contains('edt')) return; if(m.home) openPlan(m.id); };
     el.querySelector('.edt').onclick=e=>{ e.stopPropagation(); editFx(m.id); };
     el.querySelector('.del').onclick=e=>{ e.stopPropagation(); const b=e.target;
+      if(Object.keys(db.plans).some(k=>(k===m.id||k.startsWith(m.id+'@'))&&((db.plans[k]||{}).log||[]).length)){ toast('This match has a log, so it can’t be deleted. Use ✎ to mark it as postponed'); return; }
       if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='?'; b.title='Click again to delete'; setTimeout(()=>{delete b.dataset.armed; b.textContent='×';},2500); return; }
       db.matches=db.matches.filter(x=>x!==m); Object.keys(db.plans).forEach(k=>{ if(k===m.id||k.startsWith(m.id+'@')) delete db.plans[k]; }); save(); renderMenu(); toast('Match deleted'); };
   });
@@ -3110,22 +3129,30 @@ document.addEventListener('click',e=>{ if(!e.target.closest('#vdd')) $('#vdd').c
 // Deze browser houdt altijd een kopie (localStorage) en werkt dus ook zonder internet; zodra er weer verbinding is
 // worden wijzigingen samengevoegd per post/route/zone (wie iets anders heeft aangepast, blijft behouden).
 // Klaar voor stap 4 (rollen): één document per wedstrijdplan, zodat toegang later per plan kan worden geregeld.
+// Een verzoek dat blijft hangen (slecht bereik in het stadion) wordt na ms afgebroken, zodat het als 'geen verbinding' telt
+const tmo = ms => { try{ return AbortSignal.timeout(ms); }catch(e){ return undefined; } };
 const SYNC = { url:SB.url, key:SB.key, table:'sfc_docs', every:6000 };
 const Cloud = (()=>{
   const on = /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(SYNC.url) && SYNC.key.length>20;
   const BASE_KEY='sfc-sync-base-v1', DEV_KEY='sfc-sync-device';
+  let started=false, stopped=false;
   let base={}; try{ base=JSON.parse(localStorage.getItem(BASE_KEY))||{}; }catch(e){}
   let dev=''; try{ dev=localStorage.getItem(DEV_KEY)||''; if(!dev){ dev='d-'+uid()+uid(); localStorage.setItem(DEV_KEY,dev); } }catch(e){ dev='d-'+uid(); }
-  let status='local', lastOk=0, busy=false, again=false, timer=null, pollT=null, lastErr='';
+  // lastOk = laatste keer dat de gedeelde versie echt is opgehaald; blijft bewaard, ook als de app zonder internet opnieuw wordt geopend
+  const SEEN_KEY=STORE_KEY+'-seen'; let lastOk=0; try{ lastOk=+localStorage.getItem(SEEN_KEY)||0; }catch(e){}
+  let lastNet=0, visAt=0, tickAt=0, fails=0, why='Offline', barOn=false, retryT=null;
+  const seen=()=>{ lastOk=lastNet=Date.now(); try{ localStorage.setItem(SEEN_KEY,String(lastOk)); }catch(e){} };
+  const seenTxt=()=>{ if(!lastOk) return ''; const a=sastNow(new Date(lastOk)); return (a.date===sastNow().date?'':new Date(lastOk).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Africa/Johannesburg'})+', ')+a.hm; };
+  let status='local', busy=false, again=false, timer=null, pollT=null, lastErr='';
   const J=x=>JSON.stringify(x===undefined?null:x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k2)=>(o[k2]=v[k2],o),{}):v); // vaste volgorde van velden
   const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
   const saveBase=()=>{ try{ localStorage.setItem(BASE_KEY, JSON.stringify(base)); }catch(e){} };
-  const ep=q=>SYNC.url+'/rest/v1/'+SYNC.table+(q||'');
+  const ep=(q,path)=>SYNC.url+'/rest/v1/'+(path||SYNC.table)+(q||''), VIEW={path:'rpc/sfc_docs_view'};
   const enc=id=>encodeURIComponent(id);
   async function req(q,opt,retried){ const t=await Auth.token();
-    const r=await fetch(ep(q),{...opt,headers:{apikey:SYNC.key,Authorization:'Bearer '+(t||SYNC.key),'Content-Type':'application/json',...(opt&&opt.headers||{})},cache:'no-store'});
+    const r=await fetch(ep(q,opt&&opt.path),{signal:tmo(!opt && /^\?select=id(,version)?(&limit=1)?$/.test(q)?15000:60000),...opt,headers:{apikey:SYNC.key,Authorization:'Bearer '+(t||SYNC.key),'Content-Type':'application/json',...(opt&&opt.headers||{})},cache:'no-store'});
     if(r.status===401 && !retried){ await Auth.refresh().catch(e=>{ if(!e.net) Auth.lost(); throw e; }); return req(q,opt,true); }
-    if(!r.ok && r.status!==409){ throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120)); } return r; }
+    if(!r.ok && r.status!==409){ throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120)); } lastNet=Date.now(); return r; }
 
   // --- documenten uit/naar db ---
   function docs(){ const o={matches:db.matches, venueRot:db.venueRot||{}, model3d:db.model3d||{}}; for(const k in db.plans) o['plan:'+k]=db.plans[k]; return o; }
@@ -3202,10 +3229,27 @@ const Cloud = (()=>{
   }
   function show(s,msg){ status=s; if(msg!=null) lastErr=msg; const p=document.getElementById('syncPill'); if(!p) return;
     p.style.display=on?'':'none';
-    const t={ok:['●',SFC_MODE==='steward'?'Live':'Shared',(SFC_MODE==='steward'?'The plan and messages are up to date. ':'Everyone sees the same version. ')+'Last synced '+(lastOk?new Date(lastOk).toLocaleTimeString('en-GB'):'—')],
+    const t={ok:['●',SFC_MODE==='steward'?'Live':'Shared',(SFC_MODE==='steward'?'The plan and messages are up to date. ':'Everyone sees the same version. ')+'Last synchronised at '+(seenTxt()||'—')],
              busy:['●','Saving…','Sending your change to the shared version'],
-             off:['●','Offline','No connection to the shared version. Your changes are kept on this device and sent as soon as the connection is back.'+(lastErr?' ('+lastErr+')':'')]}[s]||['●','…',''];
-    p.className='pill sync '+s; p.innerHTML='<i>'+t[0]+'</i> '+t[1]; p.title=t[2]; }
+             off:['●','Offline','No connection to the shared version. Your changes are kept on this device and sent as soon as the connection is back.'+(lastErr?' ('+lastErr+')':'')],
+             ref:['●','Not saved','The shared version did not accept your last change.'+(lastErr?' ('+lastErr+')':'')]}[s]||['●','…',''];
+    p.className='pill sync '+(s==='ref'?'off':s); p.innerHTML='<i>'+t[0]+'</i> '+t[1]; p.title=t[2]; bar(); }
+  // Balk 'Offline – Last synchronised at …' (Jurre 24 dec). Verbinding weg = toestel meldt offline, twee verzoeken achter elkaar mislukt,
+  // of te lang geen antwoord (hangende verbinding). Na slaapstand/ander tabblad begint die wachttijd opnieuw.
+  function bar(){
+    if(!started) return; const now=Date.now(); if(now-tickAt>10000) visAt=now; tickAt=now;
+    const down=!stopped && (fails>1 || (document.visibilityState==='visible' && now-Math.max(lastNet,visAt)>(SFC_MODE==='steward'?45000:20000)));
+    if(down && (status==='ok'||status==='busy')){ show('off'); return; }
+    const el=document.getElementById('netBar'), set=(id,t)=>{ const e=document.getElementById(id); if(e.textContent!==t) e.textContent=t; };
+    if(down){ const t=seenTxt(); set('netT',why+(t?' – Last synchronised at '+t:''));
+      set('netS','New messages and deployment changes may be unavailable.'+(SFC_MODE!=='steward' && hasPending()?' Your own changes are sent when the connection is back.':'')); }
+    if(down!==barOn){ barOn=down; document.body.classList.toggle('netoff',down); if(!down && !stopped) toast('Back online · last synchronised at '+seenTxt()); }
+    if(down) document.documentElement.style.setProperty('--nb',el.offsetHeight+'px');
+  }
+  // één mislukt verzoek kan toeval zijn: na 3 seconden nog eens proberen, pas daarna de balk
+  function failed(e){ const off=navigator.onLine===false; fails=off?Math.max(2,fails+1):fails+1; why='Offline';
+    if(fails===1){ clearTimeout(retryT); retryT=setTimeout(sync,3000); }
+    show('off', off?'no internet':String(e.message||e).slice(0,80)); }
 
   // kijkers halen plannen op via sfc_docs_view: de database geeft hun de laatst goedgekeurde versie (Jurre 24 dec).
   // VIEW_KEY onthoudt welke versie hier staat; wisselt dat (andere rol), dan worden alle plannen opnieuw opgehaald.
@@ -3213,12 +3257,12 @@ const Cloud = (()=>{
   function setView1(m){ if(vMode()===m) return; for(const id in base) if(id.startsWith('plan:')) base[id].v=0; saveBase(); try{ localStorage.setItem(VIEW_KEY,m); }catch(e){} }
   async function listDocs(){
     if(Auth.role()==='viewer' && Date.now()>vWait){
-      try{ const rows=await Auth.rest('rpc/sfc_docs_view?select=id,version'); setView1('view'); return rows; }
-      catch(e){ if(e.status!==404 || vMode()==='view') throw e; vWait=Date.now()+300e3; } } // functie staat nog niet in de database
+      try{ const rows=await (await req('?select=id,version',VIEW)).json(); setView1('view'); return rows; }
+      catch(e){ if(!/^HTTP 404/.test(e.message) || vMode()==='view') throw e; vWait=Date.now()+300e3; } } // functie staat nog niet in de database
     if(Auth.role()!=='viewer') setView1('full');
     return (await req('?select=id,version')).json(); }
   async function getDocs(ids){ const q=ids.map(id=>'"'+id.replace(/"/g,'')+'"');
-    return Auth.role()==='viewer' && vMode()==='view' ? Auth.rest('rpc/sfc_docs_view?want='+encodeURIComponent('{'+q.join(',')+'}'))
+    return Auth.role()==='viewer' && vMode()==='view' ? (await req('?want='+encodeURIComponent('{'+q.join(',')+'}'),VIEW)).json()
       : (await req('?select=id,data,version&id=in.('+q.map(encodeURIComponent).join(',')+')')).json(); }
   async function pull(){
     const rows=await listDocs();
@@ -3255,18 +3299,19 @@ const Cloud = (()=>{
     const one=async(id,d)=>{ try{ if(!await pushOne(id,d)) conflict=true; }catch(e){ if(!/^HTTP 4(?!01|29)/.test(String(e.message))) throw e; bad=bad||e; } };
     for(const id in L){ if(!Auth.canWrite(id)) continue; const B=base[id]; if(B && B.j===J(L[id])) continue; await one(id,L[id]); }
     for(const id in base){ if(Auth.canWrite(id) && id.startsWith('plan:') && !(id in L) && base[id].j!=='null') await one(id,null); }
-    saveBase(); if(bad) throw bad; return conflict;
+    saveBase(); if(bad){ bad.refused=true; throw bad; } return conflict;
   }
   async function sync(){
     if(!on || stopped) return; if(SFC_MODE==='steward') return stewardSync(); if(busy){ again=true; return; } busy=true;
     try{
-      if(userBusy()){ /* alleen versturen, niet ophalen */ }
-      else await pull();
+      if(userBusy()) await req('?select=id&limit=1'); // alleen versturen, niet ophalen; wel kijken of er verbinding is
+      else { await pull(); seen(); }
+      fails=0;
       revertRO();
       const pending=hasPending();
       if(pending){ show('busy'); let n=0; while(await push() && n++<3){ if(userBusy()) break; await pull(); } }
-      if(hasPending()) show('busy'); else { lastOk=Date.now(); show('ok',''); } // check-up 18 dec: niet 'Shared' tonen zolang een wijziging nog niet verstuurd is (bv. tijdens tekenen)
-    }catch(e){ show('off', navigator.onLine===false?'no internet':String(e.message||e).slice(0,80)); }
+      if(hasPending()) show('busy'); else show('ok',''); // check-up 18 dec: niet 'Shared' tonen zolang een wijziging nog niet verstuurd is (bv. tijdens tekenen)
+    }catch(e){ if(e.refused) show('ref',String(e.message||e).slice(0,80)); else failed(e); }
     finally{ busy=false; if(again){ again=false; queue(300); } }
   }
   // alleen-lezen documenten (rol): lokale wijzigingen terugzetten naar de gedeelde versie
@@ -3280,20 +3325,21 @@ const Cloud = (()=>{
   // steward-link: alleen lezen, één wedstrijd
   function stewardApply(d){ d=cleanData(d); const ch=[]; const mj=[d.match]; if(J(db.matches)!==J(mj)){ db.matches=clone(mj); ch.push('matches'); }
     for(const id in d.docs){ const k=id.slice(5); if(J(db.plans[k])!==J(d.docs[id])){ setDoc(id,d.docs[id]); ch.push(id); } }
-    if(ch.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(ch); } lastOk=Date.now(); show('ok',''); }
-  async function stewardSync(){ if(stopped) return; try{ const d=await Auth.stewardFetch(); if(stopped) return;
-      if(d && d.locked){ show('off','link paused for a few minutes after too many wrong passwords'); return; }
+    if(ch.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(ch); } fails=0; seen(); show('ok',''); }
+  async function stewardSync(){ if(stopped || busy) return; busy=true; try{ const d=await Auth.stewardFetch(); if(stopped) return;
+      if(d && d.locked){ fails=2; why='Updates paused'; show('off','link paused for a few minutes after too many wrong passwords'); return; }
       if(d && d.error==='password'){ Auth.stewardWrongPw('The password for this link was changed.'); return; }
       if(!d || !d.match){ Auth.stewardEnded(); return; } stewardApply(d); }
-    catch(e){ show('off', navigator.onLine===false?'no internet':String(e.message||e).slice(0,80)); } }
-  let stopped=false;
-  function stop(){ stopped=true; clearInterval(pollT); clearTimeout(timer); }
+    catch(e){ failed(e); } finally{ busy=false; } }
+  function stop(){ stopped=true; clearInterval(pollT); clearTimeout(timer); clearTimeout(retryT); bar(); }
   function queue(ms){ if(!on || SFC_MODE==='steward') return; clearTimeout(timer); timer=setTimeout(sync, ms==null?700:ms); } // 'Saving…' alleen als er echt iets verstuurd wordt (zie sync)
-  function start(){ show(on?'busy':'local'); if(!on) return; sync();
+  function start(){ show(on?'busy':'local'); if(!on) return; started=true; tickAt=visAt=Date.now(); sync(); setInterval(bar,3000); addEventListener('resize',bar);
     pollT=setInterval(()=>{ if(document.visibilityState==='visible') sync(); }, SFC_MODE==='steward'?20000:SYNC.every);
-    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') sync(); });
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ visAt=Date.now(); sync(); } });
     window.addEventListener('online',()=>sync());
-    const p=document.getElementById('syncPill'); if(p) p.onclick=()=>{ sync(); toast(status==='off'?'Trying to reconnect…':'Synchronising…'); };
+    window.addEventListener('offline',()=>{ failed(new Error('no internet')); sync(); });
+    const p=document.getElementById('syncPill'); const again1=async()=>{ if(status==='off') toast('Trying to reconnect…'); await sync(); if(!barOn && status==='ok') toast('Up to date · last synchronised at '+seenTxt()); };
+    if(p) p.onclick=again1; document.getElementById('netGo').onclick=again1;
   }
   return { on, queue, start, sync, merge, stop, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
 })();
@@ -3326,10 +3372,11 @@ const Auth = (()=>{
   let stw=null; // steward info {label, expires_at, match}
   const saveS=()=>{ try{ s?localStorage.setItem(SESS_KEY,JSON.stringify(s)):localStorage.removeItem(SESS_KEY); }catch(e){} };
   async function aReq(path,body,opt){ opt=opt||{}; let r;
-    try{ r=await fetch(SB.url+'/auth/v1/'+path,{method:opt.method||'POST',headers:{apikey:SB.key,'Content-Type':'application/json',...(opt.tok?{Authorization:'Bearer '+opt.tok}:{})},body:JSON.stringify(body||{}),cache:'no-store'}); }
+    try{ r=await fetch(SB.url+'/auth/v1/'+path,{method:opt.method||'POST',headers:{apikey:SB.key,'Content-Type':'application/json',...(opt.tok?{Authorization:'Bearer '+opt.tok}:{})},body:JSON.stringify(body||{}),cache:'no-store',signal:tmo(20000)}); }
     catch(e){ const er=new Error('No internet connection'); er.net=true; throw er; }
     const j=await r.json().catch(()=>({})); if(!r.ok){ const er=new Error(j.error_description||j.msg||j.message||('HTTP '+r.status)); er.status=r.status; er.code=j.error_code||j.error; throw er; } return j; }
-  function setTok(j){ s={...(s||{}), at:j.access_token, rt:j.refresh_token, exp:Date.now()+(j.expires_in||3600)*1000, uid:(j.user&&j.user.id)||(s&&s.uid), email:(j.user&&j.user.email)||(s&&s.email)}; saveS(); }
+  function setTok(j){ if(!j||!j.access_token){ const er=new Error('No internet connection'); er.net=true; throw er; } // antwoord half binnen: oude sessie houden
+    s={...(s||{}), at:j.access_token, rt:j.refresh_token, exp:Date.now()+(j.expires_in||3600)*1000, uid:(j.user&&j.user.id)||(s&&s.uid), email:(j.user&&j.user.email)||(s&&s.email)}; saveS(); }
   let refreshing=null;
   function refresh(){
     if(!s||!s.rt) return Promise.reject(Object.assign(new Error('Not signed in'),{status:401}));
@@ -3349,7 +3396,7 @@ const Auth = (()=>{
     return r.status===204 ? null : r.json().catch(()=>null); }
   const rpc=(name,args)=>rest('rpc/'+name,{method:'POST',body:JSON.stringify(args)});
   async function profile(){ const rows=await rest('sfc_profiles?select=role,label,matches,active&user_id=eq.'+encodeURIComponent(s.uid)); const p=rows&&rows[0]; return p&&p.active?p:null; }
-  function clearData(){ try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem('sfc-sync-base-v1'); }catch(e){} }
+  function clearData(){ try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY+'-seen'); localStorage.removeItem('sfc-sync-base-v1'); }catch(e){} }
   async function signIn(name,pw){
     const email=acctEmail(name); if(!email) throw new Error('Enter your account name');
     let j; try{ j=await aReq('token?grant_type=password',{email,password:pw}); }
@@ -3371,13 +3418,13 @@ const Auth = (()=>{
   async function changePassword(pw){ await checkNewPw(pw); const t=await token(); await aReq('user',{password:pw},{method:'PUT',tok:t}); }
   // steward-link
   async function stewardFetch(pw){ let t=''; try{ t=localStorage.getItem(STW_KEY)||''; if(pw==null) pw=localStorage.getItem('sfc-steward-pw')||''; }catch(e){}
-    let r; try{ r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({t,p:pw}),cache:'no-store'}); }
+    let r; try{ r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({t,p:pw}),cache:'no-store',signal:tmo(30000)}); }
     catch(e){ const er=new Error('No internet connection'); er.net=true; throw er; }
     if(!r.ok) throw new Error('HTTP '+r.status); const d=await r.json(); if(d&&d.match){ stw=d; try{ localStorage.setItem('sfc-steward-info',JSON.stringify({label:d.label,expires_at:d.expires_at})); }catch(e){} } return d; }
-  const STW_ALL=[STW_KEY,'sfc-steward-v1','sfc-steward-info','sfc-steward-pw'];
+  const STW_ALL=[STW_KEY,'sfc-steward-v1','sfc-steward-v1-seen','sfc-steward-info','sfc-steward-pw'];
   function stewardEnded(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} Cloud.stop && Cloud.stop(); Gate.expired(); }
   function exitSteward(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} location.reload(); }
-  function stewardWrongPw(msg){ try{ localStorage.removeItem('sfc-steward-pw'); localStorage.removeItem('sfc-steward-v1'); }catch(e){} Cloud.stop && Cloud.stop(); Gate.stewardPw(msg); }
+  function stewardWrongPw(msg){ try{ localStorage.removeItem('sfc-steward-pw'); localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); }catch(e){} Cloud.stop && Cloud.stop(); Gate.stewardPw(msg); }
   function role(){ return SFC_MODE==='steward' ? 'steward' : (s&&s.role)||null; }
   function scope(){ return SFC_MODE==='steward' ? null : (s&&s.matches)||null; }
   function canSee(id){ const sc=scope(); if(!sc || !id.startsWith('plan:') || id==='plan:base') return true; return sc.includes(id.slice(5).split('@')[0]); }
@@ -3716,7 +3763,13 @@ const opsWho = ()=>{ try{ const i=Auth.info(); return (i&&i.label)||''; }catch(e
 const opsT = iso => { const d=new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Johannesburg'}); };
 const opsD = iso => { const d=new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Africa/Johannesburg'}); };
 const opsIsStw = ()=> SFC_MODE==='steward';
-const opsLog = ()=> Array.isArray(state.log) ? state.log.filter(e=>e&&e.id&&(!opsIsStw()||e.stw===true)) : []; /* steward-link: alleen regels met 'Visible to stewards' (Jurre 14 dec) */
+// Jurre 24 dec: een logregel wordt nooit verwijderd maar gearchiveerd (alleen admin, met reden): e.arch {by, at, why, stw}. De inhoud blijft staan.
+// De database bewaakt dit ook (trigger sfc_docs_log): naam en tijd komen daar vandaan, en een weggelaten of herschreven regel wordt teruggezet.
+const isArch=e=>!!(e&&e.arch);
+const logLive=p=>(p&&Array.isArray(p.log)?p.log:[]).filter(e=>e&&e.id&&!isArch(e));
+const opsArch = ()=> opsIsStw()||!Array.isArray(state.log) ? [] : state.log.filter(e=>e&&e.id&&isArch(e));
+function archive(e,why){ e.arch={by:opsWho(),at:new Date().toISOString(),why:String(why).trim().slice(0,300)}; if(e.stw){ e.arch.stw=true; delete e.stw; } }
+const opsLog = ()=> logLive(state).filter(e=>!opsIsStw()||e.stw===true); /* steward-link: alleen regels met 'Visible to stewards' (Jurre 14 dec) */
 const opsChk = ()=> Array.isArray(state.check) ? state.check.filter(e=>e&&e.id) : [];
 function opsPhaseAt(iso){ const T=phaseTimes(); const d=new Date(iso); const day=d.toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'});
   if(T.date && day!==T.date) return day<T.date ? 'prep' : 'post';
@@ -3754,34 +3807,35 @@ function opsAdd(){ if(opsIsStw()){ opsAddStw(); return; } if(!opsWrite()){ toast
   if(e.cat==='info' && e.pri==='low') e.st='closed'; // gewone melding: hoeft niet afgesloten te worden
   if(!Array.isArray(state.log)) state.log=[]; state.log.push(e); opsSeen && opsSeen.add(e.id);
   tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; save(); opsRender(); tx.focus(); }
-function opsCsv(){ const L=opsLog().slice().sort((a,b)=>String(a.t).localeCompare(String(b.t)));
+function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | ')]));
+  const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates','Archived','Archived by','Reason']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.arch?'Archived':e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | '),e.arch?opsD(e.arch.at)+' '+opsT(e.arch.at):'',e.arch?e.arch.by:'',e.arch?e.arch.why:'']));
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='match-log-'+currentKey().replace(/[^a-z0-9@_-]/gi,'')+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
 function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role()==='admin'; }catch(e){ return false; } })();
-  let L=opsLog().slice().sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+  const A=opsArch(); if(opsFilter==='arch' && !A.length) opsFilter='all'; const inA=opsFilter==='arch';
+  let L=(inA?A:opsLog()).slice().sort((a,b)=>String(b.t).localeCompare(String(a.t)));
   const nOpen=L.filter(e=>e.st!=='closed').length;
   if(opsFilter==='open') L=L.filter(e=>e.st!=='closed'); else if(LOG_CATS[opsFilter]) L=L.filter(e=>e.cat===opsFilter);
   if(opsFilter==='all'){ const q=L.filter(isOpenQ); L=[...q.filter(e=>!hasAnswer(e)),...q.filter(hasAnswer),...L.filter(e=>!isOpenQ(e))]; } // open vragen bovenaan
-  let h=`<div class="ops-bar"><select id="opsFilt"><option value="all">All entries</option><option value="open" ${opsFilter==='open'?'selected':''}>Open only (${nOpen})</option>${Object.entries(LOG_CATS).map(([k,v])=>`<option value="${k}" ${opsFilter===k?'selected':''}>${v.l}</option>`).join('')}</select>
-    ${opsIsStw()?'':`<button class="btn" id="opsCsvBtn" title="Download the log as a spreadsheet (CSV) for the match report" ${opsLog().length?'':'disabled'}>⬇ CSV</button>`}</div>`;
+  let h=`<div class="ops-bar"><select id="opsFilt"><option value="all">All entries</option><option value="open" ${opsFilter==='open'?'selected':''}>Open only (${nOpen})</option>${Object.entries(LOG_CATS).map(([k,v])=>`<option value="${k}" ${opsFilter===k?'selected':''}>${v.l}</option>`).join('')}${A.length?`<option value="arch" ${inA?'selected':''}>Archived (${A.length})</option>`:''}</select>
+    ${opsIsStw()?'':`<button class="btn" id="opsCsvBtn" title="Download the log as a spreadsheet (CSV) for the match report" ${opsLog().length||A.length?'':'disabled'}>⬇ CSV</button>`}</div>`;
   if(!L.length) h+=`<p class="ops-empty">${opsLog().length?'No entries match this filter.':'Nothing logged yet.'}</p>`;
   let lastDay='', inQ=false;
   for(const e of L){ const C=LOG_CATS[e.cat]||LOG_CATS.info, P=LOG_PRI[e.pri]||LOG_PRI.low, cl=e.st==='closed', day=opsD(e.t);
     if(opsFilter==='all' && isOpenQ(e)){ if(!inQ){ h+=`<div class="ops-day ops-qh">${esc(openQText(L))}</div>`; inQ=true; } }
     else if(day!==lastDay){ h+=`<div class="ops-day">${esc(day)}</div>`; lastDay=day; }
     const upd=(Array.isArray(e.upd)?e.upd:[]).filter(u=>u&&u.text);
-    const fresh=opsSeen && !opsSeen.has(e.id);
-    h+=`<div class="ops-e ${isOpenQ(e)?'oq':''} ${cl?'cl':''} ${fresh?'new':''}" data-id="${esc(e.id)}" style="border-left-color:${C.c}">
+    const fresh=!inA && opsSeen && !opsSeen.has(e.id);
+    h+=`<div class="ops-e ${inA?'ar':isOpenQ(e)?'oq':''} ${cl?'cl':''} ${fresh?'new':''}" data-id="${esc(e.id)}" style="border-left-color:${C.c}">
       <div class="ops-h"><b class="ops-time">${esc(opsT(e.t))}</b><span class="ops-cat" style="background:${C.c}">${esc(C.l)}</span>${e.pri!=='low'?`<span class="ops-pri" style="color:${P.c}">● ${esc(P.l)}</span>`:''}${PHASES[e.ph]?`<span class="ops-ph" style="color:${PHASES[e.ph].color}">${esc(PHASES[e.ph].label)}</span>`:''}${e.src==='steward'?'<span class="ops-sw" title="Sent from a steward link; everyone sees it">From stewards</span>':e.stw&&!opsIsStw()?'<span class="ops-sw" title="Steward links for this match see this entry">Stewards</span>':''}
-        <span class="ops-st ${cl?'c':'o'}">${cl?'Closed':e.cat==='question'?(hasAnswer(e)?'Answered · open':'Unanswered'):'Open'}</span></div>
+        <span class="ops-st ${inA?'a':cl?'c':'o'}">${inA?'Archived':cl?'Closed':e.cat==='question'?(hasAnswer(e)?'Answered · open':'Unanswered'):'Open'}</span></div>
       <div class="ops-tx">${esc(e.text)}</div>
       ${e.loc?`<div class="ops-loc">📍 ${esc(e.loc)}</div>`:''}
       ${upd.map(u=>`<div class="ops-u"><b>${esc(opsT(u.t))}</b> ${esc(u.text)}${u.by?` <i>· ${esc(u.by)}</i>`:''}</div>`).join('')}
       <div class="ops-meta">${e.by?'Logged by '+esc(e.by):''}${cl&&e.ct?' · closed '+esc(opsT(e.ct))+(e.cb?' by '+esc(e.cb):''):''}</div>
-      ${w?`<div class="ops-act">${opsUpd===e.id?`<input class="ops-uin" maxlength="1000" placeholder="${isOpenQ(e)?'Your answer…':'Update, e.g. medic on scene / resolved…'}">${isOpenQ(e)?'<button class="btn pri ops-usave" data-close="1">Answer and close</button><button class="btn ops-usave">Answer, keep open</button>':'<button class="btn pri ops-usave">Add</button>'}<button class="btn ops-ucancel">Cancel</button>`
-        :`<button class="lnk ops-upd">${isOpenQ(e)?'Answer':'+ Update'}</button><button class="lnk ops-tog">${cl?'Re-open':'Close'}</button>${e.src==='steward'?'':`<button class="lnk ops-sws">${e.stw?'Hide from stewards':'Show to stewards'}</button>`}${isAdm?`<button class="lnk ops-del ${opsDel===e.id?'sure':''}">${opsDel===e.id?'Click again to delete':'Delete'}</button>`:''}`}</div>`:''}
+      ${inA?`<div class="ops-ar"><b>Archived${e.arch.by?' by '+esc(e.arch.by):''} · ${esc(opsD(e.arch.at)+' '+opsT(e.arch.at))}</b><br>Reason: ${esc(e.arch.why)}</div>`:w?`<div class="ops-act">${opsDel===e.id&&isAdm?`<input class="ops-uin" maxlength="300" placeholder="Reason for archiving…" aria-label="Reason for archiving"><button class="btn pri ops-asave">Archive</button><button class="btn ops-ucancel">Cancel</button>`:opsUpd===e.id?`<input class="ops-uin" maxlength="1000" placeholder="${isOpenQ(e)?'Your answer…':'Update, e.g. medic on scene / resolved…'}">${isOpenQ(e)?'<button class="btn pri ops-usave" data-close="1">Answer and close</button><button class="btn ops-usave">Answer, keep open</button>':'<button class="btn pri ops-usave">Add</button>'}<button class="btn ops-ucancel">Cancel</button>`
+        :`<button class="lnk ops-upd">${isOpenQ(e)?'Answer':'+ Update'}</button><button class="lnk ops-tog">${cl?'Re-open':'Close'}</button>${e.src==='steward'?'':`<button class="lnk ops-sws">${e.stw?'Hide from stewards':'Show to stewards'}</button>`}${isAdm?`<button class="lnk ops-del" title="Moves this entry to the archive, with your name, the time and a reason">Archive</button>`:''}`}</div>`:''}
     </div>`; }
   return h; }
 function opsRenderChk(){ const w=opsWrite(), C=opsChk(); const done=C.filter(c=>c.done).length;
@@ -3820,7 +3874,7 @@ function opsBind(){ const body=$('#opsBody');
   body.addEventListener('keydown',ev=>{ const t=ev.target; if(ev.key!=='Enter') return;
     if(t.matches('.ops-cadd input[data-g]')){ ev.preventDefault(); const v=t.value.trim(); if(!v||!opsWrite()) return; if(!Array.isArray(state.check)) state.check=[];
       state.check.push({id:'c'+uid()+uid(), g:t.dataset.g, text:v.slice(0,300), done:false}); save(); opsRender(); const n=$('#opsBody .ops-cadd input[data-g="'+t.dataset.g+'"]'); if(n) n.focus(); }
-    else if(t.matches('.ops-uin')){ ev.preventDefault(); const b=t.parentElement.querySelector('.ops-usave'); b && b.click(); } });
+    else if(t.matches('.ops-uin')){ ev.preventDefault(); const b=t.parentElement.querySelector('.ops-usave,.ops-asave'); b && b.click(); } });
   body.addEventListener('click',ev=>{ const t=ev.target; const w=opsWrite();
     if(t.id==='opsCsvBtn'){ opsCsv(); return; }
     if((t.id==='opsStd'||t.id==='opsStdAdd') && w){ const n=chkAddStd(state); save(); opsRender(); if(t.id==='opsStdAdd') toast(n+' standard item'+(n===1?'':'s')+' added'); return; }
@@ -3828,10 +3882,11 @@ function opsBind(){ const body=$('#opsBody');
     const card=t.closest('.ops-e'); if(!card||!w) return; const e=opsLog().find(x=>x.id===card.dataset.id); if(!e) return;
     if(t.classList.contains('ops-tog')){ if(e.st==='closed'){ e.st='open'; delete e.ct; delete e.cb; } else { e.st='closed'; e.ct=new Date().toISOString(); e.cb=opsWho(); } save(); opsRender(); }
     else if(t.classList.contains('ops-sws')){ if(e.stw) delete e.stw; else e.stw=true; save(); opsRender(); toast(e.stw?'Stewards now see this entry':'Hidden from stewards'); }
-    else if(t.classList.contains('ops-upd')){ opsUpd=e.id; opsRender(); const i=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(e.id)+'"] .ops-uin'); i&&i.focus(); }
-    else if(t.classList.contains('ops-ucancel')){ opsUpd=null; opsRender(); }
+    else if(t.classList.contains('ops-upd')){ opsUpd=e.id; opsDel=null; opsRender(); const i=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(e.id)+'"] .ops-uin'); i&&i.focus(); }
+    else if(t.classList.contains('ops-ucancel')){ opsUpd=opsDel=null; opsRender(); }
     else if(t.classList.contains('ops-usave')){ const v=card.querySelector('.ops-uin').value.trim(); if(!v) return; if(!Array.isArray(e.upd)) e.upd=[]; e.upd.push({id:'u'+uid()+uid(), t:new Date().toISOString(), by:opsWho(), text:v.slice(0,1000)}); if(t.dataset.close){ e.st='closed'; e.ct=new Date().toISOString(); e.cb=opsWho(); } opsUpd=null; save(); opsRender(); }
-    else if(t.classList.contains('ops-del')){ try{ if(Auth.role()!=='admin') return; }catch(x){ return; } if(opsDel!==e.id){ opsDel=e.id; opsRender(); return; } state.log=opsLog().filter(x=>x.id!==e.id); opsDel=null; save(); opsRender(); } });
+    else if(t.classList.contains('ops-del')){ if(!isAdmin()) return; opsDel=e.id; opsUpd=null; opsRender(); const i=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(e.id)+'"] .ops-uin'); i&&i.focus(); }
+    else if(t.classList.contains('ops-asave')){ if(!isAdmin()) return; const i=card.querySelector('.ops-uin'), v=i.value.trim(); if(!v){ i.focus(); toast('Give a reason first'); return; } archive(e,v); opsDel=null; save(); opsRender(); toast('Entry archived'); } });
   $('#opsAdd').onclick=opsAdd;
   $('#opsText').addEventListener('keydown',ev=>{ if(ev.key==='Enter' && (ev.ctrlKey||ev.metaKey)){ ev.preventDefault(); opsAdd(); } });
   $('#opsBtn').onclick=opsToggle; $('#opsClose').onclick=opsClose;
@@ -3843,7 +3898,7 @@ let menuOpsOpen=false, menuOpsTab='chk';
 function menuChk(nh){ const el=$('#menuChk'); if(!el) return; let r=null; try{ r=Auth.role(); }catch(e){}
   if(!nh || !r || r==='steward'){ el.style.display='none'; return; }
   const key=planKey(nh), p=db.plans[key], C=(p&&Array.isArray(p.check)?p.check:[]).filter(c=>c&&c.id), w=Auth.canWrite('plan:'+key);
-  const L=(p&&Array.isArray(p.log)?p.log:[]).filter(e=>e&&e.id), lOpen=L.filter(e=>e.st!=='closed').length;
+  const L=logLive(p), lOpen=L.filter(e=>e.st!=='closed').length;
   const done=C.filter(c=>c.done).length, open=C.filter(c=>!c.done);
   // Jurre 10 dec: afgevinkt blijft staan (doorgestreept), onderaan zijn eigen groep
   const ordered=C.map((c,i)=>({c,i})).sort((a,b)=>((chkG(a.c.g)==='prep'?0:2)+(a.c.done?1:0))-((chkG(b.c.g)==='prep'?0:2)+(b.c.done?1:0)) || a.i-b.i).map(x=>x.c);
@@ -4258,12 +4313,15 @@ function clearAsk(){ if(!canWriteCur()){ toast('Your account can only view this 
     ['pr','Priorities & risks (all match moments)',plural(f.pr,'line'),f.pr,false],
     ['tl','Timeline',plural(f.tl,'line'),(state.sched||[]).length,false],
     ['chk','Checklist',f.chkN?`${plural(f.chkN,'item')}, ${f.chkDone} ticked`:'empty',f.chkN,false],
-    ['log','Live log',plural(L,'entry','entries')+(adm?'':' · only an admin can delete the log'),L,false]];
+    ['log','Live log',plural(L,'entry','entries')+(adm?' · moved to the archive, not deleted':' · only an admin can archive the log'),L,false]];
   dlg({title:'Clear parts of this plan', ok:'Delete selected', okCls:'danger',
     body:`<p class="who">${esc(state.event.match||'This plan')}</p><p class="hint" style="margin-top:0">Tick what should be deleted. This is deleted for everyone who uses this plan. Tip: <button class="lnk" id="clrExp">Export a backup</button> first.</p>`+
       opt.map(([k,l,d,n,def])=>`<label class="dlg-opt ${!n||(k==='log'&&!adm)?'dis':''}"><input type="checkbox" data-k="${k}" ${def&&n?'checked':''} ${!n||(k==='log'&&!adm)?'disabled':''}><span><b>${esc(l)}</b><small>${esc(d)}</small></span></label>`).join('')+
-      `<p class="dlg-sum" id="clrSum"></p>`,
-    onRender:box=>{ const upd=()=>{ const sel=[...box.querySelectorAll('input[data-k]:checked')].map(i=>opt.find(o=>o[0]===i.dataset.k)); box.querySelector('#clrSum').innerHTML=sel.length?'Will be deleted: <b>'+esc(sel.map(o=>o[1]+' ('+o[2].replace(/ · only.*/,'')+')').join('; '))+'</b>':'Nothing selected.'; $('#dlgOk').disabled=!sel.length; };
+      `<input class="dlg-why" id="clrWhy" maxlength="300" placeholder="Reason for archiving the log…" aria-label="Reason for archiving the log" style="display:none"><p class="dlg-sum" id="clrSum"></p>`,
+    onRender:box=>{ const upd=()=>{ const sel=[...box.querySelectorAll('input[data-k]:checked')].map(i=>opt.find(o=>o[0]===i.dataset.k)); const del=sel.filter(o=>o[0]!=='log'), lg=sel.length>del.length, why=box.querySelector('#clrWhy'); why.style.display=lg?'':'none';
+        box.querySelector('#clrSum').innerHTML=[del.length?'Will be deleted: <b>'+esc(del.map(o=>o[1]+' ('+o[2]+')').join('; '))+'</b>':'', lg?'Will be archived: <b>Live log ('+plural(L,'entry','entries')+')</b>':''].filter(Boolean).join('<br>')||'Nothing selected.';
+        $('#dlgOk').textContent=lg?(del.length?'Delete and archive':'Archive log'):'Delete selected'; $('#dlgOk').disabled=!sel.length||(lg&&!why.value.trim()); };
+      box.querySelector('#clrWhy').oninput=upd;
       box.querySelectorAll('input[data-k]').forEach(i=>i.onchange=upd); upd(); const e=box.querySelector('#clrExp'); if(e) e.onclick=()=>{ $('#modalText').value=exportJSON(); $('#modal').classList.add('show'); }; },
     onOk:box=>{ const k=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!k.size) return false;
       if(k.has('map')){ state.items=[]; state.routes=[]; state.zones=[]; }
@@ -4271,7 +4329,7 @@ function clearAsk(){ if(!canWriteCur()){ toast('Your account can only view this 
       if(k.has('pr')) state.phaseText={};
       if(k.has('tl')){ state.sched=[]; delete state.schedStd; }
       if(k.has('chk')) state.check=[];
-      if(k.has('log') && adm) state.log=[];
+      if(k.has('log') && adm){ const why=box.querySelector('#clrWhy').value; logLive(state).forEach(e=>archive(e,why)); }
       save(); closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); toast('Deleted: '+[...k].map(x=>opt.find(o=>o[0]===x)[1]).join(', ')); } }); }
 
 /* ---- 7. set-up overnemen van een gekozen wedstrijd, met overzicht van wat er wordt overgenomen ---- */
