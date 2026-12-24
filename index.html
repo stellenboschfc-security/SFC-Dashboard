@@ -1357,6 +1357,13 @@ body.mob .hbtn{width:36px}
 .st-facts{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;color:var(--muted);margin:8px 0 4px}.st-facts b{color:var(--ink)}
 .st-gaps{margin:4px 0 6px;padding-left:18px;font-size:12px;color:#8a5a00}
 .st-note{font-size:12px;color:#b3261e;margin:4px 0}
+.st-seen{font-size:12px;color:var(--muted);margin:4px 0}.st-df{margin-top:8px;font-size:12.5px}.st-df summary{cursor:pointer;font-weight:600}
+.df-c-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.df-c{background:var(--c);color:#fff;font-weight:700;font-size:11.5px;padding:2px 9px;border-radius:999px}
+.df-l{max-height:340px;overflow:auto}.df-l h5{margin:9px 0 3px;font-size:11.5px;color:var(--muted)}.df-i{border-left:4px solid var(--c);background:#f7f5f6;border-radius:5px;padding:5px 8px;margin:4px 0;font-size:12px;line-height:1.4;overflow-wrap:anywhere}.df-i[data-df]{cursor:pointer}.df-i[data-df]:hover{background:#efeaec}
+.df-i em{font-style:normal;font-weight:700;color:var(--c);float:right;margin-left:8px}.df-i div{color:#4a4448}.df-i del{color:#b3261e;margin-right:5px}.df-i ins{margin-right:5px}.df-i ins{color:#1b6e3e;text-decoration:none;font-weight:600}.df-i del,.df-i ins{white-space:pre-wrap}
+.df-ring{position:absolute;left:-24px;top:-43px;width:48px;height:48px;border-radius:50%;border:4px solid var(--c);box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none}.df-ring i{position:absolute;right:-9px;top:-9px;width:19px;height:19px;border-radius:50%;background:var(--c);color:#fff;font:700 13px/19px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px #fff}
+.df-ring.del{border-style:dashed;box-shadow:none}#dlg .df-l{max-height:none}.pin.df-ghost{opacity:.85;filter:none}.pin.df-ghost.chg{opacity:.6}
+#banner.na{border-left-color:#ffb020;background:#8a4b00}#banner.na.v3{bottom:76px}body.mob #banner.na.v3{right:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
 .st-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.st-act .btn{padding:5px 10px;font-size:12px}.st-act .hint{font-size:11.5px;color:var(--muted)}
 .st-hist{margin-top:8px;font-size:11.5px;color:var(--muted)}.st-hist summary{cursor:pointer;font-weight:600}.st-hist div{padding:2px 0;border-bottom:1px dashed var(--line)}.st-hist b{color:var(--ink);font-weight:600}
 .nextmeta.nst .stb{margin-right:4px}
@@ -1586,7 +1593,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 
   <div class="sec">
     <h3>Data</h3>
-    <p class="hint" id="dataHint" style="margin:0 0 10px">Everything is shared online: everyone who is signed in sees the same version. Export downloads a JSON backup.</p>
+    <p class="hint" id="dataHint" style="margin:0 0 10px">Everything is shared online: everyone who edits works in the same version. Stewards and view-only accounts keep seeing the last approved version of a plan until it is approved again. Export downloads a JSON backup.</p>
     <div class="row">
       <button class="btn pri" id="exportBtn">Export</button>
       <button class="btn" id="importBtn">Import</button>
@@ -1811,7 +1818,8 @@ function getPlan(id){ if(!db.plans[id]) db.plans[id]=sampleData(); const p=db.pl
 // templates van de eerste versie (21 dec, sleutel 'tpl-…@…') konden niet online worden opgeslagen: overzetten naar de goede sleutel
 for(const k of Object.keys(db.plans)){ const x=/^tpl-(low|med|high)@(\w+)$/.exec(k); if(!x) continue; const n=tplId(x[1],x[2]); if(!db.plans[n]) db.plans[n]=db.plans[k]; delete db.plans[k]; }
 let state = getPlan('base');
-function save(){ try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
+let stT=null; const statusSoon=()=>{ clearTimeout(stT); stT=setTimeout(()=>{ try{ renderStatus(); drawDiff(); }catch(e){} },250); }; // na elke wijziging: status en verschillen met de goedgekeurde versie
+function save(){ statusSoon(); try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
 const matchById = id => db.matches.find(m=>m.id===id) || tplById(id) || undefined;
 const isTpl = () => !!tplById(currentId);
@@ -2273,7 +2281,7 @@ function drawSafety(){ safetyLayer.clearLayers(); const vid=curVenue().id; if(vi
 function drawPitch(){ drawBase(); outlineLayer.clearLayers(); drawSafety(); }
 // (warning about a missing aerial photo: see MapNet near the top of the map code)
 
-function renderMap(){
+function renderMap(){ drawDiff();
   Object.keys(TYPES).forEach(k=>groups[k].clearLayers());
   Object.keys(ROUTE_TYPES).forEach(k=>groups['r_'+k].clearLayers());
   groups.zones.clearLayers();
@@ -2881,8 +2889,13 @@ let pre3T=null; function prewarm3D(){ clearTimeout(pre3T); pre3T=null; if(isMob(
     window.requestIdleCallback ? requestIdleCallback(go,{timeout:3000}) : go(); },4000); }
 ['pointerdown','keydown','wheel'].forEach(ev=>document.addEventListener(ev,()=>{ if(pre3T) prewarm3D(); },{passive:true,capture:true}));
 $('#tabMap').onclick=()=>setView('map'); $('#tab3d').onclick=()=>setView('3d');
+// beveiliger of kijker met een plan dat (nog) niet is goedgekeurd
+const readerNote=()=>{ const m=matchById(currentId); return !!(document.body.classList.contains('ro') && m && !m.tpl && (state.approval||{}).st!=='approved' && planHas(state)); };
 function updateBanner(){
-  const b=$('#banner'); const empty=!planCount(state);
+  const b=$('#banner'); const empty=!planCount(state); b.classList.remove('na');
+  if(readerNote()){ b.classList.add('na'); b.classList.toggle('v3',view==='3d'); b.innerHTML='<b>Not approved yet.</b> This plan can still change.'; b.style.display='block'; return; }
+  const X=diffOn&&view==='map'?curDiff():null;
+  if(X){ b.innerHTML=`Compared with the version approved ${esc(opsD(state.approval.at)+' '+opsT(state.approval.at))}<div class="df-c-row">${diffChips(X)}<button id="dfHide">Hide</button></div>`; b.style.display='block'; $('#dfHide').onclick=()=>{ diffOn=false; drawDiff(); renderStatus(); }; return; }
   if(view!=='map' || !empty || editMode || document.body.classList.contains('ro')){ b.style.display='none'; return; } // kijkers/steward-link: geen 'Turn on Edit'-melding (Jurre 7 dec)
   const cur=matchById(currentId);
   const vid=curVenue().id;
@@ -3142,6 +3155,9 @@ const Cloud = (()=>{
       for(const k of keys){ const bk=isPlain(b)?b[k]:undefined; const lk=l[k], rk=r[k];
         if(!(k in l)){ if(b!==undefined && isPlain(b) && k in b && J(rk)===J(bk)) continue; out[k]=clone(rk); continue; }
         if(!(k in r)){ if(b!==undefined && isPlain(b) && k in b && J(lk)===J(bk)) continue; out[k]=clone(lk); continue; }
+        // twee goedkeuringen door elkaar: nooit half-half samenvoegen (de kopie en de handtekening horen bij elkaar), de laatste telt
+        if(top===undefined && k==='approval' && isPlain(lk) && isPlain(rk) && lk.at!==rk.at && J(lk)!==J(bk) && J(rk)!==J(bk)){ const w=clone(String(lk.at||'')>String(rk.at||'')?lk:rk), H=new Map();
+          [lk,rk].forEach(a=>(Array.isArray(a.hist)?a.hist:[]).forEach(x=>x&&H.set(x.at+x.st,x))); w.hist=clone([...H.values()].sort((x,y)=>String(x.at)<String(y.at)?-1:1)); out[k]=w; continue; }
         out[k]=merge(b===undefined?undefined:bk, lk, rk, top===undefined?k:top); }
       return out; }
     if(b===undefined) return clone(r);   // eerste keer en beide anders: de gedeelde versie wint
@@ -3186,19 +3202,31 @@ const Cloud = (()=>{
   }
   function show(s,msg){ status=s; if(msg!=null) lastErr=msg; const p=document.getElementById('syncPill'); if(!p) return;
     p.style.display=on?'':'none';
-    const t={ok:['●',SFC_MODE==='steward'?'Live':'Shared',(SFC_MODE==='steward'?'You see the latest version of this match plan. ':'Everyone sees the same version. ')+'Last synced '+(lastOk?new Date(lastOk).toLocaleTimeString('en-GB'):'—')],
+    const t={ok:['●',SFC_MODE==='steward'?'Live':'Shared',(SFC_MODE==='steward'?'The plan and messages are up to date. ':'Everyone sees the same version. ')+'Last synced '+(lastOk?new Date(lastOk).toLocaleTimeString('en-GB'):'—')],
              busy:['●','Saving…','Sending your change to the shared version'],
              off:['●','Offline','No connection to the shared version. Your changes are kept on this device and sent as soon as the connection is back.'+(lastErr?' ('+lastErr+')':'')]}[s]||['●','…',''];
     p.className='pill sync '+s; p.innerHTML='<i>'+t[0]+'</i> '+t[1]; p.title=t[2]; }
 
+  // kijkers halen plannen op via sfc_docs_view: de database geeft hun de laatst goedgekeurde versie (Jurre 24 dec).
+  // VIEW_KEY onthoudt welke versie hier staat; wisselt dat (andere rol), dan worden alle plannen opnieuw opgehaald.
+  const VIEW_KEY='sfc-sync-view', vMode=()=>{ try{ return localStorage.getItem(VIEW_KEY)||'full'; }catch(e){ return 'full'; } }; let vWait=0;
+  function setView1(m){ if(vMode()===m) return; for(const id in base) if(id.startsWith('plan:')) base[id].v=0; saveBase(); try{ localStorage.setItem(VIEW_KEY,m); }catch(e){} }
+  async function listDocs(){
+    if(Auth.role()==='viewer' && Date.now()>vWait){
+      try{ const rows=await Auth.rest('rpc/sfc_docs_view?select=id,version'); setView1('view'); return rows; }
+      catch(e){ if(e.status!==404 || vMode()==='view') throw e; vWait=Date.now()+300e3; } } // functie staat nog niet in de database
+    if(Auth.role()!=='viewer') setView1('full');
+    return (await req('?select=id,version')).json(); }
+  async function getDocs(ids){ const q=ids.map(id=>'"'+id.replace(/"/g,'')+'"');
+    return Auth.role()==='viewer' && vMode()==='view' ? Auth.rest('rpc/sfc_docs_view?want='+encodeURIComponent('{'+q.join(',')+'}'))
+      : (await req('?select=id,data,version&id=in.('+q.map(encodeURIComponent).join(',')+')')).json(); }
   async function pull(){
-    const r=await req('?select=id,version'); const rows=await r.json();
+    const rows=await listDocs();
     const need=rows.filter(x=>!base[x.id] || x.version>base[x.id].v).map(x=>x.id);
     const changed=[];
     if(need.length){
       for(let i=0;i<need.length;i+=40){ const part=need.slice(i,i+40);
-        const q='?select=id,data,version&id=in.('+part.map(id=>'"'+id.replace(/"/g,'')+'"').map(encodeURIComponent).join(',')+')';
-        const full=await (await req(q)).json(); const L=docs();
+        const full=await getDocs(part), L=docs();
         for(const row of full){ row.data=cleanData(row.data); const id=row.id, B=base[id], loc=L[id];
           if(!Auth.canWrite(id) || (B && J(loc)===B.j)){ setDoc(id,row.data); }
           else { const b=B?JSON.parse(B.j):defDoc(id); if(loc===undefined && b===undefined) setDoc(id,row.data); else { confl=0; let m=merge(b,loc===undefined?null:loc,row.data);
@@ -3439,8 +3467,8 @@ function applyRoleUI(){
   { const ds=$('#exportBtn') && $('#exportBtn').closest('.sec'); if(ds) ds.style.display = r==='steward' ? 'none' : ''; } // steward-link: geen data-export (Jurre 7 dec)
   ['#evMatch','#evDate','#evTime','#evGates','#evVisitors'].forEach(q=>{ const el=$(q); if(el) el.disabled=(r==='viewer'||r==='steward'); });
   if((r==='viewer'||r==='steward') && typeof editMode!=='undefined' && editMode) setEdit(false);
-  const h=$('#dataHint'); if(h) h.textContent = r==='admin' ? 'Everything is shared online: everyone who is signed in sees the same version. Export downloads a JSON backup. Import replaces the shared data for everyone with the contents of such a file (admin only).'
-    : r==='partner' ? 'Everything is shared online: your changes to the match plans are seen by everyone at once. Export downloads a JSON backup.'
+  const h=$('#dataHint'); if(h) h.textContent = r==='admin' ? 'Everything is shared online: everyone who edits works in the same version. Stewards and view-only accounts keep seeing the last approved version of a plan until it is approved again. Export downloads a JSON backup. Import replaces the shared data for everyone with the contents of such a file (admin only).'
+    : r==='partner' ? 'Everything is shared online: everyone who edits sees your changes at once. Stewards and view-only accounts keep seeing the last approved version of a plan until it is approved again. Export downloads a JSON backup.'
     : 'You can view the plans; changes are made by Byers/SFC. Export downloads a JSON copy.';
   const pillHtml = r==='steward' ? `👤 Steward${i.until?' · until '+new Date(i.until).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''} <span class="car">▾</span>` : `👤 ${esc(i.label||'')} <span class="car">▾</span>`;
   ['#menuUser'].forEach(q=>{ const p=$(q); if(p){ p.style.display=''; p.innerHTML=pillHtml; } }); // header-knop weg (Jurre 8 dec): account zit in Menu
@@ -3943,11 +3971,70 @@ const ST_META={none:{l:'Not started',c:'#7d878d'},prog:{l:'In progress',c:'#c77c
 const parkFacts=p=>Object.entries((p&&p.park)||{}).filter(([,o])=>o&&PARK_ST[o.st]).map(([k,o])=>[k,o.st==='off'?0:1]).sort((a,b)=>a[0]<b[0]?-1:1); // in gebruik of niet hoort bij het plan; 'vol' is de stand van dat moment en verandert de goedkeuring niet
 const typesUsed=p=>{ const u=new Set(((p&&p.items)||[]).map(i=>i.ct).filter(Boolean)); return planTypes(p).filter(t=>u.has(t.id)); }; // een eigen soort die nergens staat, verandert de goedkeuring niet
 // checklist zoals die meetelt voor de goedkeuring (groep + tekst, geen vinkjes). Staat sinds 24 dec los van planSig: beveiligers krijgen de checklist niet,
-// dus vergelijkt de database (sfc_steward) hem met approval.chk en stuurt alleen approval.chkOk ja/nee mee.
+// en zien toch de goedgekeurde versie, dus daar telt hij niet mee.
 const chkSnap=p=>cleanData(((p&&p.check)||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text||'']));
-function planCore(p,v2){ p=cleanData(p||{}); const e=p.event||{};
-  return stJ({i:p.items||[],r:p.routes||[],z:p.zones||[],s:(p.sched||[]).filter(x=>x&&x.id),t:p.phaseText||{},...(v2?{}:{c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text])}),e:[e.gates||'',e.visitors||''],...(p.risk?{k:p.risk}:{}),...(parkFacts(p).length?{pk:parkFacts(p)}:{}),...(typesUsed(p).length?{ty:typesUsed(p)}:{})}); }
+// de volgorde in de opslag en lege invulregels tellen niet mee: die veranderen niets aan het plan
+const byId=L=>(Array.isArray(L)?L:[]).filter(x=>x&&x.id).sort((a,b)=>String(a.id)<String(b.id)?-1:1);
+const phLines=(t,k,w)=>{ const a=((t||{})[k]||{})[w]; return (Array.isArray(a)?a:[]).map(x=>String(x).trim()).filter(Boolean); };
+function planCore(p,v2){ p=cleanData(p||{}); const e=p.event||{}, T={}; for(const k of PHASE_KEYS) for(const w of ['pri','risk']){ const a=phLines(p.phaseText,k,w); if(a.length) (T[k]=T[k]||{})[w]=a; }
+  return stJ({i:byId(p.items),r:byId(p.routes),z:byId(p.zones),s:byId(p.sched),t:T,...(v2?{}:{c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text])}),e:[e.gates||'',e.visitors||''],...(p.risk?{k:p.risk}:{}),...(parkFacts(p).length?{pk:parkFacts(p)}:{}),...(typesUsed(p).length?{ty:typesUsed(p)}:{})}); }
 const planSig=(p,v2)=>hashS(planCore(p,v2));
+/* goedgekeurde versie (Jurre 24 dec): bij het goedkeuren gaat een kopie van het plan mee in approval.snap.
+   Beveiligers (steward-link) en kijkers krijgen van de database die kopie (sfc_approved_plan), admins en partners werken in het plan zelf.
+   Nooit goedgekeurd of goedkeuring ingetrokken: dan zien zij het plan zoals het nu is, met een melding. */
+function planSnap(p){ const e=p.event||{}, pk={}; for(const [k,on] of parkFacts(p)) pk[k]={st:on?'on':'off'};
+  return JSON.parse(JSON.stringify(cleanData({items:p.items||[],routes:p.routes||[],zones:p.zones||[],sched:(p.sched||[]).filter(x=>x&&x.id),phaseText:p.phaseText||{},types:planTypes(p),park:pk,
+    event:{...(e.gates?{gates:e.gates}:{}),...(e.visitors?{visitors:e.visitors}:{})},...(p.risk?{risk:p.risk}:{}),check:(p.check||[]).filter(c=>c&&c.id).map(c=>({id:c.id,g:c.g,text:c.text||''}))}))); }
+// wat is er veranderd sinds de goedkeuring? map = posten/routes/zones {kind,st:add|chg|del,o,n,f,mv}, rest = regels per onderdeel
+const DF={add:{l:'Added',c:'#1e8a4c'},chg:{l:'Changed',c:'#e07b00'},del:{l:'Removed',c:'#d32f2f'}};
+const DF_F={name:'Name',type:'Type',role:'Role',zone:'Section',radio:'Radio',shift:'Shift',contact:'Contact',tasks:'Tasks',responsibilities:'Responsibilities',notes:'Notes',capacity:'Capacity',norm:'Norm',label:'Text',from:'From',to:'To',note:'Note'};
+function planDiff(p){ const a=(p&&p.approval)||{}, s=a.snap; if(a.st!=='approved'||!s||typeof s!=='object') return null; p=cleanData(p);
+  const D={map:[],rest:[]}, eq=(x,y)=>stJ(x)===stJ(y), blank=x=>x==null||x==='';
+  const pair=(A,B,fn)=>{ const O=new Map(byId(A).map(x=>[x.id,x])), N=new Map(byId(B).map(x=>[x.id,x])); for(const [id,n] of N){ const o=O.get(id); if(!o) fn('add',null,n); else if(!eq(o,n)) fn('chg',o,n); } for(const [id,o] of O) if(!N.has(id)) fn('del',o,null); };
+  const TY=[...planTypes(p),...planTypes(s)], tyOf=x=>(TY.find(t=>t.id===x.ct)||TYPES[x.type]||ROUTE_TYPES[x.type]||{}).label||'';
+  const fields=(o,n)=>{ const f=[]; for(const k in DF_F){ if(k==='type'){ const x=tyOf(o), y=tyOf(n); if(x!==y) f.push({l:'Type',a:x,b:y}); continue; } if((blank(o[k])&&blank(n[k]))||eq(o[k],n[k])) continue; f.push({l:DF_F[k],a:String(o[k]??''),b:String(n[k]??'')}); } return f; };
+  const when=x=>(Array.isArray(x.phases)&&x.phases.length?x.phases:PHASE_KEYS).map(k=>(PHASES[k]||{}).label||k).join(', ');
+  for(const [kind,key] of [['item','items'],['route','routes'],['zone','zones']]) pair(s[key],p[key],(st,o,n)=>{ const x=n||o, c={kind,st,o,n,id:x.id,f:[],nm:x.name||tyOf(x)||(kind==='zone'?'Zone':'Post')};
+    if(st==='chg'){ c.f=fields(o,n); if(when(o)!==when(n)) c.f.push({l:'Used',a:when(o),b:when(n)});
+      if(kind==='item'){ const m=dist(o.ll,n.ll); if(!eq(o.ll,n.ll)){ c.mv=true; c.f.unshift({l:'Location',t:'moved '+(m<1?'less than 1':fmt(m))+' m'}); }
+        for(const k of PHASE_KEYS){ const x=(o.pos||{})[k], y=(n.pos||{})[k]; if(!eq(x,y)){ c.mv=true; c.f.push({l:'Location '+PHASES[k].label.toLowerCase(),t:x&&y?'moved '+fmt(Math.max(1,dist(x,y)))+' m':y?'own spot added':'own spot removed'}); } } }
+      else if(!eq(o.pts,n.pts)){ c.mv=true; c.f.unshift({l:kind==='route'?'Route':'Area',t:'drawn differently'}); } }
+    D.map.push(c); });
+  const add=(g,st,t,f)=>D.rest.push({g,st,t,f:f||[]});
+  pair(s.sched,p.sched,(st,o,n)=>{ const x=n||o; add('Timeline',st,(x.label||'Line')+(st!=='chg'&&x.from?' · '+x.from+(x.to?' – '+x.to:''):''),st==='chg'?fields(o,n):[]); });
+  const list=(g,A,B)=>{ const c=B.slice(), gone=A.filter(x=>{ const i=c.indexOf(x); if(i<0) return true; c.splice(i,1); return false; }); c.forEach(x=>add(g,'add',x)); gone.forEach(x=>add(g,'del',x)); if(!c.length&&!gone.length&&!eq(A,B)) add(g,'chg','Order changed'); };
+  for(const k of PHASE_KEYS) for(const w of ['pri','risk']) list((w==='pri'?'Priorities':'Risks')+' · '+PHASES[k].label,phLines(s.phaseText,k,w),phLines(p.phaseText,k,w));
+  list('Checklist',chkSnap(s).map(x=>x[1]),chkSnap(p).map(x=>x[1])); if(!eq(chkSnap(s),chkSnap(p))&&!D.rest.some(x=>x.g==='Checklist')) add('Checklist','chg','Items moved to another group');
+  const one=(l,x,y)=>{ if((x||'')!==(y||'')) add('Match details','chg',l,[{l:'',a:x||'not set',b:y||'not set'}]); }, E=x=>x.event||{}, rk=x=>(RISK[x.risk]||{}).l;
+  one('Match risk',rk(s),rk(p)); one('Expected visitors',String(E(s).visitors||''),String(E(p).visitors||'')); one('Gates open',E(s).gates,E(p).gates);
+  { const A=Object.fromEntries(parkFacts(s)), B=Object.fromEntries(parkFacts(p)), nm=new Map(parksOf(curVenue().id).map(x=>[x.id,x.nm])), t=v=>v==null?'not set':PARK_ST[v?'on':'off'].l;
+    for(const k of new Set([...Object.keys(A),...Object.keys(B)])) if(A[k]!==B[k]) add('Car parks','chg',nm.get(k)||k,[{l:'',a:t(A[k]),b:t(B[k])}]); }
+  pair(typesUsed(s).filter(t=>typesUsed(p).some(x=>x.id===t.id)),typesUsed(p).filter(t=>typesUsed(s).some(x=>x.id===t.id)),(st,o,n)=>add('Post types','chg',n.label,o.label!==n.label?[{l:'Name',a:o.label,b:n.label}]:[{l:'',t:'marker changed'}]));
+  D.n={add:0,chg:0,del:0}; [...D.map,...D.rest].forEach(c=>D.n[c.st]++); D.tot=D.n.add+D.n.chg+D.n.del; return D; }
+// verschillen als lijst; bij teksten met meer regels alleen de regels die er bij kwamen of weg zijn
+function dfField(f){ if(f.t) return `<div>${f.l?esc(f.l)+': ':''}${esc(f.t)}</div>`;
+  if(/\n/.test(f.a+f.b)){ const A=f.a.split('\n').map(x=>x.trim()).filter(Boolean), B=f.b.split('\n').map(x=>x.trim()).filter(Boolean);
+    const d=A.filter(x=>!B.includes(x)), a=B.filter(x=>!A.includes(x)); return `<div>${esc(f.l)}: ${d.map(x=>`<del>${esc(x)}</del>`).join('')}${a.map(x=>`<ins>${esc(x)}</ins>`).join('')}${d.length||a.length?'':' order changed'}</div>`; }
+  return `<div>${f.l?esc(f.l)+': ':''}${f.a?`<del>${esc(f.a)}</del>`:''}${f.b?`<ins>${esc(f.b)}</ins>`:'<i>empty</i>'}</div>`; }
+function diffHtml(D){ const row=(c,t,i)=>`<div class="df-i" ${i==null?'':`data-df="${i}" role="button" tabindex="0" title="Show on the map"`} style="--c:${DF[c.st].c}"><b>${esc(t)}</b><em>${DF[c.st].l}</em>${c.f.map(dfField).join('')}</div>`;
+  let h='', g=''; const G={item:'Posts',route:'Routes',zone:'Zones'};
+  D.map.forEach((c,i)=>{ if(G[c.kind]!==g){ g=G[c.kind]; h+=`<h5>${g}</h5>`; } h+=row(c,c.nm,i); }); D.rest.forEach(c=>{ if(c.g!==g){ g=c.g; h+=`<h5>${esc(g)}</h5>`; } h+=row(c,c.t); }); return `<div class="df-l">${h}</div>`; }
+const diffChips=D=>['add','chg','del'].filter(k=>D.n[k]).map(k=>`<span class="df-c" style="--c:${DF[k].c}">${D.n[k]} ${DF[k].l.toLowerCase()}</span>`).join('');
+// verschillen op de kaart: groen erbij, oranje gewijzigd (met de oude plek en een lijn naar de nieuwe), rood weg
+let diffOn=true, diffOpen=false; const diffLayer=L.layerGroup().addTo(map); map.createPane('diff').style.zIndex=590; map.createPane('diffunder').style.zIndex=395; map.getPane('diffunder').style.pointerEvents='none';
+const curDiff=()=>{ if(!canWriteCur()||isTpl()||!matchById(currentId)) return null; const D=planDiff(state); return D&&D.tot?D:null; };
+function drawDiff(){ diffLayer.clearLayers(); const D=diffOn?curDiff():null; if(!D) return;
+  const pos=(it)=>(momentOn&&it.pos&&it.pos[curPhase])||it.ll, tip=(l,c,t)=>l.bindTooltip(`<b style="color:${DF[c.st].c}">${t||DF[c.st].l}</b> · ${esc(c.nm)}`,{className:'lbl',direction:'top'});
+  const ring=(ll,c)=>L.marker(ll,{pane:'diff',interactive:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="df-ring ${c.st}" style="--c:${DF[c.st].c}"><i>${c.st==='add'?'+':c.st==='del'?'×':'!'}</i></div>`})}).addTo(diffLayer);
+  const ghost=(it,c,t)=>{ const y=(planTypes(state.approval.snap).find(x=>x.id===it.ct))||TYPES[it.type]||TYPES.other; tip(L.marker(pos(it),{pane:'diff',icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,34],tooltipAnchor:[0,-30],html:`<div class="pin df-ghost ${c.st}" style="--c:${DF[c.st].c}"><span>${y.g}</span></div>`})}),c,t).addTo(diffLayer); };
+  for(const c of D.map){ const col=DF[c.st].c;
+    if(c.kind==='item'){ if(c.n) ring(pos(c.n),c); if(c.st==='del'){ ghost(c.o,c); ring(pos(c.o),c); } else if(c.st==='chg'&&stJ(pos(c.o))!==stJ(pos(c.n))){ ghost(c.o,c,'Old location'); L.polyline([pos(c.o),pos(c.n)],{pane:'diffunder',color:col,weight:3,dashArray:'6 6'}).addTo(diffLayer); } continue; }
+    const mk=(pts,o)=>(c.kind==='zone'?L.polygon:L.polyline)(pts,{color:col,fill:false,lineCap:'round',...o});
+    if(c.n) mk(c.n.pts,{pane:'diffunder',weight:16,opacity:.55,interactive:false}).addTo(diffLayer);
+    if(c.st==='del'||c.mv) tip(mk(c.o.pts,{pane:'diff',weight:4,dashArray:'3 9'}),c,c.st==='del'?null:c.kind==='zone'?'Old area':'Old route').addTo(diffLayer); } }
+function diffGo(c){ if(!c) return; diffOn=true; if(view!=='map') setView('map'); if(isMob()) document.body.classList.remove('side'); drawDiff(); updateBanner(); const x=c.n||c.o, p=y=>(momentOn&&y.pos&&y.pos[curPhase])||y.ll;
+  const pts=c.kind==='item'?[p(x),...(c.mv?[p(c.o)]:[])]:[...x.pts,...(c.mv?c.o.pts:[])];
+  if(pts.length>1) map.flyToBounds(L.latLngBounds(pts).pad(.4),{duration:.6,maxZoom:19}); else map.flyTo(pts[0],Math.max(map.getZoom(),18),{duration:.6}); }
 function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c&&c.id), S=(p.sched||[]).filter(r=>r&&r.id&&String(r.label||'').trim());
   const pt=p.phaseText||{}; let pr=0; for(const k in pt) for(const w of ['pri','risk']) pr+=(Array.isArray((pt[k]||{})[w])?pt[k][w]:[]).filter(x=>String(x).trim()).length;
   return {posts:I.length, tasked:I.filter(i=>String(i.tasks||'').trim()||String(i.role||'').trim()||String(i.responsibilities||'').trim()).length, routes:(p.routes||[]).length, zones:(p.zones||[]).length,
@@ -3957,7 +4044,7 @@ const koOf=(p,m)=>{ const e=m||(p&&p.event)||{}; return {date:e.date||'', time:e
 // wat is er anders dan bij de goedkeuring? plan = inhoud, ko = datum/aftrap (Jurre 24 dec)
 function apprDiff(p,m){ const a=(p&&p.approval)||{};
   if(a.v!==2) return {plan:a.sig!==planSig(p), ko:null};
-  const now=koOf(p,m), was=a.ko||now, chk=SFC_MODE==='steward' ? a.chkOk!==false : stJ(chkSnap(p))===stJ(a.chk||[]);
+  const now=koOf(p,m), was=a.ko||now, chk=SFC_MODE==='steward' || stJ(chkSnap(p))===stJ(a.chk||[]);
   const core=planCore(p,true);
   return {plan:a.sig!==hashS(core)||(!!a.sx&&a.sx!==sha256(core))||!chk, ko:was.date!==now.date||was.time!==now.time?{was,now}:null}; }
 function planStatus(p,m){ const f=planFacts(p), a=(p&&p.approval)||{};
@@ -4000,22 +4087,22 @@ function setApproval(st){ const w=canWriteCur(); if(!w){ toast('Your account can
   if(!isAdmin() && (st==='approved' || (state.approval||{}).st==='approved')){ toast(st==='approved'?'Only an admin can approve a plan':'Only an admin can change the approval'); return; }
   const a=Object.assign({},state.approval||{}), t=new Date().toISOString(), by=opsWho();
   const hist=apprHist(a,{st:st||'prog', by, at:t}); delete a.req;
-  if(st){ a.st=st; a.by=by; a.at=t; ['sig','sx','v','chk','ko'].forEach(k=>delete a[k]);
-    if(st==='approved'){ a.v=2; a.sig=planSig(state,true); a.sx=sha256(planCore(state,true)); a.chk=chkSnap(state); a.ko=koOf(state,matchById(currentId)); } }
-  else { ['st','sig','sx','v','chk','ko'].forEach(k=>delete a[k]); a.by=by; a.at=t; }
+  if(st){ a.st=st; a.by=by; a.at=t; ['sig','sx','v','chk','ko','snap'].forEach(k=>delete a[k]);
+    if(st==='approved'){ a.v=2; a.sig=planSig(state,true); a.sx=sha256(planCore(state,true)); a.chk=chkSnap(state); a.ko=koOf(state,matchById(currentId)); a.snap=planSnap(state); } }
+  else { ['st','sig','sx','v','chk','ko','snap'].forEach(k=>delete a[k]); a.by=by; a.at=t; }
   a.hist=hist; state.approval=a; save(); renderStatus(); }
 // gewijzigd na goedkeuring: opnieuw ter beoordeling aanbieden (of terugnemen), de goedkeuring blijft staan
 function askReview(on){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
   const a=Object.assign({},state.approval||{}), at=new Date().toISOString(), by=opsWho(); if(a.st!=='approved') return;
   if(on) a.req={by,at,for:a.at}; else delete a.req;
   a.hist=apprHist(a,{st:on?'review':'unreview',by,at}); state.approval=a; save(); renderStatus(); }
-function statusAsk(st){ const f=planFacts(state), g=planGaps(f), D=planStatus(state,matchById(currentId)).d;
+function statusAsk(st){ const f=planFacts(state), g=planGaps(f), D=planStatus(state,matchById(currentId)).d, X=curDiff();
   const what = st==='approved' ? 'Approve this plan' : 'Mark this plan ready for review';
   dlg({title:what, ok: st==='approved'?'Approve':'Mark ready for review', okCls:'pri',
     body:`<p class="who">${esc(state.event.match||'This plan')}</p><p>${esc(factLine(f))}${f.routes||f.zones?' · '+plural(f.routes,'route')+' · '+plural(f.zones,'zone'):''}</p>`+
-      (st==='approved'&&D&&D.ko?koBox(state,D.ko,true):'')+
+      (st==='approved'&&D&&D.ko?koBox(state,D.ko,true):'')+(X?`<p class="dlg-h">Changed since the last approval</p><div class="df-c-row">${diffChips(X)}</div>${diffHtml(X)}`:'')+
       (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+
-      (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
+      (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
     onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); } }); }
 function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=matchById(currentId);
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
@@ -4025,7 +4112,10 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
   if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
-  if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko,w):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`;
+  if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko,w):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`+(w&&a.snap?`<p class="st-seen">Stewards and view-only accounts still see the version approved ${esc(opsD(a.at)+' '+opsT(a.at))}. Urgent? Post it in the log and tick “Visible to stewards”.</p>`:'');
+  if(!w) h+=S.k==='ok'||S.k==='changed'?'<p class="st-seen">You see the approved version of this plan.</p>':readerNote()?'<p class="st-note">This plan has not been approved yet and can still change.</p>':'';
+  const X=S.k==='changed'?curDiff():null;
+  if(X) h+=`<div class="df-c-row">${diffChips(X)}</div><div class="st-act"><button class="btn" id="dfMap">${diffOn?'Hide on the map':'Show on the map'}</button></div><details class="st-df" ${diffOpen?'open':''}><summary>What changed since the approval</summary>${diffHtml(X)}</details>`;
   if(w){ h+='<div class="st-act">';
     if(S.k==='none'||S.k==='prog'||(S.k==='changed'&&!S.rv&&!adm)) h+=`<button class="btn" id="stReview">Mark ready for review</button>`;
     if(S.k==='review') h+=`<button class="btn" id="stBack">Back to in progress</button>`;
@@ -4036,13 +4126,15 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
     h+='</div>'; }
   const H=(Array.isArray(state.hist)?state.hist:[]).filter(x=>x&&x.t).slice(-12).reverse(), AH=(Array.isArray(a.hist)?a.hist:[]).slice(-6).reverse();
   if(H.length||AH.length) h+=`<details class="st-hist"><summary>Change history</summary>${AH.map(x=>`<div><b>${esc(opsD(x.at)+' '+opsT(x.at))}</b> ${esc(x.st==='unreview'?'Ready for review undone':(ST_META[x.st==='approved'?'ok':x.st]||ST_META.prog).l)}${x.by?' · '+esc(x.by):''}</div>`).join('')}${H.map(x=>`<div><b>${esc(opsD(x.t)+' '+opsT(x.t))}</b> ${esc((x.s||[]).map(s=>SECS[s]||s).join(', '))}${x.by?' · '+esc(x.by):''}</div>`).join('')}</details>`;
-  el.innerHTML=h;
+  el.innerHTML=h; updateBanner();
   const on=(id,fn)=>{ const b=$('#'+id); if(b) b.onclick=fn; };
+  on('dfMap',()=>{ diffOn=!diffOn; if(diffOn&&view!=='map') setView('map'); drawDiff(); renderStatus(); });
+  { const d=el.querySelector('.st-df'); if(d) d.ontoggle=()=>{ diffOpen=d.open; }; el.querySelectorAll('[data-df]').forEach(b=>{ b.onclick=()=>diffGo(X.map[+b.dataset.df]); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); b.click(); } }; }); }
   el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
   on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
-  on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
+  on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later. Until then, stewards and view-only accounts see the plan as it is now, marked as not approved.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
 
 /* ---- templates per risiconiveau (Jurre 21 dec): beginnen leeg; invullen als een gewoon plan, daarna met 'Copy from…' naar een wedstrijd ---- */
 const planHas=p=>{ const f=planFacts(p); return !!(f.posts||f.routes||f.zones||f.tl||f.chkN||f.pr||f.pk); };
