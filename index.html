@@ -1450,6 +1450,7 @@ body.mob #opsForm .hint{display:none}
 .ops-ro{padding:8px 12px;font-size:12px;color:var(--muted);background:#fcfaf7;border-bottom:1px solid var(--line)}
 .ops-body{flex:1;overflow-y:auto;padding:10px 12px 18px;-webkit-overflow-scrolling:touch}
 .ops-bar{display:flex;gap:6px;margin-bottom:8px}.ops-bar select{flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12.5px;background:#fff}
+.ops-keep{margin:2px 0 6px;font-size:11.5px;color:var(--muted)}
 .ops-empty{color:var(--muted);font-size:12.5px;line-height:1.5}
 .ops-day{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 4px}
 .ops-e{border:1px solid var(--line);border-left:4px solid #999;border-radius:8px;padding:8px 10px;margin-bottom:7px;background:#fff}
@@ -3812,6 +3813,9 @@ function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).lo
   const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates','Archived','Archived by','Reason']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.arch?'Archived':e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | '),e.arch?opsD(e.arch.at)+' '+opsT(e.arch.at):'',e.arch?e.arch.by:'',e.arch?e.arch.why:'']));
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='match-log-'+currentKey().replace(/[^a-z0-9@_-]/gi,'')+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
+// bewaartermijn (Jurre 24 dec): het logboek wordt 1 maand na de wedstrijddag gewist door de database (sfc_auto.log_retention)
+function logKeep(){ const m=matchById(currentId); if(!m||m.postponed||isTpl()||!/^\d{4}-\d\d-\d\d$/.test(m.date||'')) return ''; const [y,mo,d]=m.date.split('-').map(Number);
+  return new Date(Date.UTC(y,mo,Math.min(d,new Date(Date.UTC(y,mo+1,0)).getUTCDate()))).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}); }
 function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role()==='admin'; }catch(e){ return false; } })();
   const A=opsArch(); if(opsFilter==='arch' && !A.length) opsFilter='all'; const inA=opsFilter==='arch';
   let L=(inA?A:opsLog()).slice().sort((a,b)=>String(b.t).localeCompare(String(a.t)));
@@ -3820,6 +3824,7 @@ function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role(
   if(opsFilter==='all'){ const q=L.filter(isOpenQ); L=[...q.filter(e=>!hasAnswer(e)),...q.filter(hasAnswer),...L.filter(e=>!isOpenQ(e))]; } // open vragen bovenaan
   let h=`<div class="ops-bar"><select id="opsFilt"><option value="all">All entries</option><option value="open" ${opsFilter==='open'?'selected':''}>Open only (${nOpen})</option>${Object.entries(LOG_CATS).map(([k,v])=>`<option value="${k}" ${opsFilter===k?'selected':''}>${v.l}</option>`).join('')}${A.length?`<option value="arch" ${inA?'selected':''}>Archived (${A.length})</option>`:''}</select>
     ${opsIsStw()?'':`<button class="btn" id="opsCsvBtn" title="Download the log as a spreadsheet (CSV) for the match report" ${opsLog().length||A.length?'':'disabled'}>⬇ CSV</button>`}</div>`;
+  if(!opsIsStw() && (opsLog().length||A.length) && logKeep()) h+=`<p class="ops-keep">Kept until ${logKeep()}, then deleted. Download the CSV if you need it longer.</p>`;
   if(!L.length) h+=`<p class="ops-empty">${opsLog().length?'No entries match this filter.':'Nothing logged yet.'}</p>`;
   let lastDay='', inQ=false;
   for(const e of L){ const C=LOG_CATS[e.cat]||LOG_CATS.info, P=LOG_PRI[e.pri]||LOG_PRI.low, cl=e.st==='closed', day=opsD(e.t);
