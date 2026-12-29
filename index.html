@@ -1186,6 +1186,21 @@ body.sidecol:not(.mob) .main>aside{display:none}
 body.sidecol #sideTog{left:0}
 body.sidecol #sideTog svg{transform:rotate(180deg)}
 body.mob #sideTog{display:none}
+/* kopbalk wegklappen (Jurre 29 dec): lipje onder de balk, midden boven de kaart; schuift onder de panelen (log, details) */
+#headTog{position:absolute;top:0;left:50%;z-index:999;transform:translateX(-50%);width:56px;height:20px;padding:0;border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px;background:var(--panel);color:var(--maroon);box-shadow:0 3px 8px rgba(40,10,20,.12);cursor:pointer;display:grid;place-items:center}
+#headTog:hover{background:#fff;height:24px}
+#headTog svg{width:14px;height:14px;transition:transform .15s}
+body.mob #headTog{width:68px;height:26px}
+body.mob #headTog::before{content:"";position:absolute;inset:0 -10px -8px}
+#toolbar{top:28px}
+.v3bar{top:28px}
+body.hdcol:not(.brief) .app{grid-template-rows:minmax(0,1fr)}
+body.hdcol .app>header{display:none}
+body.hdcol #headTog svg{transform:rotate(180deg)}
+body.hdcol .app>header:has(#opsBtn .n:not([style*="none"]))~.main #headTog::after{content:"";position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;border-radius:50%;background:#e0362c;border:2px solid #fff} /* open meldingen in het log blijven zichtbaar */
+body.hdcol #syncNote{top:32px}
+body.hdcol.netoff #syncNote{top:calc(32px + var(--nb,0px))}
+body.mob.hdcol:not(.brief):not(.netoff) .app{box-sizing:border-box;padding-top:env(safe-area-inset-top);background:var(--maroon-d)}
 .v3joy{display:none}
 body.mob{font-size:14px;-webkit-text-size-adjust:100%}
 body.mob .app{height:100dvh;grid-template-rows:auto minmax(0,1fr)}
@@ -1239,7 +1254,7 @@ body.mob .leaflet-touch .leaflet-bar a{width:36px;height:36px;line-height:36px}
 body.mob #coords{display:none}
 body.mob .tilewarn{max-width:calc(100vw - 80px)}
 /* bewerken */
-body.mob #toolbar{left:8px;right:8px;top:8px;transform:none;max-width:none;padding:8px 9px;border-radius:12px}
+body.mob #toolbar{left:8px;right:8px;top:34px;transform:none;max-width:none;padding:8px 9px;border-radius:12px}
 body.mob #toolbar .ttl{margin-bottom:5px}
 body.mob #toolbar .ttl span{display:none}
 body.mob #toolbar .lib{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:3px;scrollbar-width:none}
@@ -1288,7 +1303,7 @@ body.mob #acct .mini{padding:7px 11px;font-size:13px;margin:2px 0}
 body.mob #acct .newlink.show{flex-wrap:wrap}
 body.mob .toast{bottom:calc(22px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);text-align:center}
 /* 3D */
-body.mob .v3bar{top:8px;left:8px;right:8px;gap:5px}
+body.mob .v3bar{top:34px;left:8px;right:8px;gap:5px}
 body.mob .v3bar button{padding:8px 10px;font-size:12.5px}
 body.mob .v3bar #spdWrap{padding:4px 8px!important;gap:6px!important;font-size:11.5px!important}
 body.mob .v3bar #spdWrap .spdT{display:none}
@@ -1301,7 +1316,7 @@ body.mob .v3cmp{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width
 .v3joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(110,12,44,.88);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .v3joy.show{display:block}
 .v3joy.show~.v3help{left:156px}
-body.mob .v3joy.show~.v3help{left:8px;right:8px;bottom:auto;top:96px}
+body.mob .v3joy.show~.v3help{left:8px;right:8px;bottom:auto;top:122px}
 .v3help{transition:opacity .4s}.v3help.fade{opacity:0;pointer-events:none}
 .v3help{cursor:pointer}
 /* telefoon liggend: uitleg klein rechtsonder, niet midden in beeld (Jurre 7 dec) */
@@ -1436,7 +1451,7 @@ body.mob #opsForm .hint{display:none}
 #bpTop,#bpDock,#bpPanel,#bpInk,#bpLaser,#bpNote{display:none}
 body.brief{--u:clamp(13px,calc(6px + .58vw),30px)}
 body.brief .app{grid-template-rows:auto minmax(0,1fr) auto}
-body.brief .app>header,body.brief .main>aside,body.brief #sideTog,body.brief #ops,body.brief #drawer,body.brief #toolbar,body.brief #banner,body.brief #syncNote,body.brief #verNote,body.brief .leaflet-control-zoom,body.brief #coords{display:none!important}
+body.brief .app>header,body.brief .main>aside,body.brief #sideTog,body.brief #headTog,body.brief #ops,body.brief #drawer,body.brief #toolbar,body.brief #banner,body.brief #syncNote,body.brief #verNote,body.brief .leaflet-control-zoom,body.brief #coords{display:none!important}
 body.brief .main{grid-template-columns:minmax(0,1fr)!important}
 #bpTop button,#bpDock button,#bpPanel button,#bpNote button,#brAsk button{font-family:inherit;cursor:pointer}
 body.brief #bpTop{display:block;font-size:var(--u);color:#fff;background:linear-gradient(90deg,var(--maroon-d),var(--maroon) 55%,var(--maroon-l));border-bottom:3px solid var(--gold);position:relative;z-index:1100}
@@ -1704,6 +1719,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 </aside>
 
 <div class="stage" id="stage">
+  <button id="headTog" title="Hide top bar" aria-label="Hide top bar" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button>
   <div id="map"></div>
   <div id="three"></div>
 
@@ -3209,6 +3225,9 @@ $('#sideBtn').onclick=e=>{ e.stopPropagation(); sidePanel(!document.body.classLi
 function sideCollapse(on){ document.body.classList.toggle('sidecol',!!on); const b=$('#sideTog'); if(b){ const t=on?'Show side panel':'Hide side panel'; b.title=t; b.setAttribute('aria-label',t); b.setAttribute('aria-expanded',on?'false':'true'); } try{ localStorage.setItem('sfc-side-collapsed',on?'1':'0'); }catch(e){} }
 try{ if(localStorage.getItem('sfc-side-collapsed')==='1') sideCollapse(true); }catch(e){}
 $('#sideTog').onclick=e=>{ e.stopPropagation(); sideCollapse(!document.body.classList.contains('sidecol')); };
+function headCollapse(on){ document.body.classList.toggle('hdcol',!!on); const b=$('#headTog'), t=on?'Show top bar':'Hide top bar'; b.title=t; b.setAttribute('aria-label',t); b.setAttribute('aria-expanded',on?'false':'true'); try{ localStorage.setItem('sfc-head-collapsed',on?'1':'0'); }catch(e){} }
+try{ if(localStorage.getItem('sfc-head-collapsed')==='1') headCollapse(true); }catch(e){}
+$('#headTog').onclick=()=>headCollapse(!document.body.classList.contains('hdcol'));
 $('#sideShade').onclick=()=>sidePanel(false); $('#sideClose').onclick=()=>sidePanel(false);
 document.querySelector('aside').addEventListener('click',e=>{ if(isMob() && e.target.closest('.li,tr.z')) setTimeout(()=>sidePanel(false),120); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') sidePanel(false); });
