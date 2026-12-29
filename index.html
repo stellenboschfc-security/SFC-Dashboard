@@ -2909,8 +2909,7 @@ function openDrawer(){
       body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio)}<dt>Shift</dt>${val(o.shift)}${isSecPost(o)?'<dt>Supervisor</dt>'+val(supName(supOf(o))):''}<dt>Number of staff</dt>${val(o.staff)}<dt>Contact</dt>${val(o.contact)}</dl>
         <div class="dsec"><h4>Tasks</h4>${bullets(o.tasks)}</div>
         <div class="dsec"><h4>Responsibilities</h4>${bullets(o.responsibilities)}</div>
-        ${noteView('item',o)}
-        <p class="hint">Location${momentOn?' ('+PHASES[curPhase].label+')':''}: ${posOf(o)[0].toFixed(5)}, ${posOf(o)[1].toFixed(5)} · ${fmt(dist(state.config.center,posOf(o)))} m from the centre spot</p>`;
+        ${noteView('item',o)}`;
     }
   } else if(selected.kind==='route'){
     const t=rtOf(o); color=t.color; typeLabel=t.label; title=o.name;
