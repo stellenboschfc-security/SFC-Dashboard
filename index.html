@@ -752,7 +752,7 @@ header #matchPill{flex-shrink:1;min-width:0;max-width:380px;overflow:hidden;text
 @media (max-width:1700px){ body:not(.mob) #matchPill .ml,body:not(.mob) #venuePill .vl{display:none} body:not(.mob) #matchPill .ms,body:not(.mob) #venuePill .vs2{display:inline} header #matchPill{min-width:150px} }
 /* tablet liggend / smal venster: alle knoppen, ook Edit en de drie match-momenten, moeten in beeld blijven (check 24 dec) */
 @media (max-width:1200px){ body:not(.mob) header{gap:6px;padding-left:10px;padding-right:10px} body:not(.mob) header>img{display:none} body:not(.mob) .viewtabs{margin-left:0!important} body:not(.mob) .viewtabs button{padding:7px 12px} body:not(.mob) header #matchPill{min-width:0} body:not(.mob) #syncPill{font-size:0;padding:8px 10px} body:not(.mob) #syncPill i{font-size:12px} }
-@media (max-width:1100px){ #venuePill{display:none} .main{grid-template-columns:280px minmax(0,1fr)} }
+@media (max-width:1100px){ #venuePill{display:none} }
 .osml{pointer-events:none}.osml span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:italic 600 11px/1.1 Inter,Arial,sans-serif;color:#555;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;display:none}
 .osm-z16 .osma span{display:block;color:#3b6b4b}.osm-z17 .osmr span{display:block;font-style:normal;font-weight:500;color:#444;font-size:10.5px}
 .tilewarn{background:#fff6e5;border:1px solid var(--gold);color:var(--maroon-d);padding:7px 10px;border-radius:8px;font-size:12px;max-width:300px;line-height:1.4;box-shadow:var(--shadow)}
@@ -1188,7 +1188,6 @@ body.ro #editBtn,body.ro #resetBtn,body.ro #copyBtn2,body.nomatch #addFxBtn,body
 #sideTog{position:absolute;top:50%;left:330px;z-index:1001;transform:translateY(-50%);width:20px;height:56px;padding:0;border:1px solid var(--line);border-left:0;border-radius:0 9px 9px 0;background:var(--panel);color:var(--maroon);box-shadow:3px 0 8px rgba(40,10,20,.12);cursor:pointer;display:grid;place-items:center}
 #sideTog:hover{background:#fff;width:24px}
 #sideTog svg{width:14px;height:14px;transition:transform .15s}
-@media (max-width:1100px){ #sideTog{left:280px} }
 body.sidecol:not(.mob) .main{grid-template-columns:minmax(0,1fr)}
 body.sidecol:not(.mob) .main>aside{display:none}
 body.sidecol #sideTog{left:0}
