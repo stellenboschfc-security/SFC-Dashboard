@@ -1834,7 +1834,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9);
 // Security: shared data (from the database, a steward link or an imported file) can never carry HTML or code.
 // < and > become look-alike quotes, ids/types/colours lose quote characters, and dangerous object keys are dropped.
-const SAFE_KEYS=new Set(['id','type','ct','kind','color','venue','ph','match_id']);
+const SAFE_KEYS=new Set(['supId','id','type','ct','kind','color','venue','ph','match_id']);
 function cleanData(x,k){
   if(typeof x==='string'){ let v=x.replace(/</g,'\u2039').replace(/>/g,'\u203A'); if(SAFE_KEYS.has(k)) v=v.replace(/["'`\\]/g,''); return v; }
   if(Array.isArray(x)) return x.map(e=>cleanData(e,k));
@@ -2813,6 +2813,13 @@ function renderAll(){ syncTypes(); flowRebuild(); renderPhase(); renderStatus();
 
 /* ============ SELECTION & DRAWER ============ */
 function find(kind,id){ return (kind==='item'?state.items:kind==='route'?state.routes:state.zones).find(x=>x.id===id); }
+/* Supervisor per beveiligingspost (Jurre 29 dec): o.supId = het id van de supervisor-post in hetzelfde plan, met de hand gekozen (geen koppeling via het radiokanaal).
+   Supervisor = post met 'supervis' in functie, naam of soort. Verwijst supId naar niets (meer), dan heeft de post geen supervisor. */
+const isSup=o=>/supervis/i.test([o.role,o.name,(TYPES[typeKey(o)]||{}).label].map(x=>x||'').join(' '));
+const isSecPost=o=>!isSup(o)&&(['security','steward','other'].includes(typeKey(o))||!BASE_TYPES.includes(typeKey(o)));
+const supOf=(o,items)=>o&&o.supId&&isSecPost(o)?(items||state.items).find(x=>x.id===o.supId&&x.id!==o.id&&isSup(x))||null:null;
+const supName=x=>x?[x.name,x.role].filter(Boolean).join(' · ')||(TYPES[typeKey(x)]||{}).label||'Supervisor':'';
+const supOpts=o=>{ const S=state.items.filter(x=>x.id!==o.id&&isSup(x)).sort((a,b)=>supName(a).localeCompare(supName(b),'en',{numeric:true})), c=supOf(o); return `<option value="">${S.length?'No supervisor':'No supervisors in this plan yet'}</option>`+S.map(x=>`<option value="${esc(x.id)}" ${c&&c.id===x.id?'selected':''}>${esc(supName(x))}</option>`).join(''); };
 function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id);
   selected={kind,id}; const o=find(kind,id); if(!o) return;
   if(fly && view==='map'){
@@ -2826,12 +2833,13 @@ function closeDrawer(){ if(BR.on) return; const d=$('#drawer'); d.classList.remo
 /* velden in het paneel: f.init = de waarde uit het plan. Alleen wat hier echt is getypt wordt opgeslagen of bewaard,
    zodat een wijziging van iemand anders in een ander veld van dezelfde post blijft staan */
 const drawerFields = () => [...$('#drawer').querySelectorAll('[data-f]')];
-const drawerVal = (o,k) => k==='type'&&selected.kind==='item' ? typeKey(o) : k==='norm' ? (o.norm||2) : o[k];
+const drawerVal = (o,k) => k==='type'&&selected.kind==='item' ? typeKey(o) : k==='norm' ? (o.norm||2) : k==='supId' ? (supOf(o)||{}).id : o[k];
 function drawerInit(){ drawerFields().forEach(f=>f.init=f.value); }
 const drawerChanged = () => $('#drawer').classList.contains('open') && drawerFields().some(f=>f.value!==f.init);
 function drawerRedraw(){ const keep=drawerFields().filter(f=>f.value!==f.init).map(f=>[f.dataset.f,f.value]); openDrawer(); drawerFields().forEach(f=>{ const k=keep.find(x=>x[0]===f.dataset.f); if(k) f.value=k[1]; }); }
 function drawerRefresh(){ // online wijziging binnengekomen terwijl het paneel open staat
   const o=selected&&find(selected.kind,selected.id); if(!o||!$('#drawer').classList.contains('open')) return; const F=drawerFields(); if(!F.length){ openDrawer(); return; }
+  { const f=F.find(x=>x.dataset.f==='supId'); if(f){ const v=f.value; f.innerHTML=supOpts(o); f.value=v; if(f.selectedIndex<0) f.value=''; } } // lijst met supervisors bijwerken, keuze laten staan
   F.forEach(f=>{ const v=drawerVal(o,f.dataset.f); const n=v==null?'':String(v).replace(/\r\n?/g,'\n'); if(n===f.init) return; if(f.value===f.init) f.value=n; f.init=n; });
   const ph=phasesOf(selected.kind,o); $('#drawer').querySelectorAll('[data-ph]').forEach(c=>c.checked=ph.includes(c.dataset.ph)); }
 const val = v => v ? `<dd>${esc(v)}</dd>` : '<dd class="e">to be filled in</dd>';
@@ -2850,13 +2858,14 @@ function openDrawer(){
         <div><label>Zone / section</label><input data-f="zone" value="${esc(o.zone)}" placeholder="e.g. East Stand"></div></div>
         <div class="two"><div><label>Radio channel</label><input data-f="radio" value="${esc(o.radio)}" placeholder="e.g. Channel 2"></div>
         <div><label>Shift (times)</label><input data-f="shift" value="${esc(o.shift)}" placeholder="e.g. 15:00 – 21:00"></div></div>
+        ${isSecPost(o)?`<label>Supervisor</label><select data-f="supId">${supOpts(o)}</select>`:''}
         <label>Contact</label><input data-f="contact" value="${esc(o.contact)}" placeholder="Phone or call sign">
         <label>Tasks <small>(one per line)</small></label><textarea data-f="tasks" placeholder="e.g. Bag check at North entrance">${esc(o.tasks)}</textarea>
         <label>Responsibilities <small>(one per line)</small></label><textarea data-f="responsibilities" placeholder="e.g. Report incidents to the command post">${esc(o.responsibilities)}</textarea>
         <label>Notes</label><textarea data-f="notes" style="min-height:56px">${esc(o.notes)}</textarea>
       </div>`;
     } else {
-      body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio)}<dt>Shift</dt>${val(o.shift)}<dt>Contact</dt>${val(o.contact)}</dl>
+      body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio)}<dt>Shift</dt>${val(o.shift)}${isSecPost(o)?'<dt>Supervisor</dt>'+val(supName(supOf(o))):''}<dt>Contact</dt>${val(o.contact)}</dl>
         <div class="dsec"><h4>Tasks</h4>${bullets(o.tasks)}</div>
         <div class="dsec"><h4>Responsibilities</h4>${bullets(o.responsibilities)}</div>
         ${o.notes?`<div class="dsec"><h4>Notes</h4><div style="white-space:pre-wrap">${esc(o.notes)}</div></div>`:''}
@@ -4214,12 +4223,13 @@ function planSnap(p){ const e=p.event||{}, pk={}; for(const [k,on] of parkFacts(
     event:{...(e.gates?{gates:e.gates}:{}),...(e.visitors?{visitors:e.visitors}:{})},...(p.risk?{risk:p.risk}:{}),check:(p.check||[]).filter(c=>c&&c.id).map(c=>({id:c.id,g:c.g,text:c.text||''}))}))); }
 // wat is er veranderd sinds de goedkeuring? map = posten/routes/zones {kind,st:add|chg|del,o,n,f,mv}, rest = regels per onderdeel
 const DF={add:{l:'Added',c:'#1e8a4c'},chg:{l:'Changed',c:'#e07b00'},del:{l:'Removed',c:'#d32f2f'}};
-const DF_F={name:'Name',type:'Type',role:'Role',zone:'Section',radio:'Radio',shift:'Shift',contact:'Contact',tasks:'Tasks',responsibilities:'Responsibilities',notes:'Notes',capacity:'Capacity',norm:'Norm',label:'Text',from:'From',to:'To',note:'Note'};
+const DF_F={name:'Name',type:'Type',role:'Role',zone:'Section',radio:'Radio',shift:'Shift',supId:'Supervisor',contact:'Contact',tasks:'Tasks',responsibilities:'Responsibilities',notes:'Notes',capacity:'Capacity',norm:'Norm',label:'Text',from:'From',to:'To',note:'Note'};
 function planDiff(p){ const a=(p&&p.approval)||{}, s=a.snap; if(a.st!=='approved'||!s||typeof s!=='object') return null; p=cleanData(p);
   const D={map:[],rest:[]}, eq=(x,y)=>stJ(x)===stJ(y), blank=x=>x==null||x==='';
   const pair=(A,B,fn)=>{ const O=new Map(byId(A).map(x=>[x.id,x])), N=new Map(byId(B).map(x=>[x.id,x])); for(const [id,n] of N){ const o=O.get(id); if(!o) fn('add',null,n); else if(!eq(o,n)) fn('chg',o,n); } for(const [id,o] of O) if(!N.has(id)) fn('del',o,null); };
   const TY=[...planTypes(p),...planTypes(s)], tyOf=x=>(TY.find(t=>t.id===x.ct)||TYPES[x.type]||ROUTE_TYPES[x.type]||{}).label||'';
-  const fields=(o,n)=>{ const f=[]; for(const k in DF_F){ if(k==='type'){ const x=tyOf(o), y=tyOf(n); if(x!==y) f.push({l:'Type',a:x,b:y}); continue; } if((blank(o[k])&&blank(n[k]))||eq(o[k],n[k])) continue; f.push({l:DF_F[k],a:String(o[k]??''),b:String(n[k]??'')}); } return f; };
+  const fields=(o,n)=>{ const f=[]; for(const k in DF_F){ if(k==='type'){ const x=tyOf(o), y=tyOf(n); if(x!==y) f.push({l:'Type',a:x,b:y}); continue; }
+    if(k==='supId'){ const x=supOf(o,s.items||[]), y=supOf(n,p.items||[]); if((x||{}).id!==(y||{}).id) f.push({l:'Supervisor',a:supName(x),b:supName(y)}); continue; } if((blank(o[k])&&blank(n[k]))||eq(o[k],n[k])) continue; f.push({l:DF_F[k],a:String(o[k]??''),b:String(n[k]??'')}); } return f; };
   const when=x=>(Array.isArray(x.phases)&&x.phases.length?x.phases:PHASE_KEYS).map(k=>(PHASES[k]||{}).label||k).join(', ');
   for(const [kind,key] of [['item','items'],['route','routes'],['zone','zones']]) pair(s[key],p[key],(st,o,n)=>{ const x=n||o, c={kind,st,o,n,id:x.id,f:[],nm:x.name||tyOf(x)||(kind==='zone'?'Zone':'Post')};
     if(st==='chg'){ c.f=fields(o,n); if(when(o)!==when(n)) c.f.push({l:'Used',a:when(o),b:when(n)});
@@ -4518,7 +4528,7 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
       box.querySelectorAll('input').forEach(i=>i.onchange=i.name==='cpSrc'?()=>{ srcDef(); upd(); }:upd); srcDef(); upd(); },
     onOk:box=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k); const sel=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!x||!sel.size) return false;
       const c=JSON.parse(JSON.stringify(x.p)), nid=o=>stdId('k',x.key+':'+o.id); // vaste id per bron: twee keer tegelijk kopiëren geeft geen dubbele posten
-      if(sel.has('map')){ ['items','routes','zones'].forEach(t=>state[t]=(c[t]||[]).map(o=>({...o,id:nid(o)}))); const own=planTypes(state), add=planTypes(c).filter(t=>!own.some(x=>x.id===t.id)); if(add.length) state.types=[...own,...add]; }
+      if(sel.has('map')){ ['items','routes','zones'].forEach(t=>state[t]=(c[t]||[]).map(o=>({...o,id:nid(o),...(o.supId?{supId:nid({id:o.supId})}:{})}))); const own=planTypes(state), add=planTypes(c).filter(t=>!own.some(x=>x.id===t.id)); if(add.length) state.types=[...own,...add]; }
       if(sel.has('pk')){ state.park={}; const at=new Date().toISOString(), by=opsWho(); for(const [id,u] of parkFacts(c)) state.park[id]={st:u?'on':'off',by,at}; } // 'vol' gaat niet mee
       if(sel.has('pr')) state.phaseText=c.phaseText||{};
       if(sel.has('tl')){ state.sched=(c.sched||[]).filter(r=>r&&r.id).map(r=>({...r,id:nid(r)})); if(c.schedStd) state.schedStd=c.schedStd; else delete state.schedStd; }
@@ -4597,10 +4607,10 @@ menuTick(); setInterval(menuTick,1000);
   const I={ls:'<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>',ci:'<circle cx="12" cy="12" r="8"/>',ar:'<path d="M5 19L19 5M9 5h10v10"/>',ro:'<path d="M4 19c6 0 3-7 8-7s2-7 8-7"/>',lo:'<path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',cl:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'};
   const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
   const txt=(...a)=>a.map(x=>x||'').join(' ');
-  const sup=o=>/supervis/i.test(txt(o.role,o.name,(TYPES[typeKey(o)]||{}).label)), exit=o=>typeKey(o)==='gate'&&/emergency exit/i.test(txt(o.role,o.name)), veh=r=>/vehicle|traffic|\bbus\b|\bcars?\b(?! park)/i.test(r.name||''), rest=z=>/restrict|no (access|entry|go)|closed|prohibit|authori[sz]ed|staff only|accredit/i.test(txt(z.name,z.notes));
+  const sup=isSup, exit=o=>typeKey(o)==='gate'&&/emergency exit/i.test(txt(o.role,o.name)), veh=r=>/vehicle|traffic|\bbus\b|\bcars?\b(?! park)/i.test(r.name||''), rest=z=>/restrict|no (access|entry|go)|closed|prohibit|authori[sz]ed|staff only|accredit/i.test(txt(z.name,z.notes));
   const ty=(...k)=>o=>k.includes(typeKey(o));
   // kaartlagen: i = posten, r = routes, z = zones, s = vaste punten van het stadion (brandveiligheid/plattegrond)
-  const LAY=[['post','Security posts','#6e0c2c',{i:o=>!sup(o)&&(ty('security','steward','other')(o)||!BASE_TYPES.includes(typeKey(o)))}],['sup','Supervisors','#cf9d42',{i:o=>sup(o)&&!ty('gate','medical','ambulance','cctv','assembly','command','police','fire')(o)}],
+  const LAY=[['post','Security posts','#6e0c2c',{i:isSecPost}],['sup','Supervisors','#cf9d42',{i:o=>sup(o)&&!ty('gate','medical','ambulance','cctv','assembly','command','police','fire')(o)}],
     ['cmd','Command, police & fire','#1f4e9c',{i:ty('command','police','fire')}],['gate','Entrances & exits','#5f5a57',{i:o=>ty('gate')(o)&&!exit(o),s:['acc']}],['exit','Emergency exits','#1f7a3d',{i:exit,s:['exit']}],['med','Medical facilities','#1e8a4c',{i:ty('medical','ambulance'),s:['aid']}],['asm','Assembly points','#2e7d32',{i:ty('assembly'),s:['ap']}],['cam','Cameras','#5b5f97',{i:ty('cctv')}],
     ['emr','Emergency vehicle routes','#d32f2f',{r:r=>r.type==='emergency'}],['eva','Evacuation routes','#1e9e52',{r:r=>r.type==='evacuation'&&!veh(r)}],['wal','Spectator walking routes','#cf9d42',{r:r=>r.type==='walking'&&!veh(r)}],['veh','Vehicle routes','#7a4b9a',{r:r=>(r.type==='walking'||r.type==='evacuation')&&veh(r)}],
     ['park','Parking areas','#1f5fbf',{}],['bar','Barriers & fencing','#5f6b75',{r:r=>r.type==='barrier'}],['res','Restricted areas','#b3261e',{z:rest}],['zon','Other zones','#a86f80',{z:z=>!rest(z)}],['flow','Crowd flow','#2fb36b',{}]];
@@ -4709,13 +4719,11 @@ menuTick(); setInterval(menuTick,1000);
     if(fc){ const x=[...el('bpDock').querySelectorAll('button')].find(q=>q.dataset.a===fc); if(x) x.focus(); }
     side(keep); if(!keep) render(); }
   const rows=t=>{ const l=mask(t).split('\n').map(x=>x.trim()).filter(Boolean); return l.length?'<ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>–</p>'; };
-  // supervisor van een post = de post met 'supervisor' in de functie op hetzelfde radiokanaal
-  const superOf=o=>{ const r=String(o.radio||'').trim().toLowerCase(); return r&&!sup(o)?BR.full.items.filter(x=>x.id!==o.id&&sup(x)&&String(x.radio||'').trim().toLowerCase()===r):[]; };
   function side(keep){ const p=el('bpPanel'), top=keep&&p.querySelector('.bp-b')?p.querySelector('.bp-b').scrollTop:0; if(!panel){ p.className=''; p.innerHTML=''; return; }
     const F=BR.full, m=BR.m; let c='#6e0c2c', sm='', h='', b='', f='', fit=false; const T=phaseTimes();
     if(panel==='sel'){ const o=selected&&find2(selected); if(!o){ panel=null; selected=null; return side(); }
-      if(selected.kind==='item'){ const t=TYPES[typeKey(o)], A=order(), i=A.findIndex(x=>x.id===o.id), S=superOf(o); c=t.color; sm=t.label+(i>=0?` · ${i+1} of ${A.length}`:''); h=o.name||o.role||t.label;
-        const kv=[['Function',o.role],['Location',o.zone],['Shift',o.shift],['Supervisor',S.map(x=>[x.name,x.role].filter(Boolean).join(', ')).join(' / ')],['Radio channel',o.radio],...(priv()?[['Contact',o.contact]]:[])];
+      if(selected.kind==='item'){ const t=TYPES[typeKey(o)], A=order(), i=A.findIndex(x=>x.id===o.id), S=supOf(o,BR.full.items); c=t.color; sm=t.label+(i>=0?` · ${i+1} of ${A.length}`:''); h=o.name||o.role||t.label;
+        const kv=[['Function',o.role],['Location',o.zone],['Shift',o.shift],['Supervisor',S&&[S.name,S.role].filter(Boolean).join(', ')],['Radio channel',o.radio],...(priv()?[['Contact',o.contact]]:[])];
         b=`<dl>${kv.filter(([k,v])=>v||!['Supervisor','Contact'].includes(k)).map(([k,v])=>`<dt>${k}</dt><dd>${esc(mask(v)||'–')}</dd>`).join('')}</dl><h4>Tasks</h4>${rows(o.tasks)}<h4>Responsibilities</h4>${rows(o.responsibilities)}${priv()&&o.notes?`<h4>Notes</h4>${rows(o.notes)}`:''}`;
         f=`<button data-a="prev">← Previous post</button><button data-a="next">Next post →</button><button data-a="s3d" class="${view==='3d'?'pri':''}">Show in 3D</button><button data-a="smap" class="${view==='map'?'pri':''}">Show on map</button><button class="w" data-a="over">Back to overview</button>`; }
       else { const R=selected.kind==='route', t=R?ROUTE_TYPES[o.type]:null; c=R?t.color:'#6e0c2c'; sm=R?t.label:'Zone'; h=o.name||sm; b=`<dl>${R?`<dt>Length</dt><dd>${fmt(lineLen(o.pts))} m</dd>`:`<dt>Area</dt><dd>${fmt(polyArea(o.pts))} m²</dd><dt>Capacity</dt><dd>${o.capacity?fmt(o.capacity):fmt(polyArea(o.pts)*(+o.norm||2))}</dd>`}</dl>${o.notes&&(R||priv())?`<h4>${R?'Instructions':'Notes'}</h4>${rows(o.notes)}`:''}`; f='<button class="w" data-a="over">Back to overview</button>'; fit=true; } }
