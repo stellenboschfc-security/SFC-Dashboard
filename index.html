@@ -702,6 +702,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .pk-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}.pk-row:first-child{border-top:0}.pk-n{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;font:600 12.5px/1.25 Inter,sans-serif;color:var(--ink);cursor:pointer}.pk-n small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
 .pk-s{display:flex;flex:none;border:1px solid var(--line);border-radius:7px;overflow:hidden}.pk-s button{border:0;border-left:1px solid var(--line);background:#fff;color:var(--ink);font:600 11px/1 Inter,sans-serif;padding:7px 7px;cursor:pointer;white-space:nowrap}.pk-s button:first-child{border-left:0}.pk-s button.on{background:var(--c);color:#fff}.pk-b{flex:none;color:#fff;font:700 11px/1 Inter,sans-serif;border-radius:999px;padding:4px 9px}
 .pk-s.big{margin:12px 0 4px}.pk-s.big button{flex:1;font-size:14px;padding:14px 8px}body.mob .pk-s button{padding:11px 8px}
+.pk-tx{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 4px;font-size:14px;line-height:1.45}.pk-n small.pk-t{color:var(--ink);opacity:.8;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.leaflet-tooltip.pk-tip{white-space:normal;width:max-content;max-width:280px;overflow-wrap:anywhere}.pk-l{display:block;margin:14px 0 4px;font-weight:600;font-size:13px}#pkNote{width:100%;box-sizing:border-box;min-height:96px;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;line-height:1.45;resize:vertical}body.mob #pkNote{font-size:16px}
 .parkLbl{transform:translate(-50%,-50%);background:#1f5fbf;color:#fff;border:2px solid #fff;border-radius:4px;padding:1px 5px;font:800 13px/15px Inter,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .blkLbl{transform:translate(-50%,-50%);width:max-content;background:rgba(255,255,255,.92);border:2px solid;border-radius:4px;padding:0 3px;font:700 10px/12px Inter,sans-serif;color:#222;text-align:center;white-space:nowrap}.blkLbl i{display:block;font:500 8.5px/10px Inter,sans-serif;font-style:normal;color:#555}
 .sfIcon{transform:translate(-50%,-50%);min-width:15px;height:15px;padding:0 2px;border-radius:3px;border:1.5px solid #fff;color:#fff;font:700 9px/12px Inter,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.45);box-sizing:border-box}
@@ -2375,6 +2377,9 @@ const parksOf=(()=>{ const memo={}; return vid=>memo[vid]||(memo[vid]=(()=>{
 // Status per parkeerterrein en per wedstrijd (Jurre 22 dec): niet in gebruik / in gebruik / vol. Staat in het plan: plan.park[id]={st:'off'|'on'|'full',by,at}
 const PARK_ST={off:{l:'Not in use',c:'#596168'},on:{l:'In use',c:'#1e8a4c'},full:{l:'Full',c:'#c62828'}};
 const parkSt=id=>{ const o=(state.park||{})[id]; return o&&PARK_ST[o.st]?o.st:null; };
+// eigen tekst per parkeerterrein (Jurre 29 dec): plan.parkNote[id]='...'. Staat los van plan.park, want de database geeft daar de stand van nu door en deze tekst hoort bij de goedgekeurde versie. Iedereen die het plan ziet, ziet de tekst.
+const parkNotes=p=>Object.entries((p&&p.parkNote)||{}).map(([k,t])=>[k,typeof t==='string'?t.trim():'']).filter(x=>x[1]).sort((a,b)=>a[0]<b[0]?-1:1);
+const parkNote=id=>{ const t=(state.parkNote||{})[id], v=typeof t==='string'?t.trim():''; return BR.on&&BR.mask?BR.mask(v):v; };
 const parkNoFull=()=>currentId==='base'||isTpl(); // 'vol' hoort bij een echte wedstrijd, niet bij een template
 const parkKeys=()=>parkNoFull()?['off','on']:['off','on','full'];
 const parkBtns=(id,big)=>`<div class="pk-s ${big?'big':''}" role="group">${parkKeys().map(k=>`<button data-pk="${esc(id)}" data-st="${k}" class="${parkSt(id)===k?'on':''}" aria-pressed="${parkSt(id)===k}" style="--c:${PARK_ST[k].c}">${PARK_ST[k].l}</button>`).join('')}</div>`;
@@ -2383,13 +2388,17 @@ function setPark(id,st){ if(BR.on||!canWriteCur()){ toast('Your account can only
   const L=parksOf(curVenue().id).find(x=>x.id===id); if(!L) return; const P=Object.assign({},state.park||{});
   if(parkSt(id)===st){ delete P[id]; toast(L.nm+': status cleared'); } else { P[id]={st,by:opsWho(),at:new Date().toISOString()}; toast(L.nm+': '+PARK_ST[st].l); }
   state.park=P; save(); renderParks(); renderStatus(); drawParking(); refresh3D(); }
+function setParkNote(id,t){ if(BR.on||!canWriteCur()) return false; t=String(t||'').trim().slice(0,1000); if(t===parkNote(id)) return false;
+  const N=Object.assign({},state.parkNote||{}); if(t) N[id]=t; else delete N[id]; state.parkNote=N; save(); renderParks(); renderStatus(); drawParking(); return true; }
 function parkAsk(id){ const L=parksOf(curVenue().id).find(x=>x.id===id); if(!L) return; const w=canWriteCur(), st=parkSt(id), si=parkSince(id);
-  dlg({title:L.nm, cancel:'Close', body:`<p style="margin-top:0">${esc(L.txt)}</p>${w?parkBtns(id,true):st?`<span class="pk-b" style="background:${PARK_ST[st].c}">${PARK_ST[st].l}</span>`:''}${si?`<p class="hint">${esc(si)}</p>`:''}`,
-    onRender:box=>box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{ dlgClose(); setPark(id,b.dataset.st); }) }); }
-function renderParks(){ const el=$('#parkSec'); if(!el) return; const all=parksOf(curVenue().id), w=canWriteCur(), L=w?all:all.filter(x=>parkSt(x.id));
+  const nt=parkNote(id), chg=()=>{ const e=$('#pkNote'); return !!e&&e.value.trim()!==nt; };
+  dlg({title:L.nm, cancel:w?'Cancel':'Close', ...(w?{ok:'Save',keep:chg}:{}), body:`<p style="margin-top:0">${esc(L.txt)}</p>${w?parkBtns(id,true):st?`<span class="pk-b" style="background:${PARK_ST[st].c}">${PARK_ST[st].l}</span>`:''}${si?`<p class="hint">${esc(si)}</p>`:''}${w?`<label class="pk-l" for="pkNote">Instructions</label><textarea id="pkNote" maxlength="1000" placeholder="For example who parks here and which entrance they use">${esc(nt)}</textarea><p class="hint" style="margin:4px 0 0">Visible to everyone who can see this plan.</p>`:nt?`<div class="pk-tx">${esc(nt)}</div>`:''}`,
+    onOk:()=>{ if(chg()&&setParkNote(id,$('#pkNote').value)) toast(L.nm+': saved'); },
+    onRender:box=>box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{ if(chg()) setParkNote(id,$('#pkNote').value); dlgClose(); setPark(id,b.dataset.st); }) }); }
+function renderParks(){ const el=$('#parkSec'); if(!el) return; const all=parksOf(curVenue().id), w=canWriteCur(), L=w?all:all.filter(x=>parkSt(x.id)||parkNote(x.id));
   el.style.display=L.length?'':'none'; if(!L.length) return; const n=k=>all.filter(x=>parkSt(x.id)===k).length, full=n('full'), use=n('on')+full;
   $('#parkCount').textContent=[use?use+' in use':'', full?full+' full':''].filter(Boolean).join(' · ');
-  $('#parkList').innerHTML=L.map(x=>{ const st=parkSt(x.id), si=parkSince(x.id); return `<div class="pk-row"><button class="pk-n" data-go="${esc(x.id)}" title="Show on the map">${esc(x.nm)}${si?`<small>${esc(si)}</small>`:''}</button>${w?parkBtns(x.id):`<span class="pk-b" style="background:${PARK_ST[st].c}">${PARK_ST[st].l}</span>`}</div>`; }).join('');
+  $('#parkList').innerHTML=L.map(x=>{ const st=parkSt(x.id), si=parkSince(x.id), nt=parkNote(x.id); return `<div class="pk-row"><button class="pk-n" data-go="${esc(x.id)}" title="Show on the map">${esc(x.nm)}${si?`<small>${esc(si)}</small>`:''}${nt?`<small class="pk-t">${esc(nt)}</small>`:''}</button>${w?parkBtns(x.id):st?`<span class="pk-b" style="background:${PARK_ST[st].c}">${PARK_ST[st].l}</span>`:''}</div>`; }).join('');
   $('#parkList').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>setPark(b.dataset.pk,b.dataset.st));
   $('#parkList').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ const x=all.find(q=>q.id===b.dataset.go); if(x&&view==='map') map.setView(x.at,Math.max(map.getZoom(),17)); }); }
 // voor 3D: terreinen met status, en welk terrein er op een aangeklikt punt ligt
@@ -2403,9 +2412,10 @@ function parkSign(L){ /* parkeerbord: blauw vierkant met witte P en het nummer (
   return `<div class="parkSign${cls}"><b>${b}</b>${L.sign?`<i>${esc(L.sign)}</i>`:''}${em}</div>`; }
 function drawParking(){ parkingLayer.clearLayers(); const on=visible.parking!==false;
   if(on) for(const L_ of parksOf(curVenue().id)){ const st=parkSt(L_.id), P1=L_.id==='P1A', col=st?PARK_ST[st].c:L_.id==='Drop & Go'?'#c2185b':P1?'#0d3b7a':'#1559b7';
-    for(const Q of L_.polys) if(Q.length>2) L.polygon(Q,{pane:'parkvlak',color:col,weight:2.5,dashArray:null,fillColor:st||!P1?col:'#1559b7',fillOpacity:st?.38:P1?.3:.2,interactive:false}).addTo(parkingLayer);
-    const m=L.marker(L_.at,{pane:'safety',icon:L.divIcon({className:'',iconSize:[0,0],html:parkSign(L_)})}).bindTooltip(`<b>${esc(L_.nm)}</b>${st?' · '+PARK_ST[st].l:''}<br>${esc(L_.txt)}`,{direction:'top'});
-    m.on('click',e=>{ if(drawing||(editMode&&tool)) return; L.DomEvent.stop(e); parkAsk(L_.id); }); m.addTo(parkingLayer); }
+    const nt=parkNote(L_.id), tip=`<b>${esc(L_.nm)}</b>${st?' · '+PARK_ST[st].l:''}<br>${esc(nt?(nt.length>160?nt.slice(0,160)+'…':nt):L_.txt).replace(/\n/g,'<br>')}`, klik=e=>{ if(drawing||(editMode&&tool)) return; L.DomEvent.stop(e); parkAsk(L_.id); };
+    for(const Q of L_.polys) if(Q.length>2) L.polygon(Q,{pane:'parkvlak',color:col,weight:2.5,dashArray:null,fillColor:st||!P1?col:'#1559b7',fillOpacity:st?.38:P1?.3:.2}).on('click',klik).addTo(parkingLayer);
+    const m=L.marker(L_.at,{pane:'safety',icon:L.divIcon({className:'',iconSize:[0,0],html:parkSign(L_)})}).bindTooltip(tip,{direction:'top',className:'pk-tip'});
+    m.on('click',klik); m.addTo(parkingLayer); }
   if(on&&!map.hasLayer(parkingLayer)) parkingLayer.addTo(map); if(!on&&map.hasLayer(parkingLayer)) map.removeLayer(parkingLayer); }
 function drawSafety(){ safetyLayer.clearLayers(); const vid=curVenue().id; if(vid!=='danie'&&vid!=='dhl') return;
   const ic=(t)=>{ const T=SAFETY_TYPES[t], big=t==='ap'||t==='exit'; return L.divIcon({className:'',iconSize:[0,0],html:`<div class="sfIcon ${big?'big':''}" style="background:${T.color}">${T.g}</div>`}); };
@@ -4234,13 +4244,14 @@ const isAdmin=()=>{ try{ return Auth.role()==='admin'; }catch(e){ return false; 
 const plural=(n,w,ws)=>n+' '+(n===1?w:(ws||w+'s'));
 
 /* ---- algemeen venster (bevestigen, kiezen) ---- */
-function dlg(o){ let d=$('#dlg'); if(!d){ d=document.createElement('div'); d.id='dlg'; document.body.appendChild(d); d.addEventListener('click',e=>{ if(e.target===d) dlgClose(); }); }
+function dlg(o){ let d=$('#dlg'); if(!d){ d=document.createElement('div'); d.id='dlg'; document.body.appendChild(d); d.addEventListener('click',e=>{ if(e.target===d&&!(d.keep&&d.keep())) dlgClose(); }); }
+  d.keep=o.keep;
   d.innerHTML=`<div class="box" role="dialog" aria-modal="true"><header>${esc(o.title)}</header><div class="bd">${o.body}</div><div class="foot"><button class="btn" id="dlgNo">${esc(o.cancel||'Cancel')}</button>${o.ok?`<button class="btn ${o.okCls||'pri'}" id="dlgOk">${esc(o.ok)}</button>`:''}</div></div>`;
   d.classList.add('show'); $('#dlgNo').onclick=dlgClose; const box=d.querySelector('.box');
   if(o.ok) $('#dlgOk').onclick=()=>{ if(o.onOk && o.onOk(box)===false) return; dlgClose(); };
   if(o.onRender) o.onRender(box); }
 function dlgClose(){ const d=$('#dlg'); if(d){ d.classList.remove('show'); d.innerHTML=''; } }
-document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#dlg') && $('#dlg').classList.contains('show')) dlgClose(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#dlg') && $('#dlg').classList.contains('show') && !($('#dlg').keep&&$('#dlg').keep())) dlgClose(); });
 
 /* ---- 1. status van een wedstrijdplan (Not started / In progress / Ready for review / Approved) ----
    Niet started en In progress volgen uit de inhoud; Ready for review zet iemand die het plan mag bewerken;
@@ -4257,13 +4268,13 @@ const chkSnap=p=>cleanData(((p&&p.check)||[]).filter(c=>c&&c.id).map(c=>[chkG(c.
 const byId=L=>(Array.isArray(L)?L:[]).filter(x=>x&&x.id).sort((a,b)=>String(a.id)<String(b.id)?-1:1);
 const phLines=(t,k,w)=>{ const a=((t||{})[k]||{})[w]; return (Array.isArray(a)?a:[]).map(x=>String(x).trim()).filter(Boolean); };
 function planCore(p,v2){ p=cleanData(p||{}); const e=p.event||{}, T={}; for(const k of PHASE_KEYS) for(const w of ['pri','risk']){ const a=phLines(p.phaseText,k,w); if(a.length) (T[k]=T[k]||{})[w]=a; }
-  return stJ({i:byId(p.items),r:byId(p.routes),z:byId(p.zones),s:byId(p.sched),t:T,...(v2?{}:{c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text])}),e:[e.gates||'',e.visitors||''],...(p.risk?{k:p.risk}:{}),...(parkFacts(p).length?{pk:parkFacts(p)}:{}),...(typesUsed(p).length?{ty:typesUsed(p)}:{})}); }
+  return stJ({i:byId(p.items),r:byId(p.routes),z:byId(p.zones),s:byId(p.sched),t:T,...(v2?{}:{c:(p.check||[]).filter(c=>c&&c.id).map(c=>[chkG(c.g),c.text])}),e:[e.gates||'',e.visitors||''],...(p.risk?{k:p.risk}:{}),...(parkFacts(p).length?{pk:parkFacts(p)}:{}),...(parkNotes(p).length?{pn:parkNotes(p)}:{}),...(typesUsed(p).length?{ty:typesUsed(p)}:{})}); }
 const planSig=(p,v2)=>hashS(planCore(p,v2));
 /* goedgekeurde versie (Jurre 24 dec): bij het goedkeuren gaat een kopie van het plan mee in approval.snap.
    Beveiligers (steward-link) en kijkers krijgen van de database die kopie (sfc_approved_plan), admins en partners werken in het plan zelf.
    Nooit goedgekeurd of goedkeuring ingetrokken: dan zien zij het plan zoals het nu is, met een melding. */
 function planSnap(p){ const e=p.event||{}, pk={}; for(const [k,on] of parkFacts(p)) pk[k]={st:on?'on':'off'};
-  return JSON.parse(JSON.stringify(cleanData({items:p.items||[],routes:p.routes||[],zones:p.zones||[],sched:(p.sched||[]).filter(x=>x&&x.id),phaseText:p.phaseText||{},types:planTypes(p),park:pk,
+  return JSON.parse(JSON.stringify(cleanData({items:p.items||[],routes:p.routes||[],zones:p.zones||[],sched:(p.sched||[]).filter(x=>x&&x.id),phaseText:p.phaseText||{},types:planTypes(p),park:pk,...(parkNotes(p).length?{parkNote:Object.fromEntries(parkNotes(p))}:{}),
     event:{...(e.gates?{gates:e.gates}:{}),...(e.visitors?{visitors:e.visitors}:{})},...(p.risk?{risk:p.risk}:{}),check:(p.check||[]).filter(c=>c&&c.id).map(c=>({id:c.id,g:c.g,text:c.text||''}))}))); }
 // wat is er veranderd sinds de goedkeuring? map = posten/routes/zones {kind,st:add|chg|del,o,n,f,mv}, rest = regels per onderdeel
 const DF={add:{l:'Added',c:'#1e8a4c'},chg:{l:'Changed',c:'#e07b00'},del:{l:'Removed',c:'#d32f2f'}};
@@ -4290,7 +4301,8 @@ function planDiff(p){ const a=(p&&p.approval)||{}, s=a.snap; if(a.st!=='approved
   const one=(l,x,y)=>{ if((x||'')!==(y||'')) add('Match details','chg',l,[{l:'',a:x||'not set',b:y||'not set'}]); }, E=x=>x.event||{}, rk=x=>(RISK[x.risk]||{}).l;
   one('Match risk',rk(s),rk(p)); one('Expected visitors',String(E(s).visitors||''),String(E(p).visitors||'')); one('Gates open',E(s).gates,E(p).gates);
   { const A=Object.fromEntries(parkFacts(s)), B=Object.fromEntries(parkFacts(p)), nm=new Map(parksOf(curVenue().id).map(x=>[x.id,x.nm])), t=v=>v==null?'not set':PARK_ST[v?'on':'off'].l;
-    for(const k of new Set([...Object.keys(A),...Object.keys(B)])) if(A[k]!==B[k]) add('Car parks','chg',nm.get(k)||k,[{l:'',a:t(A[k]),b:t(B[k])}]); }
+    for(const k of new Set([...Object.keys(A),...Object.keys(B)])) if(A[k]!==B[k]) add('Car parks','chg',nm.get(k)||k,[{l:'',a:t(A[k]),b:t(B[k])}]);
+    const X=Object.fromEntries(parkNotes(s)), Y=Object.fromEntries(parkNotes(p)); for(const k of new Set([...Object.keys(X),...Object.keys(Y)])) if(X[k]!==Y[k]) add('Car parks','chg',nm.get(k)||k,[{l:'Instructions',a:X[k]||'',b:Y[k]||''}]); }
   pair(typesUsed(s).filter(t=>typesUsed(p).some(x=>x.id===t.id)),typesUsed(p).filter(t=>typesUsed(s).some(x=>x.id===t.id)),(st,o,n)=>add('Post types','chg',n.label,o.label!==n.label?[{l:'Name',a:o.label,b:n.label}]:[{l:'',t:'marker changed'}]));
   D.n={add:0,chg:0,del:0}; [...D.map,...D.rest].forEach(c=>D.n[c.st]++); D.tot=D.n.add+D.n.chg+D.n.del; return D; }
 // verschillen als lijst; bij teksten met meer regels alleen de regels die er bij kwamen of weg zijn
@@ -4321,7 +4333,7 @@ function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c
   const pt=p.phaseText||{}; let pr=0; for(const k in pt) for(const w of ['pri','risk']) pr+=(Array.isArray((pt[k]||{})[w])?pt[k][w]:[]).filter(x=>String(x).trim()).length;
   return {posts:I.length, tasked:I.filter(i=>String(i.tasks||'').trim()||String(i.role||'').trim()||String(i.responsibilities||'').trim()).length, routes:(p.routes||[]).length, zones:(p.zones||[]).length,
     bare:I.filter(i=>!isGuard(i)&&!has(i.tasks)&&!has(i.role)&&!has(i.responsibilities)).length,
-    chkN:C.length, chkDone:C.filter(c=>c.done).length, prepOpen:C.filter(c=>chkG(c.g)==='prep'&&!c.done).length, tl:S.length, pr, pk:parkFacts(p).length}; }
+    chkN:C.length, chkDone:C.filter(c=>c.done).length, prepOpen:C.filter(c=>chkG(c.g)==='prep'&&!c.done).length, tl:S.length, pr, pk:new Set([...parkFacts(p),...parkNotes(p)].map(x=>x[0])).size}; }
 /* controle op volledigheid (Jurre 29 dec): wat missen de beveiligingsposten (Security en Steward)? Waarschuwt alleen, houdt goedkeuren nooit tegen */
 const isGuard=o=>['security','steward'].includes(typeKey(o)), has=x=>!!String(x??'').trim();
 const POST_CHECK=[['Tasks',o=>has(o.tasks)],['Responsibilities',o=>has(o.responsibilities)],['Number of staff',o=>+o.staff>0],['Shift times',o=>has(o.shift)],['Supervisor',(o,I)=>isSup(o)||!!supOf(o,I)],['Radio channel',o=>has(o.radio)]];
@@ -4456,7 +4468,7 @@ function menuTpl(){ const el=$('#menuTpl'); if(!el) return; let w=false; try{ w=
   el.querySelectorAll('.tp-b[data-k]').forEach(b=>b.onclick=()=>openPlan(tplId(b.dataset.k,tplVenue))); }
 
 /* ---- 2. wie wijzigde wat (per onderdeel), en een melding als iemand anders tegelijk hetzelfde onderdeel aanpast ---- */
-const SECS={risk:'Match risk',items:'Posts',types:'Post types',routes:'Routes',zones:'Zones',park:'Car parks',check:'Checklist',sched:'Timeline',phaseText:'Priorities & risks',event:'Event details',approval:'Status',live:'Match status',evalu:'Evaluation'};
+const SECS={risk:'Match risk',items:'Posts',types:'Post types',routes:'Routes',zones:'Zones',park:'Car parks',parkNote:'Car park instructions',check:'Checklist',sched:'Timeline',phaseText:'Priorities & risks',event:'Event details',approval:'Status',live:'Match status',evalu:'Evaluation'};
 let secSnap=null, secFor=null, secMute=false;
 const secOf=p=>{ const o={}; for(const s in SECS) o[s]=JSON.stringify(p[s]===undefined?null:p[s]); return o; };
 function secReset(){ secSnap=state?secOf(state):null; secFor=state; }
@@ -4532,7 +4544,7 @@ function typeAsk(id){ if(!canWriteCur()){ toast('Your account can only view this
 function clearAsk(){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
   const f=planFacts(state), L=opsLog().length, adm=isAdmin();
   const opt=[['map','Map objects',`${plural(f.posts,'post')}, ${plural(f.routes,'route')}, ${plural(f.zones,'zone')}`,f.posts+f.routes+f.zones,true],
-    ['pk','Car park status',plural(f.pk,'car park'),f.pk,false],
+    ['pk','Car parks (status and instructions)',plural(f.pk,'car park'),f.pk,false],
     ['pr','Priorities & risks (all match moments)',plural(f.pr,'line'),f.pr,false],
     ['tl','Timeline',plural(f.tl,'line'),(state.sched||[]).length,false],
     ['chk','Checklist',f.chkN?`${plural(f.chkN,'item')}, ${f.chkDone} ticked`:'empty',f.chkN,false],
@@ -4548,7 +4560,7 @@ function clearAsk(){ if(!canWriteCur()){ toast('Your account can only view this 
       box.querySelectorAll('input[data-k]').forEach(i=>i.onchange=upd); upd(); const e=box.querySelector('#clrExp'); if(e) e.onclick=()=>{ $('#modalText').value=exportJSON(); $('#modal').classList.add('show'); }; },
     onOk:box=>{ const k=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!k.size) return false;
       if(k.has('map')){ state.items=[]; state.routes=[]; state.zones=[]; }
-      if(k.has('pk')) state.park={};
+      if(k.has('pk')){ state.park={}; delete state.parkNote; }
       if(k.has('pr')) state.phaseText={};
       if(k.has('tl')){ state.sched=[]; delete state.schedStd; }
       if(k.has('chk')) state.check=[];
@@ -4571,7 +4583,7 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
   const tpRow=x=>{ const ok=planHas(x.p); return `<label class="dlg-src ${ok?'':'dis'}"><input type="radio" name="cpSrc" value="${esc(x.key)}" ${ok?'':'disabled'}><span><b>${esc(x.m.opp)}</b><br><small>${ok?facts(planFacts(x.p)):'Empty'}</small></span></label>`; };
   const row=x=>{ const S=planStatus(x.p,x.m), f=S.f, d=x.m?mDay(x.m):null, past=d&&kickoff(x.m).getTime()<now;
     return `<label class="dlg-src"><input type="radio" name="cpSrc" value="${esc(x.key)}"><span><b>${x.m?'vs '+esc(x.m.opp):'Default set-up'}</b>${d?` <small>${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()} · ${x.m.postponed?'postponed':past?'played':'<i class="fut">upcoming</i>'}</small>`:''}<br>${stBadge(S.k,'sm')} <small>${facts(f)}</small></span></label>`; };
-  const parts=[['map','Map objects (posts, routes, zones)',true],['pk','Car parks in use / not in use',true],['pr','Priorities & risks per match moment',true],['tl','Timeline',!f0.tl],['chk','Checklist (copied unticked)',false]];
+  const parts=[['map','Map objects (posts, routes, zones)',true],['pk','Car parks (in use / not in use, instructions)',true],['pr','Priorities & risks per match moment',true],['tl','Timeline',!f0.tl],['chk','Checklist (copied unticked)',false]];
   dlg({title:'Copy from a template or another match', ok:'Copy', okCls:'pri',
     body:`<p class="hint" style="margin-top:0">Choose which plan for ${esc(curVenue().name)} to use as the starting point for <b>${esc(cur?(cur.tpl?cur.opp:'vs '+cur.opp):'this plan')}</b>. Played matches are listed first. Check the status: an upcoming or unapproved plan may not be finished.</p><div class="dlg-list"><p class="dlg-h">Templates</p>${tps.map(tpRow).join('')}${srcM.length?'<p class="dlg-h">Matches</p>'+srcM.map(row).join(''):''}</div>
       <p class="dlg-h">What to copy</p>${parts.map(([k,l,d])=>`<label class="dlg-opt"><input type="checkbox" data-k="${k}" ${d?'checked':''}><span><b>${esc(l)}</b><small id="cpd-${k}"></small></span></label>`).join('')}
@@ -4587,7 +4599,7 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
     onOk:box=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k); const sel=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!x||!sel.size) return false;
       const c=JSON.parse(JSON.stringify(x.p)), nid=o=>stdId('k',x.key+':'+o.id); // vaste id per bron: twee keer tegelijk kopiëren geeft geen dubbele posten
       if(sel.has('map')){ ['items','routes','zones'].forEach(t=>state[t]=(c[t]||[]).map(o=>({...o,id:nid(o),...(o.supId?{supId:nid({id:o.supId})}:{})}))); const own=planTypes(state), add=planTypes(c).filter(t=>!own.some(x=>x.id===t.id)); if(add.length) state.types=[...own,...add]; }
-      if(sel.has('pk')){ state.park={}; const at=new Date().toISOString(), by=opsWho(); for(const [id,u] of parkFacts(c)) state.park[id]={st:u?'on':'off',by,at}; } // 'vol' gaat niet mee
+      if(sel.has('pk')){ state.park={}; const at=new Date().toISOString(), by=opsWho(); for(const [id,u] of parkFacts(c)) state.park[id]={st:u?'on':'off',by,at}; state.parkNote=Object.fromEntries(parkNotes(c)); } // 'vol' gaat niet mee
       if(sel.has('pr')) state.phaseText=c.phaseText||{};
       if(sel.has('tl')){ state.sched=(c.sched||[]).filter(r=>r&&r.id).map(r=>({...r,id:nid(r)})); if(c.schedStd) state.schedStd=c.schedStd; else delete state.schedStd; }
       if(sel.has('chk')) state.check=(c.check||[]).filter(r=>r&&r.id).map(r=>({id:nid(r),g:r.g,text:r.text,done:false}));
@@ -4699,12 +4711,13 @@ menuTick(); setInterval(menuTick,1000);
   const priv=()=>BR.mode==='sec'||showPriv, intn=()=>showInt&&seeInt(); // interne notities: in beide soorten briefing standaard verborgen (aan te zetten in Map layers)
   // Planning Meeting: telefoonnummers en mailadressen in teksten niet tonen (losse contactvelden staan daar standaard uit)
   const mask=t=>{ t=String(t||''); return priv()?t:t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'•••').replace(/\+?\d[\d\s().\/-]{7,}\d/g,x=>/^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}$/.test(x.trim())||x.replace(/\D/g,'').length<9?x:'•••'); };
+  BR.mask=mask;
   const when=a=>opsD(a)+', '+opsT(a);
   // welke versies zijn er? app = laatst goedgekeurd (kijkers krijgen van de database al alleen die), work = werkversie
   function versions(){ const m=matchById(currentId), p=src()||state, a=p.approval||{}, S=planStatus(p,m), ro=!['admin','partner'].includes(Auth.role());
     return {S, a, ro, app:a.st==='approved'&&(!!a.snap||ro||S.k==='ok'), work:!(ro&&a.st==='approved'), has:planHas(p)}; }
   function build(ver){ const p=src()||state, a=p.approval||{}, q=clone(p); ['log','check','eval','evalu','hist','edits'].forEach(k=>delete q[k]);
-    if(ver==='app'&&a.snap){ const s=clone(a.snap), {gates,visitors,...ev}=q.event||{}; delete s.check; for(const k of ['items','routes','zones','sched','phaseText','types','park','risk']) delete q[k]; Object.assign(q,s,{event:{...ev,...s.event}});
+    if(ver==='app'&&a.snap){ const s=clone(a.snap), {gates,visitors,...ev}=q.event||{}; delete s.check; for(const k of ['items','routes','zones','sched','phaseText','types','park','parkNote','risk']) delete q[k]; Object.assign(q,s,{event:{...ev,...s.event}});
       for(const k in (p.park||{})) if(p.park[k]&&p.park[k].st==='full'&&q.park&&q.park[k]&&q.park[k].st==='on') q.park[k].st='full'; } // 'vol' is altijd de stand van nu, net als bij beveiligers
     for(const k of ['items','routes','zones','sched']) q[k]=q[k]||[]; for(const k in (q.park||{})) if(q.park[k]) delete q.park[k].by;
     q.approval=ver==='app'||!a.snap?{st:a.st,at:a.at,ko:a.ko}:{st:a.st,at:a.at,ko:a.ko,snap:clone(a.snap)}; q.config.center=[...curVenue().center]; return q; }
