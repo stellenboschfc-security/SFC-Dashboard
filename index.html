@@ -1058,7 +1058,6 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 .msrc{font-size:11.5px;opacity:.6;margin-top:14px;line-height:1.5}
 .menubtn{border:0;background:rgba(0,0,0,.25);color:#fff;padding:8px 12px;border-radius:8px;font-weight:600}
 .menubtn:hover{background:rgba(0,0,0,.4)}
-#banner .bact{display:block;margin:8px 0 0;background:var(--gold);color:var(--maroon-d);border-radius:7px;padding:6px 10px;margin-left:0}
 #matchPill{cursor:pointer;position:relative;user-select:none}
 #matchPill:hover{background:rgba(255,255,255,.2)}
 #matchPill .car{margin-left:6px;color:var(--gold-l);font-size:11px}
@@ -1706,7 +1705,6 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 
   <div class="sec">
     <h3>Data</h3>
-    <p class="hint" id="dataHint" style="margin:0 0 10px">Everything is shared online: everyone who edits works in the same version. Stewards and view-only accounts keep seeing the last approved version of a plan until it is approved again. Export downloads a JSON backup.</p>
     <div class="row">
       <button class="btn pri" id="exportBtn">Export</button>
       <button class="btn" id="importBtn">Import</button>
@@ -3067,21 +3065,12 @@ $('#tabMap').onclick=()=>setView('map'); $('#tab3d').onclick=()=>setView('3d');
 // beveiliger of kijker met een plan dat (nog) niet is goedgekeurd
 const readerNote=()=>{ const m=matchById(currentId); return !!(document.body.classList.contains('ro') && m && !m.tpl && (state.approval||{}).st!=='approved' && planHas(state)); };
 function updateBanner(){
-  const b=$('#banner'); if(BR.on){ b.style.display='none'; return; } const empty=!planCount(state); b.classList.remove('na');
+  const b=$('#banner'); if(BR.on){ b.style.display='none'; return; } b.classList.remove('na');
   const pm=matchById(currentId), pp=pm&&pm.postponed&&document.body.classList.contains('ro')?'<b>Match postponed.</b> Was '+esc(fxLong(pm.date,pm.time))+'. ':'';
   if(pp||readerNote()){ b.classList.add('na'); b.classList.toggle('v3',view==='3d'); b.innerHTML=pp+(readerNote()?'<b>Not approved yet.</b> This plan can still change.':''); b.style.display='block'; return; }
   const X=diffOn&&view==='map'?curDiff():null;
   if(X){ b.innerHTML=`Compared with the version approved ${esc(opsD(state.approval.at)+' '+opsT(state.approval.at))}<div class="df-c-row">${diffChips(X)}<button id="dfHide">Hide</button></div>`; b.style.display='block'; $('#dfHide').onclick=()=>{ diffOn=false; drawDiff(); renderStatus(); }; return; }
-  if(view!=='map' || !empty || editMode || document.body.classList.contains('ro')){ b.style.display='none'; return; } // kijkers/steward-link: geen 'Turn on Edit'-melding (Jurre 7 dec)
-  const cur=matchById(currentId);
-  const vid=curVenue().id;
-  // Jurre 13 dec: niet meer automatisch 'het dichtstbijzijnde plan' (kan een toekomstig of half plan zijn); je kiest zelf, met overzicht
-  const n = db.matches.filter(m=>m.id!==currentId && (m.venue||'danie')===vid && planCount(db.plans[planKey(m)])>0).length + (vid==='danie' && planCount(db.plans.base)>0 ? 1 : 0);
-  const tp=isTpl(), tn=Object.keys(TPL_LEVELS).filter(k=>tplId(k,vid)!==currentId && planHas(db.plans[tplId(k,vid)])).length;
-  b.innerHTML = 'Nothing is on the map for this '+(tp?'template':'match')+' yet. Turn on <b>Edit</b> to place posts.'
-    + (tn && canWriteCur() ? '<button class="bact" id="copyBase">Copy from a template or another match…</button>' : n && canWriteCur() ? '<button class="bact" id="copyBase">Copy set-up from another match… ('+n+' with posts)</button>' : '');
-  b.style.display='block';
-  const c=$('#copyBase'); if(c) c.onclick=()=>copyAsk();
+  b.style.display='none'; // geen melding meer bij een lege kaart (Jurre 29 dec); kopieren kan via Data > Copy from
 }
 window.__onStadium3DReady=()=>{ if(view==='3d') setView('3d'); else if($('#menu').classList.contains('hide')) prewarm3D(); };
 
@@ -3695,9 +3684,6 @@ function applyRoleUI(){
   { const ds=$('#exportBtn') && $('#exportBtn').closest('.sec'); if(ds) ds.style.display = r==='steward' ? 'none' : ''; } // steward-link: geen data-export (Jurre 7 dec)
   ['#evMatch','#evDate','#evTime','#evGates','#evVisitors'].forEach(q=>{ const el=$(q); if(el) el.disabled=(r==='viewer'||r==='steward'); });
   if((r==='viewer'||r==='steward') && typeof editMode!=='undefined' && editMode) setEdit(false);
-  const h=$('#dataHint'); if(h) h.textContent = r==='admin' ? 'Everything is shared online: everyone who edits works in the same version. Stewards and view-only accounts keep seeing the last approved version of a plan until it is approved again. Export downloads a JSON backup. Import replaces the shared data for everyone with the contents of such a file (admin only).'
-    : r==='partner' ? 'Everything is shared online: everyone who edits sees your changes at once. Stewards and view-only accounts keep seeing the last approved version of a plan until it is approved again. Export downloads a JSON backup.'
-    : 'You can view the plans; changes are made by Byers/SFC. Export downloads a JSON copy.';
   const pillHtml = r==='steward' ? `👤 Steward${i.until?' · until '+new Date(i.until).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''} <span class="car">▾</span>` : `👤 ${esc(i.label||'')} <span class="car">▾</span>`;
   ['#menuUser'].forEach(q=>{ const p=$(q); if(p){ p.style.display=''; p.innerHTML=pillHtml; } }); // header-knop weg (Jurre 8 dec): account zit in Menu
   if(!$('#menu').classList.contains('hide')) renderMenu();
