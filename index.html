@@ -3563,7 +3563,7 @@ function userMenu(){
 document.addEventListener('click',e=>{ const d=$('#udd'); if(d && d.classList.contains('show') && !e.target.closest('#udd,#userPill,#menuUser')) d.classList.remove('show'); });
 /* ---- Install as app (19 Dec 2026): web app for iPhone/Mac/Windows/Android + free downloadable apps ---- */
 const AppInst = (()=>{
-  const DL={ android:'download/SFC-Security.apk', mac:'download/SFC-Security-Mac.dmg', win:'download/SFC-Security-Windows.exe' };
+  const DL={ android:'download/SFC-Security.apk', win:'download/SFC-Security-Windows.exe' };
   let prompt=null;
   addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); prompt=e; if($('#appDlg')&&$('#appDlg').classList.contains('show')) render(); });
   addEventListener('appinstalled',()=>{ prompt=null; toast('Installed. You can now open SFC Security from your apps.'); close(); });
@@ -3595,9 +3595,7 @@ const AppInst = (()=>{
     if(k==='mac')
       return `<div class="dev${me?' me':''}"><h4>Mac ${tag}</h4>
       ${me&&prompt?nowBtn():''}<ol><li>Open this page in <b>Safari</b>.</li><li>Menu <b>File → Add to Dock</b>, then <b>Add</b>.</li></ol>
-      <div class="alt" style="margin:2px 0 8px">SFC Security then opens from the Dock in its own window, with the full Safari speed and detail in 3D (macOS Sonoma or newer). In Chrome or Edge: the install icon at the right of the address bar.</div>
-      <a class="btn dl" href="${DL.mac}" download>⬇ Or download the Mac app</a>
-      <div class="alt">Open <b>SFC-Security-Mac.dmg</b>, drag <b>SFC Security</b> to <b>Applications</b> and open it. The first time macOS says it cannot check the app: click <b>Done</b>, then go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>.</div></div>`;
+      <div class="alt">SFC Security then opens from the Dock in its own window, with the full Safari speed and detail in 3D (macOS Sonoma or newer). In Chrome or Edge: the install icon at the right of the address bar.</div></div>`;
     if(k==='win')
       return `<div class="dev${me?' me':''}"><h4>Windows ${tag}</h4>
       ${me&&prompt?nowBtn():''}<a class="btn ${me&&prompt?'':'pri '}dl" href="${DL.win}" download>⬇ Download Windows app</a>
