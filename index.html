@@ -2229,7 +2229,8 @@ const DCWinv=(X,Z)=>{ let x=X*.87,z=Z*.87,p=DCW(x,z),er=Math.hypot(X-p[0],Z-p[1]
   return [x,z]; };
 const DC_C=[-33.94,18.87361], DC_K=111320*Math.cos(DC_C[0]*Math.PI/180);
 // tekenmaten -> kaart (posten, routes en stromen van Danie Craven staan in tekenmaten)
-const dcLL=(x,z)=>{ const [e,n]=LL3Dinv(...DCW(x,z)); return [DC_C[0]+n/111320, DC_C[1]+e/DC_K]; };
+const dcRealLL=(X,Z)=>{ const [e,n]=LL3Dinv(X,Z); return [DC_C[0]+n/111320, DC_C[1]+e/DC_K]; }; // echte meters -> kaart
+const dcLL=(x,z)=>dcRealLL(...DCW(x,z));
 // looproute Durban City (dc073) begon bij het zwembad; Jurre 2 dec: onlogisch -> vanaf het grote parkeerterrein over de zandweg naar de noordwesthoek en het pad achter de hoofdtribune (Entrance 1)
 { const NEW=[...[[-228,-146],[-227,-80],[-186,-79.8],[-181.5,-75.2],[-138,-75.8],[-95.5,-76.2],[-85.2,-67.4]].map(p=>DCWinv(...p)),[-89,-42],[-86,-42]].map(([x,z])=>dcLL(x,z).map(v=>+v.toFixed(6)));
   const fix=r=>{ if(!r || !r.pts || !r.pts.length) return; const a=r.pts[0]; if(Math.abs(a[0]+33.940693)<0.0002 && Math.abs(a[1]-18.870474)<0.0002){ r.pts=NEW.map(p=>p.slice()); if(r.name==='Walking route public car park → main stand') r.name='Walking route big car park → main stand'; } };
@@ -2328,12 +2329,13 @@ const DHL_PARK=[
   ['P','Car park between Helen Suzman Blvd and Main Rd, west of the Green Point Circle.',[[-192.1,428.2],[-119.8,451.9],[-88.9,472.0],[-98.1,486.2],[-126.5,467.6],[-197.4,444.3]],[-150,452]],
   ['P','Car park at the South Forecourt (east side, next to the South Gate). Marked P without a number on the official map.',[[-15.6,5],[-3,-13],[0,-11],[20,-10],[25,-5],[40,-5],[40,2.5],[57,2.5],[57,22],[59.5,22],[59.5,37],[62.5,37],[62.5,56],[48,56],[45,70],[-15.6,70]].map(([t,o])=>[150+0.821*t+0.571*o,40-0.571*t+0.821*o])]
 ];
-// parkeerterreinen Danie Craven (tekenmaten van het 3D-model, via dcLL) en Athlone (modelmaten van ATH_LOTS, stadion 3 graden gedraaid)
+// parkeerterreinen Danie Craven in ECHTE meters (stadionframe, gemeten op de luchtfoto; niet via DCW, die buigt rechte randen krom) en Athlone (modelmaten van ATH_LOTS, stadion 3 graden gedraaid)
+// laatste waarde = plek van het bord. De randen horen gelijk te lopen met de getekende terreinen en auto's in addDCWest.
 const DC_PARK=[
-  ['big','Big car park','Big car park','Big car park between the athletics track and the rugby field, including the bays along the track road. Entered from Suidwal St.',[[-252,-212],[-183,-213],[-181.9,-75.6],[-239.5,-75.6],[-253.3,-83],[-256.4,-198]].map(p=>DCWinv(...p))], // incl. de vakken langs de weg bij de atletiekbaan: hetzelfde terrein (Jurre 23 dec)
-  ['vip','VIP parking','VIP','VIP parking on the north rugby field.',[[-114.5,-150],[-94,-150],[-94,-95],[-114.5,-95]]],
-  ['bus','Bus parking','Bus','Bus parking along Suidwal St.',[[-379.5,-217.2],[-350.6,-211],[-327,-211.2],[-305,-212.4],[-306.5,-204.2],[-322.5,-203.4],[-350.9,-205.3],[-378.9,-210.2],[-381.9,-213]]],
-  ['centre','Coetzenburg Centre','Centre','Car park south of the Coetzenburg Centre.',[[-220.2,21.4],[-175.8,21.4],[-175.8,62.5],[-220.2,62.5]].map(p=>DCWinv(...p))]
+  ['big','Big car park','Big car park','Big car park between the athletics track and the rugby field, including the bays along the track road. Entered from Suidwal St.',[[-252.8,-213],[-185,-214.2],[-182.5,-76],[-238.9,-75],[-242.4,-80.5],[-253.2,-80.3],[-255.3,-196.8],[-252.5,-199.4]],[-218.5,-140]], // incl. de vakken langs de weg bij de atletiekbaan: hetzelfde terrein (Jurre 23 dec)
+  ['vip','VIP parking','VIP','VIP parking on the north rugby field.',[[-120.8,-178.5],[-110.4,-178.5],[-110.4,-148.6],[-100.6,-148.6],[-100.6,-109.5],[-120.8,-109.5]],[-111.5,-138]], // hoek eruit: daar staan de bomen (Jurre 13 dec: helemaal op het veld, vrij van de bomen)
+  ['bus','Bus parking','Bus','Bus parking along Suidwal St.',[[-474.6,-252.9],[-442.7,-247.3],[-416.1,-249],[-389,-251.3],[-388.6,-240.2],[-408.9,-239.1],[-442,-240.3],[-473.1,-244.7],[-476.7,-247.9]],null],
+  ['centre','Coetzenburg Centre','Centre','Car park south of the Coetzenburg Centre.',[[-220.2,21.4],[-175.8,21.4],[-175.8,62.5],[-220.2,62.5]],null]
 ];
 const ATH_PARK=[
   ['north','North car park','North','North car park, Springbok St.',[[-121.4,-151.7],[-47.2,-170.2],[-48,-173.5],[-37.3,-176.2],[-36.6,-173.3],[48.3,-194.5],[59.9,-147.9],[-8.5,-130.8],[-51.2,-116.1],[-73.1,-121.2],[-73.6,-115.1],[-110,-106]]],
@@ -2347,7 +2349,7 @@ const ATH_PARK=[
 const parksOf=(()=>{ const memo={}; return vid=>memo[vid]||(memo[vid]=(()=>{
   const mk=(id,nm,sign,txt,P0,lab,ll)=>{ const polys=Array.isArray(P0[0][0])?P0:[P0], big=polys.reduce((a,b)=>b.length>a.length?b:a,polys[0]);
     const c=lab||[big.reduce((t,q)=>t+q[0],0)/big.length, big.reduce((t,q)=>t+q[1],0)/big.length]; return {id,nm,sign,txt,polys:polys.map(Q=>Q.map(q=>ll(q[0],q[1]))),at:ll(c[0],c[1])}; };
-  if(vid==='danie') { const fijn=Q=>Q.flatMap((a,i)=>{ const b=Q[(i+1)%Q.length], n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8); return Array.from({length:n},(_,k)=>[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]); }); /* de omrekening buigt lange randen iets: tussenpunten */ return DC_PARK.map(p=>mk(p[0],p[1],p[2],p[3],fijn(p[4]),null,dcLL)); }
+  if(vid==='danie') return DC_PARK.map(p=>mk(...p,dcRealLL));
   if(vid==='athlone'){ const V=STADIUMS.athlone, t=-(V.rot||0)*Math.PI/180, c=V.center, k=111320*Math.cos(c[0]*Math.PI/180);
     return ATH_PARK.map(p=>mk(...p,null,(x,z)=>[c[0]-(-x*Math.sin(t)+z*Math.cos(t))/111320, c[1]+(x*Math.cos(t)+z*Math.sin(t))/k])); }
   if(vid==='dhl'){ const c=STADIUMS.dhl.center, k=111320*Math.cos(c[0]*Math.PI/180), ll=(x,z)=>[c[0]-z/111320, c[1]+x/k]; let n=0;
@@ -2467,7 +2469,7 @@ const FLOW_DEF = {
       [...[[i%2?-208:-228.5,i<2?-178:-146,4],[i%2?-206.5:-227,-80,4],[-186,-79.8,4],[-181.5,-75.2,4],[-138,-75.8,4],[-95.5,-76.2,4],[-85.2,-67.4,3.4]].map(DC_FP),...DC_FE(z0)], i===1?.2:.25]),
     // VIP's (Jurre 29 dec): ook door de ingangen van de hoofdtribune (Entrance 2, het dichtst bij), binnen door de omloop naar de trap met het bord VIP ENTRANCE op de middenlijn
     ['VIP parking → Entrance 2 → VIP entrance',
-      [...[[-108.4,-168,4],[-108.4,-104,4],[-105,-79,4],[-95.5,-76.2,4],[-85.2,-67.4,3.4]].map(DC_FP),...DC_FE(-18).slice(0,4),...[[-64,-20.9,1.7],[-63.9,-10,1.7],[-63.9,.7,1.7]].map(DC_FP),[...DC_FP([-60.6,.7,1.8]),'s',4.3],...[[-57.7,.7,1.8],[-54,.7,1.8]].map(DC_FP)], .05] ],
+      [...[[-108.4,-146,4],[-108.4,-104,4],[-105,-79,4],[-95.5,-76.2,4],[-85.2,-67.4,3.4]].map(DC_FP),...DC_FE(-18).slice(0,4),...[[-64,-20.9,1.7],[-63.9,-10,1.7],[-63.9,.7,1.7]].map(DC_FP),[...DC_FP([-60.6,.7,1.8]),'s',4.3],...[[-57.7,.7,1.8],[-54,.7,1.8]].map(DC_FP)], .05] ],
     seats:{x0:-61,x1:-47,z0:-48,z1:48, skip:[[-3.5,3.5]]}, gather:{x0:-84,x1:-77,z0:-10,z1:10, n:.18, skip:[[-2,2]]} }, // na afloop: buiten, bij de uitgang van de spelerstunnel achter de hoofdtribune (Jurre 2 dec); gang vrij voor de spelers
 };
 // FLOW_NET: per stadion de looppaden als dwarsdoorsnedes. Punt = [x, z, breedte m, vlag, hoogte] (haaks op de looprichting) of [[links],[rechts], vlag, hoogte] (precies van rand tot rand, gezien van buiten naar binnen).
