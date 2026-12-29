@@ -1684,7 +1684,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 if(typeof L==='undefined'){ document.getElementById('map').innerHTML='<div class="v3err">The map cannot load here.<br><br>Download the file and open it in Chrome, Edge or Safari (with internet).</div>'; throw new Error('Leaflet not loaded'); }
 /* ============ CONFIG & TYPES ============ */
 const STADIUMS = {
-  danie:   {id:'danie', name:'Danie Craven Stadium', city:'Stellenbosch', center:[-33.94000, 18.87361], capacity:16000, flowCrowd:3100, /* stoelen hoofdtribune (gemeten model: 3094); de ingebouwde looppaden gaan alleen daarheen */ rot:-16,
+  danie:   {id:'danie', name:'Danie Craven Stadium', city:'Stellenbosch', center:[-33.94000, 18.87361], capacity:16000, flowCrowd:7000, /* volle hoofdtribune (Jurre 29 dec 2026); de ingebouwde looppaden gaan alleen daarheen */ rot:-16,
             model:{W:{rows:22,len:100,roof:true,name:'Main stand (West)'}, E:{rows:16,len:100,name:'East Stand'}, N:{rows:10,len:70,name:'North side'}, S:{rows:10,len:70,name:'South side'}, sx:41, sz:60, club:true}},
   dhl:     {id:'dhl', name:'DHL Stadium', city:'Cape Town (Green Point)', center:[-33.90333, 18.41111], capacity:55000, rot:11,
             model:{W:{rows:38,len:112,roof:true,name:'West Stand'}, E:{rows:38,len:112,roof:true,name:'East Stand'}, N:{rows:34,len:84,roof:true,name:'North side'}, S:{rows:34,len:84,roof:true,name:'South side'}, sx:42, sz:62, club:false}},
