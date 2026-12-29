@@ -1035,6 +1035,7 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 .chdt{margin-top:10px;border:1px solid rgba(74,8,32,.45);background:rgba(255,255,255,.25);color:var(--maroon-d);border-radius:7px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
 .chdt:hover{background:rgba(255,255,255,.45)}
 .moved.pp{background:#b3261e;color:#fff}
+#matchPill .ms .pp{margin:0 4px 0 0}#matchPill .pp i{font-style:normal}#matchPill .pp i+i,body.mob #matchPill .pp i{display:none}body.mob #matchPill .pp i+i{display:inline}
 .moved{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--gold);color:var(--maroon-d);font-size:10.5px;font-weight:700;letter-spacing:.03em;vertical-align:middle}
 #fxEdit{position:fixed;inset:0;background:rgba(30,8,16,.5);z-index:2000;display:none;place-items:center}
 #fxEdit.show{display:grid}
@@ -2666,7 +2667,8 @@ function updatePill(){
   const m0=matchById(currentId), e=m0?{...state.event,date:m0.date,time:m0.time}:state.event; const V=curVenue(); $('#venuePill').innerHTML='<span class="vl">'+esc(V.name)+'</span><span class="vs2">'+esc(V.name.replace(/ Stadium$/,''))+'</span><span class="car">▼</span>';
   if(!e.match && !e.date){ $('#matchPill').innerHTML='Match: <b>not set yet</b>'; return; }
   const d = e.date ? new Date(e.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : '';
-  $('#matchPill').innerHTML = `<span class="ml"><b>${esc(e.match||'Match')}</b> ${esc(d)} ${e.time?'· kick-off '+esc(e.time):''}</span><span class="ms"><b>${esc((e.match||'Match').replace(/^Stellenbosch FC\s*[–-]\s*/,'vs '))}</b> ${esc(d.replace(/^\w+ /,''))}${e.time?' · '+esc(e.time):''}</span><span class="car">▼</span>`;
+  const pp=!!(m0&&m0.postponed); $('#matchPill').title=pp?'Postponed; was '+fxLong(m0.date,m0.time):''; // uitgesteld: geen oude datum als aftrap tonen
+  $('#matchPill').innerHTML = `<span class="ml"><b>${esc(e.match||'Match')}</b> ${pp?'<span class="moved pp">POSTPONED</span>':esc(d)+' '+(e.time?'· kick-off '+esc(e.time):'')}</span><span class="ms">${pp?'<span class="moved pp"><i>POSTPONED</i><i>PP</i></span> ':''}<b>${esc((e.match||'Match').replace(/^Stellenbosch FC\s*[–-]\s*/,'vs '))}</b> ${pp?'':esc(d.replace(/^\w+ /,''))+(e.time?' · '+esc(e.time):'')}</span><span class="car">▼</span>`;
 }
 [['#evMatch','match'],['#evDate','date'],['#evTime','time'],['#evVisitors','visitors'],['#evGates','gates']].forEach(([s,k])=>{
   $(s).oninput=()=>{ if((k==='date'||k==='time') && matchById(currentId)) return; state.event[k]=$(s).value; save(); updatePill(); renderStats(); if(k==='time'||k==='date'||k==='gates') renderPhase(); };
@@ -2915,7 +2917,8 @@ $('#tabMap').onclick=()=>setView('map'); $('#tab3d').onclick=()=>setView('3d');
 const readerNote=()=>{ const m=matchById(currentId); return !!(document.body.classList.contains('ro') && m && !m.tpl && (state.approval||{}).st!=='approved' && planHas(state)); };
 function updateBanner(){
   const b=$('#banner'); const empty=!planCount(state); b.classList.remove('na');
-  if(readerNote()){ b.classList.add('na'); b.classList.toggle('v3',view==='3d'); b.innerHTML='<b>Not approved yet.</b> This plan can still change.'; b.style.display='block'; return; }
+  const pm=matchById(currentId), pp=pm&&pm.postponed&&document.body.classList.contains('ro')?'<b>Match postponed.</b> Was '+esc(fxLong(pm.date,pm.time))+'. ':'';
+  if(pp||readerNote()){ b.classList.add('na'); b.classList.toggle('v3',view==='3d'); b.innerHTML=pp+(readerNote()?'<b>Not approved yet.</b> This plan can still change.':''); b.style.display='block'; return; }
   const X=diffOn&&view==='map'?curDiff():null;
   if(X){ b.innerHTML=`Compared with the version approved ${esc(opsD(state.approval.at)+' '+opsT(state.approval.at))}<div class="df-c-row">${diffChips(X)}<button id="dfHide">Hide</button></div>`; b.style.display='block'; $('#dfHide').onclick=()=>{ diffOn=false; drawDiff(); renderStatus(); }; return; }
   if(view!=='map' || !empty || editMode || document.body.classList.contains('ro')){ b.style.display='none'; return; } // kijkers/steward-link: geen 'Turn on Edit'-melding (Jurre 7 dec)
@@ -3028,9 +3031,9 @@ $('#fxeSave').onclick=()=>{
   { const box=$('#fxeRisk'); if(m.home && box.style.display!=='none'){ const k=planKey(m), v=box.dataset.v||'', cur=(db.plans[k]||{}).risk||'';
       if(v!==cur){ const pl=getPlan(k); if(v) pl.risk=v; else delete pl.risk; save(); renderMenu(); if(currentKey()===k){ try{ renderStatus(); }catch(e){} } toast(v?'Match risk: '+RISK[v].l:'Match risk cleared'); } } }
   if(date===m.date && time===m.time && pp===!!m.postponed){ fxeClose(); return; }
-  if(pp){ m.postponed=true; save(); fxeClose(); renderMenu(); toast('Marked as postponed'); return; }
+  if(pp){ m.postponed=true; save(); fxeClose(); renderMenu(); if(currentId===m.id) updatePill(); toast('Marked as postponed'); return; }
   const wasPP=!!m.postponed; delete m.postponed;
-  if(wasPP && date===m.date && time===m.time){ save(); fxeClose(); renderMenu(); toast('No longer postponed'); return; }
+  if(wasPP && date===m.date && time===m.time){ save(); fxeClose(); renderMenu(); if(currentId===m.id) updatePill(); toast('No longer postponed'); return; }
   const old={date:m.date,time:m.time};
   if(!m.orig) m.orig={date:m.date,time:m.time};
   m.date=date; m.time=time; m.moved=(m.orig.date!==date||m.orig.time!==time); if(!m.moved) delete m.orig;
@@ -4346,7 +4349,7 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
   const src=db.matches.filter(m=>m.id!==currentId && (m.venue||'danie')===vid && Auth.canSee('plan:'+planKey(m))).map(m=>({m,key:planKey(m),p:db.plans[planKey(m)]})).filter(x=>x.p && (planCount(x.p)||planFacts(x.p).tl||planFacts(x.p).chkN||planFacts(x.p).pr||planFacts(x.p).pk));
   if(vid==='danie' && db.plans.base && planCount(db.plans.base)) src.push({m:null,key:'base',p:db.plans.base});
   // eerst gespeelde wedstrijden (laatste eerst), dan komende
-  src.sort((a,b)=>{ const ta=a.m?kickoff(a.m).getTime():0, tb=b.m?kickoff(b.m).getTime():0, pa=ta<now, pb=tb<now; if(pa!==pb) return pa?-1:1; return pa?tb-ta:ta-tb; });
+  src.sort((a,b)=>{ const ta=a.m?kickoff(a.m).getTime():0, tb=b.m?kickoff(b.m).getTime():0, pa=ta<now&&!(a.m&&a.m.postponed), pb=tb<now&&!(b.m&&b.m.postponed); if(pa!==pb) return pa?-1:1; return pa?tb-ta:ta-tb; });
   // templates van dit stadion bovenaan; lege staan erbij maar zijn niet te kiezen
   const tps=Object.keys(TPL_LEVELS).map(k=>tplById(tplId(k,vid))).filter(m=>m.id!==currentId).map(m=>({m,key:m.id,p:db.plans[m.id]}));
   const srcM=src.slice(); src.unshift(...tps.filter(x=>planHas(x.p)));
