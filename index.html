@@ -1432,6 +1432,76 @@ body.mob #opsForm .hint{display:none}
 .mc-t.past{opacity:.4}.mc-t.next{background:rgba(232,190,90,.18)}.mc-t.next b{font-weight:700}
 .mc-l{display:flex;gap:8px;align-items:baseline;padding:5px 4px;font-size:13px}.mc-l span{flex:none;opacity:.8;font-variant-numeric:tabular-nums}.mc-l i{flex:none;font-style:normal;font-size:11px;padding:1px 6px;border-radius:5px;color:#fff}.mc-l b{font-weight:500}.mc-l.cl{opacity:.5}
 
+/* ===== BRIEFING MODE (presentatie, Jurre 29 dec) ===== --u = basismaat: groeit mee met laptop, projector en tv */
+#bpTop,#bpDock,#bpPanel,#bpInk,#bpLaser,#bpNote{display:none}
+body.brief{--u:clamp(13px,calc(6px + .58vw),30px)}
+body.brief .app{grid-template-rows:auto minmax(0,1fr) auto}
+body.brief .app>header,body.brief .main>aside,body.brief #sideTog,body.brief #ops,body.brief #drawer,body.brief #toolbar,body.brief #banner,body.brief #syncNote,body.brief #verNote,body.brief .leaflet-control-zoom,body.brief #coords{display:none!important}
+body.brief .main{grid-template-columns:minmax(0,1fr)!important}
+#bpTop button,#bpDock button,#bpPanel button,#bpNote button,#brAsk button{font-family:inherit;cursor:pointer}
+body.brief #bpTop{display:block;font-size:var(--u);color:#fff;background:linear-gradient(90deg,var(--maroon-d),var(--maroon) 55%,var(--maroon-l));border-bottom:3px solid var(--gold);position:relative;z-index:1100}
+.bp-row{display:flex;align-items:center;gap:.9em;padding:.4em .9em;min-height:3.5em}
+.bp-row>img{height:2.8em;width:2.8em;object-fit:contain}
+.bp-m{min-width:0;flex:1}.bp-m b{display:block;font:700 1.65em/1.05 "Barlow Condensed",Inter,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-m span{display:block;font-size:.92em;color:#f3e6d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-chip{display:inline-flex;align-items:center;gap:.4em;background:var(--c,rgba(255,255,255,.14));border-radius:999px;padding:.34em .85em;font-weight:700;font-size:.9em;white-space:nowrap}
+.bp-x{border:0;background:var(--gold-l);color:var(--maroon-d);font-weight:800;font-size:.95em;border-radius:.55em;padding:.6em 1em;white-space:nowrap}
+.bp-i{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:.55em;width:2.6em;height:2.5em;font-size:.95em;display:grid;place-items:center;padding:0}.bp-i svg{width:1.3em;height:1.3em}
+.bp-draft{background:repeating-linear-gradient(135deg,#ffb300 0 1.4em,#ffc53d 1.4em 2.8em);color:#2b1500;font-weight:800;text-align:center;padding:.34em 1em;font-size:1em;letter-spacing:.02em}
+.bp-draft.no{background:#b3261e;color:#fff}
+body.brief #bpDock{display:flex;font-size:var(--u);flex-wrap:wrap;justify-content:center;align-items:center;gap:.45em .8em;padding:.5em .8em calc(.5em + env(safe-area-inset-bottom));background:var(--maroon-d);border-top:1px solid rgba(231,194,122,.45);position:relative;z-index:1100}
+.bp-g{display:flex;gap:.2em;background:rgba(255,255,255,.1);border-radius:.65em;padding:.22em}
+.bp-g button{border:0;background:transparent;color:#fff;font-weight:600;font-size:.95em;padding:.55em .8em;border-radius:.5em;white-space:nowrap;display:flex;align-items:center;gap:.4em}
+.bp-g button:hover{background:rgba(255,255,255,.12)}.bp-g button.on{background:#fff;color:var(--maroon)}.bp-g button.on.ph{background:var(--c);color:#fff}
+.bp-g svg{width:1.25em;height:1.25em;display:block}.bp-g button:disabled{opacity:.4;cursor:default}
+#bpTop :focus-visible,#bpDock :focus-visible,#bpPanel :focus-visible,#bpNote :focus-visible,#brAsk :focus-visible{outline:3px solid var(--gold-l);outline-offset:2px}
+body.brief #bpPanel.open{display:flex;flex-direction:column;position:absolute;z-index:1050;right:.9em;top:.9em;bottom:.9em;width:min(27em,46vw);font-size:var(--u);background:#fff;color:var(--ink);border-radius:.9em;box-shadow:0 10px 40px rgba(0,0,0,.4);overflow:hidden}
+body.brief #bpPanel.fit{bottom:auto;max-height:calc(100% - 1.8em)}
+.bp-h{background:linear-gradient(135deg,var(--c,#6e0c2c),var(--maroon-d));color:#fff;padding:.8em 3em .8em 1.1em;position:relative}
+.bp-h small{display:block;font-size:.88em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.bp-h h2{margin:.05em 0 0;font:700 2.15em/1.05 "Barlow Condensed",Inter,sans-serif;overflow-wrap:anywhere}
+.bp-h .x{position:absolute;right:.6em;top:.6em;width:2.2em;height:2.2em;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1.05em}
+.bp-b{flex:1;overflow:auto;padding:.9em 1.1em;font-size:1.12em;line-height:1.42}
+.bp-b dl{display:grid;grid-template-columns:auto 1fr;gap:.42em 1em;margin:0}.bp-b dt{color:#6b5f64;font-weight:600}.bp-b dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.bp-b h4{margin:1em 0 .3em;font:700 1.2em "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--maroon)}
+.bp-b ul{margin:0;padding-left:1.15em}.bp-b li{margin:.28em 0;overflow-wrap:anywhere}.bp-b p{margin:.4em 0}
+.bp-f{display:grid;grid-template-columns:1fr 1fr;gap:.45em;padding:.7em .9em;border-top:1px solid var(--line);background:#faf6f1}
+.bp-f button{border:1px solid var(--line);background:#fff;color:var(--maroon);font-weight:700;font-size:1em;border-radius:.55em;padding:.62em .5em}.bp-f button.pri{background:var(--maroon);color:#fff;border-color:var(--maroon)}.bp-f .w{grid-column:1/-1}
+.bp-l{display:flex;align-items:center;gap:.7em;padding:.42em .5em;border-radius:.5em;cursor:pointer;font-weight:600}.bp-l:hover{background:#f7f0ea}.bp-l input{width:1.3em;height:1.3em;accent-color:var(--maroon);flex:none;margin:0}
+.bp-l span:nth-of-type(1){flex:1}.bp-l i{width:1.05em;height:1.05em;border-radius:.3em;background:var(--c);flex:none}.bp-l em{font-style:normal;color:#6b5f64;font-weight:600}.bp-l.z{opacity:.5}
+.bp-q{display:flex;gap:.45em;margin-bottom:.5em}.bp-q button{flex:1;border:1px solid var(--line);background:#fff;color:var(--maroon);font-weight:700;border-radius:.5em;padding:.45em;font-size:.95em}
+.bp-t{display:grid;grid-template-columns:6.2em 1fr;gap:.7em;padding:.45em .5em;border-radius:.4em}.bp-t>b{font-variant-numeric:tabular-nums}.bp-t.on{background:#fdf3df}.bp-t small{display:block;font-size:.88em;color:#5d5257;font-weight:400}
+button.bp-ph{display:flex;width:100%;align-items:center;gap:.5em;border:0;background:var(--c);color:#fff;border-radius:.5em;font:700 1.15em "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em;padding:.4em .7em;margin:.7em 0 .3em;text-align:left;opacity:.55}button.bp-ph.on{opacity:1}
+.bp-ph span{margin-left:auto;font-size:.85em}
+#bpPanel .df-l{max-height:none}#bpPanel .df-l h5{font-size:.9em}#bpPanel .df-i{font-size:.95em}#bpPanel .df-c{font-size:.9em}
+body.brief #bpNote.open{display:flex;position:absolute;z-index:1060;top:.8em;left:50%;transform:translateX(-50%);font-size:var(--u);background:#fff;color:var(--ink);border-left:.4em solid #1e8a4c;border-radius:.6em;box-shadow:0 8px 30px rgba(0,0,0,.4);padding:.7em .9em;gap:.7em;align-items:center;max-width:92%}
+#bpNote button{border:1px solid var(--line);background:#fff;color:var(--maroon);font-weight:700;border-radius:.5em;padding:.5em .8em;white-space:nowrap;font-size:.95em}#bpNote button.pri{background:var(--maroon);color:#fff}
+body.brief #bpInk{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
+body.brief #bpInk.draw{pointer-events:auto;cursor:crosshair;touch-action:none}
+body.brief.bp-las .stage,body.brief.bp-las .stage *{cursor:none!important}body.brief.bp-las #bpPanel,body.brief.bp-las #bpPanel *{cursor:auto!important}
+body.brief.bp-las #bpLaser.show{display:block;position:absolute;left:0;top:0;width:1.7em;height:1.7em;margin:-.85em 0 0 -.85em;font-size:var(--u);border-radius:50%;background:radial-gradient(circle,#fff 0 14%,#ff1f2e 30%,rgba(255,31,46,.55) 48%,rgba(255,31,46,0) 72%);z-index:1070;pointer-events:none}
+body.brief .leaflet-tooltip.lbl{font-size:calc(var(--u)*1.05)}
+body.brief .pin{scale:var(--ps,1.25);translate:0 calc((var(--ps,1.25) - 1)*-21px)}body.brief .pin.sel{scale:calc(var(--ps,1.25)*1.45);translate:0 calc((var(--ps,1.25)*1.45 - 1)*-21px);outline:4px solid var(--gold-l)}
+.bp-ring{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:5px solid #ffd24a;box-shadow:0 0 0 2px rgba(75,7,32,.8),0 0 26px 8px rgba(255,210,74,.8);animation:bpP 1.6s ease-in-out infinite}
+@keyframes bpP{50%{transform:scale(1.35);opacity:.45}}@media (prefers-reduced-motion:reduce){.bp-ring{animation:none}}
+body.brief .v3help{font-size:calc(var(--u)*.8);max-width:26em}body.brief .v3bar button{font-size:calc(var(--u)*.85)}
+#brAsk{position:fixed;inset:0;top:var(--nb,0px);z-index:2100;display:grid;place-items:center;overflow:auto;padding:20px;background:rgba(43,4,18,.82)}
+body:not(.netoff) #brAsk{top:0}
+#brAsk .in{width:min(980px,100%);color:#fff}#brAsk h1{font:700 34px "Barlow Condensed",Inter,sans-serif;margin:0 0 2px}#brAsk .sub{margin:0 0 16px;color:#f3e6d4}
+#brAsk .cs{display:grid;grid-template-columns:1fr 1fr;gap:16px}#brAsk .c{background:#fff;color:var(--ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--gold)}
+#brAsk h2{font:700 27px "Barlow Condensed",Inter,sans-serif;color:var(--maroon);margin:0}#brAsk .c p{margin:0;line-height:1.5}#brAsk .st{border-radius:9px;padding:10px 12px;font-weight:600;line-height:1.4;background:#e9f5ec;color:#14602f}#brAsk .st.no{background:#fdeceb;color:#a01d16}#brAsk .st.dr{background:#fff3d9;color:#6b4200}
+#brAsk .sp{flex:1}#brAsk .go{border:0;border-radius:10px;background:var(--maroon);color:#fff;font-weight:700;font-size:16px;padding:13px 16px;text-align:left}#brAsk .go small{display:block;font-weight:500;font-size:13px;opacity:.9}#brAsk .go.alt{background:#fff;color:var(--maroon);border:2px solid var(--maroon)}
+#brAsk .no-b{margin-top:14px;background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:9px;padding:9px 16px;font-weight:600}
+@media (max-width:760px){#brAsk .cs{grid-template-columns:1fr}#brAsk{place-items:start center}.bp-row{flex-wrap:wrap;gap:.4em .6em}.bp-row>img{display:none}.bp-m{flex-basis:60%}.bp-chip{font-size:.8em}
+ body.brief #bpDock{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.bp-g{flex:none}body.brief #bpPanel.open{left:.5em;right:.5em;width:auto;top:auto;bottom:.5em;max-height:62%}}
+@media (max-height:520px){.bp-row{min-height:0;padding:.2em .8em}body.brief #bpDock{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.bp-g{flex:none}}
+.stage:has(#bpPanel.open) .leaflet-top.leaflet-right,.stage:has(#bpPanel.open) .v3cmp{visibility:hidden}
+.bp-g .tl{display:none}@media (min-width:1700px){.bp-g .tl{display:inline}}
+body.brief .sfIcon,body.brief .parkSign{scale:calc(var(--ps,1.25)*.85);transform-origin:0 0}
+body.brief.bp-sel .leaflet-safety-pane{opacity:.3}
+#brSide{display:none}body.mob #brBtn{display:none!important}body.mob:not(.ro) #brSide.on,body.mob.ro #brSide.on{display:block;width:calc(100% - 28px);border:0;border-radius:9px;background:var(--maroon);color:#fff;font-weight:700;font-size:14px;padding:11px;margin:10px 14px 0}
+@media (max-height:520px){body.brief #bpPanel.open{overflow:auto}#bpPanel .bp-b{flex:none;overflow:visible}}
+@media (max-width:960px){#brBtn span{display:none}}
 .opsbtn{position:relative;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;padding:8px 12px;border-radius:8px;font-weight:600}
 .opsbtn.on{background:var(--gold);color:var(--maroon-d);border-color:var(--gold)}
 .opsbtn .n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:#e0362c;color:#fff;font-size:11px;line-height:18px;padding:0 5px;font-weight:700}
@@ -1561,14 +1631,17 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   <div class="pill sync" id="syncPill" style="display:none"></div>
   <div id="clock">--:--</div>
   <button class="opsbtn" id="opsBtn" title="Live log and checklist for this match">📋 Log<span class="n" style="display:none"></span></button>
+  <button class="opsbtn" id="brBtn" style="display:none" title="Present this plan full screen: Security Briefing or Planning Meeting" aria-label="Briefing">▶<span> Briefing</span></button>
   <button class="editbtn" id="editBtn">✎ Edit</button>
 </header>
+<div id="bpTop"></div>
 
 <div class="main">
 <div id="sideShade"></div>
 <button id="sideTog" title="Hide side panel" aria-label="Hide side panel" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
 <aside>
   <div class="sidehead"><span>Plan &amp; layers</span><button id="sideClose" title="Close" aria-label="Close">×</button></div>
+  <button id="brSide">▶ Start a briefing</button>
   <div class="sec st-sec" id="statusSec" style="display:none"></div>
   <div class="sec ph-sec" id="phaseSec"></div>
 
@@ -1656,8 +1729,10 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <div class="ops-ro" id="opsRo" style="display:none">View only: your account can read this log and checklist.</div>
     <div class="ops-body" id="opsBody"></div>
   </div>
+  <svg id="bpInk"></svg><div id="bpLaser"></div><div id="bpPanel"></div><div id="bpNote" role="status"></div>
 </div>
 </div>
+<div id="bpDock"></div>
 </div>
 
 <div id="fxEdit"><div class="box">
@@ -1843,10 +1918,11 @@ function getPlan(id){ if(!db.plans[id]) db.plans[id]=sampleData(); const p=db.pl
 // templates van de eerste versie (21 dec, sleutel 'tpl-…@…') konden niet online worden opgeslagen: overzetten naar de goede sleutel
 for(const k of Object.keys(db.plans)){ const x=/^tpl-(low|med|high)@(\w+)$/.exec(k); if(!x) continue; const n=tplId(x[1],x[2]); if(!db.plans[n]) db.plans[n]=db.plans[k]; delete db.plans[k]; }
 let state = getPlan('base');
+const BR={on:false}; // Briefing Mode (presentatie): zolang die aan staat wordt er niets opgeslagen, zie het blok BRIEFING MODE
 let stT=null; const statusSoon=()=>{ clearTimeout(stT); stT=setTimeout(()=>{ try{ renderStatus(); drawDiff(); }catch(e){} },250); }; // na elke wijziging: status en verschillen met de goedgekeurde versie
-function save(){ statusSoon(); try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
+function save(){ if(BR.on) return; statusSoon(); try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
-const matchById = id => db.matches.find(m=>m.id===id) || tplById(id) || undefined;
+const matchById = id => BR.on&&id===BR.id ? BR.m : db.matches.find(m=>m.id===id) || tplById(id) || undefined;
 const isTpl = () => !!tplById(currentId);
 const kickoff = m => new Date(m.date+'T'+(m.time||'15:00')+':00+02:00');
 const mDay = m => new Date(m.date+'T12:00'); // alleen voor het tonen van de datum: altijd de speeldag in Zuid-Afrika, ook als het toestel in een andere tijdzone staat
@@ -1875,7 +1951,7 @@ window.__SFC_PHASE = ()=>curPhase;
 // standaard focus per rol/type (algemene richtlijn, aan te passen per object)
 function autoPhases(kind,o){ return ['pre','live','post']; } /* standaard alle momenten; alleen beperken met de vinkjes (Jurre 2 dec) */
 const phasesOf = (kind,o) => (Array.isArray(o.phases) && o.phases.length) ? o.phases : autoPhases(kind,o);
-const phaseOn = (kind,o) => !momentOn || phasesOf(kind,o).includes(curPhase);
+const phaseOn = (kind,o) => !(BR.on&&kind==='item'&&selected&&selected.kind==='item'&&selected.id!==o.id) && (!momentOn || phasesOf(kind,o).includes(curPhase));
 window.__SFC_PHASEON = phaseOn;
 /* eigen plek per moment (item.pos[pre|live|post]); zonder eigen plek de standaardplek item.ll */
 const posOf = it => (momentOn && it.pos && it.pos[curPhase]) || it.ll;
@@ -1899,7 +1975,7 @@ function phaseTimes(){
   const ko=toMin(m&&m.time) ?? toMin(e.time) ?? 15*60+30; // één aftraptijd: die uit het wedstrijdschema (Jurre 13 dec)
   // poorten open: uit de regel 'Gates open' van het tijdschema (Jurre 14 dec: geen apart veld meer)
   let gates=null, gSrc='timeline'; { const g=tlRows(state,m).find(x=>/^gates?\s+open/i.test(String(x.r.label||'').trim()) && x.a.t!=null); if(g) gates=g.a.t; }
-  if(gates==null){ for(const it of state.items){ const x=/gates open (\d{1,2}:\d{2})/i.exec(it.tasks||''); if(x){ gates=toMin(x[1]); gSrc='plan'; break; } } }
+  if(gates==null){ for(const it of (BR.on?BR.full:state).items){ const x=/gates open (\d{1,2}:\d{2})/i.exec(it.tasks||''); if(x){ gates=toMin(x[1]); gSrc='plan'; break; } } }
   if(gates==null || gates>=ko){ gates=ko-120; gSrc='est'; }
   const ft=ko+115, clear=ft+60, start=gates-60; // eindsignaal = aftrap + 1:55
   return {ko,gates,gSrc,ft,clear,start,date:(m&&m.date)||e.date||''};
@@ -2268,7 +2344,7 @@ const parkNoFull=()=>currentId==='base'||isTpl(); // 'vol' hoort bij een echte w
 const parkKeys=()=>parkNoFull()?['off','on']:['off','on','full'];
 const parkBtns=(id,big)=>`<div class="pk-s ${big?'big':''}" role="group">${parkKeys().map(k=>`<button data-pk="${esc(id)}" data-st="${k}" class="${parkSt(id)===k?'on':''}" aria-pressed="${parkSt(id)===k}" style="--c:${PARK_ST[k].c}">${PARK_ST[k].l}</button>`).join('')}</div>`;
 const parkSince=id=>{ const o=(state.park||{})[id]; return o&&o.st==='full'&&o.at?'Full since '+opsT(o.at)+(o.by?' · '+o.by:''):''; };
-function setPark(id,st){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
+function setPark(id,st){ if(BR.on||!canWriteCur()){ toast('Your account can only view this plan'); return; }
   const L=parksOf(curVenue().id).find(x=>x.id===id); if(!L) return; const P=Object.assign({},state.park||{});
   if(parkSt(id)===st){ delete P[id]; toast(L.nm+': status cleared'); } else { P[id]={st,by:opsWho(),at:new Date().toISOString()}; toast(L.nm+': '+PARK_ST[st].l); }
   state.park=P; save(); renderParks(); renderStatus(); drawParking(); refresh3D(); }
@@ -2298,9 +2374,9 @@ function drawParking(){ parkingLayer.clearLayers(); const on=visible.parking!==f
   if(on&&!map.hasLayer(parkingLayer)) parkingLayer.addTo(map); if(!on&&map.hasLayer(parkingLayer)) map.removeLayer(parkingLayer); }
 function drawSafety(){ safetyLayer.clearLayers(); const vid=curVenue().id; if(vid!=='danie'&&vid!=='dhl') return;
   const ic=(t)=>{ const T=SAFETY_TYPES[t], big=t==='ap'||t==='exit'; return L.divIcon({className:'',iconSize:[0,0],html:`<div class="sfIcon ${big?'big':''}" style="background:${T.color}">${T.g}</div>`}); };
-  if(vid==='dhl'){ for(const s of DHL_SAFETY) L.marker(dhlLL(s.x,s.z),{icon:ic(s.t),pane:'safety'}).bindTooltip(`<b>${SAFETY_TYPES[s.t].label}</b><br>${esc(s.n)}`,{direction:'top'}).addTo(safetyLayer); if(visible.safety!==false && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); return; }
-  for(const s of DC_SAFETY){ L.marker(dcLL(s.x,s.z),{icon:ic(s.t),pane:'safety'}).bindTooltip(`<b>${SAFETY_TYPES[s.t].label}</b><br>${esc(s.n)}`,{direction:'top'}).addTo(safetyLayer); }
-  for(const a of DC_ASSEMBLY){ L.marker(a.ll,{icon:ic('ap'),pane:'safety'}).bindTooltip(`<b>${esc(a.n)}</b><br>${esc(a.d)}`,{direction:'top'}).addTo(safetyLayer); }
+  if(vid==='dhl'){ for(const s of DHL_SAFETY) if(!BR.on||BR.safe(s.t)) L.marker(dhlLL(s.x,s.z),{icon:ic(s.t),pane:'safety'}).bindTooltip(`<b>${SAFETY_TYPES[s.t].label}</b><br>${esc(s.n)}`,{direction:'top'}).addTo(safetyLayer); if(visible.safety!==false && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); return; }
+  for(const s of DC_SAFETY) if(!BR.on||BR.safe(s.t)){ L.marker(dcLL(s.x,s.z),{icon:ic(s.t),pane:'safety'}).bindTooltip(`<b>${SAFETY_TYPES[s.t].label}</b><br>${esc(s.n)}`,{direction:'top'}).addTo(safetyLayer); }
+  for(const a of DC_ASSEMBLY) if(!BR.on||BR.safe('ap')){ L.marker(a.ll,{icon:ic('ap'),pane:'safety'}).bindTooltip(`<b>${esc(a.n)}</b><br>${esc(a.d)}`,{direction:'top'}).addTo(safetyLayer); }
   if(visible.safety!==false && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map);
 }
 function drawPitch(){ drawBase(); outlineLayer.clearLayers(); drawSafety(); }
@@ -2439,7 +2515,7 @@ const FLOW_OWN={w:4, n:8};
 const FLOW_TPH=450;   // mensen per uur per draaihek, inclusief ticketscan en fouillering (schatting; Green Guide zonder fouillering: 660)
 const FLOW_TS=6;      // tijd versneld: 6 s echt = 1 s op het scherm
 function flowSources(){ // [{name, ll:[...], x:[[e,n]|null], w:[...], st:[...], gate, gid, sh, wave, est}] altijd van buiten naar binnen
-  const own=state.routes.filter(r=>r.type==='walking' && r.pts.length>1 && !(curVenue().id==='danie' && /^dc07[34]$/.test(r.id)));
+  const own=(BR.on?BR.full:state).routes.filter(r=>r.type==='walking' && r.pts.length>1 && !(curVenue().id==='danie' && /^dc07[34]$/.test(r.id)));
   if(own.length) return own.map(r=>({name:r.name||'Walking route', ll:r.pts, w:r.pts.map(()=>FLOW_OWN.w), st:r.pts.map(()=>0), gate:r.pts.length-1, gid:'own:'+r.id, n:FLOW_OWN.n, sh:1/own.length, est:false, rid:r.id}));
   const V=window.__SFC_VENUE(); const t=-(V.rot||0)*Math.PI/180, c=V.center, k=111320*Math.cos(c[0]*Math.PI/180);
   const conv0=sys=> sys==='dc' ? ([x,z])=>dcLL(x,z)
@@ -2536,7 +2612,7 @@ function flowRebuild(){
   FLOW.paths=[]; FLOW.dots=[]; FLOW.spots=[]; FLOW.q={}; FLOW.t=0; FLOW.phase=curPhase; if(!flowOn || !momentOn) { flowDrawMap(true); return; }
   FLOW.spots=flowSpots();
   const c=state.config.center, V=curVenue();
-  const vis=flowSources().map(flowBend).filter(f=>f.est || visible.r_walking!==false);
+  const vis=flowSources().map(flowBend).filter(f=>f.est || BR.on || visible.r_walking!==false);
   const crowd = (state.event&&+state.event.visitors) || V.flowCrowd || V.capacity*0.6;
   // aankomst/vertrek in mensen per seconde (schatting): voor de aftrap de helft in het laatste half uur, na afloop 75% in 20 minuten, tijdens 3% laatkomers
   const lam = curPhase==='pre' ? .5*crowd/1800 : curPhase==='post' ? .75*crowd/1200 : .03*crowd/1800;
@@ -2720,7 +2796,7 @@ function renderAll(){ syncTypes(); flowRebuild(); renderPhase(); renderStatus();
 
 /* ============ SELECTION & DRAWER ============ */
 function find(kind,id){ return (kind==='item'?state.items:kind==='route'?state.routes:state.zones).find(x=>x.id===id); }
-function select(kind,id,fly){
+function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id);
   selected={kind,id}; const o=find(kind,id); if(!o) return;
   if(fly && view==='map'){
     if(kind==='item') map.flyTo(posOf(o), Math.max(map.getZoom(),18),{duration:.6});
@@ -2729,7 +2805,7 @@ function select(kind,id,fly){
   renderMap(); openDrawer();
   if(view==='3d' && window.Stadium3D) window.Stadium3D.highlight(id);
 }
-function closeDrawer(){ const d=$('#drawer'); d.classList.remove('open'); if(d.contains(document.activeElement)) document.activeElement.blur(); selected=null; renderMap(); if(window.Stadium3D) window.Stadium3D.highlight(null); }
+function closeDrawer(){ if(BR.on) return; const d=$('#drawer'); d.classList.remove('open'); if(d.contains(document.activeElement)) document.activeElement.blur(); selected=null; renderMap(); if(window.Stadium3D) window.Stadium3D.highlight(null); }
 /* velden in het paneel: f.init = de waarde uit het plan. Alleen wat hier echt is getypt wordt opgeslagen of bewaard,
    zodat een wijziging van iemand anders in een ander veld van dezelfde post blijft staan */
 const drawerFields = () => [...$('#drawer').querySelectorAll('[data-f]')];
@@ -2860,7 +2936,7 @@ function updateToolMsg(){
   else m.innerHTML=`Click points on the map. <b>Double-click</b> or press <b>Enter</b> to finish, <b>Esc</b> to stop. <button class="btn" id="finishDraw" style="padding:3px 9px;margin-left:6px">Finish</button>`;
   const f=$('#finishDraw'); if(f) f.onclick=finishDrawing;
 }
-function setEdit(on){
+function setEdit(on){ if(BR.on) return;
   if(!on && editMode && drawerChanged()) $('#dSave').click(); // 'Done' met nog niet opgeslagen tekst in het paneel: eerst opslaan
   if(on && !canWriteCur()){ toast('Your account can only view this plan'); on=false; } // kijkers en steward-links nooit in de bewerkstand (Jurre 24 dec)
   editMode=on; $('#editBtn').classList.toggle('on',on); $('#editBtn').textContent=on?(isMob()?'✓ Done':'✓ Done editing'):'✎ Edit'; // telefoon liggend: korte tekst, anders valt Match moment van het scherm (check-up 19 dec)
@@ -2902,7 +2978,7 @@ map.on('click',e=>{
 map.on('dblclick',e=>{ if(drawing){ L.DomEvent.stop(e); drawing.pts.pop(); finishDrawing(); } });
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input,textarea,select')) return;
-  if(e.key==='Escape'){ if(drawing) cancelDrawing(); else if(tool){tool=null;renderLib();updateToolMsg();} else closeDrawer(); }
+  if(e.key==='Escape'){ if(BR.on) return; if(drawing) cancelDrawing(); else if(tool){tool=null;renderLib();updateToolMsg();} else closeDrawer(); }
   if(e.key==='Enter' && drawing) finishDrawing();
 });
 
@@ -2974,7 +3050,7 @@ $('#tabMap').onclick=()=>setView('map'); $('#tab3d').onclick=()=>setView('3d');
 // beveiliger of kijker met een plan dat (nog) niet is goedgekeurd
 const readerNote=()=>{ const m=matchById(currentId); return !!(document.body.classList.contains('ro') && m && !m.tpl && (state.approval||{}).st!=='approved' && planHas(state)); };
 function updateBanner(){
-  const b=$('#banner'); const empty=!planCount(state); b.classList.remove('na');
+  const b=$('#banner'); if(BR.on){ b.style.display='none'; return; } const empty=!planCount(state); b.classList.remove('na');
   const pm=matchById(currentId), pp=pm&&pm.postponed&&document.body.classList.contains('ro')?'<b>Match postponed.</b> Was '+esc(fxLong(pm.date,pm.time))+'. ':'';
   if(pp||readerNote()){ b.classList.add('na'); b.classList.toggle('v3',view==='3d'); b.innerHTML=pp+(readerNote()?'<b>Not approved yet.</b> This plan can still change.':''); b.style.display='block'; return; }
   const X=diffOn&&view==='map'?curDiff():null;
@@ -3151,7 +3227,7 @@ function openPlan(id, keepView){
   selected=null; $('#drawer').classList.remove('open');
   $('#menu').classList.add('hide');
   { const nw=phaseNow(); if(nw&&nw.ph){ curPhase=nw.ph; db.phase=nw.ph; } }
-  renderEvent(); renderAll(); setView(keepView?view:'map'); opsUpd=null; opsDel=null; opsRender(true);
+  renderEvent(); renderAll(); BR.btn&&BR.btn(); setView(keepView?view:'map'); opsUpd=null; opsDel=null; opsRender(true);
   setTimeout(()=>{ map.invalidateSize(); if(!keepView||venueChanged) map.setView(state.config.center,18); },30);
 }
 
@@ -3281,7 +3357,7 @@ const Cloud = (()=>{
   ['input','keydown','pointerdown'].forEach(t=>document.addEventListener(t,()=>{ fT=Date.now(); },true));
   const idle=a=>a===fEl && fv(a)===fVal && Date.now()-fT>20000;
   function userBusy(){ const a=document.activeElement; return !!(drawing || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !idle(a) && a.closest('.sec,#addFx,#modal,#fxEdit,#opsBody,#dlg')) || document.querySelector('.leaflet-dragging')); }
-  function rerender(ids){
+  function rerender(ids){ if(BR.on){ BR.changed(); return; } // tijdens een presentatie verandert het beeld niet vanzelf
     const curK='plan:'+currentKey(), inPlan=$('#menu').classList.contains('hide');
     if(ids.includes('plan:'+currentKey()) && !db.plans[currentKey()] && inPlan){ showMenu(); toast('This plan was removed by someone else'); return; }
     // Jurre 13 dec: stadion (of wedstrijd) door iemand anders gewijzigd terwijl dit plan open staat -> het juiste plan opnieuw openen
@@ -3408,7 +3484,7 @@ const Cloud = (()=>{
     const p=document.getElementById('syncPill'); const again1=async()=>{ if(status==='off') toast('Trying to reconnect…'); await sync(); if(!barOn && status==='ok') toast('Up to date · last synchronised at '+seenTxt()); };
     if(p) p.onclick=again1; document.getElementById('netGo').onclick=again1;
   }
-  return { on, queue, start, sync, merge, stop, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
+  return { on, queue, start, sync, merge, stop, rerender, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
 })();
 window.__sfcSyncQueue = ()=>Cloud.queue();
 window.__SFC_CLOUD = Cloud;
@@ -3606,7 +3682,7 @@ function applyRoleUI(){
   ['#menuUser'].forEach(q=>{ const p=$(q); if(p){ p.style.display=''; p.innerHTML=pillHtml; } }); // header-knop weg (Jurre 8 dec): account zit in Menu
   if(!$('#menu').classList.contains('hide')) renderMenu();
   if(typeof opsRender==='function' && $('#ops')) opsRender();
-  try{ renderEvent(); renderStatus(); }catch(e){}
+  try{ renderEvent(); renderStatus(); BR.btn&&BR.btn(); }catch(e){}
 }
 function userMenu(){
   const r=Auth.role(), i=Auth.info()||{}, d=$('#udd');
@@ -4084,7 +4160,7 @@ window.__SFC_OPS={render:opsRender, toggle:opsToggle};
 // stabiele JSON (vaste volgorde van velden) en een korte hash
 const stJ=x=>JSON.stringify(x===undefined?null:x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k2)=>(o[k2]=v[k2],o),{}):v);
 const hashS=s=>{ let h=2166136261>>>0; s=String(s); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36); };
-const canWriteCur=()=>{ try{ return Auth.canWrite('plan:'+currentKey()); }catch(e){ return false; } };
+const canWriteCur=()=>{ try{ return !BR.on && Auth.canWrite('plan:'+currentKey()); }catch(e){ return false; } };
 // SHA-256 (hex), direct berekend: de vingerafdruk van een goedgekeurd plan is hiermee niet na te maken
 const sha256=(()=>{ const K=[],H=[]; for(let n=2;K.length<64;n++){ let p=true; for(let i=2;i*i<=n;i++) if(n%i===0){ p=false; break; } if(p){ if(H.length<8) H.push((Math.sqrt(n)%1)*4294967296>>>0); K.push((Math.cbrt(n)%1)*4294967296>>>0); } }
   return str=>{ const b=new TextEncoder().encode(String(str)), L=((b.length+72)>>6)<<6, m=new Uint8Array(L), h=H.slice(), w=new Int32Array(64); m.set(b); m[b.length]=128; const dv=new DataView(m.buffer); dv.setUint32(L-8,Math.floor(b.length/536870912)); dv.setUint32(L-4,(b.length<<3)>>>0);
@@ -4165,11 +4241,11 @@ function diffHtml(D){ const row=(c,t,i)=>`<div class="df-i" ${i==null?'':`data-d
 const diffChips=D=>['add','chg','del'].filter(k=>D.n[k]).map(k=>`<span class="df-c" style="--c:${DF[k].c}">${D.n[k]} ${DF[k].l.toLowerCase()}</span>`).join('');
 // verschillen op de kaart: groen erbij, oranje gewijzigd (met de oude plek en een lijn naar de nieuwe), rood weg
 let diffOn=true, diffOpen=false; const diffLayer=L.layerGroup().addTo(map); map.createPane('diff').style.zIndex=590; map.createPane('diffunder').style.zIndex=395; map.getPane('diffunder').style.pointerEvents='none';
-const curDiff=()=>{ if(!canWriteCur()||isTpl()||!matchById(currentId)) return null; const D=planDiff(state); return D&&D.tot?D:null; };
-function drawDiff(){ diffLayer.clearLayers(); const D=diffOn?curDiff():null; if(!D) return;
+const curDiff=()=>{ if(BR.on) return BR.diff(); if(!canWriteCur()||isTpl()||!matchById(currentId)) return null; const D=planDiff(state); return D&&D.tot?D:null; };
+function drawDiff(){ diffLayer.clearLayers(); const D=diffOn||BR.on?curDiff():null; if(!D) return;
   const pos=(it)=>(momentOn&&it.pos&&it.pos[curPhase])||it.ll, tip=(l,c,t)=>l.bindTooltip(`<b style="color:${DF[c.st].c}">${t||DF[c.st].l}</b> · ${esc(c.nm)}`,{className:'lbl',direction:'top'});
   const ring=(ll,c)=>L.marker(ll,{pane:'diff',interactive:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="df-ring ${c.st}" style="--c:${DF[c.st].c}"><i>${c.st==='add'?'+':c.st==='del'?'×':'!'}</i></div>`})}).addTo(diffLayer);
-  const ghost=(it,c,t)=>{ const y=(planTypes(state.approval.snap).find(x=>x.id===it.ct))||TYPES[it.type]||TYPES.other; tip(L.marker(pos(it),{pane:'diff',icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,34],tooltipAnchor:[0,-30],html:`<div class="pin df-ghost ${c.st}" style="--c:${DF[c.st].c}"><span>${y.g}</span></div>`})}),c,t).addTo(diffLayer); };
+  const ghost=(it,c,t)=>{ const y=(planTypes((BR.on?BR.full:state).approval.snap).find(x=>x.id===it.ct))||TYPES[it.type]||TYPES.other; tip(L.marker(pos(it),{pane:'diff',icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,34],tooltipAnchor:[0,-30],html:`<div class="pin df-ghost ${c.st}" style="--c:${DF[c.st].c}"><span>${y.g}</span></div>`})}),c,t).addTo(diffLayer); };
   for(const c of D.map){ const col=DF[c.st].c;
     if(c.kind==='item'){ if(c.n) ring(pos(c.n),c); if(c.st==='del'){ ghost(c.o,c); ring(pos(c.o),c); } else if(c.st==='chg'&&stJ(pos(c.o))!==stJ(pos(c.n))){ ghost(c.o,c,'Old location'); L.polyline([pos(c.o),pos(c.n)],{pane:'diffunder',color:col,weight:3,dashArray:'6 6'}).addTo(diffLayer); } continue; }
     const mk=(pts,o)=>(c.kind==='zone'?L.polygon:L.polyline)(pts,{color:col,fill:false,lineCap:'round',...o});
@@ -4444,7 +4520,7 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
 
 let phaseAuto=true;
 // tijdens de wedstrijddag het moment automatisch laten meelopen (tot iemand zelf een moment kiest)
-setInterval(()=>{ try{ if(!$('#menu').classList.contains('hide')||!phaseAuto||!momentOn) return; const a=document.activeElement; if(a && a.closest && a.closest('#phaseSec')) return;
+setInterval(()=>{ try{ if(BR.on||!$('#menu').classList.contains('hide')||!phaseAuto||!momentOn) return; const a=document.activeElement; if(a && a.closest && a.closest('#phaseSec')) return;
   const nw=phaseNow(); if(nw&&nw.ph&&nw.ph!==curPhase) setPhase(nw.ph); }catch(e){} },30000);
 
 /* ---- kleinere punten: tijdschema t.o.v. de huidige standaard ---- */
@@ -4503,6 +4579,191 @@ menuTick(); setInterval(menuTick,1000);
 // wat achter het start- of inlogscherm ligt is niet met Tab of een schermlezer te bereiken (check 29 dec)
 { const gate=$('#gate'), menu=$('#menu'), app=document.querySelector('.app'), shown=e=>!e.classList.contains('hide');
   const f=()=>{ menu.inert=shown(gate); app.inert=shown(gate)||shown(menu); }; const o=new MutationObserver(f); [gate,menu].forEach(e=>o.observe(e,{attributes:true,attributeFilter:['class']})); f(); }
+
+/* ============ BRIEFING MODE (Jurre 29 dec) ============ */
+// Presentatie op scherm, projector of tv. Security Briefing = laatst goedgekeurde versie, zoals beveiligers die krijgen; Planning Meeting = werkversie of goedgekeurde versie.
+// Er wordt altijd een losse KOPIE van het plan getoond (BR.full); state is die kopie, gefilterd op de gekozen kaartlagen. db wordt nooit aangeraakt en save() doet niets zolang BR.on.
+// Lagen, momenten, tijdschema, verschillen, kaart en 3D zijn de bestaande onderdelen; alleen dit scherm eromheen is nieuw.
+(()=>{
+  const el=q=>document.getElementById(q), clone=x=>JSON.parse(JSON.stringify(x));
+  const I={ls:'<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>',ci:'<circle cx="12" cy="12" r="8"/>',ar:'<path d="M5 19L19 5M9 5h10v10"/>',ro:'<path d="M4 19c6 0 3-7 8-7s2-7 8-7"/>',lo:'<path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',cl:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'};
+  const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+  const txt=(...a)=>a.map(x=>x||'').join(' ');
+  const sup=o=>/supervis/i.test(txt(o.role,o.name,(TYPES[typeKey(o)]||{}).label)), exit=o=>typeKey(o)==='gate'&&/emergency exit/i.test(txt(o.role,o.name)), veh=r=>/vehicle|traffic|\bbus\b|\bcars?\b(?! park)/i.test(r.name||''), rest=z=>/restrict|no (access|entry|go)|closed|prohibit|authori[sz]ed|staff only|accredit/i.test(txt(z.name,z.notes));
+  const ty=(...k)=>o=>k.includes(typeKey(o));
+  // kaartlagen: i = posten, r = routes, z = zones, s = vaste punten van het stadion (brandveiligheid/plattegrond)
+  const LAY=[['post','Security posts','#6e0c2c',{i:o=>!sup(o)&&(ty('security','steward','other')(o)||!BASE_TYPES.includes(typeKey(o)))}],['sup','Supervisors','#cf9d42',{i:o=>sup(o)&&!ty('gate','medical','ambulance','cctv','assembly','command','police','fire')(o)}],
+    ['cmd','Command, police & fire','#1f4e9c',{i:ty('command','police','fire')}],['gate','Entrances & exits','#5f5a57',{i:o=>ty('gate')(o)&&!exit(o),s:['acc']}],['exit','Emergency exits','#1f7a3d',{i:exit,s:['exit']}],['med','Medical facilities','#1e8a4c',{i:ty('medical','ambulance'),s:['aid']}],['asm','Assembly points','#2e7d32',{i:ty('assembly'),s:['ap']}],['cam','Cameras','#5b5f97',{i:ty('cctv')}],
+    ['emr','Emergency vehicle routes','#d32f2f',{r:r=>r.type==='emergency'}],['eva','Evacuation routes','#1e9e52',{r:r=>r.type==='evacuation'&&!veh(r)}],['wal','Spectator walking routes','#cf9d42',{r:r=>r.type==='walking'&&!veh(r)}],['veh','Vehicle routes','#7a4b9a',{r:r=>(r.type==='walking'||r.type==='evacuation')&&veh(r)}],
+    ['park','Parking areas','#1f5fbf',{}],['bar','Barriers & fencing','#5f6b75',{r:r=>r.type==='barrier'}],['res','Restricted areas','#b3261e',{z:rest}],['zon','Other zones','#a86f80',{z:z=>!rest(z)}],['flow','Crowd flow','#2fb36b',{}]];
+  let L0={}, panel=null, orig=null, tool=null, marks=[], sc=null, raf=0, fsOn=false, seen='', showPriv=false, ringL=null, D0=null, noteFn=null;
+  const src=()=>db.plans[planKey(BR.m0||matchById(currentId))]||null;
+  const priv=()=>BR.mode==='sec'||showPriv;
+  // Planning Meeting: telefoonnummers en mailadressen in teksten niet tonen (losse contactvelden en notities staan daar standaard uit)
+  const mask=t=>{ t=String(t||''); return priv()?t:t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'•••').replace(/\+?\d[\d\s().\/-]{7,}\d/g,x=>/^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}$/.test(x.trim())||x.replace(/\D/g,'').length<9?x:'•••'); };
+  const when=a=>opsD(a)+', '+opsT(a);
+  // welke versies zijn er? app = laatst goedgekeurd (kijkers krijgen van de database al alleen die), work = werkversie
+  function versions(){ const m=matchById(currentId), p=src()||state, a=p.approval||{}, S=planStatus(p,m), ro=!['admin','partner'].includes(Auth.role());
+    return {S, a, ro, app:a.st==='approved'&&(!!a.snap||ro||S.k==='ok'), work:!(ro&&a.st==='approved'), has:planHas(p)}; }
+  function build(ver){ const p=src()||state, a=p.approval||{}, q=clone(p); ['log','check','eval','evalu','hist','edits'].forEach(k=>delete q[k]);
+    if(ver==='app'&&a.snap){ const s=clone(a.snap), {gates,visitors,...ev}=q.event||{}; delete s.check; for(const k of ['items','routes','zones','sched','phaseText','types','park','risk']) delete q[k]; Object.assign(q,s,{event:{...ev,...s.event}});
+      for(const k in (p.park||{})) if(p.park[k]&&p.park[k].st==='full'&&q.park&&q.park[k]&&q.park[k].st==='on') q.park[k].st='full'; } // 'vol' is altijd de stand van nu, net als bij beveiligers
+    for(const k of ['items','routes','zones','sched']) q[k]=q[k]||[]; for(const k in (q.park||{})) if(q.park[k]) delete q.park[k].by;
+    q.approval=ver==='app'||!a.snap?{st:a.st,at:a.at,ko:a.ko}:{st:a.st,at:a.at,ko:a.ko,snap:clone(a.snap)}; q.config.center=[...curVenue().center]; return q; }
+  function load(ver){ const m=BR.m0||matchById(currentId); BR.m0=m; BR.m=clone(m); BR.id=currentId; BR.ver=ver; BR.S=planStatus(src()||state,m); BR.full=build(ver); D0=null; BR.key=print();
+    if(ver==='work'&&BR.mode==='plan'&&BR.full.approval.snap){ const D=planDiff(BR.full); if(D){ D.rest=D.rest.filter(c=>c.g!=='Checklist'); if(D.map.length+D.rest.length) D0=D; } } }
+  // vingerafdruk van wat er nu online staat, om te melden als er een nieuwere versie is
+  const print=()=>{ const p=src(), a=(p&&p.approval)||{}; return BR.ver==='app' ? 'a'+(a.st==='approved'?a.at:'-') : 'w'+planSig(p,true)+(a.st==='approved'?a.at:'-'); };
+  const draft=()=>BR.ver==='work'&&BR.S.k!=='ok';
+  const dv=()=>{ if(!D0) return null; const D={...D0,map:D0.map.filter(c=>shown(c.kind,c.n||c.o)).map(clean),rest:D0.rest}; D.n={add:0,chg:0,del:0}; [...D.map,...D.rest].forEach(c=>D.n[c.st]++); D.tot=D.map.length+D.rest.length; return D; };
+  const clean=c=>priv()?c:{...c,f:c.f.filter(f=>f.l!=='Contact'&&f.l!=='Notes').map(f=>f.t?f:{...f,a:mask(f.a),b:mask(f.b)})};
+  const shown=(kind,o)=>LAY.some(([k,,,d])=>L0[k]&&(kind==='item'?d.i:kind==='route'?d.r:d.z)&&(kind==='item'?d.i:kind==='route'?d.r:d.z)(o));
+  const SAFE={danie:()=>[...DC_SAFETY.map(x=>x.t),...DC_ASSEMBLY.map(()=>'ap')],dhl:()=>DHL_SAFETY.map(x=>x.t)};
+  const lay=k=>LAY.find(x=>x[0]===k)[3];
+  const cnt=(k,d)=>k==='park'?parksOf(curVenue().id).length:k==='flow'?null:(d.i?BR.full.items.filter(d.i).length:0)+(d.r?BR.full.routes.filter(d.r).length:0)+(d.z?BR.full.zones.filter(d.z).length:0)+(d.s&&view==='map'&&SAFE[curVenue().id]?SAFE[curVenue().id]().filter(t=>d.s.includes(t)).length:0);
+  Object.assign(BR,{ diff:()=>BR.chg?dv():null, safe:t=>LAY.some(([k,,,d])=>L0[k]&&d.s&&d.s.includes(t)),
+    pick(kind,id){ const o=(kind==='item'?BR.full.items:kind==='route'?BR.full.routes:BR.full.zones).find(x=>x.id===id); if(!o) return; selected={kind,id}; panel='sel'; draw(); },
+    changed(){ if(!src()){ note('This match or its plan was removed. The presentation keeps showing the version you started with.',null); return; } const k=print(); if(k===BR.key||k===seen) return; seen=k; const a=src().approval||{};
+      const nw=a.st==='approved'&&a.at!==BR.full.approval.at;
+      note(nw?`<b>A new version was approved</b> (${esc(when(a.at))}). You are still showing the previous one.`:BR.ver==='app'?'<b>The approval of this plan was withdrawn.</b> You are still showing the version that was approved.':'<b>The working version was changed.</b> You are still showing the version you started with.',
+        nw||BR.ver==='work'?()=>{ load(nw&&BR.mode==='sec'?'app':BR.ver); if(selected&&!find2(selected)){ selected=null; if(panel==='sel') panel=null; } apply(true); draw(); toast(nw?'New approved version loaded':'Latest working version loaded'); }:null); },
+    start, stop, ask });
+  const find2=s=>(s.kind==='item'?BR.full.items:s.kind==='route'?BR.full.routes:BR.full.zones).find(x=>x.id===s.id);
+  function note(h,fn){ const n=el('bpNote'); noteFn=fn; n.innerHTML=`<span>${h}</span>${fn?'<button class="pri" data-n="go">Load it now</button>':''}<button data-n="no">${fn?'Later':'OK'}</button>`; n.classList.add('open'); }
+  el('bpNote').onclick=e=>{ const b=e.target.closest('[data-n]'); if(!b) return; el('bpNote').classList.remove('open'); if(b.dataset.n==='go'&&noteFn){ seen=''; noteFn(); } };
+
+  /* ---- startkeuze ---- */
+  function ask(){ const m=matchById(currentId); if(BR.on||!m||m.tpl||Auth.role()==='steward'||!Auth.role()) return;
+    if(editMode&&drawerChanged()){ toast('Save or close the open item first'); return; }
+    const v=versions(), a=v.a, wl=v.S.k==='ok'?'Approved, nothing changed since':v.S.k==='changed'?'Draft: changed after approval':v.S.k==='review'?'Draft: ready for review':'Draft: not approved yet';
+    const d=document.createElement('div'); d.id='brAsk'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','Start a briefing');
+    d.innerHTML=`<div class="in"><h1>Start a briefing</h1><p class="sub">Stellenbosch FC vs ${esc(m.opp)} · ${esc(curVenue().name)}</p><div class="cs">
+      <div class="c"><h2>Security Briefing</h2><p>Instruct guards and supervisors: posts, tasks, shifts, match timeline, priorities and risks.</p>
+        <div class="st ${v.app?'':'no'}">${v.app?'✓ Approved version of '+esc(when(a.at)):'⚠ This plan has not been approved yet. '+(v.has?'What you present can still change.':'There is nothing in it yet.')}</div><div class="sp"></div>
+        <button class="go ${v.app?'':'alt'}" data-m="sec" data-v="${v.app?'app':'work'}">${v.app?'Start Security Briefing →':'Present anyway →<small>A “not approved” warning stays on screen</small>'}</button></div>
+      <div class="c"><h2>Planning Meeting</h2><p>Discuss the plan with SFC, Byers, the municipality, SAPS and other partners. Contact details and notes are hidden.</p>
+        ${v.work?`<div class="st ${v.S.k==='ok'?'':'dr'}">Working version · ${esc(wl)}</div>`:''}<div class="sp"></div>
+        ${v.work?`<button class="go" data-m="plan" data-v="work">Start with the current working version →</button>`:''}${v.app?`<button class="go ${v.work?'alt':''}" data-m="plan" data-v="app">Start with the last approved version →<small>${esc(when(a.at))}</small></button>`:''}</div></div>
+      <button class="no-b">Cancel</button></div>`;
+    document.body.appendChild(d); const close=()=>{ d.remove(); document.removeEventListener('keydown',k,true); const f=isMob()?null:el('brBtn'); if(f) f.focus(); }, k=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } if(e.key==='Tab'){ const f=[...d.querySelectorAll('button')], i=f.indexOf(document.activeElement); e.preventDefault(); f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus(); } };
+    document.addEventListener('keydown',k,true); d.onclick=e=>{ const b=e.target.closest('.go'); if(b){ close(); start(b.dataset.m,b.dataset.v); } else if(e.target===d||e.target.closest('.no-b')) close(); }; d.querySelector('.go').focus(); }
+
+  /* ---- begin en einde ---- */
+  function start(mode,ver){ if(BR.on||!['admin','partner','viewer'].includes(Auth.role())) return; const v=versions(); if(!v[ver]) return;
+    orig={edit:editMode,sel:selected&&{...selected},view,vis:{...visible},momentOn,curPhase,flowOn,c:map.getCenter(),z:map.getZoom(),cam:window.__SFC_INK3?window.__SFC_INK3.cam():null,key:stateKey,ops:opsOpen};
+    if(editMode) setEdit(false); closeDrawer(); opsClose(); document.querySelectorAll('#mdd,#vdd,#udd').forEach(x=>x.classList.remove('show')); if(document.activeElement) document.activeElement.blur();
+    BR.mode=mode; BR.m0=matchById(currentId); showPriv=false; seen=''; panel=null; tool=null; marks=[]; load(ver); BR.chg=!!D0;
+    BR.on=true; document.body.classList.add('brief'); for(const k in visible) visible[k]=true; visible.phaseHide=false; visible.blocks=false;
+    for(const [k] of LAY) L0[k]=k!=='flow'||flowOn; apply(true); draw(); full(true);
+    setTimeout(()=>{ if(!BR.on) return; map.invalidateSize(); fit(); },60); }
+  function stop(){ if(!BR.on) return; const o=orig; BR.on=false; orig=null; tool=null; marks=[]; panel=null; D0=null; noteFn=null; if(ringL){ ringL.remove(); ringL=null; } cancelAnimationFrame(raf); raf=0; el('bpInk').innerHTML=''; el('bpInk').classList.remove('draw'); el('bpPanel').className=''; el('bpNote').className='';
+    document.body.classList.remove('brief','bp-las','bp-sel'); if(document.fullscreenElement&&fsOn) document.exitFullscreen().catch(()=>{}); fsOn=false;
+    selected=null; for(const k in visible) delete visible[k]; Object.assign(visible,o.vis); momentOn=o.momentOn; curPhase=o.curPhase; flowOn=o.flowOn;
+    BR.m=BR.m0=BR.full=null; const m=matchById(currentId), p=m&&db.plans[planKey(m)];
+    if(!m||!p||currentKey()!==o.key){ state=getPlan('base'); BR.btn(); Cloud.rerender([m&&currentKey()!==o.key?'matches':'plan:'+currentKey()]); return; } // tijdens de presentatie verwijderd of naar een ander stadion verplaatst: het gewone pad volgen
+    state=p; secReset(); renderEvent(); renderAll(); if(view!==o.view) setView(o.view); else updateBanner(); if(o.edit) setEdit(true);
+    map.invalidateSize(); map.setView(o.c,o.z,{animate:false}); if(o.view==='3d'&&o.cam&&window.__SFC_CAM) window.__SFC_CAM(o.cam[0],o.cam[1]);
+    if(o.sel&&find(o.sel.kind,o.sel.id)) select(o.sel.kind,o.sel.id); else if(o.ops) el('opsBtn').click(); }
+  function full(on){ const r=document.documentElement; try{ if(on){ const p=r.requestFullscreen&&r.requestFullscreen({navigationUI:'hide'}); if(p) p.then(()=>{ if(BR.on) fsOn=true; else document.exitFullscreen(); },()=>{}); } else { fsOn=false; document.exitFullscreen(); } }catch(e){} }
+  document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&fsOn&&BR.on){ fsOn=false; stop(); } }); // Escape in volledig scherm komt alleen zo binnen
+  // toetsen: Escape = stoppen; pijltjes en Page Up/Down (presenter) = vorige/volgende post
+  window.addEventListener('keydown',e=>{ if(!BR.on||el('gate')&&el('gate').offsetParent!==null) return;
+    if(e.key==='Escape'){ e.stopImmediatePropagation(); e.preventDefault(); const d=$('#dlg'); if(d&&d.classList.contains('show')) dlgClose(); else stop(); return; }
+    if(panel==='sel'&&selected.kind==='item'&&(/^Page(Up|Down)$/.test(e.key)||(/^Arrow(Left|Right)$/.test(e.key)&&view==='map'))){ e.stopImmediatePropagation(); e.preventDefault(); step(/Down|Right/.test(e.key)?1:-1); } },true);
+
+  /* ---- beeld ---- */
+  // lagen toepassen op de getoonde kopie; heavy = ook moment/mensenstroom opnieuw
+  function apply(heavy){ const F=BR.full, f=(k,a)=>a.filter(o=>shown(k,o)); state={...F,items:f('item',F.items),routes:f('route',F.routes),zones:f('zone',F.zones)};
+    visible.safety=LAY.some(([k,,,d])=>d.s&&L0[k]); visible.parking=L0.park; flowOn=L0.flow; if(heavy){ syncTypes(); flowRebuild(); } render(); }
+  function render(){ renderMap(); ring(); refresh3D(); }
+  function ring(){ document.body.classList.toggle('bp-sel',!!selected); if(ringL){ ringL.remove(); ringL=null; } const o=selected&&selected.kind==='item'&&find2(selected); if(o) ringL=L.marker(posOf(o),{pane:'diffunder',interactive:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="bp-ring"></div>'})}).addTo(map); }
+  window.__SFC_BEAM=()=>BR.on;
+  function fit(){ const p=[...state.items.map(posOf),...state.routes.flatMap(r=>r.pts),...state.zones.flatMap(z=>z.pts)]; const c=curVenue().center, near=p.filter(q=>dist(c,q)<450); if(near.length>2) map.fitBounds(L.latLngBounds(near),{padding:[50,50],maxZoom:19,animate:false}); else map.setView(c,18,{animate:false}); }
+  const panW=()=>{ const p=el('bpPanel'); return p.classList.contains('open')&&p.offsetWidth<map.getSize().x*.7?p.offsetWidth:0; };
+  function go(){ const o=find2(selected); if(!o) return; const vw=view==='map';
+    if(!vw){ if(selected.kind!=='item') return; const id=o.id, t0=Date.now(), f=()=>{ if(!BR.on||view!=='3d'||!selected||selected.id!==id) return; if(window.Stadium3D&&window.Stadium3D.has(curVenue().id)&&!document.querySelector('.v3load')) { window.Stadium3D.focus(id); if(window.__SFC_INK3.see) window.__SFC_INK3.see(posOf(find2(selected))); } else if(Date.now()-t0<9e4) setTimeout(f,250); }; f(); return; }
+    if(selected.kind==='item'){ const z=Math.max(map.getZoom(),18), q=map.project(posOf(o),z).add([panW()/2,0]); map.flyTo(map.unproject(q,z),z,{duration:.6}); } else map.flyToBounds(L.latLngBounds(o.pts),{duration:.6,maxZoom:19,paddingTopLeft:[60,60],paddingBottomRight:[60+panW(),60]}); }
+  const order=()=>{ const K=Object.keys(TYPES); return state.items.map((o,i)=>[K.indexOf(typeKey(o)),i,o]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]); };
+  function step(d){ const A=order(); if(!A.length) return; const i=A.findIndex(x=>x.id===(selected&&selected.id)); selected={kind:'item',id:A[i<0?0:(i+d+A.length)%A.length].id}; panel='sel'; draw(); go(); }
+  function moment(p){ const old=markerSnap(); momentOn=!!p; if(p) curPhase=p; window.__SFC_ANIM3D=true; flowRebuild(); render(); moveMarkers(old); draw(true); }
+  function look(v){ if(v===view) return; setView(v); if(v==='map') renderMap(); ring(); draw(true); if(v==='3d'&&!marks.length) return; loop(); }
+
+  /* ---- balken en vensters ---- */
+  function draw(keep){ if(!BR.on) return; const m=BR.m, F=BR.full, d=mDay(m), P=PHASES[curPhase], a=F.approval, S=BR.S, rk=RISK[F.risk], ko=a.st==='approved'&&a.ko&&(a.ko.date!==m.date||a.ko.time!==m.time);
+    el('bpTop').innerHTML=`<div class="bp-row"><img src="${document.querySelector('.app>header img').src}" alt=""><div class="bp-m"><b>Stellenbosch FC vs ${esc(m.opp)}</b><span>${m.postponed?'Postponed':`${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · Kick-off ${esc(m.time||'–')}`} · ${esc(curVenue().name)}</span></div>
+      ${rk?`<span class="bp-chip" style="--c:${rk.c}">${esc(rk.l)}</span>`:''}<span class="bp-chip" style="--c:${draft()?ST_META[S.k].c:ST_META.ok.c}">${draft()?(S.k==='changed'?'Changed after approval':S.k==='review'?'Ready for review':'Not approved'):'✓ Approved '+esc(when(a.at))}</span><span class="bp-chip" style="--c:${momentOn?P.color:'rgba(255,255,255,.16)'}">${momentOn?esc(P.long):'Whole match'}</span>
+      <button class="bp-i" data-a="fs" title="Full screen on or off" aria-label="Full screen on or off">${svg('fs')}</button><button class="bp-x" data-a="exit" title="Escape">✕ Exit briefing</button></div>`+
+      (draft()?`<div class="bp-draft ${BR.mode==='sec'?'no':''}">${BR.mode==='sec'?'⚠ NOT APPROVED YET: this plan can still change':S.k==='changed'?'DRAFT: this version has changes that are not approved yet':'DRAFT: this version is not approved yet'}</div>`:ko?`<div class="bp-draft">The date or kick-off changed after this plan was approved (was ${esc(fxLong(a.ko.date,a.ko.time))})</div>`:'');
+    const b=(k,l,on,x)=>`<button data-a="${k}" class="${on?'on':''} ${x&&x.c?'ph':''}" aria-pressed="${!!on}" ${x&&x.c?`style="--c:${x.c}"`:''} ${x&&x.t?`title="${x.t}" aria-label="${x.t}"`:''}>${l}</button>`, fc=document.activeElement&&document.activeElement.closest('#bpDock')&&document.activeElement.dataset.a;
+    el('bpDock').innerHTML=`<div class="bp-g">${b('map','2D Map',view==='map')}${b('3d','3D Stadium',view==='3d')}</div><div class="bp-g">${b('ph','Whole match',!momentOn)}${PHASE_KEYS.map(k=>b('ph:'+k,PHASES[k].label,momentOn&&curPhase===k,{c:PHASES[k].color})).join('')}</div>
+      <div class="bp-g">${b('p:tl','Timeline',panel==='tl')}${b('p:pr','Priorities &amp; Risks',panel==='pr')}${b('p:la','Map layers',panel==='la')}${b('posts','Posts',panel==='sel')}${D0?b('p:df','Changes',panel==='df'):''}</div>
+      <div class="bp-g">${[['ls','Laser pointer','Pointer'],['ci','Draw a circle','Circle'],['ar','Draw an arrow','Arrow'],['ro','Mark a route','Route'],['lo','Mark a location','Spot']].map(([k,t,l])=>b('t:'+k,svg(k)+`<span class="tl">${l}</span>`,tool===k,{t})).join('')}${b('clear',svg('cl')+'Clear',false,{t:'Clear all markings'})}</div>`;
+    if(fc){ const x=[...el('bpDock').querySelectorAll('button')].find(q=>q.dataset.a===fc); if(x) x.focus(); }
+    side(keep); if(!keep) render(); }
+  const rows=t=>{ const l=mask(t).split('\n').map(x=>x.trim()).filter(Boolean); return l.length?'<ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>–</p>'; };
+  // supervisor van een post = de post met 'supervisor' in de functie op hetzelfde radiokanaal
+  const superOf=o=>{ const r=String(o.radio||'').trim().toLowerCase(); return r&&!sup(o)?BR.full.items.filter(x=>x.id!==o.id&&sup(x)&&String(x.radio||'').trim().toLowerCase()===r):[]; };
+  function side(keep){ const p=el('bpPanel'), top=keep&&p.querySelector('.bp-b')?p.querySelector('.bp-b').scrollTop:0; if(!panel){ p.className=''; p.innerHTML=''; return; }
+    const F=BR.full, m=BR.m; let c='#6e0c2c', sm='', h='', b='', f='', fit=false; const T=phaseTimes();
+    if(panel==='sel'){ const o=selected&&find2(selected); if(!o){ panel=null; selected=null; return side(); }
+      if(selected.kind==='item'){ const t=TYPES[typeKey(o)], A=order(), i=A.findIndex(x=>x.id===o.id), S=superOf(o); c=t.color; sm=t.label+(i>=0?` · ${i+1} of ${A.length}`:''); h=o.name||o.role||t.label;
+        const kv=[['Function',o.role],['Location',o.zone],['Shift',o.shift],['Supervisor',S.map(x=>[x.name,x.role].filter(Boolean).join(', ')).join(' / ')],['Radio channel',o.radio],...(priv()?[['Contact',o.contact]]:[])];
+        b=`<dl>${kv.filter(([k,v])=>v||!['Supervisor','Contact'].includes(k)).map(([k,v])=>`<dt>${k}</dt><dd>${esc(mask(v)||'–')}</dd>`).join('')}</dl><h4>Tasks</h4>${rows(o.tasks)}<h4>Responsibilities</h4>${rows(o.responsibilities)}${priv()&&o.notes?`<h4>Notes</h4>${rows(o.notes)}`:''}`;
+        f=`<button data-a="prev">← Previous post</button><button data-a="next">Next post →</button><button data-a="s3d" class="${view==='3d'?'pri':''}">Show in 3D</button><button data-a="smap" class="${view==='map'?'pri':''}">Show on map</button><button class="w" data-a="over">Back to overview</button>`; }
+      else { const R=selected.kind==='route', t=R?ROUTE_TYPES[o.type]:null; c=R?t.color:'#6e0c2c'; sm=R?t.label:'Zone'; h=o.name||sm; b=`<dl>${R?`<dt>Length</dt><dd>${fmt(lineLen(o.pts))} m</dd>`:`<dt>Area</dt><dd>${fmt(polyArea(o.pts))} m²</dd><dt>Capacity</dt><dd>${o.capacity?fmt(o.capacity):fmt(polyArea(o.pts)*(+o.norm||2))}</dd>`}</dl>${o.notes&&(R||priv())?`<h4>${R?'Instructions':'Notes'}</h4>${rows(o.notes)}`:''}`; f='<button class="w" data-a="over">Back to overview</button>'; fit=true; } }
+    else if(panel==='tl'){ h='Match timeline'; const R=tlSorted(tlRows(F,m)), W={pre:[T.start,T.ko],live:[T.ko,T.ft],post:[T.ft,1e9]}, of=x=>x.a.t==null?'':x.a.t<T.ko?'pre':x.a.t<T.ft?'live':'post';
+      sm=m.postponed?'Postponed':'Kick-off '+hm(T.ko); const line=x=>`<div class="bp-t"><b>${x.a.t!=null?hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):''):x.a.tbc?'TBC':''}</b><div><b>${esc(mask(x.r.label))}</b>${x.r.note?`<small>${esc(mask(x.r.note))}</small>`:''}</div></div>`;
+      b=R.length?PHASE_KEYS.map(k=>{ const L=R.filter(x=>of(x)===k); return L.length?phB(k)+L.map(line).join(''):''; }).join('')+R.filter(x=>!of(x)).map(line).join(''):'<p>There is no timeline in this plan.</p>'; }
+    else if(panel==='pr'){ h='Priorities &amp; Risks'; sm=F.risk&&RISK[F.risk]?RISK[F.risk].l:''; const li=(k,w,l)=>{ const a=phLines(F.phaseText,k,w); return a.length?`<h4 style="margin-top:.5em">${l}</h4><ul>${a.map(x=>'<li>'+esc(mask(x))+'</li>').join('')}</ul>`:''; };
+      b=(momentOn?[curPhase]:PHASE_KEYS).map(k=>phB(k)+(li(k,'pri','Priorities')+li(k,'risk','Risks')||'<p>No priorities or risks in the plan for this moment.</p>')).join(''); }
+    else if(panel==='la'){ h='Map layers'; b=`<div class="bp-q"><button data-a="l:all">Show all</button><button data-a="l:none">Hide all</button></div>`+LAY.map(([k,l,col,d])=>{ const n=cnt(k,d); return `<label class="bp-l ${n===0?'z':''}"><input type="checkbox" data-l="${k}" ${L0[k]?'checked':''}><i style="--c:${col}"></i><span>${esc(l)}</span><em>${n==null?'':n}</em></label>`; }).join('')+(BR.mode==='plan'?`<h4>Privacy</h4><label class="bp-l"><input type="checkbox" data-l="_p" ${showPriv?'checked':''}><span>Show contact details and notes</span></label>`:''); }
+    else if(panel==='df'){ const D=dv(); h='Changes'; sm='Compared with the version approved '+when(F.approval.at); b=`<label class="bp-l"><input type="checkbox" data-l="_d" ${BR.chg?'checked':''}><span>Show the changes on the map</span></label><div class="df-c-row">${diffChips(D)}</div>${diffHtml(D)}`; }
+    h=panel==='pr'?h:esc(mask(h)); p.innerHTML=`<div class="bp-h" style="--c:${c}">${sm?`<small>${esc(sm)}</small>`:''}<h2>${h}</h2><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="bp-b">${b}</div>${f?`<div class="bp-f">${f}</div>`:''}`; p.className='open'+(fit?' fit':''); if(top) p.querySelector('.bp-b').scrollTop=top; }
+  const phB=k=>`<button class="bp-ph ${momentOn&&curPhase===k?'on':''}" data-a="ph:${k}" style="--c:${PHASES[k].color};${momentOn?'':'opacity:1'}">${PHASES[k].long}</button>`;
+  function act(a){ const [k,v]=a.split(':');
+    if(k==='exit') stop(); else if(k==='fs') full(!document.fullscreenElement); else if(k==='map'||k==='3d') look(k); else if(k==='ph') moment(v);
+    else if(k==='p'){ if(selected){ selected=null; render(); } panel=panel===v?null:v; if(v==='df'&&panel&&view!=='map') look('map'); draw(true); } else if(k==='close'||k==='over'){ const s=selected; selected=null; panel=null; draw(); if(k==='over'&&s){ if(view==='map') map.flyToBounds(L.latLngBounds([...state.items.map(posOf).filter(q=>dist(curVenue().center,q)<450),curVenue().center]),{duration:.6,maxZoom:18,padding:[50,50]}); else { const x=document.querySelector('.v3bar button[data-v=overview]'); if(x) x.click(); } } }
+    else if(k==='posts'){ if(panel==='sel'){ act('close'); } else if(order().length){ selected=null; step(1); } else toast('No posts are visible. Turn them on in Map layers.'); }
+    else if(k==='prev') step(-1); else if(k==='next') step(1); else if(k==='s3d'){ look('3d'); go(); } else if(k==='smap'){ look('map'); go(); }
+    else if(k==='l'){ for(const [q] of LAY) L0[q]=v==='all'; apply(true); draw(true); }
+    else if(k==='t'){ tool=tool===v?null:v; setTool(); draw(true); } else if(k==='clear'){ marks=[]; sc=null; loop(); } }
+  for(const q of ['bpTop','bpDock','bpPanel']) el(q).addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b){ act(b.dataset.a); return; } const d=e.target.closest('[data-df]'); if(d) showChg(+d.dataset.df); });
+  el('bpPanel').addEventListener('keydown',e=>{ const d=e.target.closest&&e.target.closest('[data-df]'); if(d&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); showChg(+d.dataset.df); } });
+  function showChg(i){ const c=dv().map[i]; if(!c) return; BR.chg=true; look('map'); diffGo(c); draw(true); }
+  el('bpPanel').addEventListener('change',e=>{ const k=e.target.dataset.l; if(!k) return; if(k==='_p'){ showPriv=e.target.checked; draw(true); return; } if(k==='_d'){ BR.chg=e.target.checked; drawDiff(); return; }
+    L0[k]=e.target.checked; if(k==='flow'&&L0.flow&&!momentOn){ moment('pre'); } if(selected&&!shown(selected.kind,find2(selected))) selected=null; apply(k==='flow'); draw(true); });
+
+  /* ---- aanwijzen: laser, cirkel, pijl, route, plek. Alleen in dit scherm; elke markering hangt aan een plek op de grond, dus hij blijft staan bij schuiven en in 2D én 3D ---- */
+  const ink=el('bpInk'), las=el('bpLaser'), stg=el('stage'), at=e=>{ const r=stg.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+  function setTool(){ document.body.classList.toggle('bp-las',tool==='ls'); if(tool!=='ls') las.classList.remove('show'); ink.classList.toggle('draw',!!tool&&tool!=='ls'); sc=null; }
+  stg.addEventListener('pointermove',e=>{ if(!BR.on||tool!=='ls') return; const [x,y]=at(e); las.style.transform=`translate(${x}px,${y}px)`; las.classList.toggle('show',!e.target.closest('#bpPanel,#bpNote')); },true);
+  stg.addEventListener('pointerleave',()=>las.classList.remove('show'));
+  const G=(x,y)=>{ if(view==='map'){ const l=map.containerPointToLatLng([x,y]); return {ll:[l.lat,l.lng]}; } return window.__SFC_INK3?window.__SFC_INK3.hit(x,y):null; };
+  const px=g=>{ if(view==='map'){ const p=map.latLngToContainerPoint(g.ll); return [p.x,p.y]; } const K=window.__SFC_INK3; if(!K) return null; if(g.h==null) g.h=K.h(g.ll); return K.px(g.ll,g.h); };
+  ink.addEventListener('pointerdown',e=>{ if(!tool||e.button) return; e.preventDefault(); ink.setPointerCapture(e.pointerId); sc={k:tool,p:[at(e)],id:e.pointerId}; if(tool==='lo') finish(); else loop(); });
+  ink.addEventListener('pointermove',e=>{ if(!sc||e.pointerId!==sc.id) return; const q=at(e), l=sc.p[sc.p.length-1]; if(sc.k==='ro'){ if(Math.hypot(q[0]-l[0],q[1]-l[1])>5) sc.p.push(q); } else sc.p[1]=q; loop(); });
+  ink.addEventListener('pointerup',e=>{ if(sc&&e.pointerId===sc.id) finish(); }); ink.addEventListener('pointercancel',()=>{ sc=null; loop(); });
+  ink.addEventListener('wheel',e=>{ if(view!=='map') return; e.preventDefault(); map.setZoomAround(L.point(at(e)),map.getZoom()+(e.deltaY<0?1:-1)); },{passive:false});
+  function finish(){ const s=sc; sc=null; let P=s.p; if(s.k!=='lo'&&(P.length<2||Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<8&&P.length<4)){ loop(); return; }
+    if(P.length>40){ const n=P.length; P=Array.from({length:40},(_,i)=>P[Math.round(i*(n-1)/39)]); } const g=P.map(q=>G(...q)).filter(Boolean);
+    if(g.length<(s.k==='lo'?1:2)){ toast('Point at the ground or a building'); loop(); return; }
+    if(s.k==='ci'){ const c=g[0], R=Math.max(1,dist(c.ll,g[1].ll)); marks.push({k:'ci',g:Array.from({length:48},(_,i)=>({ll:toLL(R*Math.cos(i*Math.PI/24),R*Math.sin(i*Math.PI/24),c.ll),h:c.h})),c}); } else marks.push({k:s.k,g}); loop(); }
+  const W=()=>Math.max(4,innerWidth/320), pth=(P,z)=>'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+(z?'Z':'');
+  function shape(k,P){ if(!P.length||P.some(p=>!p)) return ''; const w=W(), dbl=(d,x)=>`<path d="${d}" fill="none" stroke="#2b0412" stroke-width="${w*1.9}" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/><path d="${d}" fill="none" stroke="#ffd400" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x||''}/>`;
+    if(k==='ci') return dbl(pth(P,true)); if(k==='lo'){ const [x,y]=P[0], r=w*4.6; return `<circle cx="${x}" cy="${y}" r="${r*1.25}" fill="#ffd400" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r*.62}" fill="#ffd400" stroke="#2b0412" stroke-width="${w*.6}"/><circle cx="${x}" cy="${y}" r="${r*.2}" fill="#2b0412"/>`; }
+    const b=P[P.length-1]; let i=P.length-2; while(i>0&&Math.hypot(P[i][0]-b[0],P[i][1]-b[1])<w*4) i--; const a=P[i], t=Math.atan2(b[1]-a[1],b[0]-a[0]), s=w*4.4, hd=pth([[b[0]-s*Math.cos(t-.5),b[1]-s*Math.sin(t-.5)],b,[b[0]-s*Math.cos(t+.5),b[1]-s*Math.sin(t+.5)]]);
+    return dbl(pth(P),k==='ro'?`stroke-dasharray="${w*2.6} ${w*2}"`:'')+dbl(hd); }
+  let last='', lastC=''; function frame(){ raf=0; if(!BR.on) return; let h=marks.map(m=>shape(m.k,m.g.map(px))).join('');
+    if(sc){ const P=sc.p; if(sc.k==='ci'){ if(P[1]){ const R=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]); h+=shape('ci',Array.from({length:48},(_,i)=>[P[0][0]+R*Math.cos(i*Math.PI/24),P[0][1]+R*Math.sin(i*Math.PI/24)])); } } else if(P.length>1) h+=shape(sc.k,P); }
+    if(h!==last||!ink.innerHTML!==!h){ ink.innerHTML=h; last=h; } if(marks.length||sc) raf=requestAnimationFrame(frame); }
+  const loop=()=>{ if(!raf) raf=requestAnimationFrame(frame); };
+
+  el('brBtn').onclick=ask; el('brSide').onclick=()=>{ document.body.classList.remove('side'); ask(); };
+  const size=()=>document.body.style.setProperty('--ps',Math.max(1.15,Math.min(3,innerWidth/1500)).toFixed(2)); addEventListener('resize',size); size(); // posten groeien mee op een groot scherm
+  // knop alleen bij een wedstrijd, en nooit in de steward-link
+  const btn=()=>{ const m=matchById(currentId), r=Auth.role(); const on=!!(m&&!m.tpl&&r&&r!=='steward'); el('brBtn').style.display=on?'':'none'; el('brSide').classList.toggle('on',on); }; BR.btn=btn;
+  window.__SFC_BRIEF=BR;
+})();
 </script>
 
 <script type="module">
@@ -7860,6 +8121,7 @@ function buildMarkers(){ redraw3D();
     const ring=new THREE.Mesh(new THREE.RingGeometry(1.2,1.8,28),new THREE.MeshBasicMaterial({color:sel?GOLD:col,transparent:true,opacity:.75,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.y=0.12; if(!on) ring.material.opacity=.2; g.add(ring);
     const lbl=labelSprite((it.name||TYPES[tk].label), sel?'#cf9d42':TYPES[tk].color, sel?'#4b0720':'#fff', .8); lbl.position.y=6.2; lbl.material.sizeAttenuation=false; { const k=0.036/lbl.scale.y; lbl.scale.multiplyScalar(k); } lbl.center.set(0.5,0); g.add(lbl); g.userData.lbl=lbl; g.userData.sel=sel;
     { const pv=prevPos3[it.id]; if(anim3 && pv && pv.distanceToSquared(g.position)>0.04){ g.userData.mv={a:pv.clone(), b:g.position.clone(), t0:performance.now()}; g.position.copy(pv); } newPos3[it.id]=g.userData.mv?g.userData.mv.b.clone():g.position.clone(); }
+    if(sel&&window.__SFC_BEAM&&window.__SFC_BEAM()){ const bm=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,46,20,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false})); bm.position.y=23; g.add(bm); const rg=new THREE.Mesh(new THREE.RingGeometry(3,4.2,40),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false})); rg.rotation.x=-Math.PI/2; rg.position.y=.25; g.add(rg); for(const q of [bm,rg,head,stick]){ q.material.depthTest=false; q.material.transparent=true; q.renderOrder=q===head?1002:1001; } } // Briefing Mode: gekozen post is van ver te zien
     markerGroup.add(g);
   }
   prevPos3=newPos3;
@@ -8233,6 +8495,15 @@ function warmShaders(){ let mats; try{ mats=renderer.compile(scene,camera); }cat
 const camLast=new Float64Array(32); let redrawN=3, lastDraw=0; function redraw3D(n){ redrawN=Math.max(redrawN,n||3); }
 
 window.Stadium3D_view=(p,q)=>{ if(!inited) return 'not loaded'; walk=false; controls.enabled=true; camera.position.copy(toWorld(...p)); controls.target.copy(toWorld(...q)); controls.update(); return 'ok'; };
+// tekenen over het 3D-beeld (Briefing Mode): schermpunt naar plek op de grond en terug
+window.__SFC_INK3={ hit(x,y){ if(!inited) return null; const r=renderer.domElement.getBoundingClientRect(), rc=new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((x/r.width)*2-1,-(y/r.height)*2+1),camera); const g=groundHit(rc); return g?{ll:worldToLL(g),h:g.y}:null; },
+  h(ll){ if(!inited) return 0; const v=llToWorld(ll); return markerGround(v.x,v.z); },
+  px(ll,h){ const v=llToWorld(ll); v.y=h+.4; v.applyMatrix4(camera.matrixWorldInverse); if(v.z>-.1) return null; v.applyMatrix4(camera.projectionMatrix); return [(v.x+1)/2*container.clientWidth,(1-v.y)/2*container.clientHeight]; },
+  // camera zo zetten dat er niets tussen staat (post onder een dak of achter een tribune)
+  see(ll){ const v=llToWorld(ll), y=markerGround(v.x,v.z)+4.6, P=new THREE.Vector3(v.x,y,v.z), a0=Math.atan2(v.z,v.x), rc=new THREE.Raycaster(), objs=[stadium,scenery].filter(Boolean); rc.camera=camera;
+    for(const [d,h] of [[30,18],[24,7],[45,38],[14,4]]) for(const t of [0,Math.PI,1.57,-1.57,.8,-.8]){ const c=new THREE.Vector3(v.x+d*Math.cos(a0+t),y+h,v.z+d*Math.sin(a0+t)), dir=c.clone().sub(P), L=dir.length(); rc.set(P,dir.normalize()); rc.far=L+3; rc.near=.3;
+      if(rc.intersectObjects(objs,true).some(x=>x.object.visible&&!(x.object.isSprite))) continue; camera.position.copy(c); controls.target.copy(P); controls.update(); return true; } return false; },
+  cam(){ return inited&&!walk?[camera.position.toArray(),controls.target.toArray()]:null; } };
 window.Stadium3D={
   show(el,state,visible,pick){ curState=state; curVisible=visible; onPick=pick; if(!inited) init(el);
     // terug naar 3D zonder wijzigingen: markers/routes/mensenstroom niet opnieuw opbouwen (scheelt een hapering bij Map/3D wisselen)
