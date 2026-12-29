@@ -752,7 +752,6 @@ header #matchPill{flex-shrink:1;min-width:0;max-width:380px;overflow:hidden;text
 @media (max-width:1700px){ body:not(.mob) #matchPill .ml,body:not(.mob) #venuePill .vl{display:none} body:not(.mob) #matchPill .ms,body:not(.mob) #venuePill .vs2{display:inline} header #matchPill{min-width:150px} }
 /* tablet liggend / smal venster: alle knoppen, ook Edit en de drie match-momenten, moeten in beeld blijven (check 24 dec) */
 @media (max-width:1200px){ body:not(.mob) header{gap:6px;padding-left:10px;padding-right:10px} body:not(.mob) header>img{display:none} body:not(.mob) .viewtabs{margin-left:0!important} body:not(.mob) .viewtabs button{padding:7px 12px} body:not(.mob) header #matchPill{min-width:0} body:not(.mob) #syncPill{font-size:0;padding:8px 10px} body:not(.mob) #syncPill i{font-size:12px} }
-@media (max-width:1100px){ #venuePill{display:none} }
 .osml{pointer-events:none}.osml span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:italic 600 11px/1.1 Inter,Arial,sans-serif;color:#555;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;display:none}
 .osm-z16 .osma span{display:block;color:#3b6b4b}.osm-z17 .osmr span{display:block;font-style:normal;font-weight:500;color:#444;font-size:10.5px}
 .tilewarn{background:#fff6e5;border:1px solid var(--gold);color:var(--maroon-d);padding:7px 10px;border-radius:8px;font-size:12px;max-width:300px;line-height:1.4;box-shadow:var(--shadow)}
@@ -1073,8 +1072,8 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 #mdd,#vdd{position:absolute;top:58px;z-index:1200;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 14px 40px rgba(40,10,20,.3);width:340px;max-height:430px;overflow:auto;padding:6px;display:none;border-top:3px solid var(--gold)}
 #mdd{width:400px}
 #mdd.show,#vdd.show{display:block}
-#venuePill{user-select:none}#venuePill.pick{cursor:pointer}
-#venuePill.pick:hover{background:rgba(255,255,255,.2)}
+#venuePill{user-select:none;cursor:pointer}header #venuePill:not(.pick){display:none} /* alleen in de templates; bij een wedstrijd geeft dit ruimte (Jurre 29 dec) */
+#venuePill:hover{background:rgba(255,255,255,.2)}
 #venuePill .car{margin-left:6px;color:var(--gold-l);font-size:11px}
 #vdd{width:300px}
 #vdd .vi{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer}
@@ -1230,7 +1229,7 @@ body.mob #syncPill i{font-size:12px;margin:0}
 body.mob #userPill{order:1;padding:6px 9px;max-width:120px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 body.mob header::before{content:"";order:2;flex-basis:100%;height:0}
 body.mob #matchPill{order:3;flex:1 1 0;min-width:84px;max-width:none;font-size:12.5px;padding:6px 10px}
-body.mob #venuePill{display:block!important;order:3;font-size:12.5px;padding:6px 10px;max-width:33vw;overflow:hidden;text-overflow:ellipsis}
+body.mob #venuePill{order:3;font-size:12.5px;padding:6px 10px;max-width:33vw;overflow:hidden;text-overflow:ellipsis}
 body.mob #editBtn{order:3;padding:6px 10px;font-size:12.5px}
 @media(max-width:340px){body.mob #matchPill{min-width:52px}body.mob #venuePill{max-width:30vw}}
 body.mob .phasetabs{order:4;margin-left:0;padding:3px;flex:1 1 100%;justify-content:flex-start}
@@ -1346,7 +1345,7 @@ body.mob .hbtn{width:36px}
   body.mob header::before{display:none}
   body.mob header{flex-wrap:wrap;row-gap:4px} /* past het niet op één regel, dan schuift de rest naar een tweede regel in plaats van buiten beeld */
   body.mob .phasetabs,body.mob .phasetabs:not(.mon){flex:0 0 auto}
-  body.mob #matchPill{flex:1 1 110px;max-width:150px;min-width:110px}
+  body.mob #matchPill{flex:50 1 110px;max-width:220px;min-width:110px}
   body.mob #mdd,body.mob #vdd{max-height:70vh}
   body.mob .v3joy{width:104px;height:104px}
   /* check 13 dec: met Match moment aan vielen During/After rechts buiten beeld; dan krijgen de fase-knoppen een eigen smalle regel */
@@ -2841,7 +2840,7 @@ function renderEvent(){
   updatePill();
 }
 function updatePill(){
-  const m0=matchById(currentId), e=m0?{...state.event,date:m0.date,time:m0.time}:state.event; const V=curVenue(); $('#venuePill').innerHTML='<span class="vl">'+esc(V.name)+'</span><span class="vs2">'+esc(V.name.replace(/ Stadium$/,''))+'</span>'+(m0&&m0.tpl?'<span class="car">▼</span>':''); $('#venuePill').classList.toggle('pick',!!(m0&&m0.tpl));
+  const m0=matchById(currentId), e=m0?{...state.event,date:m0.date,time:m0.time}:state.event; const V=curVenue(); $('#venuePill').innerHTML='<span class="vl">'+esc(V.name)+'</span><span class="vs2">'+esc(V.name.replace(/ Stadium$/,''))+'</span><span class="car">▼</span>'; $('#venuePill').classList.toggle('pick',!!(m0&&m0.tpl));
   if(!e.match && !e.date){ $('#matchPill').innerHTML='Match: <b>not set yet</b>'; return; }
   const d = e.date ? new Date(e.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : '';
   const pp=!!(m0&&m0.postponed); $('#matchPill').title=pp?'Postponed; was '+fxLong(m0.date,m0.time):''; // uitgesteld: geen oude datum als aftrap tonen
