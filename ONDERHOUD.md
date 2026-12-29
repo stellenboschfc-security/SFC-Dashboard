@@ -5,7 +5,7 @@ Code: deze repository (`index.html` is het hele dashboard; GitHub Pages toont br
 Gegevens en accounts: Supabase, organisatie "Stellenbosch FC Security", project `sfc-dashboard` (gratis abonnement).
 
 ## Wat vanzelf gebeurt
-- **Keep site online** (`.github/workflows/keepalive.yml`) draait om de 2 dagen:
+- **Keep site online** (`.github/workflows/keepalive.yml`) draait elke 4 uur:
   doet een echte databasevraag zodat Supabase niet in slaap valt, controleert de live site en de 3D-bibliotheek,
   en houdt zichzelf aan (schrijft af en toe een hartslag naar branch `keepalive`; die branch niet weggooien).
   Mislukt een run, dan krijgt het account dat het workflowbestand het laatst wijzigde een e-mail van GitHub.
