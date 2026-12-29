@@ -1055,7 +1055,7 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 #fxEdit .who{font-weight:700;margin:0 0 2px}#fxEdit .was{font-size:12.5px;color:var(--muted);margin:0 0 6px}
 #fxEdit .g{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
 #fxEdit label{font-size:11.5px;color:var(--muted);display:block;margin:6px 0 2px}
-#fxEdit input{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:7px;font:inherit}
+#fxEdit input,#fxEdit select{width:100%;background:#fff;color:var(--ink);padding:8px 9px;border:1px solid var(--line);border-radius:7px;font:inherit}
 #fxEdit .ppchk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin:10px 0 0}#fxEdit .ppchk input{width:auto}#fxEdit .fxe-rk{margin:12px 0 4px}#fxEdit .fxe-rk .rk-b{width:auto;padding:3px 12px}
 #fxEdit .hint{font-size:12px;color:var(--muted);margin:10px 0 4px;line-height:1.45}
 #fxEdit .foot{padding:8px 16px 14px;display:flex;gap:8px;justify-content:flex-end}
@@ -1073,8 +1073,8 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 #mdd,#vdd{position:absolute;top:58px;z-index:1200;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 14px 40px rgba(40,10,20,.3);width:340px;max-height:430px;overflow:auto;padding:6px;display:none;border-top:3px solid var(--gold)}
 #mdd{width:400px}
 #mdd.show,#vdd.show{display:block}
-#venuePill{cursor:pointer;user-select:none}
-#venuePill:hover{background:rgba(255,255,255,.2)}
+#venuePill{user-select:none}#venuePill.pick{cursor:pointer}
+#venuePill.pick:hover{background:rgba(255,255,255,.2)}
 #venuePill .car{margin-left:6px;color:var(--gold-l);font-size:11px}
 #vdd{width:300px}
 #vdd .vi{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer}
@@ -1150,7 +1150,7 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 #acct .newlink input{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#faf6ef}
 #acct .mini{padding:4px 9px;font-size:12px}
 #acct .muted{color:var(--muted)}
-body.ro #venuePill{cursor:default}body.ro #venuePill:hover{background:rgba(255,255,255,.12)}body.ro #venuePill .car{display:none}
+
 .pwwrap{position:relative;display:block}.pwwrap input{padding-right:40px!important}.pwwrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:30px;margin:0!important;padding:0!important;border:0!important;background:none!important;cursor:pointer;color:#6b5a60;display:grid;place-items:center}.pwwrap .eye svg{width:20px;height:20px}
 #gate .pwwrap .eye{color:#6e0c2c;width:34px!important;height:34px;left:auto;right:4px;margin:0!important;padding:0!important}
 /* Install as app (19 Dec 2026) */
@@ -1293,7 +1293,7 @@ body.mob .filters{flex-wrap:wrap}
 body.mob .fx{grid-template-columns:48px 1fr auto;gap:10px;padding:9px 10px}
 body.mob .fx .dt b{font-size:23px}
 body.mob .fx .opp{font-size:14px}
-body.mob .fx .del{display:block;right:-6px;top:-6px}body.mob .fx .edt{display:block;right:22px;top:-6px;width:26px;height:26px;font-size:14px}body.mob #fxEdit .box{width:94vw}body.mob #fxEdit input{font-size:16px}
+body.mob .fx .del{display:block;right:-6px;top:-6px}body.mob .fx .edt{display:block;right:22px;top:-6px;width:26px;height:26px;font-size:14px}body.mob #fxEdit .box{width:94vw}body.mob #fxEdit input,body.mob #fxEdit select{font-size:16px}
 body.mob .addfx .g{grid-template-columns:1fr 1fr!important}
 body.mob .addfx .g>div:first-child{grid-column:1/-1}
 /* modals */
@@ -1764,10 +1764,11 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 </div>
 
 <div id="fxEdit"><div class="box">
-  <header>Change date / kick-off / risk</header>
+  <header>Change date / kick-off / stadium / risk</header>
   <div class="bd">
     <p class="who" id="fxeWho"></p><p class="was" id="fxeWas"></p>
     <div class="g"><div><label>New date</label><input id="fxeDate" type="date"></div><div><label>Kick-off</label><input id="fxeTime" type="time"></div></div>
+    <div id="fxeVenueBox"><label for="fxeVenue">Stadium</label><select id="fxeVenue"></select></div>
     <div class="rk-row fxe-rk" id="fxeRisk"></div>
     <label class="ppchk"><input type="checkbox" id="fxePP"> Postponed</label>
   </div>
@@ -2840,7 +2841,7 @@ function renderEvent(){
   updatePill();
 }
 function updatePill(){
-  const m0=matchById(currentId), e=m0?{...state.event,date:m0.date,time:m0.time}:state.event; const V=curVenue(); $('#venuePill').innerHTML='<span class="vl">'+esc(V.name)+'</span><span class="vs2">'+esc(V.name.replace(/ Stadium$/,''))+'</span><span class="car">▼</span>';
+  const m0=matchById(currentId), e=m0?{...state.event,date:m0.date,time:m0.time}:state.event; const V=curVenue(); $('#venuePill').innerHTML='<span class="vl">'+esc(V.name)+'</span><span class="vs2">'+esc(V.name.replace(/ Stadium$/,''))+'</span>'+(m0&&m0.tpl?'<span class="car">▼</span>':''); $('#venuePill').classList.toggle('pick',!!(m0&&m0.tpl));
   if(!e.match && !e.date){ $('#matchPill').innerHTML='Match: <b>not set yet</b>'; return; }
   const d = e.date ? new Date(e.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : '';
   const pp=!!(m0&&m0.postponed); $('#matchPill').title=pp?'Postponed; was '+fxLong(m0.date,m0.time):''; // uitgesteld: geen oude datum als aftrap tonen
@@ -3156,7 +3157,7 @@ function renderMenu(){
       <div class="nextmeta">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · kick-off ${esc(nh.time)}${awayGround(nh)?'':' · '+esc(venueOf(nh).name)}</div>
       <div class="cd" id="cd"></div>
       <div class="nextmeta nst">${riskBadge(p)}${(S=>stBadge(S.k)+(S.rv?stBadge('review'):''))(planStatus(p,nh))}</div>
-      <button class="go">Open security map →</button><br><button class="chdt" id="nextChdt">✎ Change date / time</button>`;
+      <button class="go">Open security map →</button><br><button class="chdt" id="nextChdt">✎ Change date / time / stadium</button>`;
     $('#nextCard').onclick=()=>openPlan(nh.id);
     $('#nextChdt').onclick=e=>{ e.stopPropagation(); editFx(nh.id); };
     menuNextId=nh.id; tickCountdown(); menuChk(nh);
@@ -3176,7 +3177,7 @@ function renderMenu(){
       <div class="dt">${m.postponed?'<b>PP</b><span>was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+'</span>':`<b>${d.getDate()}</b><span>${DAYS[d.getDay()]}${m.time?' · '+esc(m.time):''}</span>`}</div>
       <div><div class="opp">${m.home?'Stellenbosch FC – '+esc(m.opp):esc(m.opp)+' – Stellenbosch FC'}${m.postponed?'<span class="moved pp" title="Postponed; was '+esc(fxLong(m.date,m.time))+'">POSTPONED</span>':m.moved&&!past?'<span class="moved" title="Date or kick-off changed">CHANGED</span>':''}</div><div class="meta">${esc(m.comp)}${m.home&&!awayGround(m)?' · '+esc(venueOf(m).name)+(m.venue!=='danie'?', '+esc(venueOf(m).city):''):''}</div></div>
       <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)],m); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `<br>${r?`<span class="tag st" style="background:${r.c}">${esc(r.l)}</span> `:''}<span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(stLbl(S))}</span>`; })():''}</div>
-      <button class="edt" title="Change date / time">✎</button><button class="del" title="Delete match">×</button>
+      <button class="edt" title="Change date / time / stadium">✎</button><button class="del" title="Delete match">×</button>
     </div>`;
   }
   $('#fxList').innerHTML=h||'<p class="hint" style="color:#fff">No matches.</p>';
@@ -3211,10 +3212,14 @@ function editFx(id){
   $('#fxeWas').textContent='Now: '+fxLong(m.date,m.time)+(m.orig&&(m.orig.date!==m.date||m.orig.time!==m.time)?'  (originally '+fxLong(m.orig.date,m.orig.time)+')':'');
   $('#fxeDate').value=m.date||''; $('#fxeTime').value=m.time||''; $('#fxePP').checked=!!m.postponed;
   // risico van de wedstrijd ook hier (Jurre 14 dec); zelfde opslag als in Edit: het plan van deze wedstrijd
-  { const box=$('#fxeRisk'); if(m.home){ const cur=(db.plans[planKey(m)]||{}).risk||''; box.dataset.v=cur; box.style.display='';
-      const draw=()=>{ box.innerHTML='<span>Match risk</span>'+Object.entries(RISK).map(([k,v])=>`<button type="button" class="rk-b ${box.dataset.v===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('');
+  { const box=$('#fxeRisk'); let draw=()=>{}; if(m.home){ const cur=(db.plans[planKey(m)]||{}).risk||''; box.dataset.v=cur; box.style.display='';
+      draw=()=>{ box.innerHTML='<span>Match risk</span>'+Object.entries(RISK).map(([k,v])=>`<button type="button" class="rk-b ${box.dataset.v===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('');
         box.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ box.dataset.v = box.dataset.v===b.dataset.rk ? '' : b.dataset.rk; draw(); }); }; draw(); }
-    else { box.style.display='none'; box.dataset.v=''; } }
+    else { box.style.display='none'; box.dataset.v=''; }
+    // stadion van de wedstrijd: alleen hier, vanuit het hoofdmenu (Jurre 29 dec); in een geopende wedstrijd ligt het vast
+    const vb=$('#fxeVenueBox'), vs=$('#fxeVenue'), on=m.home&&!awayGround(m)&&!$('#menu').classList.contains('hide'); vb.style.display=on?'':'none';
+    vs.innerHTML=Object.values(STADIUMS).map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join(''); vs.value=vs.dataset.was=venueOf(m).id;
+    vs.onchange=()=>{ const k=(db.plans[planKey({...m,venue:vs.value})]||{}).risk; if(k){ box.dataset.v=k; draw(); } }; } // het andere stadion heeft een eigen plan: toon het risico dat daar al staat
   if(m.postponed) $('#fxeWas').textContent='Postponed (was '+fxLong(m.date,m.time)+'). Enter the new date and untick Postponed.';
   $('#fxEdit').classList.add('show');
 }
@@ -3229,6 +3234,8 @@ $('#fxeSave').onclick=()=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('Choose a date'); return; }
   if(!/^\d{2}:\d{2}$/.test(time)){ toast('Choose a kick-off time'); return; }
   const pp=$('#fxePP').checked;
+  { const vs=$('#fxeVenue'), v=vs.value; if($('#fxeVenueBox').style.display!=='none' && STADIUMS[v] && v!==vs.dataset.was && v!==m.venue){ // elk stadion heeft een eigen plan voor deze wedstrijd; het plan van het oude stadion blijft bewaard
+      m.venue=v; save(); if(currentId===m.id){ openPlan(m.id,true); showMenu(); } else renderMenu(); toast('Stadium changed to '+STADIUMS[v].name); } }
   { const box=$('#fxeRisk'); if(m.home && box.style.display!=='none'){ const k=planKey(m), v=box.dataset.v||'', cur=(db.plans[k]||{}).risk||'';
       if(v!==cur){ const pl=getPlan(k); if(v) pl.risk=v; else delete pl.risk; save(); renderMenu(); if(currentKey()===k){ try{ renderStatus(); }catch(e){} } toast(v?'Match risk: '+RISK[v].l:'Match risk cleared'); } } }
   if(date===m.date && time===m.time && pp===!!m.postponed){ fxeClose(); return; }
@@ -3317,19 +3324,15 @@ function renderDropdown(){
 $('#matchPill').onclick=e=>{ e.stopPropagation(); $('#vdd').classList.remove('show'); const dd=$('#mdd'); if(dd.classList.toggle('show')) renderDropdown(); };
 document.addEventListener('click',e=>{ if(!e.target.closest('#mdd')) $('#mdd').classList.remove('show'); });
 
+// de stadionknop wisselt alleen tussen de templates per stadion; het stadion van een wedstrijd wijzigt een admin in het hoofdmenu (editFx, Jurre 29 dec)
 function renderVenueDropdown(){
-  const m=matchById(currentId), tp=m&&m.tpl; const dd=$('#vdd'); const cur=curVenue().id;
-  dd.innerHTML = (m?'':'<div class="vh">Choose a match first to change the stadium.</div>') + Object.values(STADIUMS).map(v=>`<div class="vi ${v.id===cur?'cur':''}" data-v="${v.id}"><div class="ic">${v.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div><b>${esc(v.name)}</b><span>${esc(v.city)} · ${fmt(v.capacity)} seats</span></div>${v.id===cur?'<span class="ck">✓</span>':''}</div>`).join('')
-    + '<div class="vh">'+(tp?'Each stadium has its own templates.':'Each stadium has its own set-up for this match.')+'</div>';
+  const tp=matchById(currentId).tpl, dd=$('#vdd'), cur=curVenue().id;
+  dd.innerHTML = Object.values(STADIUMS).map(v=>`<div class="vi ${v.id===cur?'cur':''}" data-v="${v.id}"><div class="ic">${v.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div><b>${esc(v.name)}</b><span>${esc(v.city)} · ${fmt(v.capacity)} seats</span></div>${v.id===cur?'<span class="ck">✓</span>':''}</div>`).join('')
+    + '<div class="vh">Each stadium has its own templates.</div>';
   const r=$('#venuePill').getBoundingClientRect(); dd.style.left=Math.max(8,Math.min(r.left, innerWidth-310))+'px'; dd.style.top=isMob()?(r.bottom+6)+'px':'';
-  dd.querySelectorAll('.vi').forEach(el=>el.onclick=()=>{
-    dd.classList.remove('show'); if(!m || el.dataset.v===cur) return;
-    if(tp){ openPlan(tplId(tp,el.dataset.v),true); return; }
-    if(!isAdmin()){ toast('Only an admin can change the stadium of a match'); return; }
-    m.venue=el.dataset.v; save(); openPlan(currentId,true); toast('Stadium changed to '+STADIUMS[m.venue].name);
-  });
+  dd.querySelectorAll('.vi').forEach(el=>el.onclick=()=>{ dd.classList.remove('show'); if(el.dataset.v!==cur) openPlan(tplId(tp,el.dataset.v),true); });
 }
-$('#venuePill').onclick=e=>{ e.stopPropagation(); if(document.body.classList.contains('ro')) return; // steward-link/kijker: stadion ligt vast (Jurre 7 dec)
+$('#venuePill').onclick=e=>{ const m=matchById(currentId); if(!m||!m.tpl||document.body.classList.contains('ro')) return; e.stopPropagation();
   $('#mdd').classList.remove('show'); const dd=$('#vdd'); if(dd.classList.toggle('show')) renderVenueDropdown(); };
 document.addEventListener('click',e=>{ if(!e.target.closest('#vdd')) $('#vdd').classList.remove('show'); });
 
