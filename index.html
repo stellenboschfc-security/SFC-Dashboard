@@ -2372,9 +2372,10 @@ const FLOW_DEF = {
   // naar de noordwesthoek; een deel komt van de VIP-parking (rood vak van Jurre / 'VIP Parking' in het Byers-plan, ten noordwesten van de tribune).
   danie:{sys:'dc', paths:[
     ...[-42,-18,18,42].map((z0,i)=>['Big car park → Entrance '+(i+1)+' (gates '+(2*i+1)+' & '+(2*i+2)+')',
-      [...[[i%2?-208:-228.5,i<2?-178:-146,4],[i%2?-206.5:-227,-80,4],[-186,-79.8,4],[-181.5,-75.2,4],[-138,-75.8,4],[-95.5,-76.2,4],[-85.2,-67.4,3.4]].map(DC_FP),...DC_FE(z0)], i<2?.22:.255]),
-    ...[-42,-18].map((z0,i)=>['VIP parking → Entrance '+(i+1),
-      [...[[-108.4,-168,4],[-108.4,-104,4],[-105,-79,4],[-95.5,-76.2,4],[-85.2,-67.4,3.4]].map(DC_FP),...DC_FE(z0)], .025]) ],
+      [...[[i%2?-208:-228.5,i<2?-178:-146,4],[i%2?-206.5:-227,-80,4],[-186,-79.8,4],[-181.5,-75.2,4],[-138,-75.8,4],[-95.5,-76.2,4],[-85.2,-67.4,3.4]].map(DC_FP),...DC_FE(z0)], i===1?.2:.25]),
+    // VIP's (Jurre 29 dec): ook door de ingangen van de hoofdtribune (Entrance 2, het dichtst bij), binnen door de omloop naar de trap met het bord VIP ENTRANCE op de middenlijn
+    ['VIP parking → Entrance 2 → VIP entrance',
+      [...[[-108.4,-168,4],[-108.4,-104,4],[-105,-79,4],[-95.5,-76.2,4],[-85.2,-67.4,3.4]].map(DC_FP),...DC_FE(-18).slice(0,4),...[[-64,-20.9,1.7],[-63.9,-10,1.7],[-63.9,.7,1.7]].map(DC_FP),[...DC_FP([-60.6,.7,1.8]),'s',4.3],...[[-57.7,.7,1.8],[-54,.7,1.8]].map(DC_FP)], .05] ],
     seats:{x0:-61,x1:-47,z0:-48,z1:48, skip:[[-3.5,3.5]]}, gather:{x0:-84,x1:-77,z0:-10,z1:10, n:.18, skip:[[-2,2]]} }, // na afloop: buiten, bij de uitgang van de spelerstunnel achter de hoofdtribune (Jurre 2 dec); gang vrij voor de spelers
 };
 // FLOW_NET: per stadion de looppaden als dwarsdoorsnedes. Punt = [x, z, breedte m, vlag, hoogte] (haaks op de looprichting) of [[links],[rechts], vlag, hoogte] (precies van rand tot rand, gezien van buiten naar binnen).
@@ -2517,7 +2518,7 @@ function flowSeatsAth(n,rn){ const out=[], S=[
   return out; }
 function flowNote(){ if(!flowOn||!momentOn) return ''; const V=curVenue(), own=FLOW.paths.length && !FLOW.paths[0].est;
   const how = curPhase==='pre' ? 'Last half hour before kick-off, when half the crowd arrives.' : curPhase==='live' ? 'Seated crowd and a few late arrivals.' : 'First 20 minutes after the final whistle, when 75% of the crowd leaves.';
-  const src = own ? ['the walking routes of this plan, with turnstiles at the end of each'] : FLOW_NET[V.id] ? [...new Set(FLOW.paths.map(p=>p.src).filter(Boolean))] : V.id==='danie' ? ['big car park and VIP parking, along the path behind the main stand to Entrance 1–4'] : [];
+  const src = own ? ['the walking routes of this plan, with turnstiles at the end of each'] : FLOW_NET[V.id] ? [...new Set(FLOW.paths.map(p=>p.src).filter(Boolean))] : V.id==='danie' ? ['big car park and VIP parking, along the path behind the main stand to Entrance 1–4; VIPs go through Entrance 2 to the VIP entrance'] : [];
   return `<div class="fl-note">${how} 1 dot = ${FLOW.P} people. ${curPhase==='pre'?`Each turnstile lets ${FLOW_TPH} people an hour through (ticket and search). `:''}Colour = people per m² (green under 0.7, red over 1.5 or queuing). Simulation, not live counts.</div>`+
     (src.length?`<details class="fl-src"><summary>Where people come from</summary><ul>${src.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:''); }
 // bochten: vlak voor en na elke knik een extra dwarsdoorsnede haaks op het pad, zodat alleen de bocht zelf draait en niet het hele rechte stuk scheef loopt
