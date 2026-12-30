@@ -1701,6 +1701,23 @@ body.brief.bp-sel .leaflet-safety-pane{opacity:.3}
 .ops-sw{border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700;background:#fbf1dc;color:#8a6417}.ops-swchk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink);margin-right:auto}.ops-swchk input{width:auto;margin:0}
 body.mob #ops{width:100%;box-shadow:none}
 body.mob #opsBtn{order:3;padding:6px 10px;font-size:12.5px}
+/* zijpaneel in tabbladen (Jurre 30 dec) */
+#sideTabs{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding:9px 12px}
+#sideTabs .stt{display:flex;gap:5px}
+#sideTabs .stt button{flex:1;min-height:36px;border:0;border-radius:9px;background:#f1ebe2;color:#5a4c51;font-weight:600;font-size:13.5px;cursor:pointer}
+#sideTabs .stt button.on{background:var(--maroon);color:#fff}
+#sideSt{width:100%;margin-top:8px;border:0;background:none;padding:2px;align-items:center;gap:7px;font-size:12px;color:#8a4300;text-align:left;cursor:pointer}
+body.mob #sideTabs{top:var(--sh,0px)}body.mob #sideTabs .stt button{min-height:44px;font-size:14.5px}body.mob #sideSt{min-height:40px;font-size:13px}
+aside[data-tab=plan]>.sec:not([data-g=plan]),aside[data-tab=map]>.sec:not([data-g=map]),aside[data-tab=posts]>.sec:not([data-g=posts]){display:none!important}
+aside .list{max-height:none}#priSec{scroll-margin-top:calc(var(--sh,0px) + 56px)}
+.pr-m{margin:0 0 6px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:9px;padding:0 10px}
+.pr-m>summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:34px;font-weight:700;font-size:13px;list-style:none}.pr-m>summary::-webkit-details-marker{display:none}
+.pr-m>summary small{margin-left:auto;font-weight:500;color:var(--muted);font-size:12px}
+.pr-m h4{margin:4px 0 2px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}.pr-m h4.pri{color:#1e7a46}.pr-m h4.risk{color:#b3261e}
+.pr-m ul{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.45}
+.pr-m .ph-add{margin:2px 0 9px}
+body.mob .pr-m>summary{min-height:44px;font-size:14px}body.mob .pr-m ul{font-size:14.5px}body.mob .ph-ed input{min-height:42px;font-size:16px}body.mob .ph-x{min-width:40px;min-height:42px}body.mob .ph-add{min-height:42px;padding:3px 14px;font-size:14px}
+.st-gaps .lnk{color:inherit;font:inherit;text-decoration:underline;padding:0;border:0;background:none;cursor:pointer;text-align:left}
 /* grote knoppen om te melden: telefoon, en altijd in de steward-link (Jurre 30 dec) */
 .rq,.rp{display:none}
 body.mob .rq,.ops-form.stw .rq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -1823,40 +1840,42 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <div class="fq"><input class="search" id="search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search posts, routes and areas…" aria-label="Search posts, routes and areas" aria-controls="findRes"><button id="findX" type="button" title="Clear search" aria-label="Clear search" hidden>×</button></div>
     <div id="findRes" role="region" aria-label="Search results" hidden></div>
   </div>
-  <div class="sec st-sec" id="statusSec" style="display:none"></div>
-  <div class="sec ph-sec" id="phaseSec"></div>
+  <div id="sideTabs"><div class="stt" role="tablist" aria-label="Side panel"></div><button id="sideSt" style="display:none"></button></div>
+  <div class="sec st-sec" id="statusSec" data-g="plan" style="display:none"></div>
+  <div class="sec" id="priSec" data-g="plan" style="display:none"></div>
+  <div class="sec ph-sec" id="phaseSec" data-g="plan"></div>
 
-  <div class="sec">
+  <div class="sec" data-g="plan">
     <div id="deploy"></div>
     <div class="stats t3" id="stats"></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="map">
     <h3>Map layers <span class="cnt">on/off</span></h3>
     <div id="layers"></div>
   </div>
 
-  <div class="sec" id="parkSec" style="display:none">
+  <div class="sec" id="parkSec" data-g="plan" style="display:none">
     <h3>Car parks <span class="cnt" id="parkCount"></span></h3>
     <div id="parkList"></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="posts">
     <h3>Staff &amp; posts <span class="cnt" id="itemCount"></span></h3>
     <div class="list" id="itemList"></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="posts">
     <h3>Routes <span class="cnt" id="routeCount"></span></h3>
     <div class="list" id="routeList"></div>
   </div>
 
-  <div class="sec" style="display:none">
+  <div class="sec" data-g="posts" style="display:none">
     <h3>Zones &amp; capacity</h3>
     <div id="zoneTable"></div>
   </div>
 
-  <div class="sec ev" style="display:none"><!-- Event-blok weggehaald (Jurre 14 dec): bezoekers in de tegel bovenaan (Edit), poorten in het tijdschema -->
+  <div class="sec ev" data-g="plan" style="display:none"><!-- Event-blok weggehaald (Jurre 14 dec): bezoekers in de tegel bovenaan (Edit), poorten in het tijdschema -->
     <h3>Event</h3>
     <label>Match</label><input id="evMatch" placeholder="e.g. Stellenbosch FC – opponent">
     <div class="two">
@@ -1870,7 +1889,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <p class="hint ev-note" id="evNote" style="display:none"></p>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="plan">
     <h3>Data</h3>
     <div class="row">
       <button class="btn pri" id="exportBtn">Export</button>
@@ -2214,7 +2233,30 @@ function setMoment(on){ const old=markerSnap(); momentOn=!!on; db.momentOn=momen
 /* prioriteiten en risico's per wedstrijdplan en per moment (in het plan, dus gedeeld) */
 function phText(k,w){ const t=state.phaseText||(state.phaseText={}); const p=t[k]||(t[k]={}); return Array.isArray(p[w])?p[w]:(p[w]=[]); }
 function setPhase(p){ if(!PHASE_KEYS.includes(p)) return; const old=markerSnap(); curPhase=p; db.phase=p; save(); flowRebuild(); renderPhase(); renderMap(); moveMarkers(old); renderList(); window.__SFC_ANIM3D=true; refresh3D(); if(selected) drawerRedraw(); }
-function renderPhase(){ renderDeploy();
+/* vast blok met prioriteiten en risico's per moment, ook zonder Match moment (Jurre 30 dec) */
+const priShut=new Set(), priOpen=new Set(); let priLast='';
+function renderPri(){ const el=$('#priSec'); if(!el||BR.on) return; const w=editMode&&canWriteCur(), now=momentOn?curPhase:(phaseNow()||{}).ph||'', L=(k,x)=>phLines(state.phaseText,k,x);
+  if(priLast!==currentId+now){ priLast=currentId+now; priShut.clear(); priOpen.clear(); }
+  const n=PHASE_KEYS.reduce((a,k)=>a+L(k,'pri').length+L(k,'risk').length,0); el.style.display=n||canWriteCur()?'':'none';
+  const part=(k,x,l)=>{ if(w){ const a=(((state.phaseText||{})[k])||{})[x]||[]; return `<h4 class="${x}">${l}</h4>${a.length?`<ul class="ph-ed">${a.map((v,i)=>`<li><input data-ph="${k}" data-w="${x}" data-i="${i}" value="${esc(v)}" placeholder="Type here…" aria-label="${l}, ${PHASES[k].label}"><button class="ph-x" data-ph="${k}" data-w="${x}" data-i="${i}" title="Remove" aria-label="Remove">✕</button></li>`).join('')}</ul>`:''}<button class="ph-add" data-ph="${k}" data-w="${x}">+ Add</button>`; }
+    const a=L(k,x); return a.length?`<h4 class="${x}">${l}</h4><ul>${a.map(v=>'<li>'+esc(v)+'</li>').join('')}</ul>`:''; };
+  const keys=PHASE_KEYS.filter(k=>w||L(k,'pri').length||L(k,'risk').length);
+  el.innerHTML=`<h3>Priorities &amp; risks</h3>`+(keys.length?keys.map(k=>{ const c=L(k,'pri').length+L(k,'risk').length, o=priOpen.has(k)||(!priShut.has(k)&&(now?k===now:w?k===keys[0]||c>0:true)); return `<details class="pr-m" data-k="${k}" style="--c:${PHASES[k].color}" ${o?'open':''}><summary>${PHASES[k].label}<small>${k===now?'now · ':''}${c||'none'}</small></summary>${part(k,'pri','Priorities')}${part(k,'risk','Risks')}</details>`; }).join(''):'<p class="hint" style="margin:0">None added yet. Click ✎ Edit to add them.</p>');
+  el.querySelectorAll('.pr-m>summary').forEach(x=>x.onclick=()=>{ const d=x.parentNode, k=d.dataset.k; if(d.open){ priOpen.delete(k); priShut.add(k); } else { priShut.delete(k); priOpen.add(k); } });
+  el.querySelectorAll('.ph-ed input').forEach(x=>x.oninput=()=>{ phText(x.dataset.ph,x.dataset.w)[+x.dataset.i]=x.value; save(); });
+  el.querySelectorAll('.ph-x').forEach(b=>b.onclick=()=>{ phText(b.dataset.ph,b.dataset.w).splice(+b.dataset.i,1); save(); renderPri(); });
+  el.querySelectorAll('.ph-add').forEach(b=>b.onclick=()=>{ const {ph,w}=b.dataset; phText(ph,w).push(''); save(); renderPri(); const q=el.querySelectorAll(`.ph-ed input[data-ph="${ph}"][data-w="${w}"]`); if(q.length) q[q.length-1].focus(); }); }
+/* tabbladen van het zijpaneel: Plan, Layers, Posts. Op Layers en Posts blijft de planstatus als regel zichtbaar */
+const SIDE_TABS=[['plan','Plan'],['map','Layers'],['posts','Posts']];
+function sideTab(t,keep){ const as=document.querySelector('aside'), nav=as.querySelector('.stt'); as.dataset.tab=t;
+  nav.innerHTML=SIDE_TABS.map(([k,l])=>`<button role="tab" data-k="${k}" class="${k===t?'on':''}" aria-selected="${k===t}" tabindex="${k===t?0:-1}">${l}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ sideTab(b.dataset.k); nav.querySelector('.on').focus({preventScroll:true}); };
+    b.onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); const i=SIDE_TABS.findIndex(x=>x[0]===b.dataset.k); sideTab(SIDE_TABS[(i+d+3)%3][0]); nav.querySelector('.on').focus({preventScroll:true}); }; });
+  sideSt(); if(!keep) as.scrollTop=0; }
+function sideSt(){ const b=$('#sideSt'), m=matchById(currentId), as=document.querySelector('aside'); if(!b) return; const on=!!m&&!m.tpl&&canWriteCur()&&as.dataset.tab!=='plan'; b.style.display=on?'flex':'none'; if(!on) return;
+  const S=planStatus(state,m), n=postGaps(state).n; b.innerHTML=stBadge(S.k)+(n?`<span>${plural(n,'post')} with missing information</span>`:''); b.title='Show plan status'; }
+function priGo(){ sideTab('plan'); if(!editMode&&canWriteCur()) setEdit(true); PHASE_KEYS.forEach(k=>priShut.delete(k)); renderPri(); $('#priSec').scrollIntoView({block:'start'}); const b=$('#priSec .ph-ed input')||$('#priSec .ph-add'); if(b&&!isMob()) b.focus({preventScroll:true}); }
+function renderPhase(){ renderDeploy(); renderPri();
   const P=PHASES[curPhase], T=phaseTimes(), V=curVenue();
   $('#phaseTabs').classList.toggle('mon',momentOn);
   $('#phaseTabs').innerHTML=`<label class="msw" title="Match moment on/off"><input type="checkbox" id="momentSw" ${momentOn?'checked':''}><span class="sl"></span></label>`+
@@ -2230,9 +2272,6 @@ function renderPhase(){ renderDeploy();
   const now=phaseNow(); const nowMk = (now && now.min>=T.start && now.min<=T.clear) ? `<div class="now" style="left:${pct(now.min)}"></div>` : '';
   const n=(arr,k)=>arr.filter(o=>phaseOn(k,o)).length;
   const fi=n(state.items,'item'), fr=n(state.routes,'route'), fz=n(state.zones,'zone');
-  const li=w=>{ const a=editMode ? phText(curPhase,w) : ((((state.phaseText||{})[curPhase])||{})[w]||[]).filter(x=>String(x).trim());
-    if(editMode) return '<ul class="ph-ed">'+a.map((x,i)=>`<li><input data-w="${w}" data-i="${i}" value="${esc(x)}" placeholder="Type here…"><button class="ph-x" data-w="${w}" data-i="${i}" title="Remove">✕</button></li>`).join('')+`</ul><button class="ph-add" data-w="${w}">+ Add</button>`;
-    return a.length ? '<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '<p class="ph-empty">Nothing added yet. Click ✎ Edit to add.</p>'; };
   $('#phaseSec').innerHTML=`<h3>Match moment <span class="cnt">${now&&now.ph?'now: <b>'+PHASES[now.ph].label+'</b>':''}</span></h3>
     <div class="ph-head"><b style="color:${P.color}">${P.long}</b><span>${isTpl()?'':hm(win[0])+'–'+hm(win[1])+'<br>'}${esc(P.sub)}</span></div>
     ${isTpl()?'':`<div class="ph-tl">${segs}${ticks}${nowMk}</div>`}
@@ -2240,14 +2279,9 @@ function renderPhase(){ renderDeploy();
     <div class="fl-box"><label class="ph-opt"><input type="checkbox" id="flOn" ${flowOn?'checked':''}> Crowd flow simulation</label>
       <div class="fl-leg"><span><i style="background:#2fb36b"></i>flowing</span><span><i style="background:#f0a020"></i>busy</span><span><i style="background:#e0362c"></i>crowded / queue</span></div>
       ${flowNote()}
-</div>
-    <details class="ph-list pr" open><summary>Priorities</summary>${li('pri')}</details>
-    <details class="ph-list rk" open><summary>Risks</summary>${li('risk')}</details>`;
+</div>`;
   $('#phaseSec').querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ phaseAuto=false; setPhase(b.dataset.ph); });
   $('#flOn').onchange=e=>{ flowOn=e.target.checked; db.flowOn=flowOn; save(); flowRebuild(); refresh3D(); };
-  $('#phaseSec').querySelectorAll('.ph-ed input').forEach(x=>x.oninput=()=>{ phText(curPhase,x.dataset.w)[+x.dataset.i]=x.value; save(); });
-  $('#phaseSec').querySelectorAll('.ph-x').forEach(b=>b.onclick=()=>{ phText(curPhase,b.dataset.w).splice(+b.dataset.i,1); save(); renderPhase(); });
-  $('#phaseSec').querySelectorAll('.ph-add').forEach(b=>b.onclick=()=>{ const a=phText(curPhase,b.dataset.w); a.push(''); save(); renderPhase(); const ins=$('#phaseSec').querySelectorAll(`.ph-ed input[data-w="${b.dataset.w}"]`); if(ins.length) ins[ins.length-1].focus(); });
   if($('#phHide')) $('#phHide').onchange=e=>{ visible.phaseHide=e.target.checked; db.phaseHide=visible.phaseHide; save(); renderMap(); refresh3D(); };
 }
 
@@ -3585,6 +3619,7 @@ $('#sideTog').onclick=e=>{ e.stopPropagation(); sideCollapse(!document.body.clas
 function headCollapse(on){ document.body.classList.toggle('hdcol',!!on); const b=$('#headTog'), t=on?'Show top bar':'Hide top bar'; b.title=t; b.setAttribute('aria-label',t); b.setAttribute('aria-expanded',on?'false':'true'); try{ localStorage.setItem('sfc-head-collapsed',on?'1':'0'); }catch(e){} }
 try{ if(localStorage.getItem('sfc-head-collapsed')==='1') headCollapse(true); }catch(e){}
 $('#headTog').onclick=()=>headCollapse(!document.body.classList.contains('hdcol'));
+sideTab('plan'); { const sh=document.querySelector('.sidehead'), f=()=>document.querySelector('aside').style.setProperty('--sh',sh.offsetHeight+'px'); if(window.ResizeObserver) new ResizeObserver(f).observe(sh,{box:'border-box'}); f(); }
 $('#sideShade').onclick=()=>sidePanel(false); $('#sideClose').onclick=()=>sidePanel(false);
 document.querySelector('aside').addEventListener('click',e=>{ if(isMob() && e.target.closest('.li,tr.z')) setTimeout(()=>sidePanel(false),120); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') sidePanel(false); });
@@ -4902,7 +4937,7 @@ function statusAsk(st){ const f=planFacts(state), g=planGaps(f,true), M=postGaps
       (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:M.n?'':'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+missHtml(M)+
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
     onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>missBind(box,dlgClose) }); }
-function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=matchById(currentId);
+function renderStatus(){ const el=$('#statusSec'); if(!el) return; sideSt(); const m=matchById(currentId);
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
   const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f,w), M=w?postGaps(state):{n:0};
   const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
@@ -4910,7 +4945,7 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
   if(w) h+=tmBox(state,true);
-  if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
+  if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+(/^No priorities/.test(x)?`<button class="lnk" id="stPri">${esc(x)}</button>`:esc(x))+'</li>').join('')}</ul>`;
   h+=missHtml(M);
   if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`+(w&&a.snap?`<p class="st-seen">Stewards and view-only accounts still see the version approved ${esc(opsD(a.at)+' '+opsT(a.at))}. Urgent? Post it in the log and tick “Visible to stewards”.</p>`:'');
   if(!w) h+=S.k==='ok'||S.k==='changed'?'<p class="st-seen">You see the approved version of this plan.</p>':readerNote()&&!opsIsStw()?'<p class="st-note">This plan has not been approved yet and can still change.</p>':'';
@@ -4932,7 +4967,7 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   on('dfMap',()=>{ diffOn=!diffOn; if(diffOn&&view!=='map') setView('map'); drawDiff(); renderStatus(); });
   { const d=el.querySelector('.st-df'); if(d) d.ontoggle=()=>{ diffOpen=d.open; }; el.querySelectorAll('[data-df]').forEach(b=>{ b.onclick=()=>diffGo(X.map[+b.dataset.df]); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); b.click(); } }; }); }
   el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
-  on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
+  on('stPri',priGo); on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later. Until then, stewards and view-only accounts see the plan as it is now, marked as not approved.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
@@ -5232,7 +5267,7 @@ window.__SFC_MINE=()=>Mine.id();
 
 let phaseAuto=true;
 // tijdens de wedstrijddag het moment automatisch laten meelopen (tot iemand zelf een moment kiest)
-setInterval(()=>{ try{ if(BR.on||!$('#menu').classList.contains('hide')||!phaseAuto||!momentOn) return; const a=document.activeElement; if(a && a.closest && a.closest('#phaseSec')) return;
+setInterval(()=>{ try{ if(BR.on||!$('#menu').classList.contains('hide')||!phaseAuto||!momentOn) return; const a=document.activeElement; if(a && a.closest && a.closest('#phaseSec,#priSec')) return;
   const nw=phaseNow(); if(nw&&nw.ph&&nw.ph!==curPhase) setPhase(nw.ph); }catch(e){} },30000);
 
 /* ---- kleinere punten: tijdschema t.o.v. de huidige standaard ---- */
