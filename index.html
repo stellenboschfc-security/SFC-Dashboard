@@ -839,7 +839,7 @@ body.mob .ty-add{padding:12px 10px}body.mob #layers .ty-ed{padding:9px 10px;font
 .search{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#fcfaf7}
 .list{display:flex;flex-direction:column;gap:2px;max-height:290px;overflow:auto}
 /* zoeken (30 dec): één veld boven in het zijpaneel; tijdens het zoeken staan alleen de resultaten er */
-#findBox{padding-bottom:12px}.fq{position:relative}.fq .search{margin:0;padding-right:40px}.fq button{position:absolute;right:0;top:0;bottom:0;width:38px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+#findBox{padding:12px 16px 10px}.fq{position:relative}.fq .search{margin:0;padding-right:40px}.fq button{position:absolute;right:0;top:0;bottom:0;width:38px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
 #findRes{margin-top:8px}#findRes .li{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit}#findRes .li:hover,#findRes .li.on{background:#faf3ea}#findRes .li>div{min-width:0;overflow-wrap:anywhere}
 body.mob:has(#drawer.open.mine) .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
 aside.finding>*:not(.sidehead):not(#findBox){display:none!important}
@@ -1836,7 +1836,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 <aside>
   <div class="sidehead"><span>Plan &amp; layers</span><button id="sideClose" title="Close" aria-label="Close">×</button></div>
   <button id="brSide">▶ Start a briefing</button>
-  <div class="sec" id="findBox">
+  <div id="findBox">
     <div class="fq"><input class="search" id="search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search posts, routes and areas…" aria-label="Search posts, routes and areas" aria-controls="findRes"><button id="findX" type="button" title="Clear search" aria-label="Clear search" hidden>×</button></div>
     <div id="findRes" role="region" aria-label="Search results" hidden></div>
   </div>
