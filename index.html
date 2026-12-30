@@ -1406,6 +1406,56 @@ body.mob .hbtn{width:36px}
 .df-i em{font-style:normal;font-weight:700;color:var(--c);float:right;margin-left:8px}.df-i div{color:#4a4448}.df-i del{color:#b3261e;margin-right:5px}.df-i ins{margin-right:5px}.df-i ins{color:#1b6e3e;text-decoration:none;font-weight:600}.df-i del,.df-i ins{white-space:pre-wrap}
 .df-ring{position:absolute;left:-24px;top:-43px;width:48px;height:48px;border-radius:50%;border:4px solid var(--c);box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none}.df-ring i{position:absolute;right:-9px;top:-9px;width:19px;height:19px;border-radius:50%;background:var(--c);color:#fff;font:700 13px/19px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px #fff}
 .df-ring.del{border-style:dashed;box-shadow:none}#dlg .df-l{max-height:none}.pin.df-ghost{opacity:.85;filter:none}.pin.df-ghost.chg{opacity:.6}
+/* My post + wijzigingen voor beveiligers (Jurre 30 dec): alleen in de steward-link */
+.pushpin{width:1em;height:1em;fill:currentColor;flex:none;vertical-align:-.14em}
+#myBtn{display:none;align-items:center;gap:6px;background:var(--gold);border-color:var(--gold);color:var(--maroon-d);white-space:nowrap}
+#myBtn .pushpin,#myFab .pushpin{font-size:16px}
+body[data-role=steward] #myBtn{display:inline-flex}
+#myFab{display:none;position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:998;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;background:var(--gold);color:var(--maroon-d);font-weight:700;box-shadow:var(--shadow);cursor:pointer}
+body.hdcol[data-role=steward] #myFab{display:flex}
+body.hdcol[data-role=steward]:not(.mob) #drawer.open~#myFab{left:calc((100% - 370px)/2)}
+body.mob.hdcol #drawer.open~#myFab,body.hdcol #ops.open~#myFab{display:none!important}
+body.mob #myBtn{order:3;padding:6px 10px;font-size:12.5px}
+.pin.mine{transform:rotate(-45deg) scale(1.2);box-shadow:0 0 0 4px var(--gold),0 0 0 6px var(--maroon-d),0 4px 10px rgba(0,0,0,.4)}
+.mypin{position:absolute;right:-15px;top:-15px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--maroon-d);color:var(--maroon-d);display:grid;place-items:center;font-size:14px;font-style:normal}
+.mypin svg{display:block}
+.my-tag{display:inline-flex;align-items:center;gap:5px;background:var(--gold);color:var(--maroon-d);border-radius:999px;padding:3px 10px;font-weight:700;font-size:12.5px}
+.my-box{margin:0 0 12px}
+.my-off{margin-top:8px;background:#fff1dc;border-left:4px solid #e07b00;border-radius:6px;padding:7px 10px;font-size:13px;line-height:1.4}
+.my-sp{margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.my-sp button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:600 12.5px/1.2 Inter,sans-serif;color:var(--ink);cursor:pointer}
+.my-sp button.on{background:var(--maroon);border-color:var(--maroon);color:#fff}
+/* telefoon: bij de eigen post blijft de kaart zichtbaar */
+body.mob #drawer.mine{top:38%;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(40,10,20,.28);overflow:hidden}
+body.mob #drawer.mine .dhead{padding:10px 54px 10px 14px}
+@media (max-height:520px){body.mob #drawer.mine{top:0;left:45%;width:55%;border-radius:0}}
+/* balk met waarschuwingen en wijzigingen: boven de kaart en boven het postvenster */
+.main{padding-top:var(--gn,0px)}
+#gn{position:absolute;top:0;left:0;right:0;z-index:1003;display:none;font-size:13.5px;line-height:1.35;box-shadow:0 2px 8px rgba(40,10,20,.25)}
+#gn.show{display:block}
+#gn>div{padding:7px 16px;color:#fff}
+#gn .gn-w{background:#8a4b00}#gn .gn-b{background:#a51d17}
+#gn .gn-u{background:#fff8ea;color:var(--ink);border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:6px 14px}
+#gn .gn-u>div{min-width:0;overflow-wrap:anywhere}
+#gn .gn-u b{display:block;color:var(--maroon-d);font-size:14.5px}
+#gn .gn-u .btn{flex:none;margin-left:auto}
+#gn .gn-u .btn+.btn{margin-left:0}
+body.mob #gn>div{padding:7px 12px;font-size:13px}
+body.brief .main{padding-top:0}body.brief #gn{display:none}
+/* oud naast nieuw */
+#dlg .cmp h4{margin:12px 0 6px;font-family:"Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;color:var(--maroon);font-size:15px}
+#dlg .cmp h4:first-child{margin-top:0}
+.cmp-r{border:1px solid var(--line);border-radius:9px;margin:0 0 8px;overflow:hidden}
+.cmp-r>b{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;background:#f7f1ea;font-size:13px}
+.cmp-r>div{display:grid;grid-template-columns:1fr 1fr}
+.cmp-r>div>div{padding:7px 10px;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.cmp-r>div>div+div{border-left:1px solid var(--line);background:#eef8f1}
+.cmp-r small{display:block;color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.cmp-r del{color:#a51d17}.cmp-r ins{text-decoration:none;font-weight:700;color:#14683a}
+.pk-list{max-height:52vh;overflow:auto;margin-top:8px}
+.pk-list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 4px;font:inherit;color:var(--ink);cursor:pointer}
+.pk-list button:hover{background:#faf6f0}.pk-list b{display:block}.pk-list small{color:var(--muted)}
+#pkQ{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
 #banner.na{border-left-color:#ffb020;background:#8a4b00}#banner.na.v3{bottom:76px}body.mob #banner.na.v3{right:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
 .st-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.st-act .btn{padding:5px 10px;font-size:12px}.st-act .hint{font-size:11.5px;color:var(--muted)}
 .st-hist{margin-top:8px;font-size:11.5px;color:var(--muted)}.st-hist summary{cursor:pointer;font-weight:600}.st-hist div{padding:2px 0;border-bottom:1px dashed var(--line)}.st-hist b{color:var(--ink);font-weight:600}
@@ -1657,12 +1707,14 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   <div class="pill sync" id="syncPill" style="display:none"></div>
   <div id="clock">--:--</div>
   <button class="opsbtn" id="opsBtn" title="Live log and checklist for this match">📋 Log<span class="n" style="display:none"></span></button>
+  <button class="opsbtn" id="myBtn"></button>
   <button class="opsbtn" id="brBtn" style="display:none" title="Present this plan full screen: Security Briefing or Planning Meeting" aria-label="Briefing">▶<span> Briefing</span></button>
   <button class="editbtn" id="editBtn">✎ Edit</button>
 </header>
 <div id="bpTop"></div>
 
 <div class="main">
+<div id="gn" role="status" aria-live="polite"></div>
 <div id="sideShade"></div>
 <button id="sideTog" title="Hide side panel" aria-label="Hide side panel" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
 <aside>
@@ -1755,6 +1807,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <div class="ops-ro" id="opsRo" style="display:none">View only: your account can read this log and checklist.</div>
     <div class="ops-body" id="opsBody"></div>
   </div>
+  <button id="myFab"></button>
   <div id="flowTag" role="note">Crowd flow: simulation, not live</div>
   <svg id="bpInk"></svg><div id="bpLaser"></div><div id="bpPanel"></div><div id="bpNote" role="status"></div>
 </div>
@@ -1833,10 +1886,11 @@ const hekCount=pts=>{ let n=0; for(let i=1;i<pts.length;i++) n+=Math.max(1,Math.
 const SB = { url:'https://tsciugixmeydodybvmqv.supabase.co', key:'sb_publishable_ksBgLWz0KgWkFoW6yMyBIQ_nO0FUuaL' };
 // Steward-links openen ook het algemene slot (StatiCrypt) vanzelf; wordt bij het publiceren ingevuld.
 const SFC_UNLOCK='__SFC_UNLOCK__';
+const PIN_KEY='sfc-steward-pin-v1', SEEN_KEY='sfc-steward-seen-v1'; // eigen post en bekeken wijzigingen van een beveiliger, alleen op dit toestel
 const SESS_KEY='sfc-auth-v1', STW_KEY='sfc-steward-token', OWNER_KEY='sfc-data-owner';
 (function(){ const h=location.hash||''; let m, strip=false;
   try{
-    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]){ localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); } localStorage.setItem(STW_KEY,m[1]); strip=true; }
+    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]){ localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(PIN_KEY); localStorage.removeItem(SEEN_KEY); } localStorage.setItem(STW_KEY,m[1]); strip=true; }
     if((m=h.match(/[#&]setup=([0-9a-f]{32})/))){ sessionStorage.setItem('sfc-setup',m[1]); strip=true; }
   }catch(e){}
   if(strip) try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
@@ -2128,9 +2182,9 @@ Object.keys(ROUTE_TYPES).forEach(k=>groups['r_'+k]=L.layerGroup().addTo(map));
 for(const z of Object.values(ZONE_TYPES)) groups[z.k]=L.layerGroup().addTo(map);
 const markers={};
 
-function pinIcon(type, sel){
+function pinIcon(type, sel, mine){
   const t=TYPES[type];
-  return L.divIcon({className:'', html:`<div class="pin${sel?' sel':''}" style="--c:${t.color}"><span>${t.g}</span></div>`, iconSize:[30,30], iconAnchor:[15,34], tooltipAnchor:[0,-30]});
+  return L.divIcon({className:'', html:`<div class="pin${sel?' sel':''}${mine?' mine':''}" style="--c:${t.color}"><span>${t.g}</span></div>${mine?`<i class="mypin">${Mine.PINSVG}</i>`:''}`, iconSize:[30,30], iconAnchor:[15,34], tooltipAnchor:[0,-30]});
 }
 function itemTitle(it){ return it.name || TYPES[typeKey(it)].label + ' (empty)'; }
 // eigen soorten van het open plan in TYPES zetten (en die van het vorige plan eruit); tekst en kleur worden hier veilig gemaakt voor gebruik in HTML
@@ -2451,16 +2505,18 @@ function renderMap(){ drawDiff();
       L.marker(b,{interactive:false,opacity:ron?1:.3,icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:`<svg width="18" height="18" viewBox="0 0 18 18" style="transform:rotate(${ang}deg)"><path d="M9 1 L17 16 L9 12 L1 16 Z" fill="${t.color}" stroke="#fff" stroke-width="1.5"/></svg>`})}).addTo(groups[gk]);
     }
   }
+  const my=Mine?Mine.id():null; // eigen post van een beveiliger
   for(const it of state.items){
     const ion=phaseOn('item',it)||selected?.id===it.id; if(!ion && offOk(it)) continue;
-    const m=L.marker(posOf(it),{icon:pinIcon(typeKey(it), selected?.id===it.id), draggable:editMode, riseOnHover:true, opacity:ion?1:.35, zIndexOffset:ion?0:-500});
-    m.bindTooltip(esc(itemTitle(it)),{className:'lbl',direction:'top'});
+    const m=L.marker(posOf(it),{icon:pinIcon(typeKey(it), selected?.id===it.id, it.id===my), draggable:editMode, riseOnHover:true, opacity:ion?1:it.id===my?.6:.35, zIndexOffset:it.id===my?1000:ion?0:-500});
+    m.bindTooltip((it.id===my?'My post · ':'')+esc(itemTitle(it)),{className:'lbl',direction:'top'});
     m.on('click',e=>{ if(drawing) return; select('item',it.id); });
     m.on('dragend',()=>{ const ll=m.getLatLng(); moveItemTo(it,[ll.lat,ll.lng]); });
     m.addTo(groups[typeKey(it)]); markers[it.id]=m;
   }
   drawPitch();
   applyVisibility();
+  if(Mine) Mine.drawn();
 }
 function applyVisibility(){
   { const on=visible.safety!==false; if(on && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); if(!on && map.hasLayer(safetyLayer)) map.removeLayer(safetyLayer); }
@@ -2850,7 +2906,7 @@ function updatePill(){
   $(s).oninput=()=>{ if((k==='date'||k==='time') && matchById(currentId)) return; state.event[k]=$(s).value; save(); updatePill(); renderStats(); if(k==='time'||k==='date'||k==='gates') renderPhase(); };
 });
 
-function renderAll(){ syncTypes(); flowRebuild(); renderPhase(); renderStatus(); renderMap(); renderStats(); renderLayers(); renderParks(); renderList(); refresh3D(); }
+function renderAll(){ syncTypes(); flowRebuild(); renderPhase(); renderStatus(); renderMap(); renderStats(); renderLayers(); renderParks(); renderList(); refresh3D(); if(Mine) Mine.check(); }
 
 /* ============ SELECTION & DRAWER ============ */
 function find(kind,id){ return (kind==='item'?state.items:kind==='route'?state.routes:state.zones).find(x=>x.id===id); }
@@ -2864,7 +2920,8 @@ const supOpts=o=>{ const S=state.items.filter(x=>x.id!==o.id&&isSup(x)).sort((a,
 function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id);
   selected={kind,id}; const o=find(kind,id); if(!o) return;
   if(fly && view==='map'){
-    if(kind==='item') map.flyTo(posOf(o), Math.max(map.getZoom(),18),{duration:.6});
+    if(kind==='item'&&id===Mine.id()) setTimeout(()=>Mine.fly(o),30); // naast of boven het postvenster
+    else if(kind==='item') map.flyTo(posOf(o), Math.max(map.getZoom(),18),{duration:.6});
     else map.flyToBounds(L.latLngBounds(o.pts).pad(.3),{duration:.6});
   }
   renderMap(); openDrawer();
@@ -2949,12 +3006,14 @@ function openDrawer(){
       : `<div class="dsec"><h4>In focus during</h4><div class="ph-badges">${PHASE_KEYS.map(k=>`<span class="${ph.includes(k)?'on':''}" style="${ph.includes(k)?'background:'+PHASES[k].color:''}">${PHASES[k].label}</span>`).join('')}</div></div>`;
     if(editMode){ body=blk+(selected.kind==='item'?posBlk(o):'')+body; } else body+=blk;
   }
+  const mb=selected.kind==='item'&&!editMode&&Mine&&Mine.on(); if(mb) body=Mine.box(o)+body;
   foot = editMode
     ? `<button class="btn pri" id="dSave">Save</button><button class="btn danger" id="dDel">Delete</button>`
-    : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
+    : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${mb?Mine.btn(o):''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
+  const sc=d.dataset.o===o.id&&d.classList.contains('open')&&d.querySelector('.dbody')?d.querySelector('.dbody').scrollTop:0; d.dataset.o=o.id; d.classList.toggle('mine',!!mb&&o.id===Mine.id());
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
   d.classList.add('open');
-  $('#dClose').onclick=closeDrawer; drawerInit();
+  $('#dClose').onclick=closeDrawer; drawerInit(); if(sc) d.querySelector('.dbody').scrollTop=sc; if(mb) Mine.bind(o); // bijwerken laat de leesplek staan
   if(editMode){
     d.querySelectorAll('.ph-checks input').forEach(c=>c.onchange=()=>{ const chk=[...d.querySelectorAll('.ph-checks input')].filter(x=>x.checked).map(x=>x.dataset.ph); const au=autoPhases(selected.kind,o);
       if(!chk.length){ c.checked=true; toast('Pick at least one moment'); return; } if(chk.join()!==au.join()) o.phases=chk; else delete o.phases; save(); if(selected.kind==='route') flowRebuild(); renderPhase(); renderMap(); renderList(); refresh3D(); drawerRedraw(); });
@@ -3124,7 +3183,7 @@ $('#tabMap').onclick=()=>setView('map'); $('#tab3d').onclick=()=>setView('3d');
 // beveiliger of kijker met een plan dat (nog) niet is goedgekeurd
 const readerNote=()=>{ const m=matchById(currentId); return !!(document.body.classList.contains('ro') && m && !m.tpl && (state.approval||{}).st!=='approved' && planHas(state)); };
 function updateBanner(){
-  const b=$('#banner'); if(BR.on){ b.style.display='none'; return; } b.classList.remove('na');
+  const b=$('#banner'); if(BR.on||SFC_MODE==='steward'){ b.style.display='none'; return; } b.classList.remove('na');
   const pm=matchById(currentId), pp=pm&&pm.postponed&&document.body.classList.contains('ro')?'<b>Match postponed.</b> Was '+esc(fxLong(pm.date,pm.time))+'. ':'';
   if(pp||readerNote()){ b.classList.add('na'); b.classList.toggle('v3',view==='3d'); b.innerHTML=pp+(readerNote()?'<b>Not approved yet.</b> This plan can still change.':''); b.style.display='block'; return; }
   const X=diffOn&&view==='map'?curDiff():null;
@@ -3302,7 +3361,7 @@ function openPlan(id, keepView){
   $('#menu').classList.add('hide');
   { const nw=phaseNow(); if(nw&&nw.ph){ curPhase=nw.ph; db.phase=nw.ph; } }
   renderEvent(); renderAll(); BR.btn&&BR.btn(); setView(keepView?view:'map'); opsUpd=null; opsDel=null; opsRender(true);
-  setTimeout(()=>{ map.invalidateSize(); if(!keepView||venueChanged) map.setView(state.config.center,18); },30);
+  setTimeout(()=>{ map.invalidateSize(); if(!keepView||venueChanged) map.setView(state.config.center,18); if(!keepView&&currentId===id&&Mine.on()) Mine.go(true); },30); // eigen post alleen bij het openen, niet bij synchroniseren
 }
 
 function renderDropdown(){
@@ -3433,10 +3492,10 @@ const Cloud = (()=>{
     // Jurre 13 dec: stadion (of wedstrijd) door iemand anders gewijzigd terwijl dit plan open staat -> het juiste plan opnieuw openen
     if(inPlan && currentId!=='base'){
       if(!matchById(currentId)){ showMenu(); toast('This match was removed by someone else'); return; }
-      if(currentKey()!==stateKey || (db.plans[currentKey()] && db.plans[currentKey()]!==state)){ const ch=currentKey()!==stateKey; openPlan(currentId,true); if(ch) syncNote('The stadium of this match was changed to <b>'+esc(curVenue().name)+'</b> by someone else. The plan for that stadium is now open.','venue'); return; }
+      if(currentKey()!==stateKey || (db.plans[currentKey()] && db.plans[currentKey()]!==state)){ const ch=currentKey()!==stateKey; openPlan(currentId,true); if(ch&&SFC_MODE!=='steward') syncNote('The stadium of this match was changed to <b>'+esc(curVenue().name)+'</b> by someone else. The plan for that stadium is now open.','venue'); return; }
     }
     try{ secReset(); }catch(e){}
-    if(selected){ const arr=selected.kind==='item'?state.items:selected.kind==='route'?state.routes:state.zones; if(!arr.some(o=>o.id===selected.id)){ closeDrawer(); toast('This was removed by someone else'); } else drawerRefresh(); }
+    if(selected){ const arr=selected.kind==='item'?state.items:selected.kind==='route'?state.routes:state.zones; if(!arr.some(o=>o.id===selected.id)){ const mine=selected.id===Mine.id(); closeDrawer(); if(!mine) toast('This was removed by someone else'); } else drawerRefresh(); }
     if(!$('#menu').classList.contains('hide')) renderMenu();
     if(ids.includes(curK) || ids.includes('matches')){ try{ renderEvent(); renderAll(); updatePill(); updateBanner(); }catch(e){} try{ opsRender(); }catch(e){} }
   }
@@ -3636,10 +3695,10 @@ const Auth = (()=>{
     let r; try{ r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({t,p:pw}),cache:'no-store',signal:tmo(30000)}); }
     catch(e){ const er=new Error('No internet connection'); er.net=true; throw er; }
     if(!r.ok) throw new Error('HTTP '+r.status); const d=await r.json(); if(d&&d.match){ stw=d; try{ localStorage.setItem('sfc-steward-info',JSON.stringify({label:d.label,expires_at:d.expires_at})); }catch(e){} } return d; }
-  const STW_ALL=[STW_KEY,'sfc-steward-v1','sfc-steward-v1-seen','sfc-steward-info','sfc-steward-pw'];
+  const STW_ALL=[STW_KEY,'sfc-steward-v1','sfc-steward-v1-seen','sfc-steward-info','sfc-steward-pw',PIN_KEY,SEEN_KEY];
   function stewardEnded(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} Cloud.stop && Cloud.stop(); Gate.expired(); }
   function exitSteward(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} location.reload(); }
-  function stewardWrongPw(msg){ try{ localStorage.removeItem('sfc-steward-pw'); localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); }catch(e){} Cloud.stop && Cloud.stop(); Gate.stewardPw(msg); }
+  function stewardWrongPw(msg){ try{ localStorage.removeItem('sfc-steward-pw'); localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(SEEN_KEY); }catch(e){} Cloud.stop && Cloud.stop(); Gate.stewardPw(msg); }
   function role(){ return SFC_MODE==='steward' ? 'steward' : (s&&s.role)||null; }
   function scope(){ return SFC_MODE==='steward' ? null : (s&&s.matches)||null; }
   function canSee(id){ const sc=scope(); if(!sc || !id.startsWith('plan:') || id==='plan:base') return true; return sc.includes(id.slice(5).split('@')[0]); }
@@ -4605,6 +4664,128 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
       if(sel.has('chk')) state.check=(c.check||[]).filter(r=>r&&r.id).map(r=>({id:nid(r),g:r.g,text:r.text,done:false}));
       state.copiedFrom={key:x.key, at:new Date().toISOString(), by:opsWho(), parts:[...sel]};
       save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')); } }); }
+
+/* ============ MY POST EN WIJZIGINGEN VOOR BEVEILIGERS (Jurre 30 dec) ============
+   Alleen in de steward-link. Alles blijft op dit toestel (localStorage), er gaat niets naar het plan of de database:
+   PIN_KEY  {wedstrijd@stadion: post-id}  alleen de verwijzing; de inhoud komt altijd uit het plan dat de database aan deze link geeft
+   SEEN_KEY {m, d, c}  wat de beveiliger het laatst heeft bekeken (wedstrijdgegevens d, en per stadion c: tijdlijn en eigen post); verschil daarmee = melding
+   Inhoud van het plan telt alleen mee als het plan is goedgekeurd: een werkversie geeft nooit een wijzigingsmelding. */
+var Mine=(()=>{
+  const on=()=>SFC_MODE==='steward', rd=k=>{ try{ return JSON.parse(localStorage.getItem(k))||{}; }catch(e){ return {}; } }, wr=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const M=()=>matchById(currentId), key=()=>{ const m=M(); return m?m.id+'@'+curVenue().id:''; }, clone=x=>JSON.parse(JSON.stringify(x));
+  const id=()=>on()&&key()?rd(PIN_KEY)[key()]||null:null, post=()=>{ const i=id(); return i?find('item',i)||null:null; };
+  const isRel=()=>(state.approval||{}).st==='approved';
+  const PINSVG='<svg class="pushpin" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>';
+  // het moment waar de wedstrijd nu in zit: het gekozen moment, anders de klok op de wedstrijddag
+  const phNow=()=>momentOn?curPhase:(phaseNow()||{}).ph||null;
+
+  /* --- wat is er gewijzigd sinds de vorige keer kijken --- */
+  const MIN_M=5, MIN_T=5; // kleiner dan 5 meter of 5 minuten: geen melding
+  const lines=s=>String(s??'').split('\n').map(x=>x.trim()).filter(Boolean), nl=x=>x.replace(/^[-•*]\s*/,'').replace(/\s+/g,' ').replace(/[.;,]+$/,'').toLowerCase().trim();
+  const norm=s=>lines(s).map(nl).filter(Boolean).sort().join('\n'); // hoofdletters, spaties, punten en volgorde tellen niet
+  const det=m=>({date:m.date||'',time:m.time||'',venue:m.venue||'danie',pp:!!m.postponed});
+  const TXT=[['role','Function / role','role'],['zone','Zone / section','section'],['tasks','Tasks','tasks',1],['responsibilities','Responsibilities','responsibilities',1],['instr','Instructions','instructions',1],['shift','Shift','shift times',1],['sup','Supervisor','supervisor'],['radio','Radio','radio channel']];
+  const core=o=>({id:o.id,nm:itemTitle(o),ll:o.ll,pos:o.pos||{},ph:PHASE_KEYS.filter(k=>phasesOf('item',o).includes(k)),sup:supName(supOf(o)),...Object.fromEntries(['role','zone','tasks','responsibilities','instr','shift','radio'].map(k=>[k,String(o[k]??'')]))});
+  const sched=()=>(state.sched||[]).filter(r=>r&&r.id&&String(r.label||'').trim()).map(r=>({id:r.id,label:r.label,from:r.from||'',to:r.to||''}));
+  const content=()=>{ const p=post(); return clone({rel:isRel(),sched:sched(),post:p?core(p):null}); };
+  function where(a,b){ const d=toEN(b,a), m=Math.hypot(d.e,d.n), w=['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(((Math.atan2(d.e,d.n)*180/Math.PI+360)%360)/45)%8]; return fmt(m)+' m to the '+w; }
+  function postRows(A,B){ const R=[], spot=(c,k)=>(c.pos||{})[k]||c.ll, own=PHASE_KEYS.some(k=>(A.pos||{})[k]||(B.pos||{})[k]), ks=own?PHASE_KEYS.filter(k=>B.ph.includes(k)):[null];
+    for(const k of ks){ const a=k?spot(A,k):A.ll, b=k?spot(B,k):B.ll; if(dist(a,b)>=MIN_M) R.push({n:'assigned location',l:'Location'+(k?' · '+PHASES[k].label:''),a:'Previous spot',b:'Moved '+where(a,b),mv:[a,b],k}); }
+    for(const [f,l,n,pl] of TXT) if(norm(A[f])!==norm(B[f])) R.push({n,pl,l,a:A[f],b:B[f]});
+    if(A.ph.join()!==B.ph.join()){ const t=x=>x.map(k=>PHASES[k].label).join(', '); R.push({n:'active match phases',pl:1,l:'Active match phases',a:t(A.ph),b:t(B.ph)}); }
+    return R; }
+  function schedRows(A,B,m){ const ev=S=>tlRows({sched:S},m), txt=x=>x.a.t==null?(x.a.tbc?'TBC':''):hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):''), old=ev(A), R=[], left=new Set(old);
+    const far=(x,y)=>x.t==null||y.t==null?(x.t==null)!==(y.t==null):Math.abs(x.t-y.t)>=MIN_T;
+    const take=f=>{ for(const o of left) if(f(o)){ left.delete(o); return o; } return null; };
+    const N=tlSorted(ev(B)).map(x=>[x,take(o=>o.r.id===x.r.id)]);
+    for(const [x,o0] of N){ const o=o0||take(q=>nl(q.r.label)===nl(x.r.label)&&!B.some(r=>r.id===q.r.id)), t=y=>[y.r.label,txt(y)].filter(Boolean).join(' · ');
+      if(!o) R.push({l:x.r.label,a:'',b:t(x),st:'New'}); else if(far(o.a,x.a)||far(o.b,x.b)||nl(o.r.label)!==nl(x.r.label)) R.push({l:x.r.label,a:t(o),b:t(x)}); }
+    for(const o of left) R.push({l:o.r.label,a:[o.r.label,txt(o)].filter(Boolean).join(' · '),b:'',st:'Removed'});
+    return R; }
+  function matchRows(a,m){ const b=det(m), R=[], v=x=>(STADIUMS[x]||{}).name||x;
+    if(a.date!==b.date) R.push({n:'match date',l:'Match date',a:fxLong(a.date),b:fxLong(b.date)});
+    if(a.time!==b.time) R.push({n:'kick-off',l:'Kick-off',a:a.time,b:b.time});
+    if(a.venue!==b.venue) R.push({n:'stadium',l:'Stadium',a:v(a.venue),b:v(b.venue)});
+    if(a.pp&&!b.pp) R.push({n:'match status',l:'Match status',a:'Postponed',b:'No longer postponed'});
+    return R; }
+
+  let last=null, was='', lastPos='';
+  // draait na elke keer opbouwen van het plan (openen en synchroniseren)
+  function check(){ if(!on()) return; const m=M(); if(!m||m.tpl||!db.matches.includes(m)){ last=null; draw(''); return; }
+    const k=key(), rel=isRel(); let S=rd(SEEN_KEY); const s0=JSON.stringify(S);
+    if(S.m!==m.id||!S.d) S={m:m.id,d:det(m),c:{}};
+    if(m.postponed) S.d.pp=true;
+    let C=S.c[k]; if(!C&&(planHas(state)||rel)) C=S.c[k]=content();
+    const drop=()=>{ const P=rd(PIN_KEY); delete P[k]; wr(PIN_KEY,P); };
+    let i=id(), p=post();
+    if(i&&!p&&(rel||!(C&&C.rel))){ if(C){ C.gone=(C.post&&C.post.id===i&&C.post.nm)||'Your post'; C.post=null; } drop(); i=null; } // post bestaat niet meer; bij een ingetrokken goedkeuring wachten we op de nieuwe versie
+    if(p&&C&&(!C.post||C.post.id!==i)) C.post=clone(core(p));
+    const X={match:matchRows(S.d,m),post:[],tl:[],gone:C&&C.gone||''};
+    if(C&&rel){ if(p) X.post=postRows(C.post,core(p)); X.tl=schedRows(C.sched||[],sched(),m); C.rel=true; }
+    if(JSON.stringify(S)!==s0) wr(SEEN_KEY,S);
+    // waarschuwingen die blijven staan tot het is opgelost
+    const W=[]; if(m.postponed) W.push(['b','<b>Match postponed.</b> Was '+esc(fxLong(m.date,m.time))+'.']);
+    if(!rel){ if(C&&C.rel) W.push(['b','<b>Approval withdrawn.</b> This plan can change until it is approved again.']); else if(planHas(state)) W.push(['w','<b>Not approved yet.</b> This plan can still change.']); }
+    else { const d=(planStatus(state,m).d||{}).ko; if(d){ const sd=d.was.date===d.now.date, t=x=>esc(sd?x.time||'—':fxLong(x.date,x.time)); W.push(['b',`<b>New approval needed.</b> ${sd?'Kick-off':'The match'} moved from ${t(d.was)} to ${t(d.now)}. The plan has not been approved for this yet.`]); X.ko=1; } }
+    last={X,next:{d:det(m),c:C?clone({...content(),rel:C.rel||rel}):null,k}};
+    draw(W.map(([c,t])=>`<div class="gn-${c}">${t}</div>`).join('')+card(X)); }
+  const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  function sent(pre,R){ const n=[...new Map(R.map(r=>[r.n,r])).values()], L=n.length>4?[...n.slice(0,3).map(r=>r.n),(n.length-3)+' more details']:n.map(r=>r.n); return `${pre} ${join(L)} ${L.length>1||(n[0]||{}).pl?'have':'has'} changed.`; }
+  function card(X){ const g=[...X.match,...(X.tl.length?[{n:'timeline'}]:[])]; if(!g.length&&!X.post.length&&!X.gone) return '';
+    const t=X.gone?'Your post was removed from the plan':X.post.length?'Your post has been updated':'The match plan has been updated';
+    const s=[X.gone?X.gone+' is no longer in the plan.':'',X.post.length?sent('Your',X.post):'',g.length?sent('The',g):''].filter(Boolean).join(' ');
+    return `<div class="gn-u"><div><b>${esc(t)}</b>${esc(s)}</div>${g.length||X.post.length?'<button class="btn pri" data-g="view">View changes</button>':''}${X.gone?'<button class="btn" data-g="pick">Choose another post</button>':''}${X.gone&&!g.length?'<button class="btn" data-g="ok">OK</button>':''}</div>`; }
+  function draw(h){ const e=$('#gn'); if(!e||h===was) return; was=h; e.innerHTML=h; e.classList.toggle('show',!!h); size();
+    e.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>b.dataset.g==='view'?view1():b.dataset.g==='pick'?choose():seen(last&&last.next)); }
+  function size(){ const e=$('#gn'); document.documentElement.style.setProperty('--gn',(e&&was?e.offsetHeight:0)+'px'); }
+  // bekeken: precies wat er in het venster stond wordt onthouden, niet wat er ondertussen nog binnenkwam
+  function seen(n){ if(!n) return; const S=rd(SEEN_KEY); S.d=n.d; if(n.c){ S.c=S.c||{}; S.c[n.k]=n.c; } wr(SEEN_KEY,S); check(); }
+  function view1(){ if(!last) return; const {X,next}=last, mv=[];
+    const cell=(t,o,c)=>{ const L=lines(t), Q=lines(o).map(nl); return L.length?L.map(x=>Q.includes(nl(x))?esc(x):`<${c}>${esc(x)}</${c}>`).join('\n'):'–'; };
+    const row=r=>{ let b=''; if(r.mv){ mv.push(r); b=`<button class="lnk" data-mv="${mv.length-1}">Show on map</button>`; } else if(r.st) b=`<span>${r.st}</span>`;
+      return `<div class="cmp-r"><b>${esc(r.l)}${b}</b><div><div><small>Old</small>${r.mv?esc(r.a):cell(r.a,r.b,'del')}</div><div><small>New</small>${r.mv?`<ins>${esc(r.b)}</ins>`:cell(r.b,r.a,'ins')}</div></div></div>`; };
+    const sec=(t,R)=>R.length?`<h4>${esc(t)}</h4>`+R.map(row).join(''):'';
+    dlg({title:'What has changed',ok:'Got it',cancel:'Later',body:`<div class="cmp">${sec('Your post',X.post)}${sec('Match',X.match)}${sec('Timeline',X.tl)}</div>`,
+      onRender:b=>b.querySelectorAll('[data-mv]').forEach(q=>q.onclick=()=>{ dlgClose(); showMove(mv[+q.dataset.mv]); seen(next); }), onOk:()=>seen(next)}); }
+  // oude plek (vervaagd) met een lijn naar de nieuwe
+  const mvL=L.layerGroup().addTo(map);
+  function showMove(r){ const p=post(); if(!p) return; if(isMob()) document.body.classList.remove('side'); closeDrawer(); if(view!=='map') setView('map'); if(r.k&&(!momentOn||curPhase!==r.k)) toPhase(r.k);
+    const t=TYPES[typeKey(p)], [a,b]=r.mv; mvL.clearLayers();
+    L.marker(a,{interactive:false,icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,34],html:`<div class="pin df-ghost chg" style="--c:${t.color}"><span>${t.g}</span></div>`})}).bindTooltip('Previous spot',{permanent:true,direction:'top',offset:[0,-32],className:'lbl'}).addTo(mvL);
+    L.polyline([a,b],{color:'#e07b00',weight:4,dashArray:'6 8',interactive:false}).addTo(mvL); map.fitBounds(L.latLngBounds([a,b]).pad(.6),{maxZoom:19}); }
+
+  /* --- eigen post --- */
+  function pin(i){ const o=find('item',i); if(!o||!on()) return; const P=rd(PIN_KEY); P[key()]=i; wr(PIN_KEY,P); const S=rd(SEEN_KEY), C=S.c&&S.c[key()]; if(C){ C.post=clone(core(o)); delete C.gone; wr(SEEN_KEY,S); } redo(); toast('Pinned as your post'); }
+  function unpin(){ const P=rd(PIN_KEY); delete P[key()]; wr(PIN_KEY,P); const S=rd(SEEN_KEY), C=S.c&&S.c[key()]; if(C){ C.post=null; wr(SEEN_KEY,S); } redo(); toast('Post unpinned'); }
+  function redo(){ mvL.clearLayers(); renderMap(); refresh3D(); if(selected) openDrawer(); check(); }
+  function toPhase(k){ phaseAuto=false; if(!momentOn){ curPhase=k; db.phase=k; setMoment(true); } else setPhase(k); }
+  function go(first){ const p=post(); if(!p){ if(first) return; if(id()) toast('Your post is not in the plan right now'); else choose(); return; }
+    if(isMob()) document.body.classList.remove('side'); $('#mdd').classList.remove('show'); mvL.clearLayers();
+    const T=phaseNow(); if(p.pos&&!momentOn&&T&&T.ph){ curPhase=T.ph; db.phase=T.ph; phaseAuto=true; setMoment(true); } // eigen plek per moment: op de wedstrijddag meteen de plek van nu
+    if(visible[typeKey(p)]===false){ visible[typeKey(p)]=true; renderLayers(); }
+    lastPos=JSON.stringify(posOf(p)); select('item',p.id); if(view==='3d') window.Stadium3D&&window.Stadium3D.focus(p.id); else fly(p,first); }
+  // zo centreren dat de post naast (computer) of boven (telefoon) het postvenster staat
+  function fly(p,first){ map.invalidateSize({pan:false}); const s=map.getSize(), z=Math.max(first?19:map.getZoom(),19), d=!isMob()?[185,0]:innerHeight<=520?[s.x*.275,0]:[0,s.y*.31-14], c=map.unproject(map.project(posOf(p),z).add(d),z);
+    if(first) map.setView(c,z,{animate:false}); else map.flyTo(c,z,{duration:.6}); }
+  // na elke keer tekenen: staat de eigen post open en is hij verplaatst (nieuw plan of ander moment), dan schuift de kaart mee
+  function drawn(){ if(!on()) return; const p=post(), o=$('#myBtn'); o.title=p?'Go to my post: '+itemTitle(p):'Choose your post'; if(!p){ lastPos=''; return; }
+    const n=JSON.stringify(posOf(p)); if(n!==lastPos){ const mv=!!lastPos; lastPos=n; if(mv&&selected&&selected.id===p.id&&view==='map'&&$('#drawer').classList.contains('open')) setTimeout(()=>{ const q=post(); if(q&&selected&&selected.id===q.id) fly(q); },60); } }
+  function choose(){ const G=state.items.map(o=>[o,isGuard(o)?0:1]).sort((a,b)=>a[1]-b[1]||itemTitle(a[0]).localeCompare(itemTitle(b[0]),'en',{numeric:true})).map(x=>x[0]);
+    dlg({title:'Choose your post',body:G.length?'<input id="pkQ" type="search" placeholder="Search by name, role or zone…" aria-label="Search posts"><div class="pk-list"></div>':'<p>There are no posts in this plan yet.</p>',
+      onRender:b=>{ const q=b.querySelector('#pkQ'), l=b.querySelector('.pk-list'); if(!q) return; const f=()=>{ const s=q.value.trim().toLowerCase(), H=G.filter(o=>!s||[o.name,o.role,o.zone,TYPES[typeKey(o)].label].join(' ').toLowerCase().includes(s));
+          l.innerHTML=H.map(o=>{ const t=TYPES[typeKey(o)]; return `<button data-id="${esc(o.id)}"><span class="dot" style="background:${t.color}">${t.g}</span><span><b>${esc(itemTitle(o))}</b><small>${esc([o.role||t.label,o.zone].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')||'<p class="hint">Nothing found.</p>';
+          l.querySelectorAll('button').forEach(x=>x.onclick=()=>{ dlgClose(); pin(x.dataset.id); go(); }); }; q.oninput=f; f(); if(!isMob()) q.focus(); }}); }
+  // bovenaan het postvenster van de eigen post
+  function box(o){ if(!on()||o.id!==id()) return ''; const ph=phasesOf('item',o), n=phNow();
+    return `<div class="my-box"><span class="my-tag">${PINSVG} My post</span>${n&&!ph.includes(n)?`<div class="my-off"><b>Not active ${PHASES[n].long.toLowerCase()}.</b> Active: ${ph.map(k=>PHASES[k].label).join(', ')}.</div>`:''}${o.pos&&Object.keys(o.pos).length?`<div class="my-sp">Location: ${PHASE_KEYS.filter(k=>ph.includes(k)).map(k=>`<button data-mp="${k}" class="${momentOn&&curPhase===k?'on':''}">${PHASES[k].label}</button>`).join('')}</div>`:''}</div>`; }
+  const btn=o=>!on()?'':o.id===id()?`<button class="btn" id="dPin">${PINSVG} Unpin my post</button>`:`<button class="btn pri" id="dPin">${PINSVG} Pin as my post</button>`;
+  function bind(o){ const b=$('#dPin'); if(b) b.onclick=()=>o.id===id()?unpin():pin(o.id); $('#drawer').querySelectorAll('[data-mp]').forEach(x=>x.onclick=()=>toPhase(x.dataset.mp)); }
+  { const b=$('#myBtn'), f=$('#myFab'); b.innerHTML=f.innerHTML=PINSVG+'<span>My post</span>'; b.onclick=()=>go(); f.onclick=()=>go(); }
+  if(window.ResizeObserver) new ResizeObserver(size).observe($('#gn'));
+  setInterval(()=>{ const p=on()&&selected&&post(), e=$('#drawer.open .my-box'); if(!p||!e||selected.id!==p.id) return; const t=document.createElement('div'); t.innerHTML=box(p); if(t.innerHTML!==e.outerHTML){ e.outerHTML=t.innerHTML; bind(p); } },30000); // 'niet actief' volgt de klok
+  return { on, id, check, drawn, box, btn, bind, go, fly, PINSVG };
+})();
+window.__SFC_MINE=()=>Mine.id();
 
 let phaseAuto=true;
 // tijdens de wedstrijddag het moment automatisch laten meelopen (tot iemand zelf een moment kiest)
@@ -8246,6 +8427,7 @@ function buildMarkers(){ redraw3D();
   const TYPES=window.__SFC_TYPES, RTO=window.__SFC_RTOF, RTK=window.__SFC_RTK, ZTO=window.__SFC_ZTOF;
   const anim3=!!window.__SFC_ANIM3D; window.__SFC_ANIM3D=false; const newPos3={};
   const PON=window.__SFC_PHASEON||(()=>true), PH=curVisible.phaseHide; // moment (Before/During/After): buiten focus vervaagd of verborgen
+  const MY=window.__SFC_MINE?window.__SFC_MINE():null;
   for(const it of curState.items){
     const tk=window.__SFC_TK(it); if(curVisible[tk]===false) continue;
     const on=PON('item',it)||it.id===highlightId; if(!on && PH) continue;
@@ -8257,7 +8439,10 @@ function buildMarkers(){ redraw3D();
     if(!on){ stick.material.transparent=true; stick.material.opacity=.3; }
     head.position.y=4.6; head.userData.id=it.id; head.castShadow=true; g.add(head); pickables.push(head);
     const ring=new THREE.Mesh(new THREE.RingGeometry(1.2,1.8,28),new THREE.MeshBasicMaterial({color:sel?GOLD:col,transparent:true,opacity:.75,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.y=0.12; if(!on) ring.material.opacity=.2; g.add(ring);
-    const lbl=labelSprite((it.name||TYPES[tk].label), sel?'#cf9d42':TYPES[tk].color, sel?'#4b0720':'#fff', .8); lbl.position.y=6.2; lbl.material.sizeAttenuation=false; { const k=0.036/lbl.scale.y; lbl.scale.multiplyScalar(k); } lbl.center.set(0.5,0); g.add(lbl); g.userData.lbl=lbl; g.userData.sel=sel;
+    const lbl=labelSprite((it.name||TYPES[tk].label), sel?'#cf9d42':TYPES[tk].color, sel?'#4b0720':'#fff', .8); lbl.position.y=6.2; lbl.material.sizeAttenuation=false; { const k=0.036/lbl.scale.y; lbl.scale.multiplyScalar(k); } lbl.center.set(0.5,0); g.add(lbl); g.userData.lbl=lbl; g.userData.sel=sel||it.id===MY;
+    if(it.id===MY){ const gm=new THREE.MeshStandardMaterial({color:GOLD,emissive:GOLD,emissiveIntensity:.45,roughness:.4}); // eigen post: gouden band om de kop en een gouden ring op de grond, kleur en vorm van de soort blijven
+      for(const [r0,t0,y0] of [[sel?2.3:1.85,.24,4.6],[3.1,.2,.2]]){ const q=new THREE.Mesh(new THREE.TorusGeometry(r0,t0,10,40),gm); q.rotation.x=Math.PI/2; q.position.y=y0; g.add(q); }
+      const cn=new THREE.Mesh(new THREE.ConeGeometry(.9,1.8,20),gm); cn.rotation.x=Math.PI; cn.position.y=4.6+(sel?1.6:1.15)+1.3; g.add(cn); lbl.position.y=9; }
     { const pv=prevPos3[it.id]; if(anim3 && pv && pv.distanceToSquared(g.position)>0.04){ g.userData.mv={a:pv.clone(), b:g.position.clone(), t0:performance.now()}; g.position.copy(pv); } newPos3[it.id]=g.userData.mv?g.userData.mv.b.clone():g.position.clone(); }
     if(sel&&window.__SFC_BEAM&&window.__SFC_BEAM()){ const bm=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,46,20,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false})); bm.position.y=23; g.add(bm); const rg=new THREE.Mesh(new THREE.RingGeometry(3,4.2,40),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false})); rg.rotation.x=-Math.PI/2; rg.position.y=.25; g.add(rg); for(const q of [bm,rg,head,stick]){ q.material.depthTest=false; q.material.transparent=true; q.renderOrder=q===head?1002:1001; } } // Briefing Mode: gekozen post is van ver te zien
     markerGroup.add(g);
@@ -8645,7 +8830,7 @@ window.__SFC_INK3={ hit(x,y){ if(!inited) return null; const r=renderer.domEleme
 window.Stadium3D={
   show(el,state,visible,pick){ curState=state; curVisible=visible; onPick=pick; if(!inited) init(el);
     // terug naar 3D zonder wijzigingen: markers/routes/mensenstroom niet opnieuw opbouwen (scheelt een hapering bij Map/3D wisselen)
-    let sig=''; try{ const F=window.__SFC_FLOW; sig=JSON.stringify([state.items,state.types,state.routes,state.zones,state.park,visible,window.__SFC_PHASE&&window.__SFC_PHASE(),F&&F.on(),highlightId,window.__SFC_VENUE().id,stadium&&stadium.uuid]); }catch(e){ sig=''; }
+    let sig=''; try{ const F=window.__SFC_FLOW; sig=JSON.stringify([state.items,state.types,state.routes,state.zones,state.park,visible,window.__SFC_PHASE&&window.__SFC_PHASE(),F&&F.on(),highlightId,window.__SFC_MINE&&window.__SFC_MINE(),window.__SFC_VENUE().id,stadium&&stadium.uuid]); }catch(e){ sig=''; }
     if(!sig || sig!==this._sig || !markerGroup){ buildMarkers(); this._sig=sig; } redraw3D(); resize(); if(!running){running=true; clock.getDelta();
       // shaders van een nieuw stadion eerst klaarzetten (op de meeste browsers parallel, zonder dat de pagina vastloopt), dan pas tekenen
       if(this._warmV!==builtVenue && renderer.compile){ this._warmV=builtVenue; return warmShaders().then(()=>{ if(running) loop(); }); }
@@ -8663,6 +8848,8 @@ window.Stadium3D={
     highlightId=id; this._sig=''; buildMarkers(); const it=curState.items.find(i=>i.id===id); if(!it) return;
     const p=llToWorld((window.__SFC_POS||(i=>i.ll))(it)); const back=p.clone().setY(0).normalize().multiplyScalar(28); if(back.lengthSq()===0) back.set(0,0,28);
     walk=false; controls.enabled=true; camera.position.set(p.x+back.x, 22, p.z+back.z); controls.target.set(p.x,3,p.z); controls.update();
+    if(window.__SFC_MINE&&window.__SFC_MINE()===id){ window.__SFC_INK3.see((window.__SFC_POS||(i=>i.ll))(it)); // eigen post: vrij zicht zoeken, en op de telefoon boven het postvenster houden
+      if(document.body.classList.contains('mob')&&innerHeight>520){ const d=camera.position.distanceTo(controls.target); controls.target.addScaledVector(new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),-d*Math.tan(camera.fov*Math.PI/360)*.6); controls.update(); } }
     container.querySelectorAll('.v3bar button').forEach(b=>b.classList.remove('on'));
   }
 };
