@@ -952,7 +952,15 @@ body.brief #flowTag{font-size:calc(var(--u)*.95)}
 .mapbtn{background:#fff;border:0;border-radius:8px;box-shadow:var(--shadow);padding:8px 12px;font-weight:600;color:var(--maroon)}
 
 /* edit toolbar */
-.in3d #lib button[data-tool^="route"], .in3d #lib button[data-tool="zone"]{display:none}
+/* drie groepen: Posts, Routes, Areas (in 3D alleen posten) */
+#libTabs{display:flex;gap:5px;margin-bottom:7px}
+#toolbar.in3d #libTabs{display:none}
+#libTabs button{border:0;border-radius:8px;background:#f1ebe2;color:#5f5257;font-weight:700;font-size:12.5px;padding:7px 14px}
+#libTabs button.on{background:var(--maroon);color:#fff}
+#toolbar .msg.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--ink);font-size:13px}
+#toolbar .msg.pick>span{flex:1 1 170px}
+#toolbar .msg .btn{padding:6px 12px}
+#toolStop{border-color:var(--maroon);color:var(--maroon)}
 #toolbar.in3d .ttl span{display:none}
 #toolbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1001;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:10px 12px;display:none;max-width:calc(100% - 140px)}
 #toolbar.show{display:block}
@@ -975,7 +983,8 @@ body.brief #flowTag{font-size:calc(var(--u)*.95)}
 #drawer.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .22s ease,visibility 0s}
 /* de objectbalk maakt plaats voor het open paneel */
 body:not(.mob) #toolbar:has(~ #drawer.open){left:calc((100% - 370px)/2);max-width:calc(100% - 370px - 110px)}
-@media (max-width:1500px){body:not(.mob) #toolbar:has(~ #drawer.open) .lib{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}body:not(.mob) #toolbar:has(~ #drawer.open) .lib button{flex:none}}
+body:not(.mob) #toolbar{width:max-content}
+body:not(.mob) #toolbar:has(~ #ops.open){left:calc((100% - 390px)/2);max-width:calc(100% - 390px - 110px)}
 body.mob #toolbar:has(~ #drawer.open){display:none}
 .dhead{padding:16px 18px 14px;color:#fff;position:relative}
 .dhead .ty{font-family:"Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;font-size:13px;opacity:.9;display:flex;align-items:center;gap:8px}
@@ -1299,11 +1308,19 @@ body.mob #coords{display:none}
 body.mob .tilewarn{max-width:calc(100vw - 80px)}
 /* bewerken */
 body.mob #toolbar{left:8px;right:8px;top:34px;transform:none;max-width:none;padding:8px 9px;border-radius:12px}
-body.mob #toolbar .ttl{margin-bottom:5px}
-body.mob #toolbar .ttl span{display:none}
-body.mob #toolbar .lib{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:3px;scrollbar-width:none}
-body.mob #toolbar .lib button{flex:none;padding:6px 9px 6px 5px}
-body.mob #toolbar .msg{font-size:11.5px;margin-top:5px}
+/* telefoon: tik op een groep = lijst open, kiezen = lijst dicht zodat de kaart vrij is */
+body.mob #toolbar .ttl{display:none}
+body.mob #libTabs{margin:0}
+body.mob #toolbar.in3d #libTabs{display:flex}body.mob #toolbar.in3d #libTabs button:not([data-g=item]){display:none}
+body.mob #libTabs button{flex:1;min-height:44px;font-size:14px}
+body.mob #toolbar:not(.open) #libTabs button.on{background:#f1ebe2;color:#5f5257}
+body.mob #toolbar:not(.open) .lib{display:none}
+body.mob #toolbar .lib{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;max-height:46vh;overflow-y:auto}
+body.mob #toolbar .lib:has([data-tool^=route],[data-tool^=zone]){grid-template-columns:repeat(3,1fr)}
+body.mob #toolbar .lib button{flex-direction:column;justify-content:center;text-align:center;font-size:11.5px;line-height:1.15;min-height:58px;padding:5px 3px;gap:4px;min-width:0;overflow-wrap:anywhere}
+body.mob #toolbar .msg:not(.pick){display:none}
+body.mob #toolbar .msg.pick .btn{min-height:44px;padding:6px 14px}
+body.mob #toolbar .msg{margin-top:8px}
 /* detailpaneel = volledige breedte */
 body.mob #drawer{width:100%;box-shadow:none}
 body.mob .dhead{padding-right:54px}
@@ -1866,6 +1883,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 
   <div id="toolbar">
     <div class="ttl">Object library <span style="font-family:Inter;text-transform:none;letter-spacing:0;color:var(--muted);font-weight:500">pick an item and click on the map</span></div>
+    <div id="libTabs" role="group" aria-label="Object groups"></div>
     <div class="lib" id="lib"></div>
     <div class="msg" id="toolmsg">Markers can now be dragged. Click a marker to fill in its details.</div>
   </div>
@@ -1978,6 +1996,13 @@ const SESS_KEY='sfc-auth-v1', STW_KEY='sfc-steward-token', OWNER_KEY='sfc-data-o
 })();
 const SFC_MODE = (()=>{ try{ return localStorage.getItem(STW_KEY) && !sessionStorage.getItem('sfc-setup') ? 'steward' : 'user'; }catch(e){ return 'user'; } })();
 const STORE_KEY = SFC_MODE==='steward' ? 'sfc-steward-v1' : 'sfc-security-dashboard-v3';
+// Niemand ingelogd = geen plannen op dit toestel (Jurre 30 dec). Uitzondering: eigen wijzigingen die nog niet verstuurd waren
+// toen de sessie stopte (UNSENT_KEY): die blijven hooguit 7 dagen staan, tot er opnieuw wordt ingelogd.
+const UNSENT_KEY='sfc-unsent', ACC_STORE=['sfc-security-dashboard-v3','sfc-security-dashboard-v3-seen','sfc-sync-base-v1',UNSENT_KEY];
+(function(){ try{ if(localStorage.getItem(SESS_KEY)) return; let u=null; try{ u=JSON.parse(localStorage.getItem(UNSENT_KEY)); }catch(e){}
+  if(!(u && Date.now()-u.at<7*864e5)) ACC_STORE.forEach(k=>localStorage.removeItem(k)); }catch(e){} })();
+let storeOff=false; // na het wissen niets meer terugschrijven vanuit het geheugen
+function storeDb(){ if(!storeOff) try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} }
 
 /* ============ TELEFOON: layout-klasse (Jurre 7 dec) ============ */
 const MOBQ=matchMedia('(max-width:820px), (max-height:520px) and (pointer:coarse)');
@@ -2112,7 +2137,7 @@ let state = getPlan('base');
 const BR={on:false}; // Briefing Mode (presentatie): zolang die aan staat wordt er niets opgeslagen, zie het blok BRIEFING MODE
 let stT=null, ptrDown=false; addEventListener('pointerdown',()=>{ ptrDown=true; },true); ['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,()=>{ ptrDown=false; },true));
 const statusSoon=()=>{ clearTimeout(stT); stT=setTimeout(()=>{ if(ptrDown){ statusSoon(); return; } try{ /* knop ingedrukt: niet hertekenen, anders gaat de klik verloren */ renderStatus(); drawDiff(); }catch(e){} },250); }; // na elke wijziging: status en verschillen met de goedgekeurde versie
-function save(){ if(BR.on) return; statusSoon(); try{ if(canWriteCur()) tmStamp(state,matchById(currentId)); }catch(e){} try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
+function save(){ if(BR.on) return; statusSoon(); try{ if(canWriteCur()) tmStamp(state,matchById(currentId)); }catch(e){} try{ secTrack(); }catch(e){} storeDb(); if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
 const matchById = id => BR.on&&id===BR.id ? BR.m : db.matches.find(m=>m.id===id) || tplById(id) || undefined;
 const isTpl = () => !!tplById(currentId);
@@ -2412,7 +2437,7 @@ const dcLL=(x,z)=>dcRealLL(...DCW(x,z));
   const fix=r=>{ if(!r || !r.pts || !r.pts.length) return; const a=r.pts[0]; if(Math.abs(a[0]+33.940693)<0.0002 && Math.abs(a[1]-18.870474)<0.0002){ r.pts=NEW.map(p=>p.slice()); if(r.name==='Walking route public car park → main stand') r.name='Walking route big car park → main stand'; } };
   fix(DC_PLAN.routes.find(r=>r.id==='dc073'));
   for(const k in db.plans) (db.plans[k].routes||[]).filter(r=>r.id==='dc073').forEach(fix);
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} }
+  storeDb(); }
 // Brandveiligheid en EHBO in Danie Craven, overgenomen van de Emergency Evacuation Plans (level 1 en 2) in de hoofdtribune en de foto's van 27 nov 2026.
 // x/z in meters in het stadionmodel (x = oost, z = zuid, middenstip = 0), y = hoogte. Level 1 = gang op de begane grond, level 2 = omloop achter de stoelen.
 const SAFETY_TYPES={
@@ -3187,7 +3212,7 @@ function openDrawer(){
   }
   const mb=selected.kind==='item'&&!editMode&&Mine&&Mine.on(); if(mb) body=Mine.box(o)+body;
   foot = editMode
-    ? `<button class="btn pri" id="dSave">Save</button><button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
+    ? `<button class="btn pri" id="dSave">Save</button>${selected.kind==='item'?'<button class="btn" id="dDup" title="Place a copy of this post">Duplicate</button>':''}<button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
     : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${mb?Mine.btn(o):''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
   const sc=d.dataset.o===o.id&&d.classList.contains('open')&&d.querySelector('.dbody')?d.querySelector('.dbody').scrollTop:0; d.dataset.o=o.id; d.classList.toggle('mine',!editMode&&(!!mb&&o.id===Mine.id()||!!selected.half&&isMob()));
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
@@ -3202,6 +3227,7 @@ function openDrawer(){
       { const chk=[...d.querySelectorAll('.ph-checks input')].filter(c=>c.checked).map(c=>c.dataset.ph); const au=autoPhases(selected.kind,o);
         if(chk.length && chk.join()!==au.join()) o.phases=chk; else if(chk.join()===au.join()) delete o.phases; }
       save(); const ch=drawerLeave(); closeDrawer(); renderAll(); if(!ch) toast('Saved'); };
+    { const b=$('#dDup'); if(b) b.onclick=()=>{ drawerCommit(); dupStart(o); }; }
     $('#dDel').onclick=()=>{ drawerCommit(); const set=selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones', arr=state[set], i=arr.findIndex(x=>x.id===o.id); if(i<0){ closeDrawer(); return; }
       const n=set==='items'&&isSup(o)?state.items.filter(x=>supOf(x)===o).length:0, U=undoMark([set]); arr.splice(i,1); save(); closeDrawer(); renderAll(); U(n?`Deleted · ${plural(n,'post')} now ${n===1?'has':'have'} no supervisor`:'Deleted'); };
   } else {
@@ -3231,25 +3257,34 @@ function posBlk(o){
 function shade(hex){ const n=parseInt(hex.slice(1),16); const f=.7; return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*f).toString(16).padStart(2,'0')).join(''); }
 
 /* ============ EDIT MODE & DRAWING ============ */
+const LIB_G=[['item','Posts'],['route','Routes'],['zone','Areas']]; let libG='item', dup=null; // dup = post waarvan kopieen worden geplaatst: {key, o}
 function renderLib(){
+  if(!tool) dup=null; else libG=tool.split(':')[0]; const g=view==='3d'?'item':libG, T=$('#toolbar'), on=q=>`class="${tool===q&&!dup?'on':''}" aria-pressed="${tool===q&&!dup}"`;
+  $('#libTabs').innerHTML=LIB_G.map(([k,l])=>`<button data-g="${k}" class="${k===g?'on':''}" aria-pressed="${k===g}">${l}</button>`).join('');
+  $('#libTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=b.dataset.g, was=!!tool; if(tool) toolStop(); T.classList.toggle('open',was||k!==g||!T.classList.contains('open')); libG=k; renderLib(); });
   let h='';
-  for(const [k,t] of Object.entries(TYPES)) h+=`<button data-tool="item:${k}" class="${tool==='item:'+k?'on':''}"><span class="dot" style="background:${t.color}">${t.g}</span>${t.label}</button>`;
-  h+='<button class="ty-new" data-tyadd><span class="dot">+</span>Own type</button>';
-  for(const [k,t] of Object.entries(ROUTE_TYPES)) h+=`<button data-tool="route:${k}" class="${tool==='route:'+k?'on':''}"><span class="lineswatch ${t.dash?'dash':''}" style="border-color:${t.color}"></span>${t.label}</button>`;
-  for(const [k,t] of Object.entries(ZONE_TYPES)){ const q=k==='zone'?'zone':'zone:'+k; h+=`<button data-tool="${q}" class="${tool===q?'on':''}"><span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>${t.label}</button>`; }
+  if(g==='item'){ for(const [k,t] of Object.entries(TYPES)) h+=`<button data-tool="item:${k}" ${on('item:'+k)}><span class="dot" style="background:${t.color}">${t.g}</span>${t.label}</button>`;
+    h+='<button class="ty-new" data-tyadd><span class="dot">+</span>Own type</button>'; }
+  else if(g==='route') for(const [k,t] of Object.entries(ROUTE_TYPES)) h+=`<button data-tool="route:${k}" ${on('route:'+k)}><span class="lineswatch ${t.dash?'dash':''}" style="border-color:${t.color}"></span>${t.label}</button>`;
+  else for(const [k,t] of Object.entries(ZONE_TYPES)){ const q=k==='zone'?'zone':'zone:'+k; h+=`<button data-tool="${q}" ${on(q)}><span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>${t.label}</button>`; }
   $('#lib').innerHTML=h;
   typeBind($('#lib'));
-  $('#lib').querySelectorAll('button[data-tool]').forEach(b=>b.onclick=()=>{ drawEnd(); tool = tool===b.dataset.tool?null:b.dataset.tool; renderLib(); updateToolMsg(); });
+  $('#lib').querySelectorAll('button[data-tool]').forEach(b=>b.onclick=()=>{ const q=b.dataset.tool; if(tool===q&&!dup){ toolStop(); return; } drawEnd(); dup=null; tool=q; T.classList.remove('open'); renderLib(); updateToolMsg(); });
 }
+// klaar met plaatsen of tekenen; een getekende lijn met genoeg punten blijft bewaard
+function toolStop(){ drawEnd(); tool=null; dup=null; renderLib(); updateToolMsg(); }
 function updateToolMsg(){
   const m=$('#toolmsg');
-  const v3=view==='3d'; $('#three').style.cursor = v3 && tool ? 'crosshair' : '';
-  if(!tool){ m.innerHTML= v3 ? 'Pick a post above and click in the 3D view to place it, or drag a post to move it. Routes and zones are drawn on the Map.' : 'Markers can now be dragged. Click on anything to fill in its details.'; map.getContainer().style.cursor=''; return; }
-  map.getContainer().style.cursor='crosshair';
-  if(tool.startsWith('item:')) m.innerHTML=`Click ${v3?'in the 3D view':'on the map'} to place a <b>${TYPES[tool.slice(5)].label}</b>.`;
-  else m.innerHTML=`Click points on the map. <b>Double-click</b> or press <b>Enter</b> to finish, <b>Esc</b> to stop. <button class="btn" id="finishDraw" style="padding:3px 9px;margin-left:6px">Finish</button>`;
-  const f=$('#finishDraw'); if(f) f.onclick=finishDrawing;
+  const v3=view==='3d'; $('#three').style.cursor = v3 && tool ? 'crosshair' : ''; m.classList.toggle('pick',!!tool);
+  if(!tool){ m.innerHTML= v3 ? 'Pick a post above and click in the 3D view to place it, or drag a post to move it. Routes and areas are drawn on the Map.' : 'Markers can now be dragged. Click on anything to fill in its details.'; map.getContainer().style.cursor=''; return; }
+  map.getContainer().style.cursor='crosshair'; const post=tool.startsWith('item:'), tap=isMob()?'Tap':'Click', lb=post?TYPES[tool.slice(5)].label:tool.startsWith('route:')?ROUTE_TYPES[tool.slice(6)].label:ztOf({type:tool.slice(5)||undefined}).label;
+  m.innerHTML=(post?`<span>${tap} ${v3?'in the 3D view':'on the map'} to place ${dup?`a copy of <b>${esc(itemTitle(dup.o))}</b>`:`<b>${esc(lb)}</b>`}.</span>`
+    :`<span><b>${esc(lb)}</b>: ${tap.toLowerCase()} points on the map, then Finish${isMob()?'':' (or double-click)'}.</span><button class="btn pri" id="finishDraw">Finish</button>`)+`<button class="btn" id="toolStop">${post?'Stop placing':'Stop drawing'}</button>`;
+  const f=$('#finishDraw'); if(f) f.onclick=()=>drawing?finishDrawing():toast(`${tap} on the map first to set points`); $('#toolStop').onclick=toolStop;
 }
+/* post dupliceren: de volgende klikken op de kaart of in 3D zetten kopieen neer, tot Stop placing. Contact (telefoon of roepnaam) hoort bij een persoon en gaat niet mee */
+function dupStart(o){ drawEnd(); closeDrawer(); const k=typeKey(o); dup={key:currentKey(),o:JSON.parse(JSON.stringify(o))}; tool='item:'+k; $('#toolbar').classList.remove('open'); if(visible[k]===false){ visible[k]=true; renderLayers(); applyVisibility(); } renderLib(); updateToolMsg(); }
+function dupName(n){ n=String(n||'').trim(); if(!n) return ''; const b=n.replace(/ \(copy(?: \d+)?\)$/,''), S=new Set(state.items.map(i=>String(i.name||'').trim())); let i=1, x; do x=b+(i>1?` (copy ${i})`:' (copy)'); while(S.has(x)&&++i); return x; }
 function setEdit(on){ if(BR.on) return;
   if(!on && editMode){ drawEnd(); drawerCommit(); if(dEd) closeDrawer(); } // 'Done' met een half getekende route of getypte tekst: eerst opslaan
   if(on && !canWriteCur()){ toast('Your account can only view this plan'); on=false; } // kijkers en steward-links nooit in de bewerkstand (Jurre 24 dec)
@@ -3275,6 +3310,9 @@ function finishDrawing(quiet){
   } else { toast(drawing.kind==='zone'?'A zone needs at least 3 points':'A route needs at least 2 points'); }
 }
 function addItemAt(ll){ if(!tool||!tool.startsWith('item:')) return;
+  if(dup&&dup.key===currentKey()){ const {pos,...c}=JSON.parse(JSON.stringify(dup.o)), it={...c,id:uid(),name:dupName(c.name),contact:'',ll}; if(momentOn&&!phasesOf('item',it).includes(curPhase)) it.phases=[curPhase];
+    if(Array.isArray(state.tkx)) state.tkx=[...state.tkx,...state.tkx.filter(x=>String(x).includes(dup.o.id)).map(x=>x.replace(dup.o.id,it.id))]; // teruggezette dienst blijft ook bij de kopie staan
+    state.items.push(it); save(); renderAll(); select('item',it.id); if(!isMob()){ const f=$('#drawer [data-f=name]'); if(f){ f.focus(); f.select(); } } return; }
   const it={id:uid(), ...setTypeKey({},tool.slice(5)), name:'', ll, ...(momentOn?{phases:[curPhase]}:{}), role:'', zone:'', radio:'', contact:'', shift:'', staff:'', tasks:'', responsibilities:'', instr:'', notes:''};
   state.items.push(it); save(); renderAll(); select('item',it.id); }
 window.__SFC_TOOL3D = () => editMode && view==='3d' && tool && tool.startsWith('item:');
@@ -3293,8 +3331,8 @@ map.on('click',e=>{
 });
 map.on('dblclick',e=>{ if(drawing){ L.DomEvent.stop(e); drawing.pts.pop(); finishDrawing(); } });
 document.addEventListener('keydown',e=>{
-  if(e.target.matches('input,textarea,select')) return;
-  if(e.key==='Escape'){ if(BR.on) return; if(drawing) cancelDrawing(); else if(tool){tool=null;renderLib();updateToolMsg();} else closeDrawer(); }
+  if(e.target.matches('input,textarea,select')){ if(e.key==='Escape'&&tool&&!drawing&&!BR.on&&e.target.closest('#drawer')) toolStop(); return; } // ook tijdens het typen in een post
+  if(e.key==='Escape'){ if(BR.on) return; if(drawing) cancelDrawing(); else if(tool) toolStop(); else closeDrawer(); }
   if(e.key==='Enter' && drawing) finishDrawing();
 });
 
@@ -3345,7 +3383,7 @@ let view='map';
 function setView(v){
   view=v; $('#tabMap').classList.toggle('on',v==='map'); $('#tab3d').classList.toggle('on',v==='3d');
   $('#map').style.display=v==='map'?'block':'none'; $('#three').style.display=v==='3d'?'block':'none';
-  $('#toolbar').classList.toggle('show',editMode); $('#toolbar').classList.toggle('in3d',v==='3d'); if(v==='3d' && tool && !tool.startsWith('item:')){ cancelDrawing(); tool=null; renderLib(); } updateToolMsg();
+  $('#toolbar').classList.toggle('show',editMode); $('#toolbar').classList.toggle('in3d',v==='3d'); if(v==='3d' && tool && !tool.startsWith('item:')){ drawEnd(); tool=null; } renderLib(); updateToolMsg();
   updateBanner(); renderLayers();
   if(v==='map'){ map.invalidateSize(); window.Stadium3D && window.Stadium3D.pause(); prewarm3D(); }
   else {
@@ -3526,7 +3564,7 @@ if(window.ResizeObserver){ let rzT=null; new ResizeObserver(()=>{ clearTimeout(r
 
 function showMenu(){ opsClose(); $('#mdd').classList.remove('show'); setEdit(false); window.Stadium3D && window.Stadium3D.pause(); renderMenu(); $('#menu').classList.remove('hide'); $('#menu').scrollTop=0; }
 function openPlan(id, keepView){
-  if(state&&currentId){ try{ drawEnd(); drawerLeave(true); }catch(e){} } // vorige plan: niets kwijtraken
+  if(state&&currentId){ try{ toolStop(); drawerLeave(true); }catch(e){} } // vorige plan: niets kwijtraken
   currentId=id;
   const m=matchById(id); state=getPlan(m?planKey(m):'base'); state.config.center=[...curVenue().center]; const venueChanged = shownVenue!==curVenue().id; shownVenue=curVenue().id;
   if(m && !state.event.match){ state.event.match=m.tpl?m.opp:'Stellenbosch FC – '+m.opp; state.event.date=m.date; state.event.time=m.time; save(); }
@@ -3599,7 +3637,7 @@ const Cloud = (()=>{
   let status='local', busy=false, again=false, timer=null, pollT=null, lastErr='';
   const J=x=>JSON.stringify(x===undefined?null:x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k2)=>(o[k2]=v[k2],o),{}):v); // vaste volgorde van velden
   const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
-  const saveBase=()=>{ try{ localStorage.setItem(BASE_KEY, JSON.stringify(base)); }catch(e){} };
+  const saveBase=()=>{ if(!storeOff) try{ localStorage.setItem(BASE_KEY, JSON.stringify(base)); }catch(e){} };
   const ep=(q,path)=>SYNC.url+'/rest/v1/'+(path||SYNC.table)+(q||''), VIEW={path:'rpc/sfc_docs_view'};
   const enc=id=>encodeURIComponent(id);
   async function req(q,opt,retried){ const t=await Auth.token();
@@ -3734,10 +3772,10 @@ const Cloud = (()=>{
           if(id==='plan:'+currentKey() && $('#menu').classList.contains('hide')){ try{ syncWatch(row.data); }catch(e){} }
           base[id]={v:row.version, j:J(row.data)}; changed.push(id); }
       }
-      saveBase(); try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){}
+      saveBase(); storeDb();
       rerender(changed);
     }
-    if(need.length||!tmRan){ tmRan=true; let t=[]; try{ t=tmAll(); }catch(e){} if(t.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(t); } } // vaste tijden mee met een nieuwe aftrap
+    if(need.length||!tmRan){ tmRan=true; let t=[]; try{ t=tmAll(); }catch(e){} if(t.length){ storeDb(); rerender(t); } } // vaste tijden mee met een nieuwe aftrap
   }
   // de database kan een niet toegestane goedkeuring terugzetten (trigger sfc_docs_approval): dan is opgeslagen anders dan verstuurd,
   // en haalt de volgende ronde de opgeslagen versie op (versienummer blijft daarvoor op het vorige staan)
@@ -3775,18 +3813,23 @@ const Cloud = (()=>{
       if(id==='matches'){ const sc=Auth.scope(); const w=sc&&Array.isArray(want)?want.filter(m=>sc.includes(m.id)):want; if(J(L[id])!==J(w)){ setDoc(id,want); ch.push(id); } continue; }
       if(want==null || !Auth.canSee(id)) continue;
       if(J(L[id])!==J(want)){ setDoc(id,want); ch.push(id); } }
-    if(ch.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(ch); } }
+    if(ch.length){ storeDb(); rerender(ch); } }
   function hasPending(){ const L=docs(); return Object.keys(L).some(id=>Auth.canWrite(id)&&(!base[id]||base[id].j!==J(L[id]))) || Object.keys(base).some(id=>Auth.canWrite(id)&&id.startsWith('plan:')&&!(id in L)&&base[id].j!=='null'); }
   // steward-link: alleen lezen, één wedstrijd
   function stewardApply(d){ d=cleanData(d); const ch=[]; const mj=[d.match]; if(J(db.matches)!==J(mj)){ db.matches=clone(mj); ch.push('matches'); }
     for(const id in d.docs){ const k=id.slice(5); if(J(db.plans[k])!==J(d.docs[id])){ setDoc(id,d.docs[id]); ch.push(id); } }
     for(const k in db.plans) if(!(('plan:'+k) in (d.docs||{})) && k.split('@')[0]===(d.match||{}).id && k!==planKey(d.match)){ delete db.plans[k]; ch.push('plan:'+k); } // plan van een ander stadion hoort niet meer op dit toestel
-    if(ch.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(ch); } fails=0; seen(); show('ok',''); }
+    if(ch.length){ storeDb(); rerender(ch); } fails=0; seen(); show('ok',''); }
   async function stewardSync(){ if(stopped || busy) return; busy=true; try{ const d=await Auth.stewardFetch(); if(stopped) return;
       if(d && d.locked){ fails=2; why='Updates paused'; show('off','link paused for a few minutes after too many wrong passwords'); return; }
       if(d && d.error==='password'){ Auth.stewardWrongPw('The password for this link was changed.'); return; }
       if(!d || !d.match){ Auth.stewardEnded(); return; } stewardApply(d); }
-    catch(e){ failed(e); } finally{ busy=false; } }
+    catch(e){ if(!stopped && Auth.stwOver()){ Auth.stwShut(); return; } failed(e); } finally{ busy=false; } }
+  // toegang gestopt of kleiner geworden: alleen documenten met eigen, nog niet verstuurde wijzigingen blijven op dit toestel. Geeft het aantal terug
+  function strip(){ const L=docs(), open=id=>Auth.canWrite(id)&&(id in L? !base[id]||base[id].j!==J(L[id]) : id.startsWith('plan:')&&base[id].j!=='null'); let n=0;
+    const has=started&&Object.keys(base).length>0; // nog nooit gesynchroniseerd: niets van de gebruiker zelf
+     for(const id of new Set([...Object.keys(L),...Object.keys(base)])){ if(has && open(id)){ n++; continue; } if(id.startsWith('plan:')){ delete db.plans[id.slice(5)]; delete base[id]; } }
+    if(n){ saveBase(); storeDb(); } storeOff=true; return n; }
   function stop(){ stopped=true; clearInterval(pollT); clearTimeout(timer); clearTimeout(retryT); bar(); }
   function queue(ms){ if(!on || SFC_MODE==='steward') return; clearTimeout(timer); timer=setTimeout(sync, ms==null?700:ms); } // 'Saving…' alleen als er echt iets verstuurd wordt (zie sync)
   function start(){ show(on?'busy':'local'); if(!on) return; started=true; tickAt=visAt=Date.now(); sync(); setInterval(bar,3000); addEventListener('resize',bar);
@@ -3797,7 +3840,7 @@ const Cloud = (()=>{
     const p=document.getElementById('syncPill'); const again1=async()=>{ if(status==='off') toast('Trying to reconnect…'); await sync(); if(!barOn && status==='ok') toast('Up to date · last synchronised at '+seenTxt()); };
     if(p) p.onclick=again1; document.getElementById('netGo').onclick=again1;
   }
-  return { on, queue, start, sync, merge, applyIn, stop, rerender, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
+  return { on, queue, start, sync, merge, applyIn, stop, strip, rerender, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
 })();
 window.__sfcSyncQueue = ()=>Cloud.queue();
 window.__SFC_CLOUD = Cloud;
@@ -3854,26 +3897,38 @@ const Auth = (()=>{
     return r.status===204 ? null : r.json().catch(()=>null); }
   const rpc=(name,args)=>rest('rpc/'+name,{method:'POST',body:JSON.stringify(args)});
   async function profile(){ const rows=await rest('sfc_profiles?select=role,label,matches,active&user_id=eq.'+encodeURIComponent(s.uid)); const p=rows&&rows[0]; return p&&p.active?p:null; }
-  function clearData(){ try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY+'-seen'); localStorage.removeItem('sfc-sync-base-v1'); }catch(e){} }
+  function clearData(){ try{ ACC_STORE.forEach(k=>localStorage.removeItem(k)); }catch(e){} }
   async function signIn(name,pw){
     const email=acctEmail(name); if(!email) throw new Error('Enter your account name');
     let j; try{ j=await aReq('token?grant_type=password',{email,password:pw}); }
     catch(e){ if(e.net) throw e; throw new Error(e.status===400?'Account name or password is not correct':e.message); }
     s=null; setTok(j);
     const p=await profile();
-    if(!p){ try{ await aReq('logout',{}, {tok:s.at}); }catch(e){} s=null; saveS(); throw new Error('This account has no access to the dashboard. Ask the admin.'); }
+    if(!p){ try{ await aReq('logout?scope=local',{}, {tok:s.at}); }catch(e){} s=null; saveS(); throw new Error('This account has no access to the dashboard. Ask the admin.'); }
     s.role=p.role; s.label=p.label||acctShow(email); s.matches=p.matches||null; s.typed=String(name).trim(); saveS();
     let prev=null; try{ prev=localStorage.getItem(OWNER_KEY); }catch(e){}
     if(prev && prev!==s.uid) clearData();          // ander account op dit apparaat: niets van de vorige laten staan
-    try{ localStorage.setItem(OWNER_KEY,s.uid); }catch(e){}
+    try{ localStorage.setItem(OWNER_KEY,s.uid); localStorage.removeItem(UNSENT_KEY); }catch(e){}
   }
   async function signOut(){
     if(Cloud.pending && Cloud.pending() && !confirm('Some of your changes have not been sent yet (no connection). Sign out anyway? They will be lost.')) return;
-    try{ if(s) await aReq('logout',{}, {tok:s.at}); }catch(e){}
-    s=null; saveS(); clearData(); try{ localStorage.removeItem(OWNER_KEY); }catch(e){} location.reload();
+    try{ if(s) await aReq('logout?scope=local',{}, {tok:s.at}); }catch(e){}
+    storeOff=true; s=null; saveS(); clearData(); try{ localStorage.removeItem(OWNER_KEY); }catch(e){} location.reload();
   }
-  function lost(msg){ s=null; saveS(); Cloud.stop && Cloud.stop(); Gate.login(msg||'Your session has ended. Please sign in again.'); }
-  async function changePassword(pw){ await checkNewPw(pw); const t=await token(); await aReq('user',{password:pw},{method:'PUT',tok:t}); }
+  // toegang gestopt (nieuw wachtwoord door de admin, account geblokkeerd): plannen van dit toestel af en schoon opnieuw laden (Jurre 30 dec)
+  function lost(msg,all){ msg=msg||'Your session has ended. Please sign in again.'; Cloud.stop && Cloud.stop(); if(!s){ Gate.login(msg); return; }
+    let n=0; try{ if(!all) drawerCommit(); }catch(e){} try{ n=Cloud.strip(); }catch(e){} if(all) n=0; storeOff=true;
+    if(n) try{ localStorage.setItem(UNSENT_KEY,JSON.stringify({uid:s.uid,at:Date.now()})); msg+=' Changes that were not sent yet are kept on this device until you sign in.'; }catch(e){}
+    else { clearData(); try{ localStorage.removeItem(OWNER_KEY); }catch(e){} }
+    s=null; saveS(); note(msg); location.reload(); }
+  const note=t=>{ try{ sessionStorage.setItem('sfc-note',t); }catch(e){} }, noted=()=>{ try{ const t=sessionStorage.getItem('sfc-note'); sessionStorage.removeItem('sfc-note'); return t; }catch(e){ return null; } };
+  async function changePassword(old,pw){ if(!s||s.role!=='admin') throw new Error('Ask the SFC admin for a new password');
+    let j; try{ j=await aReq('token?grant_type=password',{email:s.email,password:old}); }catch(e){ if(e.net) throw e; throw new Error(e.status===400?'The current password is not correct':e.message); }
+    aReq('logout?scope=local',{},{tok:j.access_token}).catch(()=>{});
+    await checkNewPw(pw); const t=await token(); await aReq('user',{password:pw},{method:'PUT',tok:t}); }
+  // steward-link voorbij de einddatum, ook zonder internet: het plan gaat van dit toestel
+  const stwOver=()=>{ let i=stw; if(!i) try{ i=JSON.parse(localStorage.getItem('sfc-steward-info')); }catch(e){} return !!(i&&i.expires_at&&new Date(i.expires_at).getTime()<=Date.now()); };
+  function stwShut(){ storeOff=true; try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY+'-seen'); }catch(e){} Cloud.stop && Cloud.stop(); Gate.msg('This steward link has expired. Was the match moved? Connect to the internet and try again.',true); }
   // steward-link
   // 'sfc-steward-dev' = sleutel van dit toestel: wie een keer met het goede wachtwoord binnen was, wordt niet geblokkeerd als een ander te vaak fout typt (30 dec)
   async function stewardFetch(pw){ let t='', dev=null; try{ t=localStorage.getItem(STW_KEY)||''; dev=localStorage.getItem('sfc-steward-dev'); if(pw==null) pw=localStorage.getItem('sfc-steward-pw')||''; }catch(e){}
@@ -3892,8 +3947,10 @@ const Auth = (()=>{
     return s? {role:s.role, label:s.label, uid:s.uid, name:(s.typed && !s.typed.includes('@') ? s.typed : acctShow(s.email,s.label)), matches:s.matches} : null; }
   async function verify(){ // rol/toegang opnieuw controleren (kan door de admin gewijzigd zijn)
     if(!s) return; try{ const p=await profile();
-      if(!p){ s=null; saveS(); clearData(); Cloud.stop && Cloud.stop(); Gate.login('This account no longer has access. Ask the admin.'); return; }
+      if(!p){ lost('This account no longer has access. Ask the admin.',true); return; }
       const ch = p.role!==s.role || JSON.stringify(p.matches||null)!==JSON.stringify(s.matches||null) || (p.label||'')!==(s.label||'');
+      const rk={viewer:1,partner:2,admin:3}, nm=p.matches||null, less=(rk[p.role]||0)<(rk[s.role]||0) || (nm && (!s.matches || s.matches.some(x=>!nm.includes(x))));
+      if(less){ s.role=p.role; s.matches=nm; s.label=p.label||s.label; saveS(); Cloud.stop(); try{ drawerCommit(); }catch(e){} if(!Cloud.strip()) clearData(); note('The admin changed what this account can see or edit'); location.reload(); return; } // minder rechten: oude gegevens weg, opnieuw ophalen
       if(ch){ s.role=p.role; s.matches=p.matches||null; s.label=p.label||s.label; saveS(); applyRoleUI(); Cloud.resync && Cloud.resync(); }
     }catch(e){} }
   async function start(){
@@ -3903,18 +3960,18 @@ const Auth = (()=>{
       let pw=null; try{ pw=localStorage.getItem('sfc-steward-pw'); }catch(e){}
       if(!pw){ Gate.stewardPw(); return; }
       const hasCache=db.matches && db.matches.length;
-      if(hasCache) enter(); else Gate.msg('Loading the match plan…');
-      try{ const d=await stewardFetch(); if(d && d.locked){ if(!hasCache) Gate.stewardPw('Too many wrong passwords were tried on this link. Wait 10 minutes and try again.'); return; } if(d && d.error==='password'){ stewardWrongPw('The password is not correct (anymore).'); return; } if(!d||!d.match){ stewardEnded(); return; } if(!hasCache){ await Cloud.stewardApply(d); enter(); } else Cloud.stewardApply(d); }
-      catch(e){ if(!hasCache) Gate.msg('No connection. Check your internet and try again.', true); }
+      const over=stwOver(), closed=!hasCache||over; if(!closed) enter(); else Gate.msg('Loading the match plan…');
+      try{ const d=await stewardFetch(); if(d && d.locked){ if(closed) Gate.stewardPw('Too many wrong passwords were tried on this link. Wait 10 minutes and try again.'); return; } if(d && d.error==='password'){ stewardWrongPw('The password is not correct (anymore).'); return; } if(!d||!d.match){ stewardEnded(); return; } if(closed){ await Cloud.stewardApply(d); enter(); } else Cloud.stewardApply(d); }
+      catch(e){ if(over) stwShut(); else if(!hasCache) Gate.msg('No connection. Check your internet and try again.', true); }
       return;
     }
-    if(s && s.role){ enter(); verify(); setInterval(verify, 5*60e3); return; }
-    Gate.login();
+    const nt=noted(); if(s && s.role){ enter(); if(nt) toast(nt); verify(); setInterval(verify, 5*60e3); return; }
+    Gate.login(nt);
   }
   let entered=false;
   function enter(){ if(entered) return; entered=true; applyRoleUI(); Gate.hide(); Cloud.start();
     if(SFC_MODE==='steward'){ const m=db.matches[0]; if(m && m.home) openPlan(m.id); } }
-  return { stewardWrongPw, start, signIn, signOut, refresh, token, rest, rpc, role, scope, canSee, canWrite, info, changePassword, stewardFetch, stewardEnded, exitSteward, lost, verify };
+  return { stewardWrongPw, start, signIn, signOut, refresh, token, rest, rpc, role, scope, canSee, canWrite, info, changePassword, stewardFetch, stewardEnded, stwOver, stwShut, exitSteward, lost, verify };
 })();
 
 /* ---- oogje bij wachtwoordvelden (Jurre 7 dec) ---- */
@@ -4004,7 +4061,7 @@ function userMenu(){
   if(AppInst.standalone()) h+=`<button data-a="reload">⟳ Reload (get the latest version)</button>`;
   else h+=`<button data-a="install">📲 Install as app</button>`;
   if(r==='steward') h+=`<button data-a="exit">Leave steward view</button>`;
-  else h+=`<button data-a="pw">🔑 Change my password</button><button data-a="out">Sign out</button>`;
+  else h+=(r==='admin'?`<button data-a="pw">🔑 Change my password</button>`:'')+`<button data-a="out">Sign out</button>`; // groepsaccount: alleen de admin wijzigt het wachtwoord
   d.innerHTML=h; d.classList.toggle('show'); const src=$('#menuUser'); const rc=src.getBoundingClientRect(); d.style.top=(rc.bottom+8)+'px'; d.style.right=Math.max(8,innerWidth-rc.right)+'px';
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{ d.classList.remove('show'); const a=b.dataset.a;
     if(a==='people') Acct.people(); else if(a==='links') Acct.links(); else if(a==='exit') Auth.exitSteward(); else if(a==='out') Auth.signOut(); else if(a==='pw') Acct.password(); else if(a==='install') AppInst.open(); else if(a==='reload') location.reload(); });
@@ -4136,7 +4193,7 @@ const Acct = (()=>{
         if(a==='active'){ if(p.active) withLinks(b.parentElement,()=>patch({active:false})); else patch({active:true}); }
         if(a==='scope'){ const td=b.parentElement; td.innerHTML=`<select class="sc"><option value="all" ${!p.matches?'selected':''}>All matches</option><option value="pick" ${p.matches?'selected':''}>Only these:</option></select>${matchPicker(p.matches||[])}<button class="btn mini pri" style="margin-top:6px">Save</button>`;
           td.querySelector('.btn').onclick=()=>patch({matches: td.querySelector('.sc').value==='all'?null:[...td.querySelectorAll('input:checked')].map(x=>x.value)}); }
-        if(a==='pw'){ const pw=prompt('New password for “'+(p.label||acctShow(p.email))+'” (at least 8 characters). Everyone signed in with this account is signed out.', genPw()); if(!pw) return;
+        if(a==='pw'){ if(p.user_id===(Auth.info()||{}).uid){ password(); return; } const pw=prompt('New password for “'+(p.label||acctShow(p.email))+'” (at least 8 characters). Everyone signed in with this account is signed out.', genPw()); if(!pw) return;
           try{ await checkNewPw(pw); await Auth.rpc('sfc_admin_password',{u,pw}); showSecret('Password changed',`Sign-in name: ${acctShow(p.email,p.label)}\nPassword: ${pw}`); }catch(e){ toast(e.message); } }
         if(a==='del'){ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Sure?'; setTimeout(()=>{ delete b.dataset.armed; b.textContent='Delete'; },3000); return; }
           withLinks(b.parentElement,async()=>{ try{ await Auth.rpc('sfc_admin_delete',{u}); toast('Account deleted'); }catch(e){ toast(e.message); } people(); }); }
@@ -4179,11 +4236,10 @@ const Acct = (()=>{
         try{ await Auth.rest('sfc_steward_links?token=eq.'+t,{method:'DELETE'}); toast('Link withdrawn'); links(); }catch(e){ toast(e.message); } }); });
   }
   function password(){
-    open('Change my password',`<div class="frow"><div><label>New password (at least 8 characters)</label><input id="cpA" type="password" autocomplete="new-password" style="width:220px"></div><div><label>Repeat</label><input id="cpB" type="password" autocomplete="new-password" style="width:220px"></div><button class="btn pri" id="cpGo">Save</button></div><p class="hint" id="cpMsg"></p>
-      <p class="hint">Note: if this is a group account, everyone in the group needs the new password.</p>`);
+    open('Change my password',`<div class="frow"><div><label>Current password</label><input id="cpO" type="password" autocomplete="current-password" style="width:220px"></div><div><label>New password (at least 8 characters)</label><input id="cpA" type="password" autocomplete="new-password" style="width:220px"></div><div><label>Repeat</label><input id="cpB" type="password" autocomplete="new-password" style="width:220px"></div><button class="btn pri" id="cpGo">Save</button></div><p class="hint" id="cpMsg"></p>`);
     $('#cpGo').onclick=async()=>{ if($('#cpA').value!==$('#cpB').value){ $('#cpMsg').textContent='The two passwords are not the same'; return; }
       const b=$('#cpGo'), m=$('#cpMsg'); b.disabled=true; m.textContent='';
-      try{ await Auth.changePassword($('#cpA').value); m.textContent='Password changed.'; toast('Password changed'); }catch(e){ m.textContent=e.message; } b.disabled=false; };
+      try{ await Auth.changePassword($('#cpO').value,$('#cpA').value); m.textContent='Password changed.'; toast('Password changed'); }catch(e){ m.textContent=e.message; } b.disabled=false; };
   }
   document.addEventListener('DOMContentLoaded',()=>{});
   return { people, links, password, close };
@@ -4922,7 +4978,7 @@ const stdId=(pre,s)=>pre+hashS(s)+hashS(s+'#').slice(0,3);
 
 /* ---- eigen soorten posten toevoegen, wijzigen, verwijderen (Jurre 23 dec) ---- */
 function typeBind(el){ el.querySelectorAll('[data-tyadd]').forEach(b=>b.onclick=()=>typeAsk()); el.querySelectorAll('[data-ty]').forEach(b=>b.onclick=e=>{ e.preventDefault(); typeAsk(b.dataset.ty); }); }
-function typePlace(k){ syncTypes(); if(isMob()) document.body.classList.remove('side'); drawEnd(); closeDrawer(); tool='item:'+k; visible[k]=true; if(!editMode) setEdit(true); renderAll(); renderLib(); updateToolMsg(); }
+function typePlace(k){ syncTypes(); if(isMob()) document.body.classList.remove('side'); drawEnd(); closeDrawer(); dup=null; $('#toolbar').classList.remove('open'); tool='item:'+k; visible[k]=true; if(!editMode) setEdit(true); renderAll(); renderLib(); updateToolMsg(); }
 function typeAsk(id){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
   const mine=planTypes(state), cur=id&&mine.find(t=>t.id===id); if(id&&!cur) return;
   const low=x=>x.toLowerCase(), used=state.items.filter(i=>i.ct===id).length;
