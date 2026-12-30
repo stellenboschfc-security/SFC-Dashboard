@@ -1560,6 +1560,10 @@ body.mob #opsForm .hint{display:none}
 .ev-note{margin:6px 0 0!important;font-size:11.5px}
 #stats .vis-in{width:100%;box-sizing:border-box;font-family:"Barlow Condensed";font-size:26px;font-weight:700;color:var(--maroon);border:1px dashed var(--maroon);border-radius:6px;padding:0 6px;background:#fff}
 #evDate:disabled,#evTime:disabled{background:#f4f1ec;color:var(--ink);opacity:1}
+.mwait{margin-bottom:16px;border-color:var(--gold)}.mwait .mlabel{margin-bottom:6px}
+.mw-i{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;border:0;border-top:1px solid rgba(255,255,255,.14);background:none;color:inherit;font:inherit;text-align:left;padding:9px 2px;cursor:pointer}
+.mw-i:first-of-type{border-top:0}.mw-i:hover,.mw-i:focus-visible{background:rgba(255,255,255,.07)}
+.mw-i>i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}.mw-i span{flex:1;min-width:0}.mw-i b{display:block;font-size:14.5px;line-height:1.3}.mw-i small{display:block;font-size:12.5px;line-height:1.4;opacity:.85;margin-top:1px}.mw-i em{flex:none;font-style:normal;opacity:.8}
 .mact{margin-top:16px}.mact .mlabel span{opacity:.7}.mact .mc-i small{opacity:.7}
 #menuChk{margin-top:24px}
 .mc-empty{margin:4px 0 10px;font-size:14px;opacity:.85}
@@ -1791,6 +1795,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   </div>
   <div class="mgrid">
     <div>
+      <div class="mcard mwait" id="menuWait" style="display:none"></div>
       <div class="mcard next" id="nextCard"></div>
       <div class="mcard mchk" id="menuChk" style="display:none"></div>
       <div class="mcard mchk mact" id="menuAct" style="display:none"></div>
@@ -3525,7 +3530,7 @@ function renderMenu(){
     $('#nextChdt').onclick=e=>{ e.stopPropagation(); editFx(nh.id); };
     menuNextId=nh.id; tickCountdown(); menuChk(nh);
   } else { menuNextId=null; $('#nextCard').innerHTML='<div class="mlabel">Next home match</div><p>No more home matches in the schedule.</p>'; $('#nextCard').onclick=null; menuChk(null); }
-  menuActions(); menuTpl();
+  menuWait(); menuActions(); menuTpl();
 
   const td=sastNow().date;
   let list=db.matches.filter(m=>(!fxHomeOnly||m.home) && !m.postponed && dayOver(m,td)===(fxPeriod==='past')).sort((a,b)=>kickoff(a)-kickoff(b));
@@ -4467,7 +4472,8 @@ function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).lo
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='match-log-'+currentKey().replace(/[^a-z0-9@_-]/gi,'')+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
 // bewaartermijn (Jurre 24 dec): het logboek wordt 1 maand na de wedstrijddag gewist door de database (sfc_auto.log_retention)
-function logKeep(){ const m=matchById(currentId); if(!m||m.postponed||isTpl()||!/^\d{4}-\d\d-\d\d$/.test(m.date||'')) return ''; const [y,mo,d]=m.date.split('-').map(Number);
+function logKeep(){ return isTpl()?'':logKeepOf(matchById(currentId)); }
+function logKeepOf(m){ if(!m||m.postponed||!/^\d{4}-\d\d-\d\d$/.test(m.date||'')) return ''; const [y,mo,d]=m.date.split('-').map(Number);
   return new Date(Date.UTC(y,mo,Math.min(d,new Date(Date.UTC(y,mo+1,0)).getUTCDate()))).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}); }
 function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role()==='admin'; }catch(e){ return false; } })();
   const A=opsArch(); if(opsFilter==='arch' && !A.length) opsFilter='all'; const inA=opsFilter==='arch';
@@ -5357,6 +5363,25 @@ function evBind(){ const body=$('#opsBody');
   body.addEventListener('click',ev=>{ const t=ev.target; if(t.id==='evAAdd'){ evAdd(); return; } if(!t.classList.contains('ev-x')||!opsWrite()) return; ev.preventDefault(); const id=t.closest('[data-aid]').dataset.aid; if(opsDel!==id){ opsDel=id; opsRender(); return; }
     state.evalu.actions=evOf(state).actions.filter(a=>a.id!==id); opsDel=null; save(); opsRender(); }); }
 evBind();
+/* wat wacht er op jou (Jurre 30 dec): plan goedkeuren, open vragen, en na een wedstrijd afronden (tot het klaar is of het log na een maand is gewist). Niets te doen = geen kaart */
+function waitList(){ let r=null; try{ r=Auth.role(); }catch(e){} if(r!=='admin'&&r!=='partner') return []; const td=sastNow().date, L=[], adm=r==='admin';
+  const at=a=>a&&a.at?`${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}`:'';
+  const vs=m=>{ const d=mDay(m); return `vs ${esc(m.opp)} · ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`; };
+  const H=db.matches.filter(m=>m.home&&!m.postponed).sort((a,b)=>kickoff(a)-kickoff(b)), lim=new Date(Date.parse(td+'T12:00Z')); lim.setUTCMonth(lim.getUTCMonth()-1); const from=lim.toISOString().slice(0,10);
+  for(const m of H){ const k=planKey(m), p=db.plans[k]; if(!p||!Auth.canWrite('plan:'+k)) continue; const log=logLive(p);
+    if(!dayOver(m,td)){ const S=planStatus(p,m), q=openQText(log), a=S.a||{};
+      if(q) L.push({m,go:'log',c:'#ff8a7a',t:q[0].toUpperCase()+q.slice(1),s:vs(m)});
+      if(adm&&(S.k==='review'||S.rv)) L.push({m,go:'plan',c:'#e8be5a',t:'Approve the plan',s:vs(m)+(at(S.rv?a.req:a)?' · marked '+at(S.rv?a.req:a):'')});
+      else if(S.k==='changed'&&!S.rv) L.push({m,go:'plan',c:'#e8be5a',t:adm?'Changed after approval: approve again':'Changed after approval: mark ready for review',s:vs(m)});
+    } else if(m.date>=from){ const o=log.filter(e=>e.st!=='closed').length, E=evOf(p), used=log.length||opsArchOf(p)||(p.approval||{}).st==='approved', ev=used&&!E.good.trim()&&!E.improve.trim()&&!E.actions.length;
+      if(o||ev) L.push({m,go:o?'log':'ev',c:'#8fc7ff',t:'Finish this match',s:vs(m)+' · '+[o?plural(o,'log entry','log entries')+' still open':'',ev?'evaluation not filled in':''].filter(Boolean).join(', ')+(log.length&&logKeepOf(m)?'. Log is kept until '+logKeepOf(m):'')}); } }
+  const rk={log:0,plan:1}; return L.map((x,i)=>({...x,n:x.t==='Finish this match'?2:rk[x.go],i})).sort((a,b)=>a.n-b.n||a.i-b.i); } // eerst vragen, dan goedkeuren, dan afronden
+let waitAll=false;
+const opsArchOf=p=>(Array.isArray(p.log)?p.log:[]).filter(e=>e&&e.id&&isArch(e)).length;
+function menuWait(){ const el=$('#menuWait'); if(!el) return; const L=waitList(); el.style.display=L.length?'':'none'; if(!L.length){ el.innerHTML=''; return; }
+  el.innerHTML=`<div class="mlabel">Waiting for you <span>${L.length}</span></div>`+L.slice(0,waitAll?99:5).map((x,i)=>`<button class="mw-i" data-i="${i}" style="--c:${x.c}"><i></i><span><b>${x.t}</b><small>${x.s}</small></span><em>→</em></button>`).join('')+(L.length>5?`<button class="mc-more" id="mwMore">${waitAll?'Show less':'+ '+(L.length-5)+' more'}</button>`:'');
+  { const b=$('#mwMore'); if(b) b.onclick=()=>{ waitAll=!waitAll; menuWait(); }; }
+  el.querySelectorAll('.mw-i').forEach(b=>b.onclick=()=>{ const x=L[+b.dataset.i]; openPlan(x.m.id); if(x.go==='plan'){ sideTab('plan'); if(document.body.classList.contains('sidecol')&&!isMob()) $('#sideTog').click(); sidePanel(true); return; } opsTab=x.go; if(!opsOpen) opsToggle(); else opsRender(); }); }
 function menuActions(){ const el=$('#menuAct'); if(!el) return; let r=null; try{ r=Auth.role(); }catch(e){} if(!r||r==='steward'){ el.style.display='none'; return; }
   const L=[]; for(const m of db.matches){ const k=planKey(m), p=db.plans[k]; if(!p) continue; for(const a of evOf(p).actions) if(a.st!=='done') L.push({m,k,a}); }
   // ook plannen op een ander stadion van dezelfde wedstrijd
