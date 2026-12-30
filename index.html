@@ -972,6 +972,13 @@ body.brief #flowTag{font-size:calc(var(--u)*.95)}
 #toolbar .msg.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--ink);font-size:13px}
 #toolbar .msg.pick>span{flex:1 1 170px}
 #toolbar .msg .btn{padding:6px 12px}
+/* punten van een route of gebied verslepen */
+.vh{display:grid;place-items:center;cursor:move}
+.vh i{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.vh.mid i{width:11px;height:11px;border-width:2px;opacity:.85}
+.vh:hover i,.vh:focus-visible i{background:var(--gold-l)}
+body.mob .vh i{width:20px;height:20px}body.mob .vh.mid i{width:14px;height:14px}
+.vh-pop{font-size:13px}.vh-pop .btn{padding:8px 12px}body.mob .vh-pop .btn{min-height:44px}
 #toolStop{border-color:var(--maroon);color:var(--maroon)}
 #toolbar.in3d .ttl span{display:none}
 #toolbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1001;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:10px 12px;display:none;max-width:calc(100% - 140px)}
@@ -1706,6 +1713,23 @@ body.brief.bp-sel .leaflet-safety-pane{opacity:.3}
 .ops-sw{border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700;background:#fbf1dc;color:#8a6417}.ops-swchk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink);margin-right:auto}.ops-swchk input{width:auto;margin:0}
 body.mob #ops{width:100%;box-shadow:none}
 body.mob #opsBtn{order:3;padding:6px 10px;font-size:12.5px}
+/* zijpaneel in tabbladen (Jurre 30 dec) */
+#sideTabs{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding:9px 12px}
+#sideTabs .stt{display:flex;gap:5px}
+#sideTabs .stt button{flex:1;min-height:36px;border:0;border-radius:9px;background:#f1ebe2;color:#5a4c51;font-weight:600;font-size:13.5px;cursor:pointer}
+#sideTabs .stt button.on{background:var(--maroon);color:#fff}
+#sideSt{width:100%;margin-top:8px;border:0;background:none;padding:2px;align-items:center;gap:7px;font-size:12px;color:#8a4300;text-align:left;cursor:pointer}
+body.mob #sideTabs{top:var(--sh,0px)}body.mob #sideTabs .stt button{min-height:44px;font-size:14.5px}body.mob #sideSt{min-height:40px;font-size:13px}
+aside[data-tab=plan]>.sec:not([data-g=plan]),aside[data-tab=map]>.sec:not([data-g=map]),aside[data-tab=posts]>.sec:not([data-g=posts]){display:none!important}
+aside .list{max-height:none}#priSec{scroll-margin-top:calc(var(--sh,0px) + 56px)}
+.pr-m{margin:0 0 6px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:9px;padding:0 10px}
+.pr-m>summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:34px;font-weight:700;font-size:13px;list-style:none}.pr-m>summary::-webkit-details-marker{display:none}
+.pr-m>summary small{margin-left:auto;font-weight:500;color:var(--muted);font-size:12px}
+.pr-m h4{margin:4px 0 2px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}.pr-m h4.pri{color:#1e7a46}.pr-m h4.risk{color:#b3261e}
+.pr-m ul{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.45}
+.pr-m .ph-add{margin:2px 0 9px}
+body.mob .pr-m>summary{min-height:44px;font-size:14px}body.mob .pr-m ul{font-size:14.5px}body.mob .ph-ed input{min-height:42px;font-size:16px}body.mob .ph-x{min-width:40px;min-height:42px}body.mob .ph-add{min-height:42px;padding:3px 14px;font-size:14px}
+.st-gaps .lnk{color:inherit;font:inherit;text-decoration:underline;padding:0;border:0;background:none;cursor:pointer;text-align:left}
 /* grote knoppen om te melden: telefoon, en altijd in de steward-link (Jurre 30 dec) */
 .rq,.rp{display:none}
 body.mob .rq,.ops-form.stw .rq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -1824,41 +1848,43 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 <aside>
   <div class="sidehead"><span>Plan &amp; layers</span><button id="sideClose" title="Close" aria-label="Close">×</button></div>
   <button id="brSide">▶ Start a briefing</button>
-  <div class="sec st-sec" id="statusSec" style="display:none"></div>
-  <div class="sec ph-sec" id="phaseSec"></div>
+  <div id="sideTabs"><div class="stt" role="tablist" aria-label="Side panel"></div><button id="sideSt" style="display:none"></button></div>
+  <div class="sec st-sec" id="statusSec" data-g="plan" style="display:none"></div>
+  <div class="sec" id="priSec" data-g="plan" style="display:none"></div>
+  <div class="sec ph-sec" id="phaseSec" data-g="plan"></div>
 
-  <div class="sec">
+  <div class="sec" data-g="plan">
     <div id="deploy"></div>
     <div class="stats t3" id="stats"></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="map">
     <h3>Map layers <span class="cnt">on/off</span></h3>
     <div id="layers"></div>
   </div>
 
-  <div class="sec" id="parkSec" style="display:none">
+  <div class="sec" id="parkSec" data-g="plan" style="display:none">
     <h3>Car parks <span class="cnt" id="parkCount"></span></h3>
     <div id="parkList"></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="posts">
     <h3>Staff &amp; posts <span class="cnt" id="itemCount"></span></h3>
     <input class="search" id="search" placeholder="Search by name, role or zone…">
     <div class="list" id="itemList"></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="posts">
     <h3>Routes <span class="cnt" id="routeCount"></span></h3>
     <div class="list" id="routeList"></div>
   </div>
 
-  <div class="sec" style="display:none">
+  <div class="sec" data-g="posts" style="display:none">
     <h3>Zones &amp; capacity</h3>
     <div id="zoneTable"></div>
   </div>
 
-  <div class="sec ev" style="display:none"><!-- Event-blok weggehaald (Jurre 14 dec): bezoekers in de tegel bovenaan (Edit), poorten in het tijdschema -->
+  <div class="sec ev" data-g="plan" style="display:none"><!-- Event-blok weggehaald (Jurre 14 dec): bezoekers in de tegel bovenaan (Edit), poorten in het tijdschema -->
     <h3>Event</h3>
     <label>Match</label><input id="evMatch" placeholder="e.g. Stellenbosch FC – opponent">
     <div class="two">
@@ -1872,7 +1898,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <p class="hint ev-note" id="evNote" style="display:none"></p>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="plan">
     <h3>Data</h3>
     <div class="row">
       <button class="btn pri" id="exportBtn">Export</button>
@@ -2217,7 +2243,30 @@ function setMoment(on){ const old=markerSnap(); momentOn=!!on; db.momentOn=momen
 /* prioriteiten en risico's per wedstrijdplan en per moment (in het plan, dus gedeeld) */
 function phText(k,w){ const t=state.phaseText||(state.phaseText={}); const p=t[k]||(t[k]={}); return Array.isArray(p[w])?p[w]:(p[w]=[]); }
 function setPhase(p){ if(!PHASE_KEYS.includes(p)) return; const old=markerSnap(); curPhase=p; db.phase=p; save(); flowRebuild(); renderPhase(); renderMap(); moveMarkers(old); renderList(); window.__SFC_ANIM3D=true; refresh3D(); if(selected) drawerRedraw(); }
-function renderPhase(){ renderDeploy();
+/* vast blok met prioriteiten en risico's per moment, ook zonder Match moment (Jurre 30 dec) */
+const priShut=new Set(), priOpen=new Set(); let priLast='';
+function renderPri(){ const el=$('#priSec'); if(!el||BR.on) return; const w=editMode&&canWriteCur(), now=momentOn?curPhase:(phaseNow()||{}).ph||'', L=(k,x)=>phLines(state.phaseText,k,x);
+  if(priLast!==currentId+now){ priLast=currentId+now; priShut.clear(); priOpen.clear(); }
+  const n=PHASE_KEYS.reduce((a,k)=>a+L(k,'pri').length+L(k,'risk').length,0); el.style.display=n||canWriteCur()?'':'none';
+  const part=(k,x,l)=>{ if(w){ const a=(((state.phaseText||{})[k])||{})[x]||[]; return `<h4 class="${x}">${l}</h4>${a.length?`<ul class="ph-ed">${a.map((v,i)=>`<li><input data-ph="${k}" data-w="${x}" data-i="${i}" value="${esc(v)}" placeholder="Type here…" aria-label="${l}, ${PHASES[k].label}"><button class="ph-x" data-ph="${k}" data-w="${x}" data-i="${i}" title="Remove" aria-label="Remove">✕</button></li>`).join('')}</ul>`:''}<button class="ph-add" data-ph="${k}" data-w="${x}">+ Add</button>`; }
+    const a=L(k,x); return a.length?`<h4 class="${x}">${l}</h4><ul>${a.map(v=>'<li>'+esc(v)+'</li>').join('')}</ul>`:''; };
+  const keys=PHASE_KEYS.filter(k=>w||L(k,'pri').length||L(k,'risk').length);
+  el.innerHTML=`<h3>Priorities &amp; risks</h3>`+(keys.length?keys.map(k=>{ const c=L(k,'pri').length+L(k,'risk').length, o=priOpen.has(k)||(!priShut.has(k)&&(now?k===now:w?k===keys[0]||c>0:true)); return `<details class="pr-m" data-k="${k}" style="--c:${PHASES[k].color}" ${o?'open':''}><summary>${PHASES[k].label}<small>${k===now?'now · ':''}${c||'none'}</small></summary>${part(k,'pri','Priorities')}${part(k,'risk','Risks')}</details>`; }).join(''):'<p class="hint" style="margin:0">None added yet. Click ✎ Edit to add them.</p>');
+  el.querySelectorAll('.pr-m>summary').forEach(x=>x.onclick=()=>{ const d=x.parentNode, k=d.dataset.k; if(d.open){ priOpen.delete(k); priShut.add(k); } else { priShut.delete(k); priOpen.add(k); } });
+  el.querySelectorAll('.ph-ed input').forEach(x=>x.oninput=()=>{ phText(x.dataset.ph,x.dataset.w)[+x.dataset.i]=x.value; save(); });
+  el.querySelectorAll('.ph-x').forEach(b=>b.onclick=()=>{ phText(b.dataset.ph,b.dataset.w).splice(+b.dataset.i,1); save(); renderPri(); });
+  el.querySelectorAll('.ph-add').forEach(b=>b.onclick=()=>{ const {ph,w}=b.dataset; phText(ph,w).push(''); save(); renderPri(); const q=el.querySelectorAll(`.ph-ed input[data-ph="${ph}"][data-w="${w}"]`); if(q.length) q[q.length-1].focus(); }); }
+/* tabbladen van het zijpaneel: Plan, Layers, Posts. Op Layers en Posts blijft de planstatus als regel zichtbaar */
+const SIDE_TABS=[['plan','Plan'],['map','Layers'],['posts','Posts']];
+function sideTab(t,keep){ const as=document.querySelector('aside'), nav=as.querySelector('.stt'); as.dataset.tab=t;
+  nav.innerHTML=SIDE_TABS.map(([k,l])=>`<button role="tab" data-k="${k}" class="${k===t?'on':''}" aria-selected="${k===t}" tabindex="${k===t?0:-1}">${l}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ sideTab(b.dataset.k); nav.querySelector('.on').focus({preventScroll:true}); };
+    b.onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); const i=SIDE_TABS.findIndex(x=>x[0]===b.dataset.k); sideTab(SIDE_TABS[(i+d+3)%3][0]); nav.querySelector('.on').focus({preventScroll:true}); }; });
+  sideSt(); if(!keep) as.scrollTop=0; }
+function sideSt(){ const b=$('#sideSt'), m=matchById(currentId), as=document.querySelector('aside'); if(!b) return; const on=!!m&&!m.tpl&&canWriteCur()&&as.dataset.tab!=='plan'; b.style.display=on?'flex':'none'; if(!on) return;
+  const S=planStatus(state,m), n=postGaps(state).n; b.innerHTML=stBadge(S.k)+(n?`<span>${plural(n,'post')} with missing information</span>`:''); b.title='Show plan status'; }
+function priGo(){ sideTab('plan'); if(!editMode&&canWriteCur()) setEdit(true); PHASE_KEYS.forEach(k=>priShut.delete(k)); renderPri(); $('#priSec').scrollIntoView({block:'start'}); const b=$('#priSec .ph-ed input')||$('#priSec .ph-add'); if(b&&!isMob()) b.focus({preventScroll:true}); }
+function renderPhase(){ renderDeploy(); renderPri();
   const P=PHASES[curPhase], T=phaseTimes(), V=curVenue();
   $('#phaseTabs').classList.toggle('mon',momentOn);
   $('#phaseTabs').innerHTML=`<label class="msw" title="Match moment on/off"><input type="checkbox" id="momentSw" ${momentOn?'checked':''}><span class="sl"></span></label>`+
@@ -2233,9 +2282,6 @@ function renderPhase(){ renderDeploy();
   const now=phaseNow(); const nowMk = (now && now.min>=T.start && now.min<=T.clear) ? `<div class="now" style="left:${pct(now.min)}"></div>` : '';
   const n=(arr,k)=>arr.filter(o=>phaseOn(k,o)).length;
   const fi=n(state.items,'item'), fr=n(state.routes,'route'), fz=n(state.zones,'zone');
-  const li=w=>{ const a=editMode ? phText(curPhase,w) : ((((state.phaseText||{})[curPhase])||{})[w]||[]).filter(x=>String(x).trim());
-    if(editMode) return '<ul class="ph-ed">'+a.map((x,i)=>`<li><input data-w="${w}" data-i="${i}" value="${esc(x)}" placeholder="Type here…"><button class="ph-x" data-w="${w}" data-i="${i}" title="Remove">✕</button></li>`).join('')+`</ul><button class="ph-add" data-w="${w}">+ Add</button>`;
-    return a.length ? '<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '<p class="ph-empty">Nothing added yet. Click ✎ Edit to add.</p>'; };
   $('#phaseSec').innerHTML=`<h3>Match moment <span class="cnt">${now&&now.ph?'now: <b>'+PHASES[now.ph].label+'</b>':''}</span></h3>
     <div class="ph-head"><b style="color:${P.color}">${P.long}</b><span>${isTpl()?'':hm(win[0])+'–'+hm(win[1])+'<br>'}${esc(P.sub)}</span></div>
     ${isTpl()?'':`<div class="ph-tl">${segs}${ticks}${nowMk}</div>`}
@@ -2243,14 +2289,9 @@ function renderPhase(){ renderDeploy();
     <div class="fl-box"><label class="ph-opt"><input type="checkbox" id="flOn" ${flowOn?'checked':''}> Crowd flow simulation</label>
       <div class="fl-leg"><span><i style="background:#2fb36b"></i>flowing</span><span><i style="background:#f0a020"></i>busy</span><span><i style="background:#e0362c"></i>crowded / queue</span></div>
       ${flowNote()}
-</div>
-    <details class="ph-list pr" open><summary>Priorities</summary>${li('pri')}</details>
-    <details class="ph-list rk" open><summary>Risks</summary>${li('risk')}</details>`;
+</div>`;
   $('#phaseSec').querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ phaseAuto=false; setPhase(b.dataset.ph); });
   $('#flOn').onchange=e=>{ flowOn=e.target.checked; db.flowOn=flowOn; save(); flowRebuild(); refresh3D(); };
-  $('#phaseSec').querySelectorAll('.ph-ed input').forEach(x=>x.oninput=()=>{ phText(curPhase,x.dataset.w)[+x.dataset.i]=x.value; save(); });
-  $('#phaseSec').querySelectorAll('.ph-x').forEach(b=>b.onclick=()=>{ phText(curPhase,b.dataset.w).splice(+b.dataset.i,1); save(); renderPhase(); });
-  $('#phaseSec').querySelectorAll('.ph-add').forEach(b=>b.onclick=()=>{ const a=phText(curPhase,b.dataset.w); a.push(''); save(); renderPhase(); const ins=$('#phaseSec').querySelectorAll(`.ph-ed input[data-w="${b.dataset.w}"]`); if(ins.length) ins[ins.length-1].focus(); });
   if($('#phHide')) $('#phHide').onchange=e=>{ visible.phaseHide=e.target.checked; db.phaseHide=visible.phaseHide; save(); renderMap(); refresh3D(); };
 }
 
@@ -2668,6 +2709,7 @@ function renderMap(){ drawDiff();
   drawPitch();
   applyVisibility();
   if(Mine) Mine.drawn();
+  if(editMode) updateToolMsg();
 }
 function applyVisibility(){
   { const on=visible.safety!==false; if(on && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); if(!on && map.hasLayer(safetyLayer)) map.removeLayer(safetyLayer); }
@@ -3086,7 +3128,7 @@ function renderDeploy(){ const el=$('#deploy'); if(el&&!BR.on) el.innerHTML=depl
 const supOf=(o,items)=>o&&o.supId&&isSecPost(o)?(items||state.items).find(x=>x.id===o.supId&&x.id!==o.id&&isSup(x))||null:null;
 const supName=x=>x?[x.name,x.role].filter(Boolean).join(' · ')||(TYPES[typeKey(x)]||{}).label||'Supervisor':'';
 const supOpts=o=>{ const S=state.items.filter(x=>x.id!==o.id&&isSup(x)).sort((a,b)=>supName(a).localeCompare(supName(b),'en',{numeric:true})), c=supOf(o); return `<option value="">${S.length?'No supervisor':'No supervisors in this plan yet'}</option>`+S.map(x=>`<option value="${esc(x.id)}" ${c&&c.id===x.id?'selected':''}>${esc(supName(x))}</option>`).join(''); };
-function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id);
+function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id); shape=null;
   if(selected){ if(selected.id===id) drawerCommit(); else drawerLeave(); }
   selected={kind,id}; const o=find(kind,id); if(!o) return;
   if(fly && view==='map'){
@@ -3197,7 +3239,7 @@ function openDrawer(){
   }
   const mb=selected.kind==='item'&&!editMode&&Mine&&Mine.on(); if(mb) body=Mine.box(o)+body;
   foot = editMode
-    ? `<button class="btn pri" id="dSave">Save</button>${selected.kind==='item'?'<button class="btn" id="dDup" title="Place a copy of this post">Duplicate</button>':''}<button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
+    ? `<button class="btn pri" id="dSave">Save</button>${selected.kind==='item'?'<button class="btn" id="dDup" title="Place a copy of this post">Duplicate</button>':isMob()?'<button class="btn" id="dShape">Move points</button>':''}<button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
     : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${mb?Mine.btn(o):''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
   const sc=d.dataset.o===o.id&&d.classList.contains('open')&&d.querySelector('.dbody')?d.querySelector('.dbody').scrollTop:0; d.dataset.o=o.id; d.classList.toggle('mine',!!mb&&o.id===Mine.id());
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
@@ -3212,6 +3254,7 @@ function openDrawer(){
       { const chk=[...d.querySelectorAll('.ph-checks input')].filter(c=>c.checked).map(c=>c.dataset.ph); const au=autoPhases(selected.kind,o);
         if(chk.length && chk.join()!==au.join()) o.phases=chk; else if(chk.join()===au.join()) delete o.phases; }
       save(); const ch=drawerLeave(); closeDrawer(); renderAll(); if(!ch) toast('Saved'); };
+    { const b=$('#dShape'); if(b) b.onclick=shapeStart; }
     { const b=$('#dDup'); if(b) b.onclick=()=>{ drawerCommit(); dupStart(o); }; }
     $('#dDel').onclick=()=>{ drawerCommit(); const set=selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones', arr=state[set], i=arr.findIndex(x=>x.id===o.id); if(i<0){ closeDrawer(); return; }
       const n=set==='items'&&isSup(o)?state.items.filter(x=>supOf(x)===o).length:0, U=undoMark([set]); arr.splice(i,1); save(); closeDrawer(); renderAll(); U(n?`Deleted · ${plural(n,'post')} now ${n===1?'has':'have'} no supervisor`:'Deleted'); };
@@ -3244,7 +3287,7 @@ function shade(hex){ const n=parseInt(hex.slice(1),16); const f=.7; return '#'+[
 /* ============ EDIT MODE & DRAWING ============ */
 const LIB_G=[['item','Posts'],['route','Routes'],['zone','Areas']]; let libG='item', dup=null; // dup = post waarvan kopieen worden geplaatst: {key, o}
 function renderLib(){
-  if(!tool) dup=null; else libG=tool.split(':')[0]; const g=view==='3d'?'item':libG, T=$('#toolbar'), on=q=>`class="${tool===q&&!dup?'on':''}" aria-pressed="${tool===q&&!dup}"`;
+  if(!tool) dup=null; else { libG=tool.split(':')[0]; shape=null; } const g=view==='3d'?'item':libG, T=$('#toolbar'), on=q=>`class="${tool===q&&!dup?'on':''}" aria-pressed="${tool===q&&!dup}"`;
   $('#libTabs').innerHTML=LIB_G.map(([k,l])=>`<button data-g="${k}" class="${k===g?'on':''}" aria-pressed="${k===g}">${l}</button>`).join('');
   $('#libTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=b.dataset.g, was=!!tool; if(tool) toolStop(); T.classList.toggle('open',was||k!==g||!T.classList.contains('open')); libG=k; renderLib(); });
   let h='';
@@ -3259,14 +3302,34 @@ function renderLib(){
 // klaar met plaatsen of tekenen; een getekende lijn met genoeg punten blijft bewaard
 function toolStop(){ drawEnd(); tool=null; dup=null; renderLib(); updateToolMsg(); }
 function updateToolMsg(){
-  const m=$('#toolmsg');
-  const v3=view==='3d'; $('#three').style.cursor = v3 && tool ? 'crosshair' : ''; m.classList.toggle('pick',!!tool);
-  if(!tool){ m.innerHTML= v3 ? 'Pick a post above and click in the 3D view to place it, or drag a post to move it. Routes and areas are drawn on the Map.' : 'Markers can now be dragged. Click on anything to fill in its details.'; map.getContainer().style.cursor=''; return; }
+  const m=$('#toolmsg'), sh=drawShape(), put=h=>{ if(m._h!==h){ m._h=h; m.innerHTML=h; } }; // alleen echt nieuwe tekst: een knop die net wordt ingedrukt blijft staan
+  const v3=view==='3d'; $('#three').style.cursor = v3 && tool ? 'crosshair' : ''; m.classList.toggle('pick',!!tool||!!sh);
+  if(!tool&&sh){ const mob=isMob(); put(`<span>Drag a <b>large dot</b> to move a point, a <b>small dot</b> to add one. ${mob?'Tap':'Click'} a large dot to remove it.</span>`+(mob?'<button class="btn pri" id="shapeDone">Done</button>':'')); const b=$('#shapeDone'); if(b) b.onclick=()=>{ shape=null; updateToolMsg(); }; map.getContainer().style.cursor=''; return; }
+  if(!tool){ put( v3 ? 'Pick a post above and click in the 3D view to place it, or drag a post to move it. Routes and areas are drawn on the Map.' : 'Markers can now be dragged. Click on anything to fill in its details.'); map.getContainer().style.cursor=''; return; }
   map.getContainer().style.cursor='crosshair'; const post=tool.startsWith('item:'), tap=isMob()?'Tap':'Click', lb=post?TYPES[tool.slice(5)].label:tool.startsWith('route:')?ROUTE_TYPES[tool.slice(6)].label:ztOf({type:tool.slice(5)||undefined}).label;
-  m.innerHTML=(post?`<span>${tap} ${v3?'in the 3D view':'on the map'} to place ${dup?`a copy of <b>${esc(itemTitle(dup.o))}</b>`:`<b>${esc(lb)}</b>`}.</span>`
-    :`<span><b>${esc(lb)}</b>: ${tap.toLowerCase()} points on the map, then Finish${isMob()?'':' (or double-click)'}.</span><button class="btn pri" id="finishDraw">Finish</button>`)+`<button class="btn" id="toolStop">${post?'Stop placing':'Stop drawing'}</button>`;
+  put((post?`<span>${tap} ${v3?'in the 3D view':'on the map'} to place ${dup?`a copy of <b>${esc(itemTitle(dup.o))}</b>`:`<b>${esc(lb)}</b>`}.</span>`
+    :`<span><b>${esc(lb)}</b>: ${tap.toLowerCase()} points on the map, then Finish${isMob()?'':' (or double-click)'}.</span><button class="btn pri" id="finishDraw">Finish</button>`)+`<button class="btn" id="toolStop">${post?'Stop placing':'Stop drawing'}</button>`);
   const f=$('#finishDraw'); if(f) f.onclick=()=>drawing?finishDrawing():toast(`${tap} on the map first to set points`); $('#toolStop').onclick=toolStop;
 }
+/* Punten van een getekende route of gebied: laptop = zodra hij open staat, telefoon (paneel vult het scherm) = na de knop Move points (shape).
+   Grote punt slepen = verplaatsen, kleine punt ertussen slepen = punt erbij, grote punt aantikken = weghalen. Elke stap heeft Undo. */
+let shape=null, shapeDrag=false; const shapeL=L.layerGroup().addTo(map);
+function shapeOf(){ if(!editMode||view!=='map'||drawing||BR.on||!canWriteCur()) return null; const q=selected&&selected.kind!=='item'&&!isMob()?selected:!selected&&shape&&shape.key===currentKey()?shape:null; const o=q&&find(q.kind,q.id); return o&&Array.isArray(o.pts)?{kind:q.kind,o}:null; }
+function shapeSay(kind,o,pts){ return kind==='zone'?fmt(polyArea(pts))+' m²':rtOf(o).barrier?plural(hekCount(pts),'barrier')+' · '+fmt(lineLen(pts))+' m':fmt(lineLen(pts))+' m'; }
+function shapeSet(kind,id,was,pts,msg){ const o=find(kind,id); if(!o||stJ(o.pts)!==stJ(was)){ toast('Someone else just changed this, please try again'); renderAll(); return; }
+  const U=undoMark([kind==='zone'?'zones':'routes']); o.pts=pts; save(); renderAll(); if(selected&&selected.id===id) drawerRedraw(); U(msg); }
+function drawShape(){ if(shapeDrag) return shapeOf(); shapeL.clearLayers(); const q=shapeOf(); if(!q) return null;
+  const {kind,o}=q, id=o.id, zone=kind==='zone', P=o.pts.map(p=>p.slice()), col=zone?ztOf(o).color:rtOf(o).color, mob=isMob(), px=P.map(p=>map.latLngToContainerPoint(p));
+  const hand=(ll,mid,i)=>{ const z=mob?40:26, m=L.marker(ll,{draggable:true,autoPan:true,zIndexOffset:mid?3000:4000,title:mid?'Drag to add a point':'Drag to move, click to remove',icon:L.divIcon({className:'vh'+(mid?' mid':''),iconSize:[z,z],iconAnchor:[z/2,z/2],html:`<i style="--c:${col}"></i>`})}).addTo(shapeL); let pv=null, pts=P;
+    m.on('dragstart',()=>{ shapeDrag=true; map.closePopup(); pv=(zone?L.polygon(P,{color:col,weight:3,fillOpacity:.12,dashArray:'5 5',interactive:false}):L.polyline(P,{color:'#fff',weight:4,dashArray:'6 6',interactive:false})).addTo(map); m.bindTooltip('',{className:'lbl',direction:'top',offset:[0,-14],permanent:true}).openTooltip(); });
+    m.on('drag',()=>{ const v=m.getLatLng(); pts=P.map(p=>p.slice()); pts.splice(i,mid?0:1,[v.lat,v.lng]); pv.setLatLngs(pts); m.setTooltipContent(shapeSay(kind,o,pts)); });
+    m.on('dragend',()=>{ shapeDrag=false; pv.remove(); if(pts===P){ updateToolMsg(); return; } shapeSet(kind,id,P,pts,mid?'Point added':'Point moved'); });
+    if(!mid) m.on('click',()=>{ const min=zone?3:2, d=document.createElement('div'); d.className='vh-pop'; if(P.length<=min) d.textContent=`${zone?'An area':'A route'} needs at least ${min} points`; else { d.innerHTML='<button class="btn danger">Remove this point</button>'; d.firstChild.onclick=()=>{ map.closePopup(); shapeSet(kind,id,P,P.filter((_,k)=>k!==i),'Point removed'); }; }
+      L.popup({closeButton:false,offset:[0,-6],autoPanPaddingTopLeft:[20,Math.max(20,$('#toolbar').getBoundingClientRect().bottom-map.getContainer().getBoundingClientRect().top+12)],autoPanPaddingBottomRight:[$('#drawer').classList.contains('open')?390:20,20]}).setLatLng(P[i]).setContent(d).openOn(map); }); };
+  for(let i=1;i<P.length+(zone?1:0);i++){ const a=i-1, b=i%P.length; if(px[a].distanceTo(px[b])>(mob?84:54)) hand([(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2],true,i); }
+  P.forEach((p,i)=>hand(p,false,i)); return q; }
+map.on('zoomend',()=>{ if(editMode) drawShape(); });
+function shapeStart(){ const q=selected; if(!q||q.kind==='item') return; closeDrawer(); if(tool) toolStop(); shape={kind:q.kind,id:q.id,key:currentKey()}; $('#toolbar').classList.remove('open'); if(view!=='map') setView('map'); const o=find(q.kind,q.id); if(o) map.fitBounds(L.latLngBounds(o.pts),{paddingTopLeft:[50,190],paddingBottomRight:[50,90],maxZoom:19}); renderMap(); }
 /* post dupliceren: de volgende klikken op de kaart of in 3D zetten kopieen neer, tot Stop placing. Contact (telefoon of roepnaam) hoort bij een persoon en gaat niet mee */
 function dupStart(o){ drawEnd(); closeDrawer(); const k=typeKey(o); dup={key:currentKey(),o:JSON.parse(JSON.stringify(o))}; tool='item:'+k; $('#toolbar').classList.remove('open'); if(visible[k]===false){ visible[k]=true; renderLayers(); applyVisibility(); } renderLib(); updateToolMsg(); }
 function dupName(n){ n=String(n||'').trim(); if(!n) return ''; const b=n.replace(/ \(copy(?: \d+)?\)$/,''), S=new Set(state.items.map(i=>String(i.name||'').trim())); let i=1, x; do x=b+(i>1?` (copy ${i})`:' (copy)'); while(S.has(x)&&++i); return x; }
@@ -3275,7 +3338,7 @@ function setEdit(on){ if(BR.on) return;
   if(on && !canWriteCur()){ toast('Your account can only view this plan'); on=false; } // kijkers en steward-links nooit in de bewerkstand (Jurre 24 dec)
   editMode=on; $('#editBtn').classList.toggle('on',on); $('#editBtn').textContent=on?(isMob()?'✓ Done':'✓ Done editing'):'✎ Edit'; // telefoon liggend: korte tekst, anders valt Match moment van het scherm (check-up 19 dec)
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
-  if(!on){ tool=null; cancelDrawing(); map.getContainer().style.cursor=''; }
+  if(!on){ tool=null; shape=null; cancelDrawing(); map.getContainer().style.cursor=''; }
   if(!on && state.phaseText){ let ch=false; for(const k in state.phaseText) for(const w of ['pri','risk']){ const a=state.phaseText[k][w]; if(Array.isArray(a)){ const b=a.map(x=>String(x).trim()).filter(Boolean); if(b.length!==a.length||b.some((x,i)=>x!==a[i])){ state.phaseText[k][w]=b; ch=true; } } } if(ch) save(); }
   renderLib(); updateToolMsg(); renderMap(); renderPhase(); renderStats(); renderLayers(); renderStatus(); if(selected) openDrawer();
 }
@@ -3308,7 +3371,7 @@ map.on('click',e=>{
   if(tool.startsWith('item:')){
     addItemAt(ll); return;
   }
-  if(!drawing){ drawing = tool.startsWith('zone')?{kind:'zone',zt:tool.slice(5)||undefined,pts:[]}:{kind:'route',type:tool.slice(6),pts:[]}; map.doubleClickZoom.disable(); }
+  if(!drawing){ shape=null; drawing = tool.startsWith('zone')?{kind:'zone',zt:tool.slice(5)||undefined,pts:[]}:{kind:'route',type:tool.slice(6),pts:[]}; map.doubleClickZoom.disable(); drawShape(); }
   drawing.pts.push(ll);
   if(tempLayer) map.removeLayer(tempLayer);
   const col = drawing.kind==='zone'?ztOf({type:drawing.zt}).color:ROUTE_TYPES[drawing.type].color;
@@ -3546,6 +3609,7 @@ $('#sideTog').onclick=e=>{ e.stopPropagation(); sideCollapse(!document.body.clas
 function headCollapse(on){ document.body.classList.toggle('hdcol',!!on); const b=$('#headTog'), t=on?'Show top bar':'Hide top bar'; b.title=t; b.setAttribute('aria-label',t); b.setAttribute('aria-expanded',on?'false':'true'); try{ localStorage.setItem('sfc-head-collapsed',on?'1':'0'); }catch(e){} }
 try{ if(localStorage.getItem('sfc-head-collapsed')==='1') headCollapse(true); }catch(e){}
 $('#headTog').onclick=()=>headCollapse(!document.body.classList.contains('hdcol'));
+sideTab('plan'); { const sh=document.querySelector('.sidehead'), f=()=>document.querySelector('aside').style.setProperty('--sh',sh.offsetHeight+'px'); if(window.ResizeObserver) new ResizeObserver(f).observe(sh,{box:'border-box'}); f(); }
 $('#sideShade').onclick=()=>sidePanel(false); $('#sideClose').onclick=()=>sidePanel(false);
 document.querySelector('aside').addEventListener('click',e=>{ if(isMob() && e.target.closest('.li,tr.z')) setTimeout(()=>sidePanel(false),120); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') sidePanel(false); });
@@ -4863,7 +4927,7 @@ function statusAsk(st){ const f=planFacts(state), g=planGaps(f,true), M=postGaps
       (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:M.n?'':'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+missHtml(M)+
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
     onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>missBind(box,dlgClose) }); }
-function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=matchById(currentId);
+function renderStatus(){ const el=$('#statusSec'); if(!el) return; sideSt(); const m=matchById(currentId);
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
   const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f,w), M=w?postGaps(state):{n:0};
   const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
@@ -4871,7 +4935,7 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
   if(w) h+=tmBox(state,true);
-  if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
+  if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+(/^No priorities/.test(x)?`<button class="lnk" id="stPri">${esc(x)}</button>`:esc(x))+'</li>').join('')}</ul>`;
   h+=missHtml(M);
   if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`+(w&&a.snap?`<p class="st-seen">Stewards and view-only accounts still see the version approved ${esc(opsD(a.at)+' '+opsT(a.at))}. Urgent? Post it in the log and tick “Visible to stewards”.</p>`:'');
   if(!w) h+=S.k==='ok'||S.k==='changed'?'<p class="st-seen">You see the approved version of this plan.</p>':readerNote()&&!opsIsStw()?'<p class="st-note">This plan has not been approved yet and can still change.</p>':'';
@@ -4893,7 +4957,7 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   on('dfMap',()=>{ diffOn=!diffOn; if(diffOn&&view!=='map') setView('map'); drawDiff(); renderStatus(); });
   { const d=el.querySelector('.st-df'); if(d) d.ontoggle=()=>{ diffOpen=d.open; }; el.querySelectorAll('[data-df]').forEach(b=>{ b.onclick=()=>diffGo(X.map[+b.dataset.df]); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); b.click(); } }; }); }
   el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
-  on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
+  on('stPri',priGo); on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later. Until then, stewards and view-only accounts see the plan as it is now, marked as not approved.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
@@ -5193,7 +5257,7 @@ window.__SFC_MINE=()=>Mine.id();
 
 let phaseAuto=true;
 // tijdens de wedstrijddag het moment automatisch laten meelopen (tot iemand zelf een moment kiest)
-setInterval(()=>{ try{ if(BR.on||!$('#menu').classList.contains('hide')||!phaseAuto||!momentOn) return; const a=document.activeElement; if(a && a.closest && a.closest('#phaseSec')) return;
+setInterval(()=>{ try{ if(BR.on||!$('#menu').classList.contains('hide')||!phaseAuto||!momentOn) return; const a=document.activeElement; if(a && a.closest && a.closest('#phaseSec,#priSec')) return;
   const nw=phaseNow(); if(nw&&nw.ph&&nw.ph!==curPhase) setPhase(nw.ph); }catch(e){} },30000);
 
 /* ---- kleinere punten: tijdschema t.o.v. de huidige standaard ---- */
