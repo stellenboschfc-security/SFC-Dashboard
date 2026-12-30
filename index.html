@@ -805,6 +805,16 @@ body.mob:not(.netoff) #urg{padding-top:calc(9px + env(safe-area-inset-top))}
 body.topbar .app{margin-top:var(--nb,0px);height:calc(100vh - var(--nb,0px))}
 body.topbar #menu{top:var(--nb,0px)}
 body.topbar #syncNote{top:calc(64px + var(--nb,0px))}
+/* elk scherm dat het hele beeld vult begint onder de balken (30 dec: de rode balk lag over Done en het zoekveld van de tabel). Nieuw schermvullend onderdeel: hier toevoegen */
+body.topbar :is(#ptab,#fxEdit,#modal,#acct,#dlg,#appDlg){top:var(--nb,0px)}
+body.topbar :is(#fxEdit,#modal,#acct,#dlg,#appDlg) .box{max-height:calc(100dvh - var(--nb,0px) - 12px)}body.topbar #fxEdit .box{overflow:auto}
+body.topbar #ptab .pt-h{padding-top:10px}
+/* rode balk in beeld op een telefoon: de andere meldingen worden één regel, zodat er ruimte blijft voor de kaart en het meldscherm */
+#gn .gs{display:none}
+body.mob.urgon #netS{display:none}body.mob.urgon #netBar{flex-wrap:nowrap;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}body.mob.urgon #netBar b{font-size:12.5px;min-width:0}body.mob.urgon #netBar button{padding:5px 10px;font-size:12px;white-space:nowrap}
+body.mob.urgon #gn .gx,body.mob.urgon #gn .gl{display:none}body.mob.urgon #gn .gs{display:block;font-weight:600}body.mob.urgon #gn>div{padding:4px 12px}body.mob.urgon #gn .btn{padding:7px 10px;font-size:12px}
+@media (max-height:720px){body.mob.urgon #drawer.mine{top:30%}body.mob.urgon #drawer .dhead{padding-top:7px;padding-bottom:7px}body.mob.urgon #drawer .dhead h2{font-size:21px;margin:0}}
+@media (max-height:520px){body.mob.urgon #drawer.mine{top:0}}
 .pill.sync{cursor:pointer;font-size:12px;padding:5px 10px}.pill.sync i{font-style:normal;font-size:10px;margin-right:2px}.pill.sync.ok i{color:#5fd38a}.pill.sync.busy i{color:#f0c25a}.pill.sync.off i{color:#ff8a65}.pill.sync.off{border-color:#ff8a65}
 #clock{font-family:"Barlow Condensed";font-size:22px;font-weight:600;letter-spacing:.04em;min-width:86px;text-align:right}
 .editbtn{border:1px solid var(--gold);background:transparent;color:var(--gold-l);padding:8px 14px;border-radius:8px;font-weight:600}
@@ -1315,6 +1325,8 @@ body.mob .app{height:100dvh;grid-template-rows:auto minmax(0,1fr)}
 body.mob header{flex-wrap:wrap;gap:6px 8px;padding:6px 8px 7px;padding-top:max(6px,env(safe-area-inset-top));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
 body.mob.topbar .app{height:calc(100dvh - var(--nb,0px))}
 body.mob.topbar aside{top:var(--nb,0px)}
+body.mob.topbar #mdd,body.mob.topbar #vdd{max-height:calc(100dvh - var(--nb,0px) - 140px)}
+body.mob.topbar :is(#modal,#acct,#appDlg) .box{height:calc(100dvh - var(--nb,0px));max-height:none}body.mob.topbar :is(#modal,#acct) .box header,body.mob.topbar #appDlg header{padding-top:12px}
 body.mob.topbar header,body.mob.topbar .mwrap,body.mob.topbar .sidehead{padding-top:8px}
 body.mob #netBar{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top));justify-content:space-between;font-size:12.5px}
 body.mob #netBar b{display:block;font-size:14px;white-space:normal}
@@ -1417,6 +1429,7 @@ body.mob #acct .frow>div{flex:1 1 100%}
 body.mob #acct .frow input,body.mob #acct .frow select{width:100%!important}
 body.mob #acct .mini{padding:7px 11px;font-size:13px;margin:2px 0}
 body.mob #acct .newlink.show{flex-wrap:wrap}
+.toast.long{border-radius:14px;width:max-content;max-width:min(520px,calc(100vw - 24px));max-height:40vh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere;user-select:text}.pt-w:focus{outline:none}
 body.mob .toast{bottom:calc(22px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);text-align:center}
 /* 3D */
 body.mob .v3bar{top:34px;left:8px;right:8px;gap:5px}
@@ -1786,6 +1799,8 @@ body.mob #opsForm #opsTime{flex:0 0 116px;height:46px}
 body.mob #opsLoc,.ops-form.stw #opsLoc{height:44px}
 body.mob #opsForm .ops-swchk{min-height:44px;font-size:14px;gap:9px}body.mob #opsForm .ops-swchk input{width:20px;height:20px}
 body.mob #opsAdd,.ops-form.stw #opsAdd{min-height:48px;min-width:124px;font-size:16px}.ops-form.stw #opsAdd{flex:1}.ops-form.stw .hint{display:none}
+body.mob #ops{scroll-padding:64px 0 76px}
+body.mob #opsGo{position:sticky;bottom:0;z-index:3;background:#fffdf8;margin:0 -12px -10px;padding:6px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 8px -4px rgba(40,10,20,.18)} /* Send / Log blijft in beeld, ook op een kleine telefoon met balken */
 body.mob .ops-act{flex-wrap:wrap;gap:8px;margin-top:8px}
 body.mob .ops-act .lnk{min-height:44px;min-width:60px;padding:0 12px;border:1px solid #cdbfae;border-radius:10px;background:#fff;font-size:13.5px;text-decoration:none}
 body.mob .ops-act .ops-upd{background:var(--maroon);border-color:var(--maroon);color:#fff}
@@ -2118,8 +2133,12 @@ function undoHide(){ if(!undoNow) return; clearTimeout(undoNow.t); undoNow.el.re
 function undoToast(msg,fn){ undoHide(); const el=document.createElement('div'); el.className='toast undo'; el.setAttribute('role','status'); el.innerHTML=`<span></span><button type="button">Undo</button>`; el.firstChild.textContent=msg;
   const u=undoNow={el,run:()=>{ if(BR.on) return; undoHide(); fn(); }}, end=()=>{ if(undoNow!==u) return; const d=$('#dlg'); if((d&&d.classList.contains('show'))||el.matches(':hover')||el.contains(document.activeElement)){ u.t=setTimeout(end,3000); return; } undoHide(); };
   el.lastChild.onclick=e=>{ e.stopPropagation(); u.run(); }; document.body.appendChild(el); document.body.classList.add('hasundo'); u.t=setTimeout(end,UNDO_MS); }
+// goedgekeurd of aangeboden nadat de Undo-melding verscheen (hier of door een ander): dan is Undo weg, want die zou de goedgekeurde inhoud veranderen
+const undoAp=k=>{ const a=(db.plans[k]||{}).approval||{}; return [(a.st==='approved'||a.st==='review')&&a.at,a.req&&a.req.at].filter(Boolean); };
+const undoLate=(k,was)=>undoAp(k).some(t=>!was.includes(t));
+const undoStale=()=>{ if(undoNow&&undoNow.key&&undoLate(undoNow.key,undoNow.ap)) undoHide(); };
 const undoPick=(p,parts)=>{ const o={}; for(const k of parts) if(p[k]!==undefined) o[k]=JSON.parse(JSON.stringify(p[k])); return o; };
-function undoMark(parts){ const key=currentKey(), before=undoPick(state,parts); return msg=>{ const after=undoPick(state,parts); undoToast(msg,()=>undoApply(key,parts,before,after)); }; }
+function undoMark(parts){ const key=currentKey(), before=undoPick(state,parts); return msg=>{ const after=undoPick(state,parts); const ap=undoAp(key); undoToast(msg,()=>{ if(undoLate(key,ap)){ toast('This plan was approved or offered for review, so nothing was undone'); return; } undoApply(key,parts,before,after); }); if(undoNow) Object.assign(undoNow,{key,ap}); }; }
 function undoApply(key,parts,before,after){ const p=db.plans[key]; if(!p||!Auth.canWrite('plan:'+key)){ toast('This plan can no longer be changed'); return; }
   if(p===state) drawerCommit();
   const cur=undoPick(p,parts), out=Cloud.merge(after,cur,before,'undo');
@@ -2132,7 +2151,7 @@ function undoApply(key,parts,before,after){ const p=db.plans[key]; if(!p||!Auth.
   const t={}; for(const k of parts) if(p[k]!==undefined) t[k]=p[k]; Cloud.applyIn(t,out); for(const k of parts){ if(k in t) p[k]=t[k]; else delete p[k]; }
   save(); if(p===state){ if(selected&&!find(selected.kind,selected.id)) closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); if(selected) drawerRefresh(); } if(!$('#menu').classList.contains('hide')) renderMenu(); toast('Undone'); }
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&undoNow&&!BR.on&&!drawing&&!e.target.matches('input,textarea,select')){ e.preventDefault(); undoNow.run(); } });
-function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+function toast(msg,ms){ const t=document.createElement('div'); t.className='toast'+(ms?' long':''); if(ms) t.setAttribute('role','alert'); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),ms||2200); }
 
 /* ============ SAMPLE DATA (leeg) ============ */
 function sampleData(){
@@ -3417,10 +3436,12 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
   function apply(){ const v=el.querySelector('#ptV').value.trim(), only=el.querySelector('#ptE').checked, lab=BULK.find(b=>b[0]===bf)[1]; if(!v&&only){ toast('Fill in a value first'); return; }
     const n=change([...sel].filter(id=>{ const o=get(id); return o&&(!only||(bf==='staff'?!staffOf(o):!val(o,bf).trim())); }).map(id=>[id,bf,v]),n=>`${lab} ${v?'set for':'cleared for'} ${plural(n,'post')}`); if(!n) toast(only?'Nothing changed: these posts already have a value':'Nothing changed'); }
   function commit(f){ if(!f||!f.isConnected||f.value===f.init) return; const tr=f.closest('tr'), v=f.value; f.init=v; change([[tr.dataset.id,f.dataset.c,v]],'Saved'); }
+  // een collega verwijderde de post waarin je typt: zeggen wat er weg is, met je tekst erbij. De cursor gaat niet naar een andere post, anders typ je daar verder
+  function gone(tr,f){ const n=(tr.querySelector('[data-c="name"]')||{}).init, t=f.matches('[data-c]')&&f.tagName!=='SELECT'&&f.value!==f.init?f.value.trim():''; toast(`${n?`“${n}”`:'This post'} was deleted by someone else.`+(t?` Your text was not saved: ${t}`:''),t?12000:5000); const w=el.querySelector('.pt-w'); w.tabIndex=-1; w.focus({preventScroll:true}); }
   // online wijziging, Undo of een andere cel: cel voor cel bijwerken, nooit de hele tabel opnieuw tekenen (dan gaat de klik verloren die de vorige cel verliet) en nooit de tekst die je net typt
   function refresh(){ if(!on()) return; if(key!==currentKey()||!canWriteCur()){ close(true); return; }
     const T=el.querySelector('#ptT'), h=typeOpts(); if(T._h!==h){ T._h=h; T.innerHTML=h; T.value=ty; if(T.selectedIndex<0){ ty=''; T.value=''; } }
-    el.querySelectorAll('tbody tr').forEach(tr=>{ const o=get(tr.dataset.id); if(!o){ sel.delete(tr.dataset.id); tr.remove(); return; }
+    el.querySelectorAll('tbody tr').forEach(tr=>{ const o=get(tr.dataset.id); if(!o){ sel.delete(tr.dataset.id); const f=document.activeElement; if(tr.contains(f)) gone(tr,f); tr.remove(); return; }
       COL.forEach(([k,,c],i)=>{ const td=tr.children[i+1]; let f=td.querySelector('[data-c]'); const ok=k!=='supId'||isSecPost(o), cl=(c.includes('n ')?'n ':'')+(lacks(o,k)?'m':ok?'':'off'); if(td.className!==cl) td.className=cl;
         if(!ok){ if(f) td.innerHTML=''; return; } if(!f){ td.innerHTML=cell(o,k); f=td.querySelector('[data-c]'); f.init=f.value; return; }
         if(k==='supId'||k==='type'){ const O=k==='supId'?supOpts(o):0; if(O&&f._h!==O){ f._h=O; const v=f.value; f.innerHTML=O; if(document.activeElement===f){ f.value=v; if(f.selectedIndex<0) f.value=''; } } }
@@ -4564,7 +4585,8 @@ function opsAdd(){ if(opsIsStw()){ opsAddStw(); return; } if(!opsWrite()){ toast
   if(!Array.isArray(state.log)) state.log=[]; state.log.push(e); opsSeen && opsSeen.add(e.id);
   tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; delete $('#opsPri').dataset.u; opsFire(); save(); opsRender(); if(e.stw&&e.pri==='high') toast('Sent to all guards: stays on their screen until they tap Got it'); if(!isMob()) tx.focus(); }
 function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  // een cel die met = + - @ begint, opent Excel als formule: ' ervoor. Ook na een ; of nieuwe regel, want Excel deelt daar soms een cel op
+  const q=v=>'"'+String(v??'').replace(/(^|[;\t\r\n])(\s*)(?=[=+\-@＝＋－＠])/g,"$1$2'").replace(/"/g,'""')+'"';
   const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates','Archived','Archived by','Reason','Received']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.arch?'Archived':e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | '),e.arch?opsD(e.arch.at)+' '+opsT(e.arch.at):'',e.arch?e.arch.by:'',e.arch?e.arch.why:'',e.rt?opsD(e.rt)+' '+opsT(e.rt):'']));
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='match-log-'+currentKey().replace(/[^a-z0-9@_-]/gi,'')+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
@@ -4618,7 +4640,9 @@ function opsRenderChk(){ const w=opsWrite(), C=opsChk(); const done=C.filter(c=>
    - meldkamer: High van een beveiliger, uit elke wedstrijd, van de laatste 24 uur.
    - steward-link, blauwgroen: antwoord op een bericht dat vanaf dit toestel is verstuurd. */
 function topBars(){ const h=id=>{ const e=document.getElementById(id); return e&&getComputedStyle(e).display!=='none'?e.offsetHeight:0; }, n=h('netBar'), u=h('urg'), R=document.documentElement.style;
-  R.setProperty('--nt',n+'px'); R.setProperty('--nb',(n+u)+'px'); document.body.classList.toggle('topbar',!!(n+u)); }
+  R.setProperty('--nt',n+'px'); R.setProperty('--nb',(n+u)+'px'); document.body.classList.toggle('topbar',!!(n+u)); document.body.classList.toggle('urgon',!!u);
+  const d=n+u-topBars.h; topBars.h=n+u; if(d) ['#mdd','#vdd','#udd'].forEach(q=>{ const e=$(q), t=e&&parseFloat(e.style.top); if(t&&e.classList.contains('show')&&(q==='#udd'||isMob())) e.style.top=(t+d)+'px'; }); } // een open keuzelijst schuift mee
+topBars.h=0;
 var Urg=(()=>{
   const rd=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } }, wr=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
   const cap=o=>{ const k=Object.keys(o); k.slice(0,Math.max(0,k.length-500)).forEach(x=>delete o[x]); return o; };
@@ -5066,7 +5090,7 @@ function statusAsk(st){ const f=planFacts(state), g=planGaps(f,true), M=postGaps
       (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:M.n?'':'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+missHtml(M)+
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
     onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>missBind(box,dlgClose) }); }
-function renderStatus(){ const el=$('#statusSec'); if(!el) return; sideSt(); const m=matchById(currentId);
+function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; sideSt(); const m=matchById(currentId);
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
   const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f,w), M=w?postGaps(state):{n:0};
   const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
@@ -5333,7 +5357,7 @@ var Mine=(()=>{
     // waarschuwingen die blijven staan tot het is opgelost
     const W=[]; if(m.postponed) W.push(['b','<b>Match postponed.</b> Was '+esc(fxLong(m.date,m.time))+'.']);
     if(!rel){ if(C&&C.rel) W.push(['b','<b>Approval withdrawn.</b> This plan can change until it is approved again.']); } // nooit goedgekeurd: geen melding (Jurre, 30 dec)
-    else { const d=(planStatus(state,m).d||{}).ko; if(d){ const sd=d.was.date===d.now.date, t=x=>esc(sd?x.time||'—':fxLong(x.date,x.time)); W.push(['b',`<b>New approval needed.</b> ${sd?'Kick-off':'The match'} moved from ${t(d.was)} to ${t(d.now)}. The plan has not been approved for this yet.`]); X.ko=1; } }
+    else { const d=(planStatus(state,m).d||{}).ko; if(d){ const sd=d.was.date===d.now.date, t=x=>esc(sd?x.time||'—':fxLong(x.date,x.time)); W.push(['b',`<b>New approval needed.</b> ${sd?'Kick-off':'The match'} moved from ${t(d.was)} to ${t(d.now)}.<span class="gx"> The plan has not been approved for this yet.</span>`]); X.ko=1; } }
     last={X,next:{d:det(m),c:C?clone({...content(),rel:C.rel||rel}):null,k}};
     draw(W.map(([c,t])=>`<div class="gn-${c}">${t}</div>`).join('')+card(X)); }
   const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
@@ -5341,7 +5365,8 @@ var Mine=(()=>{
   function card(X){ const g=[...X.match,...(X.tl.length?[{n:'timeline'}]:[])]; if(!g.length&&!X.post.length&&!X.gone) return '';
     const t=X.gone?'Your post was removed from the plan':X.post.length?'Your post has been updated':'The match plan has been updated';
     const s=[X.gone?X.gone+' is no longer in the plan.':'',X.post.length?sent('Your',X.post):'',g.length?sent('The',g):''].filter(Boolean).join(' ');
-    return `<div class="gn-u"><div><b>${esc(t)}</b>${esc(s)}</div>${g.length||X.post.length?'<button class="btn pri" data-g="view">View changes</button>':''}${X.gone?'<button class="btn" data-g="pick">Choose another post</button>':''}${X.gone&&!g.length?'<button class="btn" data-g="ok">OK</button>':''}</div>`; }
+    const c=[...(X.ko?X.match.filter(r=>r.n!=='kick-off'&&r.n!=='match date'):X.match).map(r=>r.l+': '+r.b),X.gone||X.post.length||!X.match.length||X.ko?t:''].filter(Boolean).join(' · '); // kort: nieuwe datum, aftrap en stadion blijven uitgeschreven
+    return `<div class="gn-u"><div class="gl"><b>${esc(t)}</b>${esc(s)}</div><div class="gs">${esc(c)}</div>${g.length||X.post.length?'<button class="btn pri" data-g="view">View changes</button>':''}${X.gone?'<button class="btn" data-g="pick">Choose another post</button>':''}${X.gone&&!g.length?'<button class="btn" data-g="ok">OK</button>':''}</div>`; }
   function draw(h){ const e=$('#gn'); if(!e||h===was) return; was=h; e.innerHTML=h; e.classList.toggle('show',!!h); size();
     e.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>b.dataset.g==='view'?view1():b.dataset.g==='pick'?choose():seen(last&&last.next)); }
   function size(){ const e=$('#gn'); document.documentElement.style.setProperty('--gn',(e&&was?e.offsetHeight:0)+'px'); }
