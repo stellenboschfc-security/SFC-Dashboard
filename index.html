@@ -4596,6 +4596,10 @@ function clearAsk(){ if(!canWriteCur()){ toast('Your account can only view this 
       save(); closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); toast('Deleted: '+[...k].map(x=>opt.find(o=>o[0]===x)[1]).join(', ')); } }); }
 
 /* ---- 7. set-up overnemen van een gekozen wedstrijd, met overzicht van wat er wordt overgenomen ---- */
+// interne notities (NF) per soort onderdeel; bij kopieren zijn ze een aparte keuze (Jurre 30 dec): vanuit een template standaard mee, vanuit een wedstrijd niet
+const INT_SETS={map:[['items','item','post'],['routes','route','route'],['zones','zone','zone']],tl:[['sched','sched','timeline line']]};
+const intNotes=(p,sel)=>sel.flatMap(k=>INT_SETS[k]||[]).map(([set,kind,w])=>[((p&&p[set])||[]).filter(o=>o&&(set!=='sched'||o.id)&&String(o[NF[kind][1]]||'').trim()).length,w]).filter(x=>x[0]);
+const noInt=(kind,o)=>{ const c={...o}; delete c[NF[kind][1]]; return c; };
 function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
   const cur=matchById(currentId), vid=curVenue().id, now=Date.now();
   const src=db.matches.filter(m=>m.id!==currentId && (m.venue||'danie')===vid && Auth.canSee('plan:'+planKey(m))).map(m=>({m,key:planKey(m),p:db.plans[planKey(m)]})).filter(x=>x.p && (planCount(x.p)||planFacts(x.p).tl||planFacts(x.p).chkN||planFacts(x.p).pr||planFacts(x.p).pk));
@@ -4615,24 +4619,27 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
   dlg({title:'Copy from a template or another match', ok:'Copy', okCls:'pri',
     body:`<p class="hint" style="margin-top:0">Choose which plan for ${esc(curVenue().name)} to use as the starting point for <b>${esc(cur?(cur.tpl?cur.opp:'vs '+cur.opp):'this plan')}</b>. Played matches are listed first. Check the status: an upcoming or unapproved plan may not be finished.</p><div class="dlg-list"><p class="dlg-h">Templates</p>${tps.map(tpRow).join('')}${srcM.length?'<p class="dlg-h">Matches</p>'+srcM.map(row).join(''):''}</div>
       <p class="dlg-h">What to copy</p>${parts.map(([k,l,d])=>`<label class="dlg-opt"><input type="checkbox" data-k="${k}" ${d?'checked':''}><span><b>${esc(l)}</b><small id="cpd-${k}"></small></span></label>`).join('')}
+      <p class="dlg-h">Internal notes</p><label class="dlg-opt"><input type="checkbox" id="cpInt"><span><b>Include internal notes</b><small>Copy internal planning notes from the selected match or template.</small><small id="cpIntN" aria-live="polite"></small></span></label>
       <p class="hint">Never copied: the live log, which car parks are full, ticks, the status/approval and the evaluation.</p><p class="dlg-sum" id="cpSum"></p>`,
     onRender:box=>{ const first=(!isTpl()&&TPL_LEVELS[state.risk]&&box.querySelector(`input[name=cpSrc][value="${tplId(state.risk,vid)}"]:not(:disabled)`))||box.querySelector('input[name=cpSrc]:not(:disabled)'); if(first) first.checked=true;
       const upd=()=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k), f=x?planFacts(x.p):null; if(!f) return;
         const cnt={map:`${plural(f.posts,'post')}, ${plural(f.routes,'route')}, ${plural(f.zones,'zone')}`,pk:plural(f.pk,'car park'),pr:plural(f.pr,'line'),tl:plural(f.tl,'line'),chk:plural(f.chkN,'item')};
         const rep={map:f0.posts+f0.routes+f0.zones,pk:f0.pk,pr:f0.pr,tl:(state.sched||[]).length,chk:f0.chkN};
-        for(const [kk] of parts){ const el=box.querySelector('#cpd-'+kk); el.textContent=cnt[kk]+(rep[kk]?' · replaces what this plan has now':''); }
-        const sel=[...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k); box.querySelector('#cpSum').innerHTML=sel.length?'Will be copied: <b>'+esc(sel.map(s=>cnt[s]+' ('+parts.find(p=>p[0]===s)[1].replace(/ \(.*/,'')+')').join('; '))+'</b>':'Nothing selected.'; $('#dlgOk').disabled=!sel.length; };
-      const srcDef=()=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value; box.querySelector('input[data-k=chk]').checked=!!tplById(k)&&!f0.chkN; };
+        for(const [kk] of parts){ const el=box.querySelector('#cpd-'+kk); const own=intNotes(state,[kk]).reduce((a,x)=>a+x[0],0); el.textContent=cnt[kk]+(rep[kk]?' · replaces what this plan has now'+(own?', including '+plural(own,'internal note'):''):''); }
+        const sel=[...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k); box.querySelector('#cpSum').innerHTML=sel.length?'Will be copied: <b>'+esc(sel.map(s=>cnt[s]+' ('+parts.find(p=>p[0]===s)[1].replace(/ \(.*/,'')+')').join('; '))+'</b>':'Nothing selected.'; $('#dlgOk').disabled=!sel.length;
+        const N=intNotes(x.p,sel), n=N.reduce((a,y)=>a+y[0],0), inc=box.querySelector('#cpInt').checked; box.querySelector('#cpIntN').innerHTML=n?`<b>${esc(plural(n,'internal note'))} will be ${inc?'copied':'left out'}</b> (${esc(N.map(y=>plural(y[0],y[1])).join(', '))})`:'No internal notes in the selected parts.'; };
+      const srcDef=()=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value; box.querySelector('#cpInt').checked=!!tplById(k); box.querySelector('input[data-k=chk]').checked=!!tplById(k)&&!f0.chkN; };
       box.querySelectorAll('input').forEach(i=>i.onchange=i.name==='cpSrc'?()=>{ srcDef(); upd(); }:upd); srcDef(); upd(); },
     onOk:box=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k); const sel=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!x||!sel.size) return false;
+      const inc=box.querySelector('#cpInt').checked, nN=intNotes(x.p,[...sel]).reduce((a,y)=>a+y[0],0), cl=(kind,o)=>inc?o:noInt(kind,o);
       const c=JSON.parse(JSON.stringify(x.p)), nid=o=>stdId('k',x.key+':'+o.id); // vaste id per bron: twee keer tegelijk kopiëren geeft geen dubbele posten
-      if(sel.has('map')){ ['items','routes','zones'].forEach(t=>state[t]=(c[t]||[]).map(o=>({...o,id:nid(o),...(o.supId?{supId:nid({id:o.supId})}:{})}))); const own=planTypes(state), add=planTypes(c).filter(t=>!own.some(x=>x.id===t.id)); if(add.length) state.types=[...own,...add]; }
+      if(sel.has('map')){ INT_SETS.map.forEach(([t,kind])=>state[t]=(c[t]||[]).map(o=>({...cl(kind,o),id:nid(o),...(o.supId?{supId:nid({id:o.supId})}:{})}))); const own=planTypes(state), add=planTypes(c).filter(t=>!own.some(x=>x.id===t.id)); if(add.length) state.types=[...own,...add]; }
       if(sel.has('pk')){ state.park={}; const at=new Date().toISOString(), by=opsWho(); for(const [id,u] of parkFacts(c)) state.park[id]={st:u?'on':'off',by,at}; state.parkNote=Object.fromEntries(parkNotes(c)); } // 'vol' gaat niet mee
       if(sel.has('pr')) state.phaseText=c.phaseText||{};
-      if(sel.has('tl')){ state.sched=(c.sched||[]).filter(r=>r&&r.id).map(r=>({...r,id:nid(r)})); if(c.schedStd) state.schedStd=c.schedStd; else delete state.schedStd; }
+      if(sel.has('tl')){ state.sched=(c.sched||[]).filter(r=>r&&r.id).map(r=>({...cl('sched',r),id:nid(r)})); if(c.schedStd) state.schedStd=c.schedStd; else delete state.schedStd; }
       if(sel.has('chk')) state.check=(c.check||[]).filter(r=>r&&r.id).map(r=>({id:nid(r),g:r.g,text:r.text,done:false}));
-      state.copiedFrom={key:x.key, at:new Date().toISOString(), by:opsWho(), parts:[...sel]};
-      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')); } }); }
+      state.copiedFrom={key:x.key, at:new Date().toISOString(), by:opsWho(), parts:[...sel], intn:inc};
+      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')+(nN?' · '+plural(nN,'internal note')+(inc?' included':' left out'):'')); } }); }
 
 let phaseAuto=true;
 // tijdens de wedstrijddag het moment automatisch laten meelopen (tot iemand zelf een moment kiest)
