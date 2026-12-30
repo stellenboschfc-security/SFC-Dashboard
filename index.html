@@ -716,7 +716,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #pr{display:block;color:#1d1a19;font:9.5pt/1.38 Inter,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #pr table{width:100%;border-collapse:collapse}#pr td,#pr th{text-align:left;vertical-align:top;padding:0;overflow-wrap:anywhere}#pr p{margin:0}
   #pr .pg>thead>tr>td{padding-bottom:4mm}#pr .hd{display:flex;justify-content:space-between;gap:6mm;align-items:baseline;padding-bottom:1.2mm}#pr .hd b{font-size:12pt}#pr .hd span{text-align:right}
-  #pr .st{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6mm;padding:1.3mm 2.5mm;font-size:8.5pt;font-weight:700;border-radius:1mm}#pr .st span{font-weight:400}#pr .st.ok{background:#e3f1e8;color:#14532d}#pr .st.no{background:#b3261e;color:#fff;font-size:9.5pt}
+  #pr .st{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6mm;padding:1.3mm 2.5mm;font-size:8.5pt;font-weight:700;border-radius:1mm}#pr .st span{font-weight:400}#pr .st.ok{background:#e3f1e8;color:#14532d}#pr .st.ko{background:#ffe2b8;color:#4a3000}#pr .st.no{background:#b3261e;color:#fff;font-size:9.5pt}
   #pr h1{font:700 20pt/1.1 "Barlow Condensed",Arial,sans-serif;margin:0 0 3mm;color:#6e0c2c}#pr h2{font:700 14pt/1.1 "Barlow Condensed",Arial,sans-serif;margin:6mm 0 2mm;color:#6e0c2c;break-after:avoid}#pr h3{font-size:10pt;margin:0 0 1mm;break-after:avoid}
   #pr dl{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 4mm;margin:0 0 4mm}#pr dt{font-size:8pt;color:#555}#pr dd{margin:0;font-weight:700}
   #pr figure{margin:0;break-inside:avoid}#pr figure.pb{margin-top:5mm}#pr figure img{display:block;width:100%;max-height:205mm;object-fit:contain;object-position:left top}#pr figcaption{font-size:7.5pt;color:#555;margin-top:1mm}
@@ -1474,6 +1474,7 @@ body.mob .hbtn{width:36px}
 .tl-er{display:grid;grid-template-columns:1fr 74px 74px 24px;gap:4px;padding:6px 0;border-bottom:1px solid var(--line)}
 .tl-er input{min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px}.tl-er .tl-n{grid-column:1/4;font-size:12px;color:var(--muted)}
 .tl-b .tl-int{color:#6b5a45}.tl-b .tl-int b{display:inline;font-size:10px;letter-spacing:.05em;text-transform:uppercase;margin-right:3px}
+.ko-old{margin:8px 0;padding:7px 10px;border-radius:7px;background:#fff0d6;color:#4a3000;font-weight:600;font-size:12.5px;line-height:1.4}b.ko-old{display:inline-block;margin:5px 0 0}#bpPanel .ko-old{font-size:.85em}#drawer input.unread{border-color:#c77700;background:#fdeedd}
 .tl-er input.bad{border-color:#e0362c;background:#fdecea}
 .tl-x{border:0;background:transparent;color:var(--muted);font-size:12px;padding:0}.tl-x.sure{color:#b3261e;font-size:10px}
 .tl-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#tlReset.sure{border-color:#b3261e;color:#b3261e}
@@ -3221,21 +3222,23 @@ function closeDrawer(){ if(BR.on) return; drawerLeave(); const d=$('#drawer'); d
    zodat een wijziging van iemand anders in een ander veld van dezelfde post blijft staan */
 const drawerFields = () => [...$('#drawer').querySelectorAll('[data-f]')];
 const drawerVal = (o,k) => k==='type'&&selected.kind==='item' ? typeKey(o) : k==='type'&&selected.kind==='zone' ? ztKey(o) : k==='norm' ? (o.norm||2) : k==='supId' ? (supOf(o)||{}).id : o[k];
-function drawerInit(){ drawerFields().forEach(f=>f.init=f.value); }
+function drawerInit(){ drawerFields().forEach(f=>{ f.init=f.value; if(f.dataset.f==='shift') shiftMark(f); }); }
 const drawerChanged = () => $('#drawer').classList.contains('open') && drawerFields().some(f=>f.value!==f.init);
 /* Vanzelf opslaan (Jurre 30 dec): getypte tekst gaat het plan in zodra je het veld of de post verlaat. Alleen wat echt anders is, dus alleen kijken verandert niets aan een goedkeuring.
    dEd = wat er in deze post is veranderd sinds hij openging: {id, set, key, was:{veld: vorige waarde}}; daarmee kan Undo precies die velden terugzetten. */
 let dEd=null;
+const shiftMark=f=>f.classList.toggle('unread',!!f.value.trim()&&!shiftOk(f.value));
+const supLost=(n,t)=>n?`${t} · ${plural(n,'post')} now ${n===1?'has':'have'} no supervisor`:t;
 function drawerCommit(){ if(!editMode||!selected||!canWriteCur()||!drawerChanged()) return false; const o=find(selected.kind,selected.id); if(!o||$('#drawer').dataset.o!==o.id) return false;
   if(!dEd||dEd.id!==o.id||dEd.key!==currentKey()) dEd={id:o.id,set:selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones',key:currentKey(),was:{}};
-  const old={...o}; drawerFields().forEach(f=>{ if(f.value===f.init) return; if(selected.kind==='item' && f.dataset.f==='type') setTypeKey(o,f.value); else if(selected.kind==='zone' && f.dataset.f==='type' && f.value==='zone') delete o.type; else o[f.dataset.f]=f.value; f.init=f.value; });
+  const old={...o}; drawerFields().forEach(f=>{ if(f.value===f.init) return; if(f.dataset.f==='shift'){ f.value=shiftTidy(f.value)||f.value; shiftMark(f); if(f.value===f.init) return; } if(selected.kind==='item' && f.dataset.f==='type') setTypeKey(o,f.value); else if(selected.kind==='zone' && f.dataset.f==='type' && f.value==='zone') delete o.type; else o[f.dataset.f]=f.value; f.init=f.value; });
   for(const k of new Set([...Object.keys(old),...Object.keys(o)])) if(old[k]!==o[k]&&!(k in dEd.was)) dEd.was[k]=old[k];
   save(); return true; }
 // weg uit deze post: opslaan, kaart en lijst bijwerken en Undo aanbieden. true = er is iets gewijzigd
 function drawerLeave(quiet){ drawerCommit(); const e=dEd; dEd=null; if(!e||e.key!==currentKey()) return false; const o=(state[e.set]||[]).find(x=>x.id===e.id); if(!o) return false;
   const S=k=>String(k??''), ks=Object.keys(e.was).filter(k=>S(e.was[k])!==S(o[k])); if(!ks.length) return false;
   const now=JSON.parse(JSON.stringify(o)), was={...now}; for(const k of ks){ if(e.was[k]===undefined) delete was[k]; else was[k]=e.was[k]; }
-  if(!quiet) renderAll(); undoToast('Saved',()=>undoApply(e.key,[e.set],{[e.set]:[was]},{[e.set]:[now]})); return true; }
+  if(!quiet) renderAll(); undoToast(supLost(e.set==='items'&&isSup(was)&&!isSup(o)?state.items.filter(x=>x.supId===o.id&&isSecPost(x)).length:0,'Saved'),()=>undoApply(e.key,[e.set],{[e.set]:[was]},{[e.set]:[now]})); return true; }
 $('#drawer').addEventListener('change',e=>{ if(e.target.matches('[data-f]')) drawerCommit(); }); // geen kaart hertekenen: de klik die het veld verliet moet nog aankomen
 addEventListener('pagehide',()=>drawerCommit()); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') drawerCommit(); });
 function drawerRedraw(){ const keep=drawerFields().filter(f=>f.value!==f.init).map(f=>[f.dataset.f,f.value]); openDrawer(); drawerFields().forEach(f=>{ const k=keep.find(x=>x[0]===f.dataset.f); if(k) f.value=k[1]; }); }
@@ -3277,9 +3280,9 @@ function openDrawer(){
       </div>`;
     } else {
       if(!canWriteCur()){ // lezers (beveiliger, kijker): eerst wat je moet doen, lege regels blijven weg (Jurre 30 dec)
-        const kr=[['Shift',o.shift],['Radio',o.radio],['Supervisor',isSecPost(o)?supName(supOf(o)):''],['Function / role',o.role],['Zone / section',o.zone],['Number of staff',o.staff],['Contact',o.contact]].filter(x=>String(x[1]??'').trim());
+        const ko0=koOldHtml(state,matchById(currentId),{items:[o]}); const kr=[['Shift',o.shift],['Radio',o.radio],['Supervisor',isSecPost(o)?supName(supOf(o)):''],['Function / role',o.role],['Zone / section',o.zone],['Number of staff',o.staff],['Contact',o.contact]].filter(x=>String(x[1]??'').trim());
         const ls=(t,x)=>String(x||'').trim()?`<div class="dsec"><h4>${t}</h4>${bullets(x)}</div>`:'';
-        body=`<div class="rd">${ls('Tasks',o.tasks)}${noteView('item',o)}${ls('Responsibilities',o.responsibilities)}${kr.length?`<dl class="kv">${kr.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</div>`;
+        body=`<div class="rd">${ls('Tasks',o.tasks)}${noteView('item',o)}${ls('Responsibilities',o.responsibilities)}${ko0}${kr.length?`<dl class="kv">${kr.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</div>`;
       } else body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio)}<dt>Shift</dt>${val(o.shift)}${isSecPost(o)?'<dt>Supervisor</dt>'+val(supName(supOf(o))):''}<dt>Number of staff</dt>${val(o.staff)}<dt>Contact</dt>${val(o.contact)}</dl>
         <div class="dsec"><h4>Tasks</h4>${bullets(o.tasks)}</div>
         <div class="dsec"><h4>Responsibilities</h4>${bullets(o.responsibilities)}</div>
@@ -3334,7 +3337,7 @@ function openDrawer(){
     { const b=$('#dShape'); if(b) b.onclick=shapeStart; }
     { const b=$('#dDup'); if(b) b.onclick=()=>{ drawerCommit(); dupStart(o); }; }
     $('#dDel').onclick=()=>{ drawerCommit(); const set=selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones', arr=state[set], i=arr.findIndex(x=>x.id===o.id); if(i<0){ closeDrawer(); return; }
-      const n=set==='items'&&isSup(o)?state.items.filter(x=>supOf(x)===o).length:0, U=undoMark([set]); arr.splice(i,1); save(); closeDrawer(); renderAll(); U(n?`Deleted · ${plural(n,'post')} now ${n===1?'has':'have'} no supervisor`:'Deleted'); };
+      const n=set==='items'&&isSup(o)?state.items.filter(x=>supOf(x)===o).length:0, U=undoMark([set]); arr.splice(i,1); save(); closeDrawer(); renderAll(); U(supLost(n,'Deleted')); };
   } else {
     $('#dZoom').onclick=()=>{ setView('map'); select(selected.kind,selected.id,true); };
     { const b=$('#dEdit'); if(b) b.onclick=()=>setEdit(true); }
@@ -3412,11 +3415,11 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
     b.innerHTML=`<b>${sel.size} selected</b><label>Set <select id="ptF">${BULK.map(([k,l])=>`<option value="${k}" ${k===bf?'selected':''}>${l}</option>`).join('')}</select></label>${bf==='supId'?`<select id="ptV" data-k="supId" aria-label="Supervisor">${supOpts({id:''})}</select>`:LONG.includes(bf)?`<textarea id="ptV" data-k="${bf}" aria-label="New text" placeholder="One per line"></textarea>`:`<input id="ptV" data-k="${bf}" aria-label="New value" ${bf==='staff'?'type="number" min="0" step="1" style="width:90px"':''} placeholder="${{radio:'e.g. Channel 2',shift:'e.g. 15:00 – 21:00'}[bf]||''}">`}<label><input type="checkbox" id="ptE" ${only?'checked':''}> Only where it is empty</label><button class="btn pri" id="ptGo">Apply</button><button class="btn" id="ptNo">Clear selection</button>`;
     const V=b.querySelector('#ptV'); V.value=keep; if(V.selectedIndex<0) V.value=''; b.querySelector('#ptF').onchange=e=>{ bf=e.target.value; bulk(); b.querySelector('#ptV').focus(); }; b.querySelector('#ptNo').onclick=()=>{ sel.clear(); body(); }; b.querySelector('#ptGo').onclick=apply; V.onkeydown=e=>{ if(e.key==='Enter'&&V.tagName==='INPUT'){ e.preventDefault(); apply(); } }; }
   function change(list,msg){ // list = [[id,veld,waarde]]; alleen wat echt anders is
-    if(!canWriteCur()){ toast('Your account can only view this plan'); return 0; } const L=list.map(([id,k,v])=>[get(id),k,v]).filter(([o,k,v])=>o&&val(o,k)!==v&&(k!=='supId'||isSecPost(o))); if(!L.length) return 0;
-    const U=undoMark(['items']); L.forEach(([o,k,v])=>put(o,k,v)); save(); refresh(); const n=new Set(L.map(x=>x[0].id)).size; U(typeof msg==='function'?msg(n):msg); return n; }
+    if(!canWriteCur()){ toast('Your account can only view this plan'); return 0; } const L=list.map(([id,k,v])=>[get(id),k,k==='shift'?shiftTidy(v)||v:v]).filter(([o,k,v])=>o&&val(o,k)!==v&&(k!=='supId'||isSecPost(o))); if(!L.length) return 0;
+    const own=new Set(L.filter(x=>x[1]==='supId').map(x=>x[0].id)), had=state.items.filter(o=>!own.has(o.id)&&supOf(o)), U=undoMark(['items']); L.forEach(([o,k,v])=>put(o,k,v)); save(); refresh(); const n=new Set(L.map(x=>x[0].id)).size; U(supLost(had.filter(o=>isSecPost(o)&&!supOf(o)).length,typeof msg==='function'?msg(n):msg)); return n; }
   function apply(){ const v=el.querySelector('#ptV').value.trim(), only=el.querySelector('#ptE').checked, lab=BULK.find(b=>b[0]===bf)[1]; if(!v&&only){ toast('Fill in a value first'); return; }
     const n=change([...sel].filter(id=>{ const o=get(id); return o&&(!only||(bf==='staff'?!staffOf(o):!val(o,bf).trim())); }).map(id=>[id,bf,v]),n=>`${lab} ${v?'set for':'cleared for'} ${plural(n,'post')}`); if(!n) toast(only?'Nothing changed: these posts already have a value':'Nothing changed'); }
-  function commit(f){ if(!f||!f.isConnected||f.value===f.init) return; const tr=f.closest('tr'), v=f.value; f.init=v; change([[tr.dataset.id,f.dataset.c,v]],'Saved'); }
+  function commit(f){ if(!f||!f.isConnected||f.value===f.init) return; if(f.dataset.c==='shift') f.value=shiftTidy(f.value)||f.value; const tr=f.closest('tr'), v=f.value; if(v===f.init) return; f.init=v; change([[tr.dataset.id,f.dataset.c,v]],'Saved'); }
   // online wijziging, Undo of een andere cel: cel voor cel bijwerken, nooit de hele tabel opnieuw tekenen (dan gaat de klik verloren die de vorige cel verliet) en nooit de tekst die je net typt
   function refresh(){ if(!on()) return; if(key!==currentKey()||!canWriteCur()){ close(true); return; }
     const T=el.querySelector('#ptT'), h=typeOpts(); if(T._h!==h){ T._h=h; T.innerHTML=h; T.value=ty; if(T.selectedIndex<0){ ty=''; T.value=''; } }
@@ -3670,9 +3673,9 @@ $('#addFxBtn').onclick=()=>$('#addFx').classList.toggle('show');
    Het id van de wedstrijd blijft gelijk, zodat plan, steward-links en account-toegang eraan gekoppeld blijven. */
 let fxeId=null;
 // stadion wijzigen (Jurre 30 dec, punt 14): vooraf zeggen dat het plan niet meeverhuist, want elk stadion heeft een eigen plan voor deze wedstrijd
-function fxeStay(m,to){ const pl=v=>db.plans[planKey({...m,venue:v})], sum=p=>{ const f=planFacts(p), S=planStatus(p,m), L=[f.posts&&plural(f.posts,'post'),f.routes&&plural(f.routes,'route'),f.zones&&plural(f.zones,'zone'),f.tl&&'timeline',f.chkN&&'checklist',f.pr&&'priorities and risks',f.pk&&'car parks'].filter(Boolean); return L.length?L.join(', ')+(S.k==='ok'?' (approved)':''):''; };
+function fxeStay(m,to){ const pl=v=>db.plans[planKey({...m,venue:v})], sum=p=>{ const f=planFacts(p), S=planStatus(p,m), lg=logLive(p||{}), q=openQText(lg), L=[f.posts&&plural(f.posts,'post'),f.routes&&plural(f.routes,'route'),f.zones&&plural(f.zones,'zone'),f.tl&&'timeline',f.chkN&&'checklist',f.pr&&'priorities and risks',f.pk&&'car parks',lg.length&&plural(lg.length,'log entry','log entries')+(q?` (${q})`:'')].filter(Boolean); return L.length?L.join(', ')+(S.k==='ok'?' (approved)':''):''; };
   const was=venueOf(m), nw=STADIUMS[to], a=sum(pl(was.id)), b=sum(pl(to)); if(!a||!nw) return '';
-  return `<b>The plan does not move along.</b> It stays saved with ${esc(was.name)}: ${esc(a)}. ${b?`${esc(nw.name)} already has its own plan for this match: ${esc(b)}.`:`${esc(nw.name)} has no plan for this match yet.`} Guards and view-only accounts will see the plan of ${esc(nw.name)}.`; }
+  return `<b>The plan and the log do not move along.</b> They stay saved with ${esc(was.name)}: ${esc(a)}. ${b?`${esc(nw.name)} already has its own plan for this match: ${esc(b)}.`:`${esc(nw.name)} has no plan for this match yet.`} Guards and view-only accounts will see the plan of ${esc(nw.name)}.`; }
 function fxLong(date,time){ if(!date) return ''; const d=new Date(date+'T12:00'); return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+(time?' · '+time:''); }
 function editFx(id){
   if(Auth.role()!=='admin'){ toast('Only an admin can change the date or time'); return; }
@@ -4792,7 +4795,7 @@ function tlNextLine(nh){ const pl=db.plans[planKey(nh)]; const rows=tlSorted(tlR
 function tlRender(){ const w=opsWrite(), m=matchById(currentId), pl=state, ko=tlKO(pl,m), rows=tlRows(pl,m);
   const v=curVenue().id;
   if(!rows.length){ tlEdit=false; return w ? (tlStdRows(v).length?'<button class="btn pri" id="tlStd">Add standard timeline</button>':'<button class="btn pri" id="tlAdd">+ Add line</button>')+(Auth.canWrite('plan:'+tlKey(v))?` <button class="btn" id="tlSetup">Standard timeline for ${esc(curVenue().name)}…</button>`:'') : '<p class="ops-empty">No timeline yet.</p>'; } /* uitlegtekst weg, alleen de knop (Jurre 14 dec) */
-  let h=`<div class="ops-bar"><span class="tl-ko">${m&&m.tpl?'Times follow the kick-off of the match':`Kick-off <b>${hm(ko)}</b> <small>SAST</small>`}</span>${w?`<button class="btn ${tlEdit?'pri':''}" id="tlEd">${tlEdit?'✓ Done':'✎ Edit timeline'}</button>`:''}</div>`;
+  let h=`<div class="ops-bar"><span class="tl-ko">${m&&m.tpl?'Times follow the kick-off of the match':`Kick-off <b>${hm(ko)}</b> <small>SAST</small>`}</span>${w?`<button class="btn ${tlEdit?'pri':''}" id="tlEd">${tlEdit?'✓ Done':'✎ Edit timeline'}</button>`:''}</div>`+koOldHtml(pl,m,{sched:pl.sched});
   // herkomst eerlijk vermelden (DHL gebruikt de Athlone-lijst) en melden als de standaard sindsdien is aangepast
   const SS=pl.schedStd; /* waarschuwing 'Athlone-sjabloon' weggehaald (Jurre 14 dec); de herkomst staat nog bij 'Add standard timeline' */
   if(w){ const D=tlDiff(pl,v); if(D.length && (!SS || SS.h!==tlStdHash(v))) h+=`<p class="tl-info">${SS&&SS.h!==tlStdHash(v)?'The standard timeline has been updated since this list was made. ':''}${plural(D.length,'line')} differ${D.length===1?'s':''} from the current standard. <button class="lnk" id="tlCmp">Compare and update…</button></p>`; }
@@ -4932,7 +4935,7 @@ function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c
     chkN:C.length, chkDone:C.filter(c=>c.done).length, prepOpen:C.filter(c=>chkG(c.g)==='prep'&&!c.done).length, tl:S.length, pr, pk:new Set([...parkFacts(p),...parkNotes(p)].map(x=>x[0])).size}; }
 /* controle op volledigheid (Jurre 29 dec): wat missen de beveiligingsposten (Security en Steward)? Waarschuwt alleen, houdt goedkeuren nooit tegen */
 const isGuard=o=>['security','steward'].includes(typeKey(o)), has=x=>!!String(x??'').trim();
-const POST_CHECK=[['Tasks',o=>has(o.tasks)],['Responsibilities',o=>has(o.responsibilities)],['Number of staff',o=>+o.staff>0],['Shift times',o=>has(o.shift)],['Supervisor',(o,I)=>isSup(o)||!!supOf(o,I)],['Radio channel',o=>has(o.radio)]];
+const POST_CHECK=[['Tasks',o=>has(o.tasks)],['Responsibilities',o=>has(o.responsibilities)],['Number of staff',o=>+o.staff>0],['Shift times',o=>shiftOk(o.shift)],['Supervisor',(o,I)=>isSup(o)||!!supOf(o,I)],['Radio channel',o=>has(o.radio)]];
 function postGaps(p){ const I=(p&&p.items)||[], G=I.filter(isGuard), bad=new Set();
   const L=POST_CHECK.map(([l,ok])=>({l,items:G.filter(o=>!ok(o,I))})).filter(x=>x.items.length); L.forEach(x=>x.items.forEach(o=>bad.add(o.id))); return {n:bad.size, of:G.length, sup:G.some(isSup), L}; }
 const missHtml=(M,open)=>M.n?`<div class="st-miss"><b>⚠ ${M.n} of ${plural(M.of,'security post')}${M.sup?' and supervisors':''} ${M.n===1?'has':'have'} missing information</b>${M.L.map(x=>`<details ${open?'open':''}><summary>${esc(x.l)} missing · ${plural(x.items.length,'post')}</summary><div>${x.items.map(o=>`<button class="lnk" data-post="${esc(o.id)}">${esc(itemTitle(o))}</button>`).join('')}</div></details>`).join('')}</div>`:'';
@@ -4974,8 +4977,19 @@ function planGaps(f,own){ const g=[], bare=own?f.bare:f.posts-f.tasked; // own: 
    plan.tkm {from,to,rows:[{k,o,n}]} = die lijst, tot iemand hem heeft nagelopen; daar kan een verschoven tijd ook terug.
    plan.tkx ['sleutel|tekst'] = teruggezette tijden: die blijven ook bij een volgende wijziging staan. Alles volgt vast uit het plan, zodat twee toestellen tegelijk hetzelfde uitrekenen. */
 const TIME_RE=/(\d{1,2})([:.h])([0-5]\d)(?!\d)(\s*[ap]\.?m\b\.?)?/gi;
+// dienst lezen (30 dec): "15-21", "3pm - 9pm", "1500-2100" en "15h00 to 21h00" worden 15:00 – 21:00. null = niet duidelijk begin en eind; dan blijft de tekst staan en telt de dienst als ontbrekend
+function shiftTidy(s){ const T='(\\d{1,2})(?:[:.h]([0-5]\\d)|h|([0-5]\\d))?\\s*([ap])?\\.?(?:m\\b\\.?)?(?:\\s*(?:hrs?|hours?)\\b)?', x=new RegExp('^\\s*(?:from\\s+)?'+T+'\\s*(?:-|–|—|−|to|until|till)\\s*'+T+'\\s*$','i').exec(String(s??'')); if(!x) return null;
+  const P=i=>({h:+x[i],raw:x[i],m:+(x[i+1]||x[i+2]||0),min:(x[i+1]||x[i+2])!==undefined,ap:(x[i+3]||'').toLowerCase()}), a=P(1), b=P(5), min=(t,ap)=>ap?(t.h<1||t.h>12?null:(t.h%12+(ap==='p'?12:0))*60+t.m):t.h>24||t.h===24&&t.m?null:(t.h%24)*60+t.m;
+  let A=min(a,a.ap), B=min(b,b.ap); if(!a.ap&&b.ap&&a.h<13){ A=min(a,b.ap); if(A==null||B==null||A>=B) return null; } // 2-9pm = 14:00 – 21:00; 11-3pm is niet zeker
+  else if(a.ap&&!b.ap&&b.h<13) return null; else if(!a.ap&&!a.min&&!b.min&&a.h<13&&b.h<13&&a.raw[0]!=='0') return null; // 3-9: ochtend of middag?
+  if(A==null||B==null) return null; const d=((B-A)%1440+1440)%1440; return d&&d<=16*60?hm(A)+' – '+hm(B):null; }
+const shiftOk=s=>{ s=String(s??'').trim(); if(!s) return false; if(shiftTidy(s)) return true; if(new RegExp('^'+TIME_RE.source+'\\s*\\D{1,7}\\s*'+TIME_RE.source+'$','i').test(s)) return false; const k=s.replace(/KO\s*[+\-−]\s*\d{1,2}([:.h][0-5]\d)?|\bKO\b/gi,''), n=(s.length-k.length)?(s.match(/KO/gi)||[]).length:0; return n+tmShift(k,0,true).n>1; };
+// kijkers, beveiligers, briefing en print tonen de goedgekeurde versie: na een nieuwe aftrap horen de getypte tijden daarin nog bij de oude. app = het is zeker de goedgekeurde versie
+const koOld=(p,m,app)=>{ const a=(p&&p.approval)||{}; return m&&!m.tpl&&!m.postponed&&(app||a.ro===true&&!seeInt())&&a.st==='approved'&&a.ko&&toMin(a.ko.time)!=null&&toMin(m.time)!=null&&a.ko.time!==m.time?a.ko.time:''; };
+const koOldTxt=t=>`Shifts and fixed times still belong to kick-off ${t}.`;
+const koOldHtml=(p,m,part,app)=>{ const t=koOld(p,m,app); return t&&tmList(part).length?`<p class="ko-old">${esc(koOldTxt(t))}</p>`:''; };
 // free = lopende tekst: daar zijn '1:50' (verhouding), '2.50 m', 'R12.50', '02:00 hours' en datums geen kloktijd
-function tmShift(s,d,free){ let n=0; s=String(s??''); const out=s.replace(TIME_RE,(t,hh,sep,mi,ap,i)=>{ const pre=s.slice(0,i), post=s.slice(i+t.length); let h=+hh;
+function tmShift(s,d,free){ let n=0; s=String(s??''); if(!free&&(s.match(TIME_RE)||[]).length<2){ const t=shiftTidy(s); if(t) s=t; } const out=s.replace(TIME_RE,(t,hh,sep,mi,ap,i)=>{ const pre=s.slice(0,i), post=s.slice(i+t.length); let h=+hh;
     if(h>23||/[\d]$|\d[.:,/]$|\+$|KO\s*[+\-−]\s*$/i.test(pre)||/^[.:,/]\d/.test(post)) return t;
     if(free&&!ap&&(h<5&&hh.length<2||h<5&&/^\s*(h|hrs?|hours?|min|minutes?)\b/i.test(post)||sep==='.'&&(hh.length<2||/(\b(R|ZAR|EUR|USD|ch|channel)|[$€£])\s*$/i.test(pre)||/^\s*(%|(m|km|cm|mm|kg|l|x|mhz|metres?|meters?)\b)/i.test(post)))) return t;
     if(ap&&(h<1||h>12)) return t; n++;
@@ -5000,9 +5014,10 @@ function tmRef(p,m,part){ const t=((p&&p.tko)||{})[part]; if(t) return t; if(m&&
 function tmStamp(p,m){ if(!p||!m) return false; const has=new Set(tmList(p).map(x=>x.part)), T={...(p.tko||{})}; let ch=false;
   for(const k in T) if(!has.has(k)){ delete T[k]; ch=true; }
   if(!m.tpl) for(const k of has) if(!T[k]){ const r=tmRef(p,m,k); if(toMin(r)!=null){ T[k]=r; ch=true; } }
+  if(p.tkm&&Array.isArray(p.tkm.rows)&&p.tkm.rows.some(r=>r&&r.h===undefined&&tmInt(r.k))){ p.tkm={...p.tkm,rows:p.tkm.rows.map(r=>r.h===undefined?tmPack(r):r)}; if(!ch) return true; } // lijst van een oudere versie van deze pagina
   if(ch){ if(Object.keys(T).length) p.tko=T; else delete p.tko; } return ch; }
-// interne notities horen niet in de lijst die met het plan meegaat (kijkers en stewards krijgen die ook): daarvan alleen een controlegetal h en de verschuiving d; tmRows zoekt de tekst weer op
-const tmInt=k=>{ const [a,,f]=k.split(':'); return f==='intn'||f==='notes'&&(a==='i'||a==='z'); };
+// interne notities en checklistregels horen niet in de lijst die met het plan meegaat (kijkers en stewards krijgen die ook): daarvan alleen een controlegetal h en de verschuiving d; tmRows zoekt de tekst weer op
+const tmInt=k=>{ const [a,,f]=k.split(':'); return a==='c'||f==='intn'||f==='notes'&&(a==='i'||a==='z'); };
 const tmPack=r=>tmInt(r.k)?{k:r.k,h:hashS(r.o),d:r.d}:r;
 function tmRows(p,L){ const A=p&&p.tkm&&Array.isArray(p.tkm.rows)?p.tkm.rows:[]; L=L||tmList(p||{});
   return A.map(r=>{ if(r.h===undefined) return r; for(const x of L) if(x.k===r.k){ if(hashS(x.v)===r.h) return {k:r.k,o:x.v,n:tmShift(x.v,r.d,true).s,d:r.d}; const o=tmShift(x.v,-r.d,true).s; if(hashS(o)===r.h) return {k:r.k,o,n:x.v,d:r.d}; } return null; }).filter(Boolean); }
@@ -5464,8 +5479,9 @@ evBind();
 function waitList(){ let r=null; try{ r=Auth.role(); }catch(e){} if(r!=='admin'&&r!=='partner') return []; const td=sastNow().date, L=[], adm=r==='admin';
   const at=a=>a&&a.at?`${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}`:'';
   const vs=m=>{ const d=mDay(m); return `vs ${esc(m.opp)} · ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`; };
-  const H=db.matches.filter(m=>m.home&&!m.postponed).sort((a,b)=>kickoff(a)-kickoff(b)), lim=new Date(Date.parse(td+'T12:00Z')); lim.setUTCMonth(lim.getUTCMonth()-1); const from=lim.toISOString().slice(0,10);
+  const H=db.matches.filter(m=>m.home).sort((a,b)=>kickoff(a)-kickoff(b)), lim=new Date(Date.parse(td+'T12:00Z')); lim.setUTCMonth(lim.getUTCMonth()-1); const from=lim.toISOString().slice(0,10);
   for(const m of H){ const k=planKey(m), p=db.plans[k]; if(!p||!Auth.canWrite('plan:'+k)) continue; const log=logLive(p);
+    if(m.postponed){ const q=openQText(log); if(q) L.push({m,go:'log',c:'#ff8a7a',t:q[0].toUpperCase()+q.slice(1),s:vs(m)+' · postponed'}); continue; } // vragen blijven staan, goedkeuren en afronden wacht op de nieuwe datum
     if(!dayOver(m,td)){ const S=planStatus(p,m), q=openQText(log), a=S.a||{};
       if(q) L.push({m,go:'log',c:'#ff8a7a',t:q[0].toUpperCase()+q.slice(1),s:vs(m)});
       if(adm&&(S.k==='review'||S.rv)) L.push({m,go:'plan',c:'#e8be5a',t:'Approve the plan',s:vs(m)+(at(S.rv?a.req:a)?' · marked '+at(S.rv?a.req:a):'')});
@@ -5645,12 +5661,12 @@ menuTick(); setInterval(menuTick,1000);
     if(panel==='sel'){ const o=selected&&find2(selected); if(!o){ panel=null; selected=null; return side(); }
       if(selected.kind==='item'){ const t=TYPES[typeKey(o)], A=order(), i=A.findIndex(x=>x.id===o.id), S=supOf(o,BR.full.items); c=t.color; sm=t.label+(i>=0?` · ${i+1} of ${A.length}`:''); h=o.name||o.role||t.label;
         const kv=[['Function',o.role],['Location',o.zone],['Shift',o.shift],['Staff',o.staff],['Supervisor',S&&[S.name,S.role].filter(Boolean).join(', ')],['Radio channel',o.radio],...(priv()?[['Contact',o.contact]]:[])];
-        b=`<dl>${kv.filter(([k,v])=>v||!['Supervisor','Contact','Staff'].includes(k)).map(([k,v])=>`<dt>${k}</dt><dd>${esc(mask(v)||'–')}</dd>`).join('')}</dl><h4>Tasks</h4>${rows(o.tasks)}<h4>Responsibilities</h4>${rows(o.responsibilities)}${nts('item',o)}`;
+        b=`<dl>${kv.filter(([k,v])=>v||!['Supervisor','Contact','Staff'].includes(k)).map(([k,v])=>`<dt>${k}</dt><dd>${esc(mask(v)||'–')}</dd>`).join('')}</dl>${koOldHtml(F,m,{items:[o]},BR.ver==='app')}<h4>Tasks</h4>${rows(o.tasks)}<h4>Responsibilities</h4>${rows(o.responsibilities)}${nts('item',o)}`;
         f=`<button data-a="prev">← Previous post</button><button data-a="next">Next post →</button><button data-a="s3d" class="${view==='3d'?'pri':''}">Show in 3D</button><button data-a="smap" class="${view==='map'?'pri':''}">Show on map</button><button class="w" data-a="over">Back to overview</button>`; }
       else { const R=selected.kind==='route', t=R?rtOf(o):ztOf(o); c=t.color; sm=t.label; h=o.name||sm; b=`<dl>${R?`<dt>Length</dt><dd>${fmt(lineLen(o.pts))} m</dd>`:`<dt>Area</dt><dd>${fmt(polyArea(o.pts))} m²</dd>${ztKey(o)==='restricted'?'':`<dt>Capacity</dt><dd>${o.capacity?fmt(o.capacity):fmt(polyArea(o.pts)*(+o.norm||2))}</dd>`}`}</dl>${nts(R?'route':'zone',o)}`; f='<button class="w" data-a="over">Back to overview</button>'; fit=true; } }
     else if(panel==='tl'){ h='Match timeline'; const R=tlSorted(tlRows(F,m)), W={pre:[T.start,T.ko],live:[T.ko,T.ft],post:[T.ft,1e9]}, of=x=>x.a.t==null?'':x.a.t<T.ko?'pre':x.a.t<T.ft?'live':'post';
       sm=m.postponed?'Postponed':'Kick-off '+hm(T.ko); const line=x=>`<div class="bp-t"><b>${x.a.t!=null?hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):''):x.a.tbc?'TBC':''}</b><div><b>${esc(mask(x.r.label))}</b>${x.r.note?`<small>${esc(mask(x.r.note))}</small>`:''}${x.r.intn&&intn()?`<small><b>Internal:</b> ${esc(mask(x.r.intn))}</small>`:''}</div></div>`;
-      b=R.length?PHASE_KEYS.map(k=>{ const L=R.filter(x=>of(x)===k); return L.length?phB(k)+L.map(line).join(''):''; }).join('')+R.filter(x=>!of(x)).map(line).join(''):'<p>There is no timeline in this plan.</p>'; }
+      b=koOldHtml(F,m,{sched:F.sched},BR.ver==='app')+(R.length?PHASE_KEYS.map(k=>{ const L=R.filter(x=>of(x)===k); return L.length?phB(k)+L.map(line).join(''):''; }).join('')+R.filter(x=>!of(x)).map(line).join(''):'<p>There is no timeline in this plan.</p>'); }
     else if(panel==='pr'){ h='Priorities &amp; Risks'; sm=F.risk&&RISK[F.risk]?RISK[F.risk].l:''; const li=(k,w,l)=>{ const a=phLines(F.phaseText,k,w); return a.length?`<h4 style="margin-top:.5em">${l}</h4><ul>${a.map(x=>'<li>'+esc(mask(x))+'</li>').join('')}</ul>`:''; };
       b=(momentOn?[curPhase]:PHASE_KEYS).map(k=>phB(k)+(li(k,'pri','Priorities')+li(k,'risk','Risks')||'<p>No priorities or risks in the plan for this moment.</p>')).join(''); }
     else if(panel==='la'){ h='Map layers'; b=`<div class="bp-q"><button data-a="l:all">Show all</button><button data-a="l:none">Hide all</button></div>`+LAY.map(([k,l,col,d])=>{ const n=cnt(k,d); return `<label class="bp-l ${n===0?'z':''}"><input type="checkbox" data-l="${k}" ${L0[k]?'checked':''}><i style="--c:${col}"></i><span>${esc(l)}</span><em>${n==null?'':n}</em></label>`; }).join('')+(BR.mode==='plan'||seeInt()?'<h4>Privacy</h4>':'')+(BR.mode==='plan'?`<label class="bp-l"><input type="checkbox" data-l="_p" ${showPriv?'checked':''}><span>Show contact details</span></label>`:'')+(seeInt()?`<label class="bp-l"><input type="checkbox" data-l="_n" ${showInt?'checked':''}><span>Show internal notes</span></label>`:''); }
@@ -5765,10 +5781,10 @@ const PR=(()=>{
     const pr=(ph?[ph]:PHASE_KEYS).map(k=>{ const li=(w,l)=>{ const A=phLines(F.phaseText,k,w); return A.length?`<div><b>${l}</b><ul>${A.map(s=>'<li>'+x(s)+'</li>').join('')}</ul></div>`:''; }, h=li('pri','Priorities')+li('risk','Risks'); return h?`<section class="k"><h3>${PHASES[k].long}</h3><div class="two">${h}</div></section>`:''; }).join('');
     const geo=[...Rt.map(o=>['route',o,rtOf(o),fmt(lineLen(o.pts))+' m']),...Zn.map(o=>['zone',o,ztOf(o),o.capacity&&ztKey(o)!=='restricted'?'Capacity '+fmt(o.capacity):fmt(polyArea(o.pts))+' m²'])], rz=geo.length?`<h2>Routes and zones</h2><table class="t">${geo.map(([k,o,t,s])=>`<tbody><tr><td class="n"><i class="q" style="background:${t.color}">${no.get(o.id)}</i></td><td><b>${x(o.name)||esc(t.label)}</b><br><small>${esc(t.label)} · ${esc(s)}${act(k,o)?' · '+act(k,o)+' the match':''}</small>${nts(k,o)}</td></tr></tbody>`).join('')}</table>`:'';
     const pk=parksOf(curVenue().id).filter(p=>{ const s=(F.park||{})[p.id]; return s&&PARK_ST[s.st]||sees((F.parkNote||{})[p.id]); }), cars=pk.length?`<h2>Car parks</h2><table class="t">${pk.map(p=>{ const s=PARK_ST[((F.park||{})[p.id]||{}).st], N=(F.parkNote||{})[p.id]; return `<tbody><tr><td style="width:34%"><b>${esc(p.nm)}</b></td><td style="width:16%">${s?s.l:'–'}</td><td>${sees(N)?rows(N):''}</td></tr></tbody>`; }).join('')}</table>`:'';
-    const who=opsWho(), now=new Date().toISOString(), S=v.S, ko=app&&a.ko&&(a.ko.date!==m.date||a.ko.time!==m.time), st=app?`Approved ${when(a.at)}`:S.k==='ok'?`Approved ${when(a.at)}`:S.k==='changed'?'NOT APPROVED: changed after the approval':'NOT APPROVED: this plan can still change', bad=!app&&S.k!=='ok', ttl=(m.home?'Stellenbosch FC vs '+m.opp:m.opp+' vs Stellenbosch FC'), rk=RISK[F.risk], e=F.event||{}, dep=deployOf(I);
+    const who=opsWho(), now=new Date().toISOString(), S=v.S, ko=app&&a.ko&&(a.ko.date!==m.date||a.ko.time!==m.time), st=app?`Approved ${when(a.at)}`:S.k==='ok'?`Approved ${when(a.at)}`:S.k==='changed'?'NOT APPROVED: changed after the approval':'NOT APPROVED: this plan can still change', bad=!app&&S.k!=='ok', oldT=app&&tmList(F).length?koOld(F,m,true):'', ttl=(m.home?'Stellenbosch FC vs '+m.opp:m.opp+' vs Stellenbosch FC'), rk=RISK[F.risk], e=F.event||{}, dep=deployOf(I);
     const facts=[['Kick-off',m.postponed?'Postponed':m.time],['Gates open',(TL.find(r=>/^gates?\s+open/i.test(r.r.label.trim())&&r.a.t!=null)||{a:{}}).a.t!=null?hm(TL.find(r=>/^gates?\s+open/i.test(r.r.label.trim())&&r.a.t!=null).a.t):e.gates],['Stadium',curVenue().name],['Expected visitors',e.visitors&&+e.visitors?fmt(+e.visitors):e.visitors],['Match risk',rk&&rk.l],['Security posts',dep.posts||''],['Security staff',dep.staff||''],['Moment',ph?PHASES[ph].long:'Whole match']].filter(f=>sees(f[1]));
     wipe(); const el=document.createElement('div'); el.id='pr'; el.lang='en';
-    el.innerHTML=`<table class="pg"><thead><tr><td><div class="hd"><b>${esc(ttl)}</b><span>${esc(m.postponed?'Postponed':fxLong(m.date,m.time))} · ${esc(curVenue().name)}</span></div><div class="st ${bad?'no':'ok'}">${esc(st)}${ko?` · <b>The date or kick-off changed after this approval (was ${esc(fxLong(a.ko.date,a.ko.time))})</b>`:''}<span>Printed ${when(now)}${who?' by '+esc(who):''}</span></div></td></tr></thead><tbody><tr><td>
+    el.innerHTML=`<table class="pg"><thead><tr><td><div class="hd"><b>${esc(ttl)}</b><span>${esc(m.postponed?'Postponed':fxLong(m.date,m.time))} · ${esc(curVenue().name)}</span></div><div class="st ${bad?'no':ko?'ko':'ok'}">${esc(st)}${ko?` · <b>The date or kick-off changed after this approval (was ${esc(fxLong(a.ko.date,a.ko.time))})${oldT?'. '+esc(koOldTxt(oldT)):''}</b>`:''}<span>Printed ${when(now)}${who?' by '+esc(who):''}</span></div></td></tr></thead><tbody><tr><td>
       <h1>Security plan</h1><dl>${facts.map(([k,t])=>`<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>
       ${maps.map((M,i)=>`<figure class="${i?'pb':''}"><img alt="Map" src="${M.src}"><figcaption>${maps.length>1?(i?'Overview including everything outside the stadium':'Stadium')+' · ':''}Numbers match the list of posts${M.cr?' · '+M.cr:''}</figcaption></figure>`).join('')}${pr?'<h2>Priorities and risks</h2>'+pr:''}${tl}${posts}${rz}${cars}${!all.length&&!TL.length&&!pr&&!cars?'<p>There is nothing in this plan yet.</p>':''}</td></tr></tbody></table>`;
     document.body.appendChild(el); await Promise.all([...el.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
@@ -5778,8 +5794,8 @@ const PR=(()=>{
       setTimeout(()=>{ const f=()=>{ removeEventListener('pointerdown',f,true); removeEventListener('keydown',f,true); back(); wipe(); }; addEventListener('pointerdown',f,true); addEventListener('keydown',f,true); },600); },50); }
   addEventListener('beforeprint',()=>{ if(!can()) wipe(); });
   function ask(){ if(!can()) return; if(editMode&&drawerChanged()){ toast('Save or close the open item first'); return; } const v=BR.versions(), S=v.S, key=currentKey(), o=(n,l,s,c,t='checkbox',val='')=>`<label class="dlg-opt"><input type="${t}" name="${n}" value="${val}" ${c?'checked':''}><span><b>${l}</b>${s?`<small>${s}</small>`:''}</span></label>`; let busy=false;
-    const ok2=S.k==='ok';
-    dlg({title:'Print / PDF',ok:'Print / PDF',keep:()=>busy,body:`<p class="dlg-h">Version</p>${v.app?o('prV','Approved version',when(v.a.at),true,'radio','app'):''}${ok2?'':o('prV','Working version','“Not approved” is printed on every page',!v.app,'radio','work')}
+    const ok2=S.k==='ok', oldK=v.app?koOld(BR.build('app'),matchById(currentId),true):'';
+    dlg({title:'Print / PDF',ok:'Print / PDF',keep:()=>busy,body:`<p class="dlg-h">Version</p>${v.app?o('prV','Approved version',when(v.a.at)+(oldK?`<br><b class="ko-old">${esc(koOldTxt(oldK))} The working version has the new times.</b>`:''),true,'radio','app'):''}${ok2?'':o('prV','Working version','“Not approved” is printed on every page',!v.app,'radio','work')}
       <p class="dlg-h">Moment</p><select id="prP" aria-label="Moment"><option value="">Whole match</option>${PHASE_KEYS.map(k=>`<option value="${k}">${PHASES[k].long}</option>`).join('')}</select>
       <p class="dlg-h">Include</p>${o('prM','Map','',true)}${o('prI','Internal notes','',false)}${o('prC','Contact details','Contacts, phone numbers and email addresses',false)}`,
       onOk:box=>{ if(busy) return false; const q=n=>box.querySelector(`[name=${n}]`).checked, opt={ver:(box.querySelector('[name=prV]:checked')||{}).value||'app',ph:box.querySelector('#prP').value,map:q('prM'),int:q('prI'),con:q('prC')}, b=box.querySelector('#dlgOk'); busy=true; b.disabled=true; b.textContent='Preparing…';
