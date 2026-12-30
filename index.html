@@ -1429,6 +1429,7 @@ body.mob #acct .frow>div{flex:1 1 100%}
 body.mob #acct .frow input,body.mob #acct .frow select{width:100%!important}
 body.mob #acct .mini{padding:7px 11px;font-size:13px;margin:2px 0}
 body.mob #acct .newlink.show{flex-wrap:wrap}
+.toast.long{border-radius:14px;width:max-content;max-width:min(520px,calc(100vw - 24px));max-height:40vh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere;user-select:text}.pt-w:focus{outline:none}
 body.mob .toast{bottom:calc(22px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);text-align:center}
 /* 3D */
 body.mob .v3bar{top:34px;left:8px;right:8px;gap:5px}
@@ -2132,8 +2133,12 @@ function undoHide(){ if(!undoNow) return; clearTimeout(undoNow.t); undoNow.el.re
 function undoToast(msg,fn){ undoHide(); const el=document.createElement('div'); el.className='toast undo'; el.setAttribute('role','status'); el.innerHTML=`<span></span><button type="button">Undo</button>`; el.firstChild.textContent=msg;
   const u=undoNow={el,run:()=>{ if(BR.on) return; undoHide(); fn(); }}, end=()=>{ if(undoNow!==u) return; const d=$('#dlg'); if((d&&d.classList.contains('show'))||el.matches(':hover')||el.contains(document.activeElement)){ u.t=setTimeout(end,3000); return; } undoHide(); };
   el.lastChild.onclick=e=>{ e.stopPropagation(); u.run(); }; document.body.appendChild(el); document.body.classList.add('hasundo'); u.t=setTimeout(end,UNDO_MS); }
+// goedgekeurd of aangeboden nadat de Undo-melding verscheen (hier of door een ander): dan is Undo weg, want die zou de goedgekeurde inhoud veranderen
+const undoAp=k=>{ const a=(db.plans[k]||{}).approval||{}; return [(a.st==='approved'||a.st==='review')&&a.at,a.req&&a.req.at].filter(Boolean); };
+const undoLate=(k,was)=>undoAp(k).some(t=>!was.includes(t));
+const undoStale=()=>{ if(undoNow&&undoNow.key&&undoLate(undoNow.key,undoNow.ap)) undoHide(); };
 const undoPick=(p,parts)=>{ const o={}; for(const k of parts) if(p[k]!==undefined) o[k]=JSON.parse(JSON.stringify(p[k])); return o; };
-function undoMark(parts){ const key=currentKey(), before=undoPick(state,parts); return msg=>{ const after=undoPick(state,parts); undoToast(msg,()=>undoApply(key,parts,before,after)); }; }
+function undoMark(parts){ const key=currentKey(), before=undoPick(state,parts); return msg=>{ const after=undoPick(state,parts); const ap=undoAp(key); undoToast(msg,()=>{ if(undoLate(key,ap)){ toast('This plan was approved or offered for review, so nothing was undone'); return; } undoApply(key,parts,before,after); }); if(undoNow) Object.assign(undoNow,{key,ap}); }; }
 function undoApply(key,parts,before,after){ const p=db.plans[key]; if(!p||!Auth.canWrite('plan:'+key)){ toast('This plan can no longer be changed'); return; }
   if(p===state) drawerCommit();
   const cur=undoPick(p,parts), out=Cloud.merge(after,cur,before,'undo');
@@ -2146,7 +2151,7 @@ function undoApply(key,parts,before,after){ const p=db.plans[key]; if(!p||!Auth.
   const t={}; for(const k of parts) if(p[k]!==undefined) t[k]=p[k]; Cloud.applyIn(t,out); for(const k of parts){ if(k in t) p[k]=t[k]; else delete p[k]; }
   save(); if(p===state){ if(selected&&!find(selected.kind,selected.id)) closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); if(selected) drawerRefresh(); } if(!$('#menu').classList.contains('hide')) renderMenu(); toast('Undone'); }
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&undoNow&&!BR.on&&!drawing&&!e.target.matches('input,textarea,select')){ e.preventDefault(); undoNow.run(); } });
-function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+function toast(msg,ms){ const t=document.createElement('div'); t.className='toast'+(ms?' long':''); if(ms) t.setAttribute('role','alert'); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),ms||2200); }
 
 /* ============ SAMPLE DATA (leeg) ============ */
 function sampleData(){
@@ -3431,10 +3436,12 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
   function apply(){ const v=el.querySelector('#ptV').value.trim(), only=el.querySelector('#ptE').checked, lab=BULK.find(b=>b[0]===bf)[1]; if(!v&&only){ toast('Fill in a value first'); return; }
     const n=change([...sel].filter(id=>{ const o=get(id); return o&&(!only||(bf==='staff'?!staffOf(o):!val(o,bf).trim())); }).map(id=>[id,bf,v]),n=>`${lab} ${v?'set for':'cleared for'} ${plural(n,'post')}`); if(!n) toast(only?'Nothing changed: these posts already have a value':'Nothing changed'); }
   function commit(f){ if(!f||!f.isConnected||f.value===f.init) return; const tr=f.closest('tr'), v=f.value; f.init=v; change([[tr.dataset.id,f.dataset.c,v]],'Saved'); }
+  // een collega verwijderde de post waarin je typt: zeggen wat er weg is, met je tekst erbij. De cursor gaat niet naar een andere post, anders typ je daar verder
+  function gone(tr,f){ const n=(tr.querySelector('[data-c="name"]')||{}).init, t=f.matches('[data-c]')&&f.tagName!=='SELECT'&&f.value!==f.init?f.value.trim():''; toast(`${n?`“${n}”`:'This post'} was deleted by someone else.`+(t?` Your text was not saved: ${t}`:''),t?12000:5000); const w=el.querySelector('.pt-w'); w.tabIndex=-1; w.focus({preventScroll:true}); }
   // online wijziging, Undo of een andere cel: cel voor cel bijwerken, nooit de hele tabel opnieuw tekenen (dan gaat de klik verloren die de vorige cel verliet) en nooit de tekst die je net typt
   function refresh(){ if(!on()) return; if(key!==currentKey()||!canWriteCur()){ close(true); return; }
     const T=el.querySelector('#ptT'), h=typeOpts(); if(T._h!==h){ T._h=h; T.innerHTML=h; T.value=ty; if(T.selectedIndex<0){ ty=''; T.value=''; } }
-    el.querySelectorAll('tbody tr').forEach(tr=>{ const o=get(tr.dataset.id); if(!o){ sel.delete(tr.dataset.id); tr.remove(); return; }
+    el.querySelectorAll('tbody tr').forEach(tr=>{ const o=get(tr.dataset.id); if(!o){ sel.delete(tr.dataset.id); const f=document.activeElement; if(tr.contains(f)) gone(tr,f); tr.remove(); return; }
       COL.forEach(([k,,c],i)=>{ const td=tr.children[i+1]; let f=td.querySelector('[data-c]'); const ok=k!=='supId'||isSecPost(o), cl=(c.includes('n ')?'n ':'')+(lacks(o,k)?'m':ok?'':'off'); if(td.className!==cl) td.className=cl;
         if(!ok){ if(f) td.innerHTML=''; return; } if(!f){ td.innerHTML=cell(o,k); f=td.querySelector('[data-c]'); f.init=f.value; return; }
         if(k==='supId'||k==='type'){ const O=k==='supId'?supOpts(o):0; if(O&&f._h!==O){ f._h=O; const v=f.value; f.innerHTML=O; if(document.activeElement===f){ f.value=v; if(f.selectedIndex<0) f.value=''; } } }
@@ -5083,7 +5090,7 @@ function statusAsk(st){ const f=planFacts(state), g=planGaps(f,true), M=postGaps
       (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:M.n?'':'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+missHtml(M)+
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
     onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>missBind(box,dlgClose) }); }
-function renderStatus(){ const el=$('#statusSec'); if(!el) return; sideSt(); const m=matchById(currentId);
+function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; sideSt(); const m=matchById(currentId);
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
   const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f,w), M=w?postGaps(state):{n:0};
   const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
