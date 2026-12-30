@@ -2436,14 +2436,16 @@ const DC_SAFETY=(()=>{ const L=[], add=(t,x,y,z,n)=>L.push({t,x,y,z,n});
   add('db',-67.89,4.46,-23,'Level 2 concourse'); add('db',-67.89,4.46,11,'Level 2 concourse');
   add('key',-67.95,4.46,5,'Level 2 concourse, near the centre');
   // buiten
-  add('aid',-71.5,1.3,54,'First-aid container at the south end of the main stand (section A)');
+  const re=(t,X,Z,n)=>{ const p=DCWinv(X,Z); add(t,p[0],0,p[1],n); return L[L.length-1]; }; // plek in echte meters (luchtfoto z19/z20, 30 dec 2026)
+  re('aid',-61.3,62.6,'First-aid container at the south end of the main stand, inside the fence next to Entrance 4').box=1;
   // toegangen (foto's 27 nov 2026)
   add('acc',-77,0,-92,'Vehicle access: maroon double swing gate on the concrete road north of the main stand, brick gate building in the wall beside it');
   add('acc',0,0,-121,'Maties Rugby sliding gate behind the opening in the north terrace. "Field closed, no unauthorised entry"');
   add('acc',9,0,-124,'Ticket windows 9–14 with queue rails on the gravel, toilets at the gate end (left of the Maties gate)');
-  add('acc',73,0,-15,'Stair from the top walkway down the grass bank to the practice-field fence');
-  add('acc',71,0,-48.6,'Exit gate to the practice field');
-  add('acc',50,0,93,'South-east entrance/exit: stair with red rails down the bank, 3 turnstiles + double exit gate in the practice-field fence, toilet block and container. Next to the "Home of Stellenbosch FC" board');
+  re('acc',64.5,-70,'North-east entrance/exit: stair from the top walkway, turnstiles 15 and 16 and a double exit gate in the practice-field fence');
+  re('acc',64.8,-1.4,'East exit: stair from the top walkway down the grass bank to the exit gate in the practice-field fence');
+  re('acc',62.3,108.6,'South-east entrance/exit: stair with red rails down the bank, turnstiles 17 and 18 and a double exit gate in the practice-field fence, toilet block and container. Next to the "Home of Stellenbosch FC" board');
+  re('acc',-65.6,69,'Exit gate next to Entrance 4: black double gate in the fence at the south end of the main stand, at the foot of the wide stair from the terrace');
   return L; })();
 // verzamelpunten (luchtfoto, meters oost/noord vanaf het middenpunt); de plattegrond bij de trap noemt er drie
 const DC_ASSEMBLY=[
@@ -5583,7 +5585,7 @@ function buildDCSafety(group){
     else if(s.t==='alarm'){ vBox(o,0,0,0,0.08,0.14,0.14,red); }
     else if(s.t==='key'){ vBox(o,0,0,0,0.1,0.3,0.22,red); }
     else if(s.t==='db'){ vBox(o,0,0,0,0.22,1.0,0.7,grey); face(o,dir,0.3,0.3,yel,0.115).position.y=0.25; }
-    else if(s.t==='aid' && s.x<-70){ o.position.y=0; vBox(o,0,1.2,0,2.2,2.4,2.4,cont); const p=face(o,1,0.6,0.6,aidM,1.11); p.position.set(1.11,1.9,0.5); const l=labelSprite('First aid','#1e8a4c','#ffffff',1.0); l.material.depthTest=true; l.position.set(0,4.2,0); o.add(l); }
+    else if(s.box){ const p=face(o,1,0.45,0.45,aidM,1.24); p.position.set(1.24,2.1,1.0); /* container zelf: addPoorten */ const l=labelSprite('First aid','#1e8a4c','#ffffff',1.0); l.material.depthTest=true; l.position.set(0,4.2,0); o.add(l); }
     else if(s.t==='aid'){ vBox(o,0,0,0,0.12,0.5,0.5,new THREE.MeshStandardMaterial({color:0x1e8a4c})); face(o,dir,0.45,0.45,aidM,0.065); }
     else if(s.t==='exit'){ face(o,dir,0.9,0.34,exitM,0.02); const l=labelSprite('Exit','#1f7a3d','#ffffff',0.8); l.material.depthTest=true; l.position.set(dir*1.2,1.2,0); o.add(l); }
     g.add(o); }
@@ -5675,7 +5677,14 @@ function buildDanieCraven(group, scenery){
   // onder de twee trappen aan de oostkant ligt het gras net onder de treden (anders steken er graspunten door de trap)
   const DC_CUT=[]; const cutH=(x,z,h)=>{ for(const c of DC_CUT){ const dx=x-c.a[0], dz=z-c.a[1], lz=dx*c.s+dz*c.c, lx=Math.abs(dx*c.c-dz*c.s-c.x); if(lz<-.2||lz>c.run-.3||lx>c.w+2.2) continue; const y=c.y0-(c.y0-c.yb)*(lz/c.run)-.3, w=1-S01((lx-c.w-.9)/1.3); if(h>y) h+=(y-h)*w; } return h; };
   const gH=(x,z,de)=>cutH(x,z,gH0(x,z,de));
-  const gH0=(x,z,de)=>{ let h=0; const fE=S01((x-95)/12), fN=Math.max(S01((z+120)/22),fE*S01((z+140)/12)), fS=Math.max(S01((118-z)/22),fE*S01((180-z)/12));
+  // zuidoosthoek: tussen het talud, het hek en de begroeide heuvel is het vlak (luchtfoto z19/z20, IMG_3213, 3216, 3255-3260). Voet van de heuvel in echte meters
+  const DC_SEVOET=[[42,109],[46,116.5],[50,122.5],[54,126],[58,129.5],[65,132],[72,134],[80,137],[92,142.5],[106,149.5],[122,156]];
+  const seVoet=(X,Z)=>{ const P=DC_SEVOET; let i=0; while(i<P.length-2&&X>P[i+1][0]) i++; const a=P[i], b=P[i+1], k=(b[1]-a[1])/(b[0]-a[0]); return (Z-a[1]-(X-a[0])*k)/Math.hypot(1,k); }; // afstand voorbij de voet, min = vlak
+  const seVlak=(x,z)=>{ if(x<30||x>116||z<74||z>150) return -1; const [X,Z]=DCW(x,z); return X<41||X>120||seVoet(X,Z)>0?-1:X; };
+  const gH0=(x,z,de)=>{ const h=gH1(x,z,de); if(x<30||x>116||z<74||z>150) return h; const [X,Z]=DCW(x,z), w=S01((X-40.5)/4.5)*(1-S01((X-104)/18)); if(w<=0) return h;
+    const d2=de===undefined?dEffAt(x,z):de, th=dEffAt.th, W=bankW(th); let cap=hP; if(d2<dLip+W){ if(d2<=dLip) return h; const top=yTop+extR(th)*DC.rise; cap=top+(hP-top)*bankProf((d2-dLip)/W); }
+    const o=Math.max(0,seVoet(X,Z)); cap+=o*.62+Math.min(o,6)*.12; return h>cap?h+(cap-h)*w:h; };
+  const gH1=(x,z,de)=>{ let h=0; const fE=S01((x-95)/12), fN=Math.max(S01((z+120)/22),fE*S01((z+140)/12)), fS=Math.max(S01((118-z)/22),fE*S01((180-z)/12));
     if(x>20) h=hP*Math.max(S01((x-28)/20)*fN*fS*S01((500-x)/16), S01((x-32)/7)*S01((z-86)/8)*S01((140-z)/10)); // zuidoost: vlak veld/erf tot aan de heuvel (geen kuil voor de poort)
     if(x>8 && x<95 && Math.abs(z)<125){ const d2=de===undefined?dEffAt(x,z):de, th=dEffAt.th, W=bankW(th); if(W>0 && d2>dLip-0.05 && d2<dLip+W){ const top=yTop+extR(th)*DC.rise; h=top+(h-top)*bankProf((d2-dLip)/W); } }
     const c=cribW(x,z); if(c>0.001){ const d2=dEffAt(x,z), th=dEffAt.th; if(de===undefined) de=d2; const o=Math.max(0,de-dFoot), top=yTop+extR(th)*DC.rise, up=top+1.6+Math.min(o,40)*0.1, w=c*Math.exp(-o/45); h+=(up-h)*w; }
@@ -5863,31 +5872,26 @@ function buildDanieCraven(group, scenery){
   const wallN=[[-70.3,-48],[-69.5,-62],[-67.6,-92],[-60.4,-98.2],[-48,-107],[-37,-111.5],[-17,-118],[-3.5,-119.5]]; // Street View dec 2014 (Jurre 1 dec): muur loopt ca. 9,5 m oost van het hart van de weg evenwijdig mee tot bij het voertuighek, buigt daar naar het noordoosten; het bakstenen gebouw zit in die muur net na de knik
   // zuidwest: gespiegeld (geen luchtfoto van deze kant)
   const toeAt=th=>dLip+(bankW(th)||DC.bank)+0.25;
-  // poort zuidoost: onderaan de trap met rode leuningen een betonpad naar de poort in het hek (IMG_3213)
-  // gemeten op de luchtfoto (echte meters): bovenkant trap (48.8, 97), draaihekken (60.8, 101.5), toiletgebouw (49.3, 114)
-  const seG=(()=>{ const th=thReal(48.8,97), a=ovalB(th,dLip), b=ovalB(th,dFence+8), ux=b[0]-a[0], uz=b[1]-a[1], L=Math.hypot(ux,uz), u=[ux/L,uz/L], fb=DCWinv(57.8,104.8), A=DCWinv(60.8,101.5), dl=Math.hypot(A[0]-fb[0],A[1]-fb[1]), sd=[(A[0]-fb[0])/dl,(A[1]-fb[1])/dl], n=[-sd[1],sd[0]]; return {th,a,u,fb,sd,n,L:9,R:16}; })();
-  const gateN={th:thReal(60,-1.5)}; gateN.b=ovalB(gateN.th,toeAt(gateN.th)+0.5); const gateMid={th:thReal(55,-68.8), b:[60.35,-72], c:[60.35,-74]};
+  // poort zuidoost en uitgang naast Entrance 4, gemeten op de luchtfoto z19 (sep 2025) naast IMG_3172, 3173, 3211-3216, 3236, 3237, 3255-3260; echte meters
+  const seG={th:thReal(48.8,97)}, SE_T=[63.9,104.2], SE_G=[62.3,112.6], SW_G=[-65.6,69]; // draaihekken 17/18, dubbele poort, poort naast Entrance 4
+  const gateN={th:thReal(60,-1.5)}; gateN.b=ovalB(gateN.th,toeAt(gateN.th)+0.5); const gateMid={th:thReal(55,-68.8), b:[60.35,-72], c:[60.35,-72.68]};
   const fenceE=[[30.7,-124.7],[56.4,-121.1],[59.9,-97.9],[60.3,-82],[60.35,-79.2],[60.35,-68.8]]; // Jurre 2 dec: hek begint op de noordoosthoek van het lange gebouw en loopt recht naar het oosten, dan recht langs het veld; geen hekje om het oranje blok
-  { // langs de voet van het talud naar het zuiden; waar de voet de lijn van de zuidoostpoort nadert, buigt het hek naar die lijn (IMG_3213: het hek loopt links van de poort recht door langs het veld)
-    const u=[-seG.sd[1],seG.sd[0]]; let last=null; for(let th=5.56;th<2*Math.PI+1.2;th+=0.02){ const t=th%(2*Math.PI), [x,z]=ovalB(t,toeAt(t)+0.5); if(z>78 && z<100) break; if(z<-68.3) continue; fenceE.push([x,z]); last=[x,z]; }
-    fenceE.push([seG.fb[0]+seG.sd[0]*seG.L,seG.fb[1]+seG.sd[1]*seG.L]); }
-  const fenceSE=[[seG.fb[0]-seG.sd[0]*seG.R,seG.fb[1]-seG.sd[1]*seG.R]];
-  for(const k of [19,21.5]) fenceSE.push([seG.fb[0]-seG.sd[0]*k,seG.fb[1]-seG.sd[1]*k]); // loopt door tot tegen de begroeide heuvel en de helling op, tot in de struiken (IMG_3248, 3258)
-  const fenceSouthEnd=ovalB(Math.PI-0.75,dFoot+5);
-  const wallS=[[-70.3,48],[-69,66],fenceSouthEnd,ovalB(Math.PI-0.75,dFoot-0.5)];
+  for(let th=5.56;th<2*Math.PI+1.2;th+=0.02){ const t=th%(2*Math.PI), [x,z]=ovalB(t,toeAt(t)+0.5); if(z>66 && z<100) break; if(z<-68.3) continue; fenceE.push([x,z]); } // langs de voet van het talud naar het zuiden
+  for(const p of [[66.3,90],[65,97],[64.3,101.6]]) fenceE.push(DCWinv(...p)); // tot aan de draaihekken 17/18
+  const fenceSE=[[61.9,114.4],[60.6,120],[58.6,125],[56.4,129.5]].map(p=>DCWinv(...p)), fenceTP=[[63.4,106.8],[62.7,110.8]].map(p=>DCWinv(...p)); // voorbij de poort tot in de struiken op de heuvel (IMG_3248, 3258); stukje tussen draaihekken en poort
+  const fenceSW=[[[-66.2,59.4],[-65.9,66.8]],[[-65.3,71.2],[-64.5,73.8],[-62.4,80],[-60.8,86],[-60.2,92]]].map(P=>P.map(p=>DCWinv(...p))); // van de hoek van de hoofdtribune naar de poort en dan door de struiken de helling op
   const smooth=(pts)=>{ const out=[]; for(let i=0;i<pts.length-1;i++){ const a=pts[i], b=pts[i+1]; const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3)); for(let k=0;k<n;k++) out.push([a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n]); } out.push(pts[pts.length-1]); return out; };
   { // openingen: Maties-poort (noord) en trap midden oost; de poort zuidoost tekent zijn eigen stuk hek
-    const pfT=canvasTex(64,128,g=>{ g.clearRect(0,0,64,128); g.fillStyle='#141416'; for(let x=0;x<64;x+=5) g.fillRect(x,0,1.6,128); for(let y=0;y<128;y+=20) g.fillRect(0,y,64,1.8); g.fillRect(0,0,7,128); }); pfT.wrapS=THREE.RepeatWrapping;
-    const pfM=new THREE.MeshStandardMaterial({map:pfT,transparent:true,alphaTest:.3,side:THREE.DoubleSide,metalness:.4,roughness:.5}), spT=canvasTex(64,32,g=>{ g.clearRect(0,0,64,32); g.fillStyle='#141416'; for(let x=0;x<64;x+=8){ g.beginPath(); g.moveTo(x,32); g.lineTo(x+4,0); g.lineTo(x+8,32); g.fill(); } }); spT.wrapS=THREE.RepeatWrapping; const spM=new THREE.MeshStandardMaterial({map:spT,transparent:true,alphaTest:.3,side:THREE.DoubleSide});
+    const spT=canvasTex(64,32,g=>{ g.clearRect(0,0,64,32); g.fillStyle='#141416'; for(let x=0;x<64;x+=8){ g.beginPath(); g.moveTo(x,32); g.lineTo(x+4,0); g.lineTo(x+8,32); g.fill(); } }); spT.wrapS=THREE.RepeatWrapping; const spM=new THREE.MeshStandardMaterial({map:spT,transparent:true,alphaTest:.3,side:THREE.DoubleSide});
     const gT=canvasTex(128,128,c=>{ c.clearRect(0,0,128,128); c.strokeStyle='#141416'; c.lineWidth=3; for(let i=0;i<=128;i+=10){ c.beginPath(); c.moveTo(i,0); c.lineTo(i,128); c.stroke(); } for(let i=0;i<=128;i+=32){ c.beginPath(); c.moveTo(0,i); c.lineTo(128,i); c.stroke(); } }); gT.wrapS=gT.wrapT=THREE.RepeatWrapping; gT.repeat.set(1,1);
     const gfM=new THREE.MeshStandardMaterial({map:gT,transparent:true,alphaTest:.3,side:THREE.DoubleSide}), postB=new THREE.MeshStandardMaterial({color:0x17181a,roughness:.55,metalness:.3});
     let tallAll=false; const tall=()=>tallAll; // hoog hek met spijlen tussen VOC en de zuidelijke mast
-    const holes=[[gateN.b,1.62],[gateMid.c,5.2]];
-    const draw=(pts)=>{ const p0=smooth(pts), p=[]; for(let i=0;i<p0.length;i++){ p.push(p0[i]); if(i===p0.length-1) break; const A=p0[i], B=p0[i+1], dx=B[0]-A[0], dz=B[1]-A[1], aa=dx*dx+dz*dz, ts=[]; for(const [h,r] of holes){ const fx=A[0]-h[0], fz=A[1]-h[1], bb=2*(fx*dx+fz*dz), cc=fx*fx+fz*fz-r*r, D=bb*bb-4*aa*cc; if(D<=0||aa<1e-9) continue; for(const t of [(-bb-Math.sqrt(D))/(2*aa),(-bb+Math.sqrt(D))/(2*aa)]) if(t>1e-4&&t<1-1e-4) ts.push(t); } ts.sort((x,y)=>x-y).forEach(t=>p.push([A[0]+dx*t,A[1]+dz*t])); } let part=[], kind=null; const out=()=>{ if(part.length>1){ const H=kind?3.0:2.2; group.add(new THREE.Mesh(ribbon(part.map(([x,z])=>[x,gH(x,z),z]),part.map(([x,z])=>[x,gH(x,z)+H,z]),kind?1.2:1.0),kind?pfM:gfM)); if(kind) group.add(new THREE.Mesh(ribbon(part.map(([x,z])=>[x,gH(x,z)+3.0,z]),part.map(([x,z])=>[x,gH(x,z)+3.35,z]),0.5),spM));
-          let acc=0; for(let i=0;i<part.length;i++){ if(i>0) acc+=Math.hypot(part[i][0]-part[i-1][0],part[i][1]-part[i-1][1]); if(i===0||i===part.length-1||acc>=2.5){ acc=0; const [x,z]=part[i], y=gH(x,z); const pm=new THREE.Mesh(new THREE.BoxGeometry(kind?0.1:0.07,H+(kind?0.3:0.05),kind?0.1:0.07),postB); pm.position.set(x,y+(H+(kind?0.3:0.05))/2,z); pm.userData.noLift=true; group.add(pm); } } }
+    const holes=[[gateN.b,1.62],[gateMid.c,3.87]];
+    const draw=(pts)=>{ const p0=smooth(pts), p=[]; for(let i=0;i<p0.length;i++){ p.push(p0[i]); if(i===p0.length-1) break; const A=p0[i], B=p0[i+1], dx=B[0]-A[0], dz=B[1]-A[1], aa=dx*dx+dz*dz, ts=[]; for(const [h,r] of holes){ const fx=A[0]-h[0], fz=A[1]-h[1], bb=2*(fx*dx+fz*dz), cc=fx*fx+fz*fz-r*r, D=bb*bb-4*aa*cc; if(D<=0||aa<1e-9) continue; for(const t of [(-bb-Math.sqrt(D))/(2*aa),(-bb+Math.sqrt(D))/(2*aa)]) if(t>1e-4&&t<1-1e-4) ts.push(t); } ts.sort((x,y)=>x-y).forEach(t=>p.push([A[0]+dx*t,A[1]+dz*t])); } let part=[], kind=null; const out=()=>{ if(part.length>1){ const H=kind?2.4:2.2; group.add(new THREE.Mesh(ribbon(part.map(([x,z])=>[x,gH(x,z),z]),part.map(([x,z])=>[x,gH(x,z)+H,z]),1.0),gfM)); if(kind) group.add(new THREE.Mesh(ribbon(part.map(([x,z])=>[x,gH(x,z)+2.38,z]),part.map(([x,z])=>[x,gH(x,z)+2.55,z]),0.5),spM));
+          let acc=0; for(let i=0;i<part.length;i++){ if(i>0) acc+=Math.hypot(part[i][0]-part[i-1][0],part[i][1]-part[i-1][1]); if(i===0||i===part.length-1||acc>=2.5){ acc=0; const [x,z]=part[i], y=gH(x,z); const pm=new THREE.Mesh(new THREE.BoxGeometry(kind?0.1:0.07,H+(kind?0.15:0.05),kind?0.1:0.07),postB); pm.position.set(x,y+(H+(kind?0.15:0.05))/2,z); pm.userData.noLift=true; group.add(pm); } } }
         part=part.length?[part[part.length-1]]:[]; };
       for(let i=0;i<p.length;i++){ const q=p[i], k=tall(q[0],q[1]); if(holes.some(([h,r])=>Math.hypot(q[0]-h[0],q[1]-h[1])<r-1e-3)){ out(); part=[]; continue; } if(kind!==null && k!==kind){ part.push(q); out(); kind=k; continue; } kind=k; part.push(q); } out(); };
-    draw(fenceE); tallAll=true; draw(fenceSE);
+    draw(fenceE); fenceSW.forEach(draw); tallAll=true; draw(fenceTP); draw(fenceSE);
     {
       vBox(group,52,1.3,-93,6.06,2.6,2.44,new THREE.MeshStandardMaterial({color:0xc4622d,roughness:.7,metalness:.2}));
       vBox(group,56.4,0.6,-91.5,1.2,1.2,1.8,new THREE.MeshStandardMaterial({color:0x3f6b2a,roughness:.6}));
@@ -5909,7 +5913,6 @@ function buildDanieCraven(group, scenery){
           for(let s=a+0.5;s<b;s+=0.9){ const tor=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.02,4,10),wireM); tor.position.set(p[0]+ux*s,2.9,p[1]+uz*s); tor.rotation.y=Math.atan2(dx,dz); group.add(tor); } }
         acc+=len; } };
     brickWall(wallN,16,'Gate north-west');
-    brickWall(wallS,16,'Gate south-west');
     const pointAt=(pts,dist)=>{ let acc=0; for(let i=0;i<pts.length-1;i++){ const p=pts[i],q=pts[i+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]); if(acc+l>=dist){ const t=(dist-acc)/l; return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]; } acc+=l; } return pts[pts.length-1]; };
     const stairM2=new THREE.MeshStandardMaterial({color:0xc4c0b8,roughness:.95}), railM=new THREE.MeshStandardMaterial({color:0xa3202c,roughness:.5,metalness:.3});
     // trap achter het hek, de grasbank op naar het terras
@@ -5919,14 +5922,14 @@ function buildDanieCraven(group, scenery){
       for(const sx of [-1.15,1.15]){ const v=new THREE.Vector3(0,h,len); const r=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,v.length(),6),railM); r.position.set(sx,1+h/2,len/2); r.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize()); g.add(r); }
       group.add(g); register(g,'trapbank'+(a[1]<0?'N':'Z'),'Stairs to terrace'); };
     const lipLine=ths.map(th=>ovalPt(th,dLip-0.4));
-    for(const [wall,inward] of [[wallN,1],[wallS,1]]){
+    for(const wall of [wallN]){
       const gp=pointAt(wall,16); let best=lipLine[0], bd=1e9; for(const p of lipLine){ const d=Math.hypot(p[0]-gp[0],p[1]-gp[1]); if(d<bd){bd=d;best=p;} }
       const dx=best[0]-gp[0], dz=best[1]-gp[1], l=Math.hypot(dx,dz); const start=[gp[0]+dx/l*1.5, gp[1]+dz/l*1.5];
       stairUp(start,best,yTop);
     }
     // weg onder de trappen loopt door langs de muur
     const roadM=new THREE.MeshStandardMaterial({color:0xb1aca3,roughness:1});
-    for(const [z0,z1] of [[-60,-48],[48,100]]){ const rd=new THREE.Mesh(new THREE.PlaneGeometry(6.2,Math.abs(z1-z0)),roadM); rd.rotation.x=-Math.PI/2; rd.position.set(-78.3,0.04,(z0+z1)/2); group.add(rd); }
+    for(const [z0,z1] of [[-60,-48],[48,DCWinv(-78.5,69)[1]]]){ const rd=new THREE.Mesh(new THREE.PlaneGeometry(6.2,Math.abs(z1-z0)),roadM); rd.rotation.x=-Math.PI/2; rd.position.set(-78.3,0.04,(z0+z1)/2); group.add(rd); }
   }
   // open zandvlakte buiten het hek aan de noordkant
   const sand=new THREE.Mesh(new THREE.PlaneGeometry(157,34),new THREE.MeshStandardMaterial({color:0xcdb994,roughness:1})); sand.rotation.x=-Math.PI/2; sand.position.set(16.5,0.025,-140); group.add(sand);
@@ -6524,9 +6527,9 @@ function buildDanieCraven(group, scenery){
     const fenceM=w=>{ const t=fT.clone(); t.needsUpdate=true; t.repeat.set(w/1.3,2); return new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.3,side:THREE.DoubleSide}); };
     const exitS=new THREE.MeshBasicMaterial({map:textTex('EXIT',256,96,'#e9f3e3','#1f7a3d','700 64px Inter, sans-serif')});
     const rail3=(o,p,q,m)=>{ const v=new THREE.Vector3(q[0]-p[0],q[1]-p[1],q[2]-p[2]), c=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,v.length(),6),m); c.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()); o.add(c); };
-    const eastGate=(th,a,b,turn,noStair)=>{ const ux=b[0]-a[0], uz=b[1]-a[1], Lu=Math.hypot(ux,uz), r=Math.atan2(ux/Lu,uz/Lu);
+    const eastGate=(th,a,b,turn)=>{ const ux=b[0]-a[0], uz=b[1]-a[1], Lu=Math.hypot(ux,uz), r=Math.atan2(ux/Lu,uz/Lu);
       // trap van het looppad naar beneden (massief), met rode leuningen, en bovenaan een gegalvaniseerd EXIT-portaal
-      const sg=new THREE.Group(); sg.position.set(a[0],0,a[1]); sg.rotation.y=r; sg.userData.noLift=true; if(!noStair) group.add(sg); const y0=yTop+extR(th)*DC.rise, run=Math.min(Lu-1.2,9.5), yb=gH(a[0]+ux/Lu*run,a[1]+uz/Lu*run), n=Math.max(4,Math.round((y0-yb)/0.18)), rM=galvM, sw=turn===true?3.6:2.6; // Maties-poort: gegalvaniseerde leuning (IMG_3222)
+      const sg=new THREE.Group(); sg.position.set(a[0],0,a[1]); sg.rotation.y=r; sg.userData.noLift=true; group.add(sg); const y0=yTop+extR(th)*DC.rise, run=Math.min(Lu-1.2,9.5), yb=gH(a[0]+ux/Lu*run,a[1]+uz/Lu*run), n=Math.max(4,Math.round((y0-yb)/0.18)), rM=galvM, sw=turn===true?3.6:2.6; // Maties-poort: gegalvaniseerde leuning (IMG_3222)
       for(let k=0;k<n;k++){ const top=y0-k*((y0-yb)/n); vBox(sg,turn===true?-1.2:0,top/2,(k+0.5)*run/n,sw,top,run/n+0.01,stairM); }
       vBox(sg,turn===true?-1.2:0,yb+0.03,(run-0.1+Lu)/2,sw,0.06,Lu-run+0.1,pathM);
       for(const sx of (turn===true?[-3.0,0.6]:[-1.35,1.35])){ rail3(sg,[sx,y0+0.95,0],[sx,yb+0.95,run],rM); for(let k=0;k<=4;k++){ const zz=k*run/4, yy=y0-(y0-yb)*k/4; rail3(sg,[sx,yy,zz],[sx,yy+0.95,zz],rM); } }
@@ -6534,7 +6537,7 @@ function buildDanieCraven(group, scenery){
       if(turn==='none') return;
       // hek van het oefenveld met de poorten
       const gg=new THREE.Group(); gg.position.set(b[0],0,b[1]); gg.rotation.y=r; group.add(gg);
-      const gaps=turn?[[-2.6,0.2],[2.0,6.8]]:[[-1.8,1.8]], W=turn?24:16; let x=turn?(noStair?-seG.R:-3.2):0; const cuts=turn?[...gaps,noStair?[seG.L,seG.L]:[7.2,7.2]]:[]; // alleen bij de zuidoostpoort een eigen stuk hek; elders zit de poort in het doorlopende hek
+      const gaps=turn?[[-2.6,0.2],[2.0,6.8]]:[[-1.8,1.8]]; let x=turn?-3.2:0; const cuts=turn?[...gaps,[7.2,7.2]]:[]; // elders zit de poort in het doorlopende hek
       for(const [g0,g1] of cuts){ if(g0-x>0.2){ const m=new THREE.Mesh(new THREE.PlaneGeometry(g0-x,2.2),fenceM(g0-x)); m.position.set((x+g0)/2,1.1,0); gg.add(m); for(let px=x;px<=g0+0.01;px+=2.5) vBox(gg,px,1.2,0,0.08,2.4,0.08,blkM); } x=g1; }
       // dubbele EXIT-poort met panic bars
       { const cx=turn?-1.2:0; for(const dx of [-1.65,1.65]) vBox(gg,cx+dx,1.45,0,0.12,2.9,0.12,blkM); vBox(gg,cx,2.85,0,3.4,0.12,0.12,blkM);
@@ -6547,12 +6550,8 @@ function buildDanieCraven(group, scenery){
         const cx=4.4; vBox(gg,cx,0.03,-1.6,5.4,0.06,3.4,pathM); vBox(gg,cx,2.45,0,4.8,0.2,1.7,canM); vBox(gg,cx,3.3,0.05,5.0,1.2,0.06,new THREE.MeshStandardMaterial({color:0x17181a,transparent:true,opacity:.35})); for(const dx of [-2.5,2.5]) vBox(gg,cx+dx,2.9,0.05,0.1,1.3,0.1,blkM); vBox(gg,cx,3.92,0.05,5.0,0.1,0.1,blkM);
         for(let i=0;i<2;i++){ const ux2=cx-1.25+i*2.5; vBox(gg,ux2-0.7,1.17,0,0.08,2.34,1.5,tsM); const rot=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2.2,8),tsM); rot.position.set(ux2,1.1,0); gg.add(rot);
           for(let y=0.35;y<2.1;y+=0.24) for(const ang of [0.3,2.4,4.5]){ const arm=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.035,0.035),tsM); arm.position.set(ux2+Math.cos(ang)*0.31,y,Math.sin(ang)*0.31); arm.rotation.y=-ang; gg.add(arm); } }
-        { const nums=noStair?['17','18']:['16','15']; nums.forEach((t,i)=>{ const d=new THREE.Mesh(new THREE.CircleGeometry(0.2,20),new THREE.MeshBasicMaterial({map:textTex(t,64,64,'#ffffff','#222222','700 30px Inter, sans-serif'),side:THREE.DoubleSide})); d.position.set(cx-1.25+i*2.5,2.75,0.12); gg.add(d); }); }
-        if(noStair){ // laag bakstenen toiletgebouw met plat dak in een eigen omheind hok (IMG_3257, 3259)
-          vBox(gg,-10.5,1.6,-3.2,7.5,3.2,4.2,brickB); vBox(gg,-10.5,3.2,-3.2,7.9,0.42,4.6,canM); // witte dakrand zoals IMG_3259
-          { const wM=new THREE.MeshStandardMaterial({color:0x2c3136,roughness:.3,metalness:.2}), fr=new THREE.MeshStandardMaterial({color:0xe8e6df,roughness:.7}); for(const wx of [-13.2,-11.9,-9.6,-8.3]){ vBox(gg,wx,2.05,-1.07,0.95,0.75,0.04,fr); vBox(gg,wx,2.05,-1.05,0.8,0.6,0.04,wM); } } // rij ramen aan de veldkant (IMG_3259)
-          vBox(gg,-1.2,0.025,1.3,3.6,0.05,2.2,pathM); // betonnen plaat buiten voor de poort (IMG_3259)
-          for(const [x0,z0,x1,z1] of [[-15.2,-0.6,-15.2,-6.4],[-15.2,-6.4,-5.8,-6.4],[-5.8,-6.4,-5.8,-0.6]]){ const L=Math.hypot(x1-x0,z1-z0), m=new THREE.Mesh(new THREE.PlaneGeometry(L,2.2),fenceM(L)); m.position.set((x0+x1)/2,1.1,(z0+z1)/2); m.rotation.y=Math.atan2(-(z1-z0),x1-x0); gg.add(m); for(const [px,pz] of [[x0,z0],[x1,z1]]) vBox(gg,px,1.15,pz,0.08,2.3,0.08,blkM); } } }
+        { const nums=['16','15']; nums.forEach((t,i)=>{ const d=new THREE.Mesh(new THREE.CircleGeometry(0.2,20),new THREE.MeshBasicMaterial({map:textTex(t,64,64,'#ffffff','#222222','700 30px Inter, sans-serif'),side:THREE.DoubleSide})); d.position.set(cx-1.25+i*2.5,2.75,0.12); gg.add(d); }); }
+      }
     };
     // oostkant (Stellenbosch FC: open tribunes via de oostkant)
     { const th=gateMid.th, b=gateMid.b, a=ovalB(th,dLip);
@@ -6567,11 +6566,6 @@ function buildDanieCraven(group, scenery){
       { const ct=canvasTex(128,64,c=>{ c.fillStyle='#bdb3a0'; c.fillRect(0,0,128,64); for(let r=0;r<4;r++) for(let k=-1;k<4;k++){ c.fillStyle=['#cfc6b3','#c4baa6','#d6cdb9'][(r+k+3)%3]; c.fillRect(k*36+(r%2)*18+2,r*16+2,32,12); } }); ct.wrapS=THREE.RepeatWrapping; ct.repeat.set(4,1);
         vBox(sg,5.6,yb+0.6,run-0.4,7.6,1.2,0.6,new THREE.MeshStandardMaterial({map:ct,roughness:.95})); }
       
-      // onderaan de trap: hek van het oefenveld met 3 draaihekken onder een wit afdak, dubbele EXIT-poort, toiletgebouw, grijze container en straatlantaarn (IMG_3211–3216)
-      { const fb=seG.fb; eastGate(th,[fb[0]-seG.n[0]*10,fb[1]-seG.n[1]*10],fb,true,true); { const ft=[a[0]+ux/Lu*(run+0.5),a[1]+uz/Lu*(run+0.5)], gp=[fb[0]-seG.n[0]*4.3-seG.sd[0]*1.2,fb[1]-seG.n[1]*4.3-seG.sd[1]*1.2]; boxBetween(group,ft,gp,3,0.06,0.04,pathM); }
-        const cpos=[a[0]+ux/Lu*(run+2)-uz/Lu*6,a[1]+uz/Lu*(run+2)+ux/Lu*6]; const cg=new THREE.Group(); cg.position.set(cpos[0],0,cpos[1]); cg.rotation.y=Math.atan2(ux/Lu,uz/Lu); group.add(cg);
-        { const rt=canvasTex(256,64,c=>{ c.fillStyle='#c3c9cf'; c.fillRect(0,0,256,64); for(let x=0;x<256;x+=16){ c.fillStyle='#a9b0b7'; c.fillRect(x,0,5,64); c.fillStyle='#d8dde2'; c.fillRect(x+8,0,3,64); } }); rt.wrapS=THREE.RepeatWrapping; rt.repeat.set(3,1); vBox(cg,0,1.3,0,2.44,2.6,6.1,new THREE.MeshStandardMaterial({map:rt,roughness:.55,metalness:.3})); } // gegolfde zeecontainer (IMG_3213)
-        const lp=[a[0]+ux/Lu*(run+3)+uz/Lu*3.5,a[1]+uz/Lu*(run+3)-ux/Lu*3.5]; vBox(group,lp[0],3.5,lp[1],0.12,7,0.12,galvM); vBox(group,lp[0],7.05,lp[1],0.8,0.15,0.35,new THREE.MeshStandardMaterial({color:0xeeeeee,emissive:0x444433})); }
       lbl('Exit south-east · turnstiles 17/18 + exit gate',ovalB(th,dFence+12),5.5); }
   // bord "The Home of Stellenbosch Football Club" met cabine erachter op rode stalen poten, ladder en vlaggenmast, bij de uitgang in de zuidoosthoek (Jurre, 27 nov 2026)
     { const th=thReal(55.8,87.5);
@@ -6589,6 +6583,46 @@ function buildDanieCraven(group, scenery){
     { const p2=pole.clone(); p2.position.x=5.4; g.add(p2); const f2=flag.clone(); f2.position.x=6.25; g.add(f2); } // twee vlaggenmasten (IMG_3210)
     group.add(g); register(g,'homeboard','Board "The Home of Stellenbosch FC"'); }
     // (geen trappen achter de zuidtribune: daar ligt de heuvel)
+    // ---- alles rond de zuidoostpoort en de uitgang naast Entrance 4, in echte meters (dcKeep: gaat niet door DCW) ----
+    { const G=new THREE.Group(); G.userData.dcKeep=true; G.userData.noLift=true; group.add(G);
+      const tsM=new THREE.MeshStandardMaterial({color:0xd3d6d9,roughness:.6,metalness:.1}), Y=(X,Z)=>gH(...DCWinv(X,Z)), sub=(X,Z,ry,y)=>{ const g=new THREE.Group(); g.position.set(X,y===undefined?Y(X,Z):y,Z); g.rotation.y=ry; G.add(g); return g; }, dark=new THREE.MeshStandardMaterial({color:0x3f4144,roughness:.8,metalness:.2});
+      const beton=pathM.clone(); beton.side=THREE.DoubleSide; const vlak=(P,y,m)=>vPoly(G,P,y,m);
+      const signM=new THREE.MeshBasicMaterial({map:textTex('EXIT',256,96,'#f1f5ec','#1f7a3d','700 64px Inter, sans-serif')});
+      // zwarte dubbele poort met panic bars en EXIT-bord; lokale x langs het hek, sz = kant van de tribune
+      const poort=(X,Z,ry,sz,bord)=>{ const g=sub(X,Z,ry), W=1.95; for(const x of [-W-.06,W+.06]) vBox(g,x,1.35,0,.12,2.7,.12,blkM); vBox(g,0,2.55,0,2*W,.08,.08,blkM); vBox(g,0,2.3,0,2*W,.08,.08,blkM);
+        for(const s of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(W-.06,2.15),fenceM(W)); m.position.set(s*W/2,1.18,0); g.add(m); for(const x of [.05,W/2,W-.05]) vBox(g,s*x,1.18,0,.07,2.2,.06,blkM); vBox(g,s*W/2,.12,0,W-.06,.06,.06,blkM); vBox(g,s*W/2,1.02,sz*.07,W-.3,.05,.05,tsM); }
+        if(bord) for(const q of [1,-1]){ const e=new THREE.Mesh(new THREE.PlaneGeometry(.55,.28),signM); e.position.set(0,2.55,q*.07); if(q<0) e.rotation.y=Math.PI; g.add(e); } };
+      // grijze container van 10 voet (3 x 2,44 x 2,6 m), lange kant langs lokale z, deuren aan het +z-eind
+      const rt=canvasTex(256,64,c=>{ c.fillStyle='#c6cbd0'; c.fillRect(0,0,256,64); for(let x=0;x<256;x+=16){ c.fillStyle='#aab1b7'; c.fillRect(x,0,5,64); c.fillStyle='#dce1e5'; c.fillRect(x+8,0,3,64); } }), ctM=new THREE.MeshStandardMaterial({map:rt,roughness:.6,metalness:.25}), ctD=new THREE.MeshStandardMaterial({color:0x9fb0ab,roughness:.6,metalness:.2}), ctR=new THREE.MeshStandardMaterial({color:0xcbc3b0,roughness:.95});
+      const container=(X,Z,ry)=>{ const g=sub(X,Z,ry); vBox(g,0,1.38,0,2.44,2.5,3,ctM); vBox(g,0,2.65,0,2.4,.05,2.96,ctR); vBox(g,0,1.38,1.52,2.2,2.3,.04,ctD); vBox(g,0,1.38,1.55,.05,2.3,.04,tsM); for(const x of [-1.2,1.2]) for(const z of [-1.48,1.48]) vBox(g,x,1.36,z,.1,2.62,.1,tsM); };
+      const padR=(a,b,w,y,m)=>{ const dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz), nx=-dz/l*w/2, nz=dx/l*w/2; vlak([[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]],y,m); };
+
+      // zuidoost: draaihekken 17/18 en rechts ervan (vanaf de trap gezien) de dubbele poort, toiletgebouw, container en lantaarn
+      { const f=Math.atan2(SE_G[0]-SE_T[0],SE_G[1]-SE_T[1])-Math.PI/2, y0=Y(60,108)+.02; // lokale +x = langs het hek naar het zuiden, +z = naar het veld
+        poort(...SE_G,f,-1);
+        { const a=[52,104.6], b=[62.4,112.5], L=[], R=[]; for(let i=0;i<=14;i++){ const x=a[0]+(b[0]-a[0])*i/14, z=a[1]+(b[1]-a[1])*i/14, w=2.2-.3*i/14, l=[x-.6*w,z+.8*w], r=[x+.6*w,z-.8*w], y=Math.max(Y(...l),Y(...r),Y(x,z))+.05; L.push([l[0],y,l[1]]); R.push([r[0],y,r[1]]); } const q=new THREE.Mesh(ribbon(L,R),beton); q.receiveShadow=true; G.add(q); } /* pad volgt de grond vanaf de voet van de trap */ padR([62,112.6],[64.6,113],4.2,y0+.031,beton); padR([61.6,103.8],[66.2,104.6],5.2,y0+.03,beton);
+        const g=sub(...SE_T,f); vBox(g,0,2.32,0,4.8,.16,1.7,canM); for(const x of [-2.35,-.95,.95,2.35]) for(const z of [-.7,.7]) vBox(g,x,1.12,z,.07,2.24,.07,tsM);
+        for(const x of [-2.45,2.45]) vBox(g,x,1.75,0,.1,3.5,.1,blkM); vBox(g,0,3.45,0,4.9,.08,.08,blkM); vBox(g,0,2.5,0,4.9,.08,.08,blkM); { const m=new THREE.Mesh(new THREE.PlaneGeometry(4.8,.9),fenceM(4.8)); m.material.map.repeat.y=.7; m.position.set(0,2.97,0); g.add(m); }
+        for(let x=-.8;x<.85;x+=.16) vBox(g,x,1.1,0,.03,2.1,.03,tsM); for(const y of [.15,1.1,2.1]) vBox(g,0,y,0,1.8,.05,.05,tsM); // vast hek in het midden
+        for(const [cx,nr] of [[-1.65,'17'],[1.65,'18']]){ const as=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.2,8),tsM); as.position.set(cx,1.1,0); g.add(as); for(let y=.3;y<2.15;y+=.2) for(const q of [.3,2.4,4.5]){ const r=new THREE.Mesh(new THREE.BoxGeometry(.62,.035,.035),tsM); r.position.set(cx+Math.cos(q)*.31,y,Math.sin(q)*.31); r.rotation.y=-q; g.add(r); }
+          for(const sz of [-1,1]) for(let k=0;k<5;k++) vBox(g,cx-.6*sz+.02*sz,1.1,sz*(.1+k*.14),.03,2.1,.03,tsM); // gebogen kooi: open spijlen
+          const d=new THREE.Mesh(new THREE.CircleGeometry(.2,20),new THREE.MeshBasicMaterial({map:textTex(nr,64,64,'#ffffff','#222222','700 30px Inter, sans-serif'),side:THREE.DoubleSide})); d.position.set(cx,2.5,.9); g.add(d); }
+        const t=sub(52.7,116.8,-Math.PI/4); // toiletgebouw: 13 x 4,1 m, ramen aan de veldkant (lokale -z), witte dakrand, donker ribbeldak
+        vBox(t,0,1.15,0,12.6,2.3,3.7,brickB); vBox(t,0,2.65,0,13,.8,4.1,canM); const dak=vBox(t,0,3.12,0,12.7,.16,3.8,dark); dak.rotation.x=.03; for(let x=-6;x<=6;x+=.75) vBox(t,x,3.22,0,.1,.06,3.8,dark);
+        const wM=new THREE.MeshStandardMaterial({color:0x2c3136,roughness:.3,metalness:.2}); for(const x of [-5.3,-4.3,-2.2,-1.2,1.2,2.2,4.3,5.3]) vBox(t,x,1.85,-1.87,.75,.6,.05,wM);
+        container(47.1,109.3,-Math.PI/4);
+        const yl=Y(52.6,109.4); vBox(G,52.6,yl+3.5,109.4,.11,7,.11,galvM); for(const s of [-1,1]) vBox(G,52.6+s*.45,yl+7.05,109.4,.75,.08,.3,canM); }
+
+      // zuidwest: naast Entrance 4 een open zwart gaashek met dubbele poort, betonplein, grijze container en een brede betontrap naar het terras
+      { poort(...SW_G,Math.atan2(-.35,-2)+Math.PI/2+Math.PI,1,true);
+        vlak([[-73,66],[-66,66.6],[-66.1,59.3],[-57,59.3],[-56.3,64.6],[-55.4,71.4],[-58.5,71.9],[-65.4,71.3],[-73,70.2]],.052,beton);
+        container(-61.3,62.6,0);
+        const a=[-49.6,65.2], b=[-57,67.4], dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz), th=thReal(-48.5,65.5), y0=yTop+extR(th)*DC.rise, n=17, g=sub(a[0],a[1],Math.atan2(dx,dz),0), w=k=>5.4-.6*k/n; // lokale z = de trap af
+        for(let k=0;k<n;k++){ const top=y0*(1-(k+.0)/n); vBox(g,0,top/2,(k+.5)*L/n,w(k),top,L/n+.01,stairM); }
+        const mr=new THREE.MeshStandardMaterial({color:0x6b1f2b,roughness:.5,metalness:.3});
+        for(const [x,m] of [[0,mr],[-2.65,galvM],[2.65,galvM]]) for(const h of [.5,.95]) rail3(g,[x,y0+h,.1],[x*.92,h+.1,L],m);
+        for(const [x,m] of [[0,mr],[-2.65,galvM],[2.65,galvM]]) for(let k=0;k<=5;k++){ const q=k/5; rail3(g,[x*(1-.08*q),y0*(1-q)-.05,.1+(L-.1)*q],[x*(1-.08*q),y0*(1-q)+.95+.1*q,.1+(L-.1)*q],m); }
+        const bm=new THREE.MeshStandardMaterial({color:0x33562c,roughness:1,flatShading:true}); for(const [x,z,r] of [[-63.2,74.4,1.7],[-69.2,74.4,2.3],[-66.2,76.6,2.2],[-61.4,76.4,2.4],[-70.6,78.6,2.1],[-66.4,80.8,2.6],[-62.2,81.6,2.1]]){ const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),bm); m.scale.set(r,r*.72,r); m.position.set(x,Y(x,z)+r*.55,z); m.rotation.y=x; m.castShadow=true; G.add(m); } } }
   }
   // ---- lichtmasten ----
   const mm=new THREE.MeshStandardMaterial({color:0x3f2220,metalness:.4,roughness:.5}), mBase=new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:.95}), mPlate=new THREE.MeshStandardMaterial({color:0x151515,metalness:.5,roughness:.5});
@@ -6862,7 +6896,7 @@ function buildDanieCraven(group, scenery){
     for(let i=0;i<60;i++){ const th=1.6+r2()*0.72, p=ovalB(th,dLip+4+r2()*20); if(p[0]<-62) continue; tp.push([p[0],p[1],0.45+r2()*0.5]); } // bomen op de heuvel achter vak 6
     for(let i=0;i<22;i++){ const x=24+r2()*22, z=99+r2()*14, q=(x-46.76)*0.812-(z-88.8)*0.583; if(q>-13) continue; tp.push([x,z,0.4+r2()*0.45]); } // begroeiing op de aansluiting heuvel-tribune
     for(let i=0;i<16;i++){ const x=55+r2()*12, z=123.5+r2()*7; tp.push([x,z,0.35+r2()*0.3]); } // struiken waarin het hek eindigt (IMG_3258) // struiken op de heuvel aan het eind van het hek
-    for(let i=tp.length-1;i>=0;i--){ const [x,z]=tp[i], c=DCENV.cl(x,z); if(onEastField(x,z)||inPoly(x,z,DC_EGRASS)||nearMast(x,z)||c==='S'||c==='W'||DCENV.resD(x,z)<3) tp.splice(i,1); } // niet op de rugbyvelden oost
+    for(let i=tp.length-1;i>=0;i--){ const [x,z]=tp[i], c=DCENV.cl(x,z); if(onEastField(x,z)||inPoly(x,z,DC_EGRASS)||seVlak(x,z)>0||nearMast(x,z)||c==='S'||c==='W'||DCENV.resD(x,z)<3) tp.splice(i,1); } // niet op de rugbyvelden oost
     const tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.35,.5,3,6),new THREE.MeshStandardMaterial({color:0x5b4632}),tp.length), cr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(3.2,1),new THREE.MeshStandardMaterial({color:0x37602f,roughness:1,flatShading:true}),tp.length);
     const m4=new THREE.Matrix4(), qq=new THREE.Quaternion();
     tp.forEach(([x,z,s2],i)=>{ const y=gH(x,z); m4.compose(new THREE.Vector3(x,y+1.5*s2,z),qq,new THREE.Vector3(s2,s2,s2)); tr.setMatrixAt(i,m4); m4.compose(new THREE.Vector3(x,y+4.2*s2,z),qq,new THREE.Vector3(s2*1.1,s2*0.8,s2*1.1)); cr.setMatrixAt(i,m4); });
@@ -6871,7 +6905,7 @@ function buildDanieCraven(group, scenery){
       const r3=(()=>{ let s=23; return ()=>(s=(s*16807)%2147483647)/2147483647; })(), pn=[], sh=[];
       for(let z=102;z<=438;z+=4) for(let x=-278;x<=538;x+=4){ const c=DCENV.cl(x,z); if(c!=='F' && c!=='B'){ r3(); r3(); r3(); continue; }
         const jx=x+(r3()-0.5)*3.6, jz=z+(r3()-0.5)*3.6, p=r3();
-        if(Math.max(Math.abs(jx)-44,Math.abs(jz)-72)<40 && dEffAt(jx,jz)<dLip+30) continue; if(onEastField(jx,jz)||inPoly(jx,jz,DC_EGRASS)||DCENV.resD(jx,jz)<5||(x<-88&&z<136)) continue;
+        if(Math.max(Math.abs(jx)-44,Math.abs(jz)-72)<40 && dEffAt(jx,jz)<dLip+30) continue; if(onEastField(jx,jz)||inPoly(jx,jz,DC_EGRASS)||seVlak(jx,jz)>0||DCENV.resD(jx,jz)<5||(x<-88&&z<136)) continue;
         if(c==='F' && p<0.27) pn.push([jx,jz,0.8+r3()*0.5]); else if(c==='B' && p<0.07) sh.push([jx,jz,0.5+r3()*0.8]); }
       const m4b=new THREE.Matrix4(), qb=new THREE.Quaternion(), cB2=new THREE.Color();
       const pT=new THREE.InstancedMesh(new THREE.CylinderGeometry(.24,.4,1,4,1,true),new THREE.MeshStandardMaterial({color:0x6b5844,roughness:1}),pn.length);
