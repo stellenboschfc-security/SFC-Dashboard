@@ -946,7 +946,15 @@ body.brief #flowTag{font-size:calc(var(--u)*.95)}
 .mapbtn{background:#fff;border:0;border-radius:8px;box-shadow:var(--shadow);padding:8px 12px;font-weight:600;color:var(--maroon)}
 
 /* edit toolbar */
-.in3d #lib button[data-tool^="route"], .in3d #lib button[data-tool="zone"]{display:none}
+/* drie groepen: Posts, Routes, Areas (in 3D alleen posten) */
+#libTabs{display:flex;gap:5px;margin-bottom:7px}
+#toolbar.in3d #libTabs{display:none}
+#libTabs button{border:0;border-radius:8px;background:#f1ebe2;color:#5f5257;font-weight:700;font-size:12.5px;padding:7px 14px}
+#libTabs button.on{background:var(--maroon);color:#fff}
+#toolbar .msg.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--ink);font-size:13px}
+#toolbar .msg.pick>span{flex:1 1 170px}
+#toolbar .msg .btn{padding:6px 12px}
+#toolStop{border-color:var(--maroon);color:var(--maroon)}
 #toolbar.in3d .ttl span{display:none}
 #toolbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1001;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:10px 12px;display:none;max-width:calc(100% - 140px)}
 #toolbar.show{display:block}
@@ -969,7 +977,8 @@ body.brief #flowTag{font-size:calc(var(--u)*.95)}
 #drawer.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .22s ease,visibility 0s}
 /* de objectbalk maakt plaats voor het open paneel */
 body:not(.mob) #toolbar:has(~ #drawer.open){left:calc((100% - 370px)/2);max-width:calc(100% - 370px - 110px)}
-@media (max-width:1500px){body:not(.mob) #toolbar:has(~ #drawer.open) .lib{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}body:not(.mob) #toolbar:has(~ #drawer.open) .lib button{flex:none}}
+body:not(.mob) #toolbar{width:max-content}
+body:not(.mob) #toolbar:has(~ #ops.open){left:calc((100% - 390px)/2);max-width:calc(100% - 390px - 110px)}
 body.mob #toolbar:has(~ #drawer.open){display:none}
 .dhead{padding:16px 18px 14px;color:#fff;position:relative}
 .dhead .ty{font-family:"Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;font-size:13px;opacity:.9;display:flex;align-items:center;gap:8px}
@@ -1293,11 +1302,19 @@ body.mob #coords{display:none}
 body.mob .tilewarn{max-width:calc(100vw - 80px)}
 /* bewerken */
 body.mob #toolbar{left:8px;right:8px;top:34px;transform:none;max-width:none;padding:8px 9px;border-radius:12px}
-body.mob #toolbar .ttl{margin-bottom:5px}
-body.mob #toolbar .ttl span{display:none}
-body.mob #toolbar .lib{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:3px;scrollbar-width:none}
-body.mob #toolbar .lib button{flex:none;padding:6px 9px 6px 5px}
-body.mob #toolbar .msg{font-size:11.5px;margin-top:5px}
+/* telefoon: tik op een groep = lijst open, kiezen = lijst dicht zodat de kaart vrij is */
+body.mob #toolbar .ttl{display:none}
+body.mob #libTabs{margin:0}
+body.mob #toolbar.in3d #libTabs{display:flex}body.mob #toolbar.in3d #libTabs button:not([data-g=item]){display:none}
+body.mob #libTabs button{flex:1;min-height:44px;font-size:14px}
+body.mob #toolbar:not(.open) #libTabs button.on{background:#f1ebe2;color:#5f5257}
+body.mob #toolbar:not(.open) .lib{display:none}
+body.mob #toolbar .lib{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;max-height:46vh;overflow-y:auto}
+body.mob #toolbar .lib:has([data-tool^=route],[data-tool^=zone]){grid-template-columns:repeat(3,1fr)}
+body.mob #toolbar .lib button{flex-direction:column;justify-content:center;text-align:center;font-size:11.5px;line-height:1.15;min-height:58px;padding:5px 3px;gap:4px;min-width:0;overflow-wrap:anywhere}
+body.mob #toolbar .msg:not(.pick){display:none}
+body.mob #toolbar .msg.pick .btn{min-height:44px;padding:6px 14px}
+body.mob #toolbar .msg{margin-top:8px}
 /* detailpaneel = volledige breedte */
 body.mob #drawer{width:100%;box-shadow:none}
 body.mob .dhead{padding-right:54px}
@@ -1857,6 +1874,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 
   <div id="toolbar">
     <div class="ttl">Object library <span style="font-family:Inter;text-transform:none;letter-spacing:0;color:var(--muted);font-weight:500">pick an item and click on the map</span></div>
+    <div id="libTabs" role="group" aria-label="Object groups"></div>
     <div class="lib" id="lib"></div>
     <div class="msg" id="toolmsg">Markers can now be dragged. Click a marker to fill in its details.</div>
   </div>
@@ -3160,7 +3178,7 @@ function openDrawer(){
   }
   const mb=selected.kind==='item'&&!editMode&&Mine&&Mine.on(); if(mb) body=Mine.box(o)+body;
   foot = editMode
-    ? `<button class="btn pri" id="dSave">Save</button><button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
+    ? `<button class="btn pri" id="dSave">Save</button>${selected.kind==='item'?'<button class="btn" id="dDup" title="Place a copy of this post">Duplicate</button>':''}<button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
     : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${mb?Mine.btn(o):''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
   const sc=d.dataset.o===o.id&&d.classList.contains('open')&&d.querySelector('.dbody')?d.querySelector('.dbody').scrollTop:0; d.dataset.o=o.id; d.classList.toggle('mine',!!mb&&o.id===Mine.id());
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
@@ -3175,6 +3193,7 @@ function openDrawer(){
       { const chk=[...d.querySelectorAll('.ph-checks input')].filter(c=>c.checked).map(c=>c.dataset.ph); const au=autoPhases(selected.kind,o);
         if(chk.length && chk.join()!==au.join()) o.phases=chk; else if(chk.join()===au.join()) delete o.phases; }
       save(); const ch=drawerLeave(); closeDrawer(); renderAll(); if(!ch) toast('Saved'); };
+    { const b=$('#dDup'); if(b) b.onclick=()=>{ drawerCommit(); dupStart(o); }; }
     $('#dDel').onclick=()=>{ drawerCommit(); const set=selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones', arr=state[set], i=arr.findIndex(x=>x.id===o.id); if(i<0){ closeDrawer(); return; }
       const n=set==='items'&&isSup(o)?state.items.filter(x=>supOf(x)===o).length:0, U=undoMark([set]); arr.splice(i,1); save(); closeDrawer(); renderAll(); U(n?`Deleted · ${plural(n,'post')} now ${n===1?'has':'have'} no supervisor`:'Deleted'); };
   } else {
@@ -3204,25 +3223,34 @@ function posBlk(o){
 function shade(hex){ const n=parseInt(hex.slice(1),16); const f=.7; return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*f).toString(16).padStart(2,'0')).join(''); }
 
 /* ============ EDIT MODE & DRAWING ============ */
+const LIB_G=[['item','Posts'],['route','Routes'],['zone','Areas']]; let libG='item', dup=null; // dup = post waarvan kopieen worden geplaatst: {key, o}
 function renderLib(){
+  if(!tool) dup=null; else libG=tool.split(':')[0]; const g=view==='3d'?'item':libG, T=$('#toolbar'), on=q=>`class="${tool===q&&!dup?'on':''}" aria-pressed="${tool===q&&!dup}"`;
+  $('#libTabs').innerHTML=LIB_G.map(([k,l])=>`<button data-g="${k}" class="${k===g?'on':''}" aria-pressed="${k===g}">${l}</button>`).join('');
+  $('#libTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=b.dataset.g, was=!!tool; if(tool) toolStop(); T.classList.toggle('open',was||k!==g||!T.classList.contains('open')); libG=k; renderLib(); });
   let h='';
-  for(const [k,t] of Object.entries(TYPES)) h+=`<button data-tool="item:${k}" class="${tool==='item:'+k?'on':''}"><span class="dot" style="background:${t.color}">${t.g}</span>${t.label}</button>`;
-  h+='<button class="ty-new" data-tyadd><span class="dot">+</span>Own type</button>';
-  for(const [k,t] of Object.entries(ROUTE_TYPES)) h+=`<button data-tool="route:${k}" class="${tool==='route:'+k?'on':''}"><span class="lineswatch ${t.dash?'dash':''}" style="border-color:${t.color}"></span>${t.label}</button>`;
-  for(const [k,t] of Object.entries(ZONE_TYPES)){ const q=k==='zone'?'zone':'zone:'+k; h+=`<button data-tool="${q}" class="${tool===q?'on':''}"><span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>${t.label}</button>`; }
+  if(g==='item'){ for(const [k,t] of Object.entries(TYPES)) h+=`<button data-tool="item:${k}" ${on('item:'+k)}><span class="dot" style="background:${t.color}">${t.g}</span>${t.label}</button>`;
+    h+='<button class="ty-new" data-tyadd><span class="dot">+</span>Own type</button>'; }
+  else if(g==='route') for(const [k,t] of Object.entries(ROUTE_TYPES)) h+=`<button data-tool="route:${k}" ${on('route:'+k)}><span class="lineswatch ${t.dash?'dash':''}" style="border-color:${t.color}"></span>${t.label}</button>`;
+  else for(const [k,t] of Object.entries(ZONE_TYPES)){ const q=k==='zone'?'zone':'zone:'+k; h+=`<button data-tool="${q}" ${on(q)}><span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>${t.label}</button>`; }
   $('#lib').innerHTML=h;
   typeBind($('#lib'));
-  $('#lib').querySelectorAll('button[data-tool]').forEach(b=>b.onclick=()=>{ drawEnd(); tool = tool===b.dataset.tool?null:b.dataset.tool; renderLib(); updateToolMsg(); });
+  $('#lib').querySelectorAll('button[data-tool]').forEach(b=>b.onclick=()=>{ const q=b.dataset.tool; if(tool===q&&!dup){ toolStop(); return; } drawEnd(); dup=null; tool=q; T.classList.remove('open'); renderLib(); updateToolMsg(); });
 }
+// klaar met plaatsen of tekenen; een getekende lijn met genoeg punten blijft bewaard
+function toolStop(){ drawEnd(); tool=null; dup=null; renderLib(); updateToolMsg(); }
 function updateToolMsg(){
   const m=$('#toolmsg');
-  const v3=view==='3d'; $('#three').style.cursor = v3 && tool ? 'crosshair' : '';
-  if(!tool){ m.innerHTML= v3 ? 'Pick a post above and click in the 3D view to place it, or drag a post to move it. Routes and zones are drawn on the Map.' : 'Markers can now be dragged. Click on anything to fill in its details.'; map.getContainer().style.cursor=''; return; }
-  map.getContainer().style.cursor='crosshair';
-  if(tool.startsWith('item:')) m.innerHTML=`Click ${v3?'in the 3D view':'on the map'} to place a <b>${TYPES[tool.slice(5)].label}</b>.`;
-  else m.innerHTML=`Click points on the map. <b>Double-click</b> or press <b>Enter</b> to finish, <b>Esc</b> to stop. <button class="btn" id="finishDraw" style="padding:3px 9px;margin-left:6px">Finish</button>`;
-  const f=$('#finishDraw'); if(f) f.onclick=finishDrawing;
+  const v3=view==='3d'; $('#three').style.cursor = v3 && tool ? 'crosshair' : ''; m.classList.toggle('pick',!!tool);
+  if(!tool){ m.innerHTML= v3 ? 'Pick a post above and click in the 3D view to place it, or drag a post to move it. Routes and areas are drawn on the Map.' : 'Markers can now be dragged. Click on anything to fill in its details.'; map.getContainer().style.cursor=''; return; }
+  map.getContainer().style.cursor='crosshair'; const post=tool.startsWith('item:'), tap=isMob()?'Tap':'Click', lb=post?TYPES[tool.slice(5)].label:tool.startsWith('route:')?ROUTE_TYPES[tool.slice(6)].label:ztOf({type:tool.slice(5)||undefined}).label;
+  m.innerHTML=(post?`<span>${tap} ${v3?'in the 3D view':'on the map'} to place ${dup?`a copy of <b>${esc(itemTitle(dup.o))}</b>`:`<b>${esc(lb)}</b>`}.</span>`
+    :`<span><b>${esc(lb)}</b>: ${tap.toLowerCase()} points on the map, then Finish${isMob()?'':' (or double-click)'}.</span><button class="btn pri" id="finishDraw">Finish</button>`)+`<button class="btn" id="toolStop">${post?'Stop placing':'Stop drawing'}</button>`;
+  const f=$('#finishDraw'); if(f) f.onclick=()=>drawing?finishDrawing():toast(`${tap} on the map first to set points`); $('#toolStop').onclick=toolStop;
 }
+/* post dupliceren: de volgende klikken op de kaart of in 3D zetten kopieen neer, tot Stop placing. Contact (telefoon of roepnaam) hoort bij een persoon en gaat niet mee */
+function dupStart(o){ drawEnd(); closeDrawer(); const k=typeKey(o); dup={key:currentKey(),o:JSON.parse(JSON.stringify(o))}; tool='item:'+k; $('#toolbar').classList.remove('open'); if(visible[k]===false){ visible[k]=true; renderLayers(); applyVisibility(); } renderLib(); updateToolMsg(); }
+function dupName(n){ n=String(n||'').trim(); if(!n) return ''; const b=n.replace(/ \(copy(?: \d+)?\)$/,''), S=new Set(state.items.map(i=>String(i.name||'').trim())); let i=1, x; do x=b+(i>1?` (copy ${i})`:' (copy)'); while(S.has(x)&&++i); return x; }
 function setEdit(on){ if(BR.on) return;
   if(!on && editMode){ drawEnd(); drawerCommit(); if(dEd) closeDrawer(); } // 'Done' met een half getekende route of getypte tekst: eerst opslaan
   if(on && !canWriteCur()){ toast('Your account can only view this plan'); on=false; } // kijkers en steward-links nooit in de bewerkstand (Jurre 24 dec)
@@ -3248,6 +3276,9 @@ function finishDrawing(quiet){
   } else { toast(drawing.kind==='zone'?'A zone needs at least 3 points':'A route needs at least 2 points'); }
 }
 function addItemAt(ll){ if(!tool||!tool.startsWith('item:')) return;
+  if(dup&&dup.key===currentKey()){ const {pos,...c}=JSON.parse(JSON.stringify(dup.o)), it={...c,id:uid(),name:dupName(c.name),contact:'',ll}; if(momentOn&&!phasesOf('item',it).includes(curPhase)) it.phases=[curPhase];
+    if(Array.isArray(state.tkx)) state.tkx=[...state.tkx,...state.tkx.filter(x=>String(x).includes(dup.o.id)).map(x=>x.replace(dup.o.id,it.id))]; // teruggezette dienst blijft ook bij de kopie staan
+    state.items.push(it); save(); renderAll(); select('item',it.id); if(!isMob()){ const f=$('#drawer [data-f=name]'); if(f){ f.focus(); f.select(); } } return; }
   const it={id:uid(), ...setTypeKey({},tool.slice(5)), name:'', ll, ...(momentOn?{phases:[curPhase]}:{}), role:'', zone:'', radio:'', contact:'', shift:'', staff:'', tasks:'', responsibilities:'', instr:'', notes:''};
   state.items.push(it); save(); renderAll(); select('item',it.id); }
 window.__SFC_TOOL3D = () => editMode && view==='3d' && tool && tool.startsWith('item:');
@@ -3266,8 +3297,8 @@ map.on('click',e=>{
 });
 map.on('dblclick',e=>{ if(drawing){ L.DomEvent.stop(e); drawing.pts.pop(); finishDrawing(); } });
 document.addEventListener('keydown',e=>{
-  if(e.target.matches('input,textarea,select')) return;
-  if(e.key==='Escape'){ if(BR.on) return; if(drawing) cancelDrawing(); else if(tool){tool=null;renderLib();updateToolMsg();} else closeDrawer(); }
+  if(e.target.matches('input,textarea,select')){ if(e.key==='Escape'&&tool&&!drawing&&!BR.on&&e.target.closest('#drawer')) toolStop(); return; } // ook tijdens het typen in een post
+  if(e.key==='Escape'){ if(BR.on) return; if(drawing) cancelDrawing(); else if(tool) toolStop(); else closeDrawer(); }
   if(e.key==='Enter' && drawing) finishDrawing();
 });
 
@@ -3318,7 +3349,7 @@ let view='map';
 function setView(v){
   view=v; $('#tabMap').classList.toggle('on',v==='map'); $('#tab3d').classList.toggle('on',v==='3d');
   $('#map').style.display=v==='map'?'block':'none'; $('#three').style.display=v==='3d'?'block':'none';
-  $('#toolbar').classList.toggle('show',editMode); $('#toolbar').classList.toggle('in3d',v==='3d'); if(v==='3d' && tool && !tool.startsWith('item:')){ cancelDrawing(); tool=null; renderLib(); } updateToolMsg();
+  $('#toolbar').classList.toggle('show',editMode); $('#toolbar').classList.toggle('in3d',v==='3d'); if(v==='3d' && tool && !tool.startsWith('item:')){ drawEnd(); tool=null; } renderLib(); updateToolMsg();
   updateBanner(); renderLayers();
   if(v==='map'){ map.invalidateSize(); window.Stadium3D && window.Stadium3D.pause(); prewarm3D(); }
   else {
@@ -3499,7 +3530,7 @@ if(window.ResizeObserver){ let rzT=null; new ResizeObserver(()=>{ clearTimeout(r
 
 function showMenu(){ opsClose(); $('#mdd').classList.remove('show'); setEdit(false); window.Stadium3D && window.Stadium3D.pause(); renderMenu(); $('#menu').classList.remove('hide'); $('#menu').scrollTop=0; }
 function openPlan(id, keepView){
-  if(state&&currentId){ try{ drawEnd(); drawerLeave(true); }catch(e){} } // vorige plan: niets kwijtraken
+  if(state&&currentId){ try{ toolStop(); drawerLeave(true); }catch(e){} } // vorige plan: niets kwijtraken
   currentId=id;
   const m=matchById(id); state=getPlan(m?planKey(m):'base'); state.config.center=[...curVenue().center]; const venueChanged = shownVenue!==curVenue().id; shownVenue=curVenue().id;
   if(m && !state.event.match){ state.event.match=m.tpl?m.opp:'Stellenbosch FC – '+m.opp; state.event.date=m.date; state.event.time=m.time; save(); }
@@ -4913,7 +4944,7 @@ const stdId=(pre,s)=>pre+hashS(s)+hashS(s+'#').slice(0,3);
 
 /* ---- eigen soorten posten toevoegen, wijzigen, verwijderen (Jurre 23 dec) ---- */
 function typeBind(el){ el.querySelectorAll('[data-tyadd]').forEach(b=>b.onclick=()=>typeAsk()); el.querySelectorAll('[data-ty]').forEach(b=>b.onclick=e=>{ e.preventDefault(); typeAsk(b.dataset.ty); }); }
-function typePlace(k){ syncTypes(); if(isMob()) document.body.classList.remove('side'); drawEnd(); closeDrawer(); tool='item:'+k; visible[k]=true; if(!editMode) setEdit(true); renderAll(); renderLib(); updateToolMsg(); }
+function typePlace(k){ syncTypes(); if(isMob()) document.body.classList.remove('side'); drawEnd(); closeDrawer(); dup=null; $('#toolbar').classList.remove('open'); tool='item:'+k; visible[k]=true; if(!editMode) setEdit(true); renderAll(); renderLib(); updateToolMsg(); }
 function typeAsk(id){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
   const mine=planTypes(state), cur=id&&mine.find(t=>t.id===id); if(id&&!cur) return;
   const low=x=>x.toLowerCase(), used=state.items.filter(i=>i.ct===id).length;
