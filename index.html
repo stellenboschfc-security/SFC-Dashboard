@@ -1813,7 +1813,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   <div class="sidehead"><span>Plan &amp; layers</span><button id="sideClose" title="Close" aria-label="Close">×</button></div>
   <button id="brSide">▶ Start a briefing</button>
   <div class="sec" id="findBox">
-    <div class="fq"><input class="search" id="search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search posts, routes and zones…" aria-label="Search posts, routes and zones" aria-controls="findRes"><button id="findX" type="button" title="Clear search" aria-label="Clear search" hidden>×</button></div>
+    <div class="fq"><input class="search" id="search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search posts, routes and areas…" aria-label="Search posts, routes and areas" aria-controls="findRes"><button id="findX" type="button" title="Clear search" aria-label="Clear search" hidden>×</button></div>
     <div id="findRes" role="region" aria-label="Search results" hidden></div>
   </div>
   <div class="sec st-sec" id="statusSec" style="display:none"></div>
@@ -3036,7 +3036,7 @@ function findAll(q){ const W=findWords(q), out=[]; if(!W.length) return out;
   const add=(kind,label,list,parts,view)=>{ const H=list.filter(o=>findHit(W,parts(o))).map(o=>({kind,o,n:findHit(W,[o.name])?0:1,...view(o)})).sort((a,b)=>a.n-b.n||a.t.localeCompare(b.t,'en',{numeric:true})); if(H.length) out.push({label,H}); };
   add('item','Posts',state.items,o=>[...itemParts(o),supName(supOf(o))],o=>{ const t=TYPES[typeKey(o)]; return {t:itemTitle(o),s:[o.role||t.label,o.zone].filter(Boolean).join(' · '),ic:`<span class="dot" style="background:${t.color}">${t.g}</span>`}; });
   add('route','Routes',state.routes,o=>[o.name,rtOf(o).label,'route'],o=>{ const t=rtOf(o); return {t:o.name||t.label+' (empty)',s:t.label+' · '+fmt(lineLen(o.pts))+' m',ic:`<span class="lineswatch ${t.dash?'dash':''}" style="border-color:${t.color}"></span>`}; });
-  add('zone','Zones',state.zones,o=>[o.name,ztOf(o).label,'zone area'],o=>{ const t=ztOf(o); return {t:o.name||t.label+' (empty)',s:t.label+' · '+fmt(polyArea(o.pts))+' m²',ic:`<span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>`}; });
+  add('zone','Areas',state.zones,o=>[o.name,ztOf(o).label,'zone area'],o=>{ const t=ztOf(o); return {t:o.name||t.label+' (empty)',s:t.label+' · '+fmt(polyArea(o.pts))+' m²',ic:`<span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>`}; });
   return out; }
 function findRender(){ const i=$('#search'), q=i.value, on=findWords(q).length>0, R=$('#findRes'); $('aside').classList.toggle('finding',on); $('#findX').hidden=!q; R.hidden=!on; if(!on){ R.innerHTML=''; return; }
   const G=findAll(q), f=R.contains(document.activeElement)?document.activeElement.dataset.id:null;
