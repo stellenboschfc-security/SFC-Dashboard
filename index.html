@@ -764,9 +764,29 @@ header #matchPill{flex-shrink:1;min-width:0;max-width:380px;overflow:hidden;text
 #netBar button{flex:none;border:1px solid #2a1018;background:transparent;color:inherit;border-radius:8px;padding:5px 12px;font:inherit;font-weight:600;cursor:pointer}
 #netBar button:hover{background:rgba(42,16,24,.12)}
 body.netoff #netBar{display:flex}
-body.netoff .app{margin-top:var(--nb,0px);height:calc(100vh - var(--nb,0px))}
-body.netoff #menu{top:var(--nb,0px)}
-body.netoff #syncNote{top:calc(64px + var(--nb,0px))}
+/* rode balk voor dringende berichten + antwoord op je eigen bericht (Jurre 30 dec): boven alle schermen, onder de oranje balk */
+#urg{position:fixed;top:var(--nt,0px);left:0;right:0;z-index:2400;display:none;align-items:center;gap:8px 16px;background:#b3150f;color:#fff;padding:10px 16px;font-size:14px;line-height:1.4;box-shadow:0 3px 12px rgba(40,10,20,.4)}
+#urg.show{display:flex}
+#urg.ans{background:#0b6474}
+#urg .ug-m{flex:1;min-width:0;max-height:34vh;overflow:auto;overflow-wrap:anywhere}
+#urg .ug-h{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;font-weight:600}
+#urg .ug-h b{text-transform:uppercase;letter-spacing:.04em}
+#urg .ug-t{font-size:17px;font-weight:700;white-space:pre-wrap}
+#urg .ug-u{font-size:15px;font-weight:600;border-left:3px solid rgba(255,255,255,.7);padding-left:8px;margin-top:4px;white-space:pre-wrap}
+#urg .ug-l{font-size:13px}
+#urg .ug-b{flex:none;display:flex;gap:8px}
+#urg button{min-height:44px;border:1px solid #fff;border-radius:9px;padding:8px 18px;font:inherit;font-weight:700;background:#fff;color:#7d0f0a;cursor:pointer;white-space:nowrap}
+#urg.ans button{color:#084a56}
+#urg button.gh{background:transparent;color:#fff}
+#urg button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+body.mob #urg{padding:9px 12px;flex-wrap:wrap}
+body.mob #urg .ug-m{flex-basis:100%}body.mob #urg .ug-b{flex:1}body.mob #urg button{flex:1}
+@media (max-height:520px){body.mob #urg{flex-wrap:nowrap}body.mob #urg .ug-m{flex-basis:0}body.mob #urg .ug-b{flex:none}}
+body.mob:not(.netoff) #urg{padding-top:calc(9px + env(safe-area-inset-top))}
+.ops-swchk.all{color:#b3150f;font-weight:700}
+body.topbar .app{margin-top:var(--nb,0px);height:calc(100vh - var(--nb,0px))}
+body.topbar #menu{top:var(--nb,0px)}
+body.topbar #syncNote{top:calc(64px + var(--nb,0px))}
 .pill.sync{cursor:pointer;font-size:12px;padding:5px 10px}.pill.sync i{font-style:normal;font-size:10px;margin-right:2px}.pill.sync.ok i{color:#5fd38a}.pill.sync.busy i{color:#f0c25a}.pill.sync.off i{color:#ff8a65}.pill.sync.off{border-color:#ff8a65}
 #clock{font-family:"Barlow Condensed";font-size:22px;font-weight:600;letter-spacing:.04em;min-width:86px;text-align:right}
 .editbtn{border:1px solid var(--gold);background:transparent;color:var(--gold-l);padding:8px 14px;border-radius:8px;font-weight:600}
@@ -1217,15 +1237,15 @@ body.hdcol .app>header{display:none}
 body.hdcol #headTog svg{transform:rotate(180deg)}
 body.hdcol .app>header:has(#opsBtn .n:not([style*="none"]))~.main #headTog::after{content:"";position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;border-radius:50%;background:#e0362c;border:2px solid #fff} /* open meldingen in het log blijven zichtbaar */
 body.hdcol #syncNote{top:32px}
-body.hdcol.netoff #syncNote{top:calc(32px + var(--nb,0px))}
-body.mob.hdcol:not(.brief):not(.netoff) .app{box-sizing:border-box;padding-top:env(safe-area-inset-top);background:var(--maroon-d)}
+body.hdcol.topbar #syncNote{top:calc(32px + var(--nb,0px))}
+body.mob.hdcol:not(.brief):not(.topbar) .app{box-sizing:border-box;padding-top:env(safe-area-inset-top);background:var(--maroon-d)}
 .v3joy{display:none}
 body.mob{font-size:14px;-webkit-text-size-adjust:100%}
 body.mob .app{height:100dvh;grid-template-rows:auto minmax(0,1fr)}
 body.mob header{flex-wrap:wrap;gap:6px 8px;padding:6px 8px 7px;padding-top:max(6px,env(safe-area-inset-top));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
-body.mob.netoff .app{height:calc(100dvh - var(--nb,0px))}
-body.mob.netoff aside{top:var(--nb,0px)}
-body.mob.netoff header,body.mob.netoff .mwrap,body.mob.netoff .sidehead{padding-top:8px}
+body.mob.topbar .app{height:calc(100dvh - var(--nb,0px))}
+body.mob.topbar aside{top:var(--nb,0px)}
+body.mob.topbar header,body.mob.topbar .mwrap,body.mob.topbar .sidehead{padding-top:8px}
 body.mob #netBar{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top));justify-content:space-between;font-size:12.5px}
 body.mob #netBar b{display:block;font-size:14px;white-space:normal}
 body.mob #netBar button{padding:8px 12px}
@@ -1574,7 +1594,7 @@ body.brief .pin{scale:var(--ps,1.25);translate:0 calc((var(--ps,1.25) - 1)*-21px
 @keyframes bpP{50%{transform:scale(1.35);opacity:.45}}@media (prefers-reduced-motion:reduce){.bp-ring{animation:none}}
 body.brief .v3help{font-size:calc(var(--u)*.8);max-width:26em}body.brief .v3bar button{font-size:calc(var(--u)*.85)}
 #brAsk{position:fixed;inset:0;top:var(--nb,0px);z-index:2100;display:grid;place-items:center;overflow:auto;padding:20px;background:rgba(43,4,18,.82)}
-body:not(.netoff) #brAsk{top:0}
+body:not(.topbar) #brAsk{top:0}
 #brAsk .in{width:min(980px,100%);color:#fff}#brAsk h1{font:700 34px "Barlow Condensed",Inter,sans-serif;margin:0 0 2px}#brAsk .sub{margin:0 0 16px;color:#f3e6d4}
 #brAsk .cs{display:grid;grid-template-columns:1fr 1fr;gap:16px}#brAsk .c{background:#fff;color:var(--ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--gold)}
 #brAsk h2{font:700 27px "Barlow Condensed",Inter,sans-serif;color:var(--maroon);margin:0}#brAsk .c p{margin:0;line-height:1.5}#brAsk .st{border-radius:9px;padding:10px 12px;font-weight:600;line-height:1.4;background:#e9f5ec;color:#14602f}#brAsk .st.no{background:#fdeceb;color:#a01d16}#brAsk .st.dr{background:#fff3d9;color:#6b4200}
@@ -1677,7 +1697,7 @@ body.mob #opsClose{width:44px;height:44px}
 .ops-tabs button span{white-space:nowrap}
 /* log of post open op de telefoon: de bovenbalk maakt plaats (balken met waarschuwingen blijven staan) */
 body.mob:not(.brief):has(#ops.open,#drawer.open:not(.mine)) .app{grid-template-rows:minmax(0,1fr);box-sizing:border-box;background:var(--maroon-d)}
-body.mob:not(.brief):not(.netoff):has(#ops.open,#drawer.open:not(.mine)) .app{padding-top:env(safe-area-inset-top)}
+body.mob:not(.brief):not(.topbar):has(#ops.open,#drawer.open:not(.mine)) .app{padding-top:env(safe-area-inset-top)}
 body.mob:not(.brief):has(#ops.open,#drawer.open:not(.mine)) .app>header{display:none}
 /* post lezen: taken eerst */
 .rd .dsec:first-child{margin-top:0}.rd .kv{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
@@ -1734,6 +1754,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
  </div>
 </div>
 
+<div id="urg" role="alert"></div>
 <div id="netBar" role="status" aria-live="polite"><div><b id="netT"></b> <span id="netS"></span></div><button id="netGo">Try again</button></div>
 <div class="app">
 <header>
@@ -1937,10 +1958,11 @@ const SB = { url:'https://tsciugixmeydodybvmqv.supabase.co', key:'sb_publishable
 // Steward-links openen ook het algemene slot (StatiCrypt) vanzelf; wordt bij het publiceren ingevuld.
 const SFC_UNLOCK='__SFC_UNLOCK__';
 const PIN_KEY='sfc-steward-pin-v1', SEEN_KEY='sfc-steward-seen-v1', OUT_KEY='sfc-steward-outbox-v1'; // OUT_KEY = berichten die nog niet verstuurd zijn; eigen post en bekeken wijzigingen van een beveiliger, alleen op dit toestel
+const URG_KEY='sfc-urg-v1', READ_KEY='sfc-steward-read-v1', ASK_KEY='sfc-steward-ask-v1'; // dringende berichten waar al op 'Got it' is getikt, gelezen berichten en zelf verstuurde berichten (alleen op dit toestel)
 const SESS_KEY='sfc-auth-v1', STW_KEY='sfc-steward-token', OWNER_KEY='sfc-data-owner';
 (function(){ const h=location.hash||''; let m, strip=false;
   try{
-    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]){ localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(PIN_KEY); localStorage.removeItem(SEEN_KEY); localStorage.removeItem(OUT_KEY); } localStorage.setItem(STW_KEY,m[1]); strip=true; }
+    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]){ localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(PIN_KEY); localStorage.removeItem(SEEN_KEY); [OUT_KEY,URG_KEY,READ_KEY,ASK_KEY].forEach(k=>localStorage.removeItem(k)); } localStorage.setItem(STW_KEY,m[1]); strip=true; }
     if((m=h.match(/[#&]setup=([0-9a-f]{32})/))){ sessionStorage.setItem('sfc-setup',m[1]); strip=true; }
   }catch(e){}
   if(strip) try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
@@ -3601,7 +3623,7 @@ const Cloud = (()=>{
   ['input','keydown','pointerdown'].forEach(t=>document.addEventListener(t,()=>{ fT=Date.now(); },true));
   const idle=a=>a===fEl && fv(a)===fVal && Date.now()-fT>20000;
   function userBusy(){ const a=document.activeElement; return !!(drawing || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !idle(a) && a.closest('.sec,#addFx,#modal,#fxEdit,#opsBody,#dlg')) || document.querySelector('.leaflet-dragging')); }
-  function rerender(ids){ if(BR.on){ BR.changed(); return; } // tijdens een presentatie verandert het beeld niet vanzelf
+  function rerender(ids){ setTimeout(()=>Urg.check(),0); if(BR.on){ BR.changed(); return; } // tijdens een presentatie verandert het beeld niet vanzelf
     const curK='plan:'+currentKey(), inPlan=$('#menu').classList.contains('hide');
     if(ids.includes('plan:'+currentKey()) && !db.plans[currentKey()] && inPlan){ showMenu(); toast('This plan was removed by someone else'); return; }
     // Jurre 13 dec: stadion (of wedstrijd) door iemand anders gewijzigd terwijl dit plan open staat -> het juiste plan opnieuw openen
@@ -3631,7 +3653,7 @@ const Cloud = (()=>{
     if(down){ const t=seenTxt(); set('netT',why+(t?' – Last synchronised at '+t:''));
       set('netS','New messages and deployment changes may be unavailable.'+(SFC_MODE!=='steward' && hasPending()?' Your own changes are sent when the connection is back.':'')); }
     if(down!==barOn){ barOn=down; document.body.classList.toggle('netoff',down); if(!down && !stopped) toast('Back online · last synchronised at '+seenTxt()); }
-    if(down) document.documentElement.style.setProperty('--nb',el.offsetHeight+'px');
+    topBars();
   }
   // één mislukt verzoek kan toeval zijn: na 3 seconden nog eens proberen, pas daarna de balk
   function failed(e){ const off=navigator.onLine===false; fails=off?Math.max(2,fails+1):fails+1; why='Offline';
@@ -3810,7 +3832,7 @@ const Auth = (()=>{
     let r; try{ r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({t,p:pw}),cache:'no-store',signal:tmo(30000)}); }
     catch(e){ const er=new Error('No internet connection'); er.net=true; throw er; }
     if(!r.ok) throw new Error('HTTP '+r.status); const d=await r.json(); if(d&&d.match){ stw=d; try{ localStorage.setItem('sfc-steward-info',JSON.stringify({label:d.label,expires_at:d.expires_at})); }catch(e){} } return d; }
-  const STW_ALL=[STW_KEY,'sfc-steward-v1','sfc-steward-v1-seen','sfc-steward-info','sfc-steward-pw',PIN_KEY,SEEN_KEY,OUT_KEY];
+  const STW_ALL=[STW_KEY,'sfc-steward-v1','sfc-steward-v1-seen','sfc-steward-info','sfc-steward-pw',PIN_KEY,SEEN_KEY,OUT_KEY,URG_KEY,READ_KEY,ASK_KEY];
   function stewardEnded(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} Cloud.stop && Cloud.stop(); Gate.expired(); }
   function exitSteward(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} location.reload(); }
   function stewardWrongPw(msg){ try{ localStorage.removeItem('sfc-steward-pw'); localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(SEEN_KEY); }catch(e){} Cloud.stop && Cloud.stop(); Gate.stewardPw(msg); }
@@ -4159,9 +4181,9 @@ function opsPhaseAt(iso){ const T=phaseTimes(); const d=new Date(iso); const day
   if(T.date && day!==T.date) return day<T.date ? 'prep' : 'post';
   const p=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'}); const n=toMin(p); if(n==null) return '';
   return n<T.ko?'pre': n<T.ft?'live':'post'; }
-function opsBadge(){ const b=$('#opsBtn'); if(!b) return; const open=opsLog().filter(e=>e.st!=='closed').length; const n=b.querySelector('.n'); n.textContent=open||''; n.style.display=open?'':'none'; }
+function opsBadge(){ const b=$('#opsBtn'); if(!b) return; const open=opsIsStw()?Urg.unread():opsLog().filter(e=>e.st!=='closed').length; /* beveiligers: ongelezen, want zij kunnen niets sluiten (30 dec) */ const n=b.querySelector('.n'); n.textContent=open||''; n.style.display=open?'':'none'; }
 function opsClose(){ opsOpen=false; const p=$('#ops'); if(p) p.classList.remove('open'); const b=$('#opsBtn'); if(b) b.classList.remove('on'); }
-function opsToggle(){ if(opsOpen){ opsClose(); return; } if(document.body.classList.contains('mob')) document.body.classList.remove('side'); if(selected) closeDrawer(); opsOpen=true; $('#ops').classList.add('open'); $('#opsBtn').classList.add('on'); opsRender(true); }
+function opsToggle(){ if(opsOpen){ opsClose(); return; } if(document.body.classList.contains('mob')) document.body.classList.remove('side'); if(selected) closeDrawer(); if(opsIsStw()&&Urg.unread()) opsTab='log'; opsOpen=true; $('#ops').classList.add('open'); $('#opsBtn').classList.add('on'); opsRender(true); }
 function opsForm(){ const w=opsWrite(), f=$('#opsForm'); if(!f) return;
   f.style.display = (opsTab==='log' && (w||opsIsStw())) ? '' : 'none';
   { const sw=$('#opsStw'); if(sw) sw.closest('label').style.display = opsIsStw() ? 'none' : ''; const tm=$('#opsTime'); if(tm) tm.style.display = opsIsStw() ? 'none' : ''; const cs=$('#opsCat'); if(cs && opsIsStw() && !cs.querySelector('[value=""]')){ cs.insertAdjacentHTML('afterbegin','<option value="">Choose type…</option>'); cs.insertBefore(cs.querySelector('[value=info]'),cs.children[1]); cs.insertBefore(cs.querySelector('[value=question]'),cs.children[1]); cs.value=''; } /* beveiligers kiezen zelf: vraag, mededeling of melding */ const ab=$('#opsAdd'); if(ab) ab.textContent = opsIsStw() ? 'Send' : 'Log'; }
@@ -4235,7 +4257,7 @@ function opsAdd(){ if(opsIsStw()){ opsAddStw(); return; } if(!opsWrite()){ toast
   if($('#opsStw').checked) e.stw=true;
   if(e.cat==='info' && e.pri==='low') e.st='closed'; // gewone melding: hoeft niet afgesloten te worden
   if(!Array.isArray(state.log)) state.log=[]; state.log.push(e); opsSeen && opsSeen.add(e.id);
-  tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; delete $('#opsPri').dataset.u; opsFire(); save(); opsRender(); if(!isMob()) tx.focus(); }
+  tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; delete $('#opsPri').dataset.u; opsFire(); save(); opsRender(); if(e.stw&&e.pri==='high') toast('Sent to all guards: stays on their screen until they tap Got it'); if(!isMob()) tx.focus(); }
 function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates','Archived','Archived by','Reason']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.arch?'Archived':e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | '),e.arch?opsD(e.arch.at)+' '+opsT(e.arch.at):'',e.arch?e.arch.by:'',e.arch?e.arch.why:'']));
@@ -4284,10 +4306,56 @@ function opsRenderChk(){ const w=opsWrite(), C=opsChk(); const done=C.filter(c=>
     if(w) h+=`<div class="ops-cadd"><input data-g="${g}" maxlength="300" placeholder="+ Add item…"></div>`;
     h+='</div>'; }
   return h; }
-function opsRender(force){ opsBadge(); const p=$('#ops'); if(!p) return;
+/* ---- dringende berichten (Jurre 30 dec) ----
+   Rode balk die blijft staan tot 'Got it' op dit toestel, of tot het bericht is gesloten. Komt er een aanvulling bij, dan verschijnt hij opnieuw.
+   - steward-link: berichten met High die de meldkamer (admin of Can edit plans) voor stewards zichtbaar maakt. High van een andere beveiliger geeft geen balk.
+   - meldkamer: High van een beveiliger, uit elke wedstrijd, van de laatste 24 uur.
+   - steward-link, blauwgroen: antwoord op een bericht dat vanaf dit toestel is verstuurd. */
+function topBars(){ const h=id=>{ const e=document.getElementById(id); return e&&getComputedStyle(e).display!=='none'?e.offsetHeight:0; }, n=h('netBar'), u=h('urg'), R=document.documentElement.style;
+  R.setProperty('--nt',n+'px'); R.setProperty('--nb',(n+u)+'px'); document.body.classList.toggle('topbar',!!(n+u)); }
+var Urg=(()=>{
+  const rd=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } }, wr=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const cap=o=>{ const k=Object.keys(o); k.slice(0,Math.max(0,k.length-500)).forEach(x=>delete o[x]); return o; };
+  const ups=e=>(Array.isArray(e.upd)?e.upd:[]).filter(u=>u&&u.text), high=e=>e.pri==='high'&&e.st!=='closed';
+  let was='', cur=null, told=new Set();
+  const sig=e=>ups(e).length+(e.cat==='question'&&e.st==='closed'?.5:0);
+  function list(){ const S=rd(URG_KEY,{}), nw=e=>!(e.id in S)||ups(e).length>S[e.id], by=(a,b)=>String(b.e.t).localeCompare(String(a.e.t));
+    if(opsIsStw()){ const A=rd(ASK_KEY,{}), L=opsLog();
+      return [...L.filter(e=>e.src!=='steward'&&high(e)&&nw(e)).map(e=>({e,k:'urg'})).sort(by),
+        ...L.filter(e=>e.id in A&&(ups(e).length>Math.floor(A[e.id])||(!ups(e).length&&sig(e)>A[e.id]))).map(e=>({e,k:'ans'})).sort(by)]; }
+    const r=Auth.role(); if(r!=='admin'&&r!=='partner') return []; const min=Date.now()-864e5, out=[];
+    for(const k in db.plans){ const m=matchById(k.split('@')[0]); if(!m||m.tpl||!Auth.canWrite('plan:'+k)) continue;
+      for(const e of logLive(db.plans[k])) if(e.src==='steward'&&high(e)&&nw(e)&&new Date(e.t).getTime()>min) out.push({e,k:'urg',p:k,m}); }
+    return out.sort(by); }
+  function check(){ const el=$('#urg'); if(!el) return; let L=[]; try{ L=list(); }catch(e){ console.warn(e); } cur=L[0]||null; let h='';
+    if(cur){ const {e,k,m}=cur, stw=opsIsStw(), C=LOG_CATS[e.cat]||LOG_CATS.info, U=ups(e), n=L.length>1?`<span>1 of ${L.length}</span>`:'';
+      const when=opsT(e.t)+(opsD(e.t)!==opsD(new Date().toISOString())?' · '+opsD(e.t):'');
+      h=k==='ans'?`<div class="ug-m"><div class="ug-h"><b>${e.cat==='question'?(U.length?'Your question was answered':'Your question was closed'):'Update on your message'}</b>${n}</div><div class="ug-l">${esc(e.text)}</div>${U.slice(Math.floor(rd(ASK_KEY,{})[e.id]||0)).map(u=>`<div class="ug-t">${esc(u.text)}</div>`).join('')}</div>`
+        :`<div class="ug-m"><div class="ug-h"><b>${stw?'Urgent':'Urgent from stewards'} · ${esc(C.l)}</b><span>${esc(when)}</span>${n}</div><div class="ug-t">${esc(e.text)}</div>${U.map(u=>`<div class="ug-u">${esc(opsT(u.t))} ${esc(u.text)}</div>`).join('')}<div class="ug-l">${[e.loc?'📍 '+esc(e.loc):'',e.by?esc(e.by):'',m&&m.id!==currentId?esc((m.home?'vs ':'at ')+m.opp):''].filter(Boolean).join(' · ')}</div></div>`;
+      h+=`<div class="ug-b">${!stw&&!BR.on?'<button class="gh" data-u="log">Open log</button>':''}<button data-u="ok">Got it</button></div>`; }
+    if(h!==was){ was=h; el.innerHTML=h; el.className=h?'show '+cur.k:''; el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ const c=cur; ack(); if(b.dataset.u==='log') openLog(c); });
+      const id=cur&&cur.k==='urg'?cur.e.id+':'+ups(cur.e).length:''; if(id&&!told.has(id)){ told.add(id); try{ navigator.vibrate&&(navigator.userActivation||{hasBeenActive:true}).hasBeenActive&&navigator.vibrate([400,150,400]); }catch(e){} } }
+    topBars(); }
+  function ack(){ if(!cur) return; const {e,k}=cur; if(k==='ans'){ const A=rd(ASK_KEY,{}); A[e.id]=sig(e); wr(ASK_KEY,A); } else { const S=rd(URG_KEY,{}); delete S[e.id]; S[e.id]=ups(e).length; wr(URG_KEY,cap(S)); }
+    if(opsIsStw()) read([e]); opsBadge(); check(); }
+  function openLog(c){ const id=c.p.split('@')[0]; if(currentId!==id||!$('#menu').classList.contains('hide')) openPlan(id); opsTab='log'; opsFilter='all'; if(!opsOpen) opsToggle(); else opsRender();
+    const x=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(c.e.id)+'"]'); if(x){ x.classList.add('new'); x.scrollIntoView({block:'center'}); } }
+  function read(L){ const R=rd(READ_KEY,{}); let n=0; L.forEach(e=>{ if(!R[e.id]){ R[e.id]=1; n++; } }); if(n) wr(READ_KEY,cap(R)); }
+  const unread=()=>{ const R=rd(READ_KEY,{}); return opsLog().filter(e=>!R[e.id]).length; };
+  function sent(e){ const A=rd(ASK_KEY,{}); A[e.id]=sig(e); wr(ASK_KEY,cap(A)); read([e]); }
+  // meldkamer: bij High zegt het vinkje wat er gebeurt
+  function lab(){ const c=$('#opsStw'), l=c&&c.closest('label'); if(!l) return; const hi=$('#opsPri').value==='high'; l.classList.toggle('all',hi); let t=l.querySelector('.ug-lab'); if(!t){ [...l.childNodes].forEach(x=>{ if(x!==c&&x.nodeType===3) x.remove(); }); t=document.createElement('span'); t.className='ug-lab'; l.append(t); }
+    t.textContent=hi?'Send to all guards now (red bar)':'Visible to stewards'; }
+  $('#opsPri').addEventListener('change',lab);
+  if(window.ResizeObserver) new ResizeObserver(topBars).observe($('#urg'));
+  document.addEventListener('visibilitychange',()=>{ if(opsIsStw()&&opsOpen&&opsTab==='log'&&document.visibilityState==='visible') opsRender(); });
+  return { check, unread, read, sent, lab, shows:e=>list().some(x=>x.e.id===e.id) };
+})();
+function opsRender(force){ opsBadge(); Urg.check(); Urg.lab(); const p=$('#ops'); if(!p) return;
   const L=opsLog(); if(!opsSeen || force) opsSeen=new Set(L.map(e=>e.id));
   const fresh=L.filter(e=>!opsSeen.has(e.id));
-  if(!opsOpen){ if(fresh.length){ const e=fresh[fresh.length-1]; toast('New in the log: '+(LOG_CATS[e.cat]||LOG_CATS.info).l+' · '+String(e.text||'').slice(0,60)); } L.forEach(e=>opsSeen.add(e.id)); return; }
+  { const F=opsOpen&&opsTab==='log'?[]:fresh.filter(e=>!Urg.shows(e)); if(F.length){ const e=F[F.length-1], x=String(e.text||''); toast((opsIsStw()?'New message: ':'New in the log: ')+(LOG_CATS[e.cat]||LOG_CATS.info).l+' · '+(x.length>60?x.slice(0,59).trim()+'…':x)); } }
+  if(!opsOpen){ L.forEach(e=>opsSeen.add(e.id)); return; }
   const m=matchById(currentId); $('#opsSub').textContent = m&&m.tpl ? m.opp+' · '+venueOf(m).name : m ? (m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC')+' · '+mDay(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : 'Default set-up';
   const C=opsChk(); const nOpen=L.filter(e=>e.st!=='closed').length;
   if(opsIsStw() && (opsTab==='chk'||opsTab==='ev')) opsTab='tl';
@@ -4298,6 +4366,7 @@ function opsRender(force){ opsBadge(); const p=$('#ops'); if(!p) return;
   $('#opsTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ opsTab=b.dataset.t; opsDel=null; opsRender(); });
   opsForm(); const ro=!opsWrite(); $('#opsRo').style.display = ro&&!opsIsStw() ? '' : 'none';
   const body=$('#opsBody'); const st=body.scrollTop; body.innerHTML = opsTab==='log' ? opsRenderLog() : opsTab==='tl' ? tlRender() : opsTab==='ev' ? evRender() : opsRenderChk(); body.scrollTop=st;
+  if(opsIsStw()&&opsTab==='log'&&document.visibilityState==='visible'){ Urg.read(L); opsBadge(); }
   L.forEach(e=>opsSeen.add(e.id)); }
 // klikken in de lijst (één keer gekoppeld)
 function opsBind(){ const body=$('#opsBody');
