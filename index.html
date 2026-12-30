@@ -954,6 +954,13 @@ body.brief #flowTag{font-size:calc(var(--u)*.95)}
 #toolbar .msg.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--ink);font-size:13px}
 #toolbar .msg.pick>span{flex:1 1 170px}
 #toolbar .msg .btn{padding:6px 12px}
+/* punten van een route of gebied verslepen */
+.vh{display:grid;place-items:center;cursor:move}
+.vh i{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.vh.mid i{width:11px;height:11px;border-width:2px;opacity:.85}
+.vh:hover i,.vh:focus-visible i{background:var(--gold-l)}
+body.mob .vh i{width:20px;height:20px}body.mob .vh.mid i{width:14px;height:14px}
+.vh-pop{font-size:13px}.vh-pop .btn{padding:8px 12px}body.mob .vh-pop .btn{min-height:44px}
 #toolStop{border-color:var(--maroon);color:var(--maroon)}
 #toolbar.in3d .ttl span{display:none}
 #toolbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1001;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:10px 12px;display:none;max-width:calc(100% - 140px)}
@@ -2642,6 +2649,7 @@ function renderMap(){ drawDiff();
   drawPitch();
   applyVisibility();
   if(Mine) Mine.drawn();
+  if(editMode) updateToolMsg();
 }
 function applyVisibility(){
   { const on=visible.safety!==false; if(on && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); if(!on && map.hasLayer(safetyLayer)) map.removeLayer(safetyLayer); }
@@ -3060,7 +3068,7 @@ function renderDeploy(){ const el=$('#deploy'); if(el&&!BR.on) el.innerHTML=depl
 const supOf=(o,items)=>o&&o.supId&&isSecPost(o)?(items||state.items).find(x=>x.id===o.supId&&x.id!==o.id&&isSup(x))||null:null;
 const supName=x=>x?[x.name,x.role].filter(Boolean).join(' · ')||(TYPES[typeKey(x)]||{}).label||'Supervisor':'';
 const supOpts=o=>{ const S=state.items.filter(x=>x.id!==o.id&&isSup(x)).sort((a,b)=>supName(a).localeCompare(supName(b),'en',{numeric:true})), c=supOf(o); return `<option value="">${S.length?'No supervisor':'No supervisors in this plan yet'}</option>`+S.map(x=>`<option value="${esc(x.id)}" ${c&&c.id===x.id?'selected':''}>${esc(supName(x))}</option>`).join(''); };
-function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id);
+function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id); shape=null;
   if(selected){ if(selected.id===id) drawerCommit(); else drawerLeave(); }
   selected={kind,id}; const o=find(kind,id); if(!o) return;
   if(fly && view==='map'){
@@ -3171,7 +3179,7 @@ function openDrawer(){
   }
   const mb=selected.kind==='item'&&!editMode&&Mine&&Mine.on(); if(mb) body=Mine.box(o)+body;
   foot = editMode
-    ? `<button class="btn pri" id="dSave">Save</button>${selected.kind==='item'?'<button class="btn" id="dDup" title="Place a copy of this post">Duplicate</button>':''}<button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
+    ? `<button class="btn pri" id="dSave">Save</button>${selected.kind==='item'?'<button class="btn" id="dDup" title="Place a copy of this post">Duplicate</button>':isMob()?'<button class="btn" id="dShape">Move points</button>':''}<button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
     : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${mb?Mine.btn(o):''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
   const sc=d.dataset.o===o.id&&d.classList.contains('open')&&d.querySelector('.dbody')?d.querySelector('.dbody').scrollTop:0; d.dataset.o=o.id; d.classList.toggle('mine',!!mb&&o.id===Mine.id());
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
@@ -3186,6 +3194,7 @@ function openDrawer(){
       { const chk=[...d.querySelectorAll('.ph-checks input')].filter(c=>c.checked).map(c=>c.dataset.ph); const au=autoPhases(selected.kind,o);
         if(chk.length && chk.join()!==au.join()) o.phases=chk; else if(chk.join()===au.join()) delete o.phases; }
       save(); const ch=drawerLeave(); closeDrawer(); renderAll(); if(!ch) toast('Saved'); };
+    { const b=$('#dShape'); if(b) b.onclick=shapeStart; }
     { const b=$('#dDup'); if(b) b.onclick=()=>{ drawerCommit(); dupStart(o); }; }
     $('#dDel').onclick=()=>{ drawerCommit(); const set=selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones', arr=state[set], i=arr.findIndex(x=>x.id===o.id); if(i<0){ closeDrawer(); return; }
       const n=set==='items'&&isSup(o)?state.items.filter(x=>supOf(x)===o).length:0, U=undoMark([set]); arr.splice(i,1); save(); closeDrawer(); renderAll(); U(n?`Deleted · ${plural(n,'post')} now ${n===1?'has':'have'} no supervisor`:'Deleted'); };
@@ -3218,7 +3227,7 @@ function shade(hex){ const n=parseInt(hex.slice(1),16); const f=.7; return '#'+[
 /* ============ EDIT MODE & DRAWING ============ */
 const LIB_G=[['item','Posts'],['route','Routes'],['zone','Areas']]; let libG='item', dup=null; // dup = post waarvan kopieen worden geplaatst: {key, o}
 function renderLib(){
-  if(!tool) dup=null; else libG=tool.split(':')[0]; const g=view==='3d'?'item':libG, T=$('#toolbar'), on=q=>`class="${tool===q&&!dup?'on':''}" aria-pressed="${tool===q&&!dup}"`;
+  if(!tool) dup=null; else { libG=tool.split(':')[0]; shape=null; } const g=view==='3d'?'item':libG, T=$('#toolbar'), on=q=>`class="${tool===q&&!dup?'on':''}" aria-pressed="${tool===q&&!dup}"`;
   $('#libTabs').innerHTML=LIB_G.map(([k,l])=>`<button data-g="${k}" class="${k===g?'on':''}" aria-pressed="${k===g}">${l}</button>`).join('');
   $('#libTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=b.dataset.g, was=!!tool; if(tool) toolStop(); T.classList.toggle('open',was||k!==g||!T.classList.contains('open')); libG=k; renderLib(); });
   let h='';
@@ -3233,14 +3242,34 @@ function renderLib(){
 // klaar met plaatsen of tekenen; een getekende lijn met genoeg punten blijft bewaard
 function toolStop(){ drawEnd(); tool=null; dup=null; renderLib(); updateToolMsg(); }
 function updateToolMsg(){
-  const m=$('#toolmsg');
-  const v3=view==='3d'; $('#three').style.cursor = v3 && tool ? 'crosshair' : ''; m.classList.toggle('pick',!!tool);
-  if(!tool){ m.innerHTML= v3 ? 'Pick a post above and click in the 3D view to place it, or drag a post to move it. Routes and areas are drawn on the Map.' : 'Markers can now be dragged. Click on anything to fill in its details.'; map.getContainer().style.cursor=''; return; }
+  const m=$('#toolmsg'), sh=drawShape(), put=h=>{ if(m._h!==h){ m._h=h; m.innerHTML=h; } }; // alleen echt nieuwe tekst: een knop die net wordt ingedrukt blijft staan
+  const v3=view==='3d'; $('#three').style.cursor = v3 && tool ? 'crosshair' : ''; m.classList.toggle('pick',!!tool||!!sh);
+  if(!tool&&sh){ const mob=isMob(); put(`<span>Drag a <b>large dot</b> to move a point, a <b>small dot</b> to add one. ${mob?'Tap':'Click'} a large dot to remove it.</span>`+(mob?'<button class="btn pri" id="shapeDone">Done</button>':'')); const b=$('#shapeDone'); if(b) b.onclick=()=>{ shape=null; updateToolMsg(); }; map.getContainer().style.cursor=''; return; }
+  if(!tool){ put( v3 ? 'Pick a post above and click in the 3D view to place it, or drag a post to move it. Routes and areas are drawn on the Map.' : 'Markers can now be dragged. Click on anything to fill in its details.'); map.getContainer().style.cursor=''; return; }
   map.getContainer().style.cursor='crosshair'; const post=tool.startsWith('item:'), tap=isMob()?'Tap':'Click', lb=post?TYPES[tool.slice(5)].label:tool.startsWith('route:')?ROUTE_TYPES[tool.slice(6)].label:ztOf({type:tool.slice(5)||undefined}).label;
-  m.innerHTML=(post?`<span>${tap} ${v3?'in the 3D view':'on the map'} to place ${dup?`a copy of <b>${esc(itemTitle(dup.o))}</b>`:`<b>${esc(lb)}</b>`}.</span>`
-    :`<span><b>${esc(lb)}</b>: ${tap.toLowerCase()} points on the map, then Finish${isMob()?'':' (or double-click)'}.</span><button class="btn pri" id="finishDraw">Finish</button>`)+`<button class="btn" id="toolStop">${post?'Stop placing':'Stop drawing'}</button>`;
+  put((post?`<span>${tap} ${v3?'in the 3D view':'on the map'} to place ${dup?`a copy of <b>${esc(itemTitle(dup.o))}</b>`:`<b>${esc(lb)}</b>`}.</span>`
+    :`<span><b>${esc(lb)}</b>: ${tap.toLowerCase()} points on the map, then Finish${isMob()?'':' (or double-click)'}.</span><button class="btn pri" id="finishDraw">Finish</button>`)+`<button class="btn" id="toolStop">${post?'Stop placing':'Stop drawing'}</button>`);
   const f=$('#finishDraw'); if(f) f.onclick=()=>drawing?finishDrawing():toast(`${tap} on the map first to set points`); $('#toolStop').onclick=toolStop;
 }
+/* Punten van een getekende route of gebied: laptop = zodra hij open staat, telefoon (paneel vult het scherm) = na de knop Move points (shape).
+   Grote punt slepen = verplaatsen, kleine punt ertussen slepen = punt erbij, grote punt aantikken = weghalen. Elke stap heeft Undo. */
+let shape=null, shapeDrag=false; const shapeL=L.layerGroup().addTo(map);
+function shapeOf(){ if(!editMode||view!=='map'||drawing||BR.on||!canWriteCur()) return null; const q=selected&&selected.kind!=='item'&&!isMob()?selected:!selected&&shape&&shape.key===currentKey()?shape:null; const o=q&&find(q.kind,q.id); return o&&Array.isArray(o.pts)?{kind:q.kind,o}:null; }
+function shapeSay(kind,o,pts){ return kind==='zone'?fmt(polyArea(pts))+' m²':rtOf(o).barrier?plural(hekCount(pts),'barrier')+' · '+fmt(lineLen(pts))+' m':fmt(lineLen(pts))+' m'; }
+function shapeSet(kind,id,was,pts,msg){ const o=find(kind,id); if(!o||stJ(o.pts)!==stJ(was)){ toast('Someone else just changed this, please try again'); renderAll(); return; }
+  const U=undoMark([kind==='zone'?'zones':'routes']); o.pts=pts; save(); renderAll(); if(selected&&selected.id===id) drawerRedraw(); U(msg); }
+function drawShape(){ if(shapeDrag) return shapeOf(); shapeL.clearLayers(); const q=shapeOf(); if(!q) return null;
+  const {kind,o}=q, id=o.id, zone=kind==='zone', P=o.pts.map(p=>p.slice()), col=zone?ztOf(o).color:rtOf(o).color, mob=isMob(), px=P.map(p=>map.latLngToContainerPoint(p));
+  const hand=(ll,mid,i)=>{ const z=mob?40:26, m=L.marker(ll,{draggable:true,autoPan:true,zIndexOffset:mid?3000:4000,title:mid?'Drag to add a point':'Drag to move, click to remove',icon:L.divIcon({className:'vh'+(mid?' mid':''),iconSize:[z,z],iconAnchor:[z/2,z/2],html:`<i style="--c:${col}"></i>`})}).addTo(shapeL); let pv=null, pts=P;
+    m.on('dragstart',()=>{ shapeDrag=true; map.closePopup(); pv=(zone?L.polygon(P,{color:col,weight:3,fillOpacity:.12,dashArray:'5 5',interactive:false}):L.polyline(P,{color:'#fff',weight:4,dashArray:'6 6',interactive:false})).addTo(map); m.bindTooltip('',{className:'lbl',direction:'top',offset:[0,-14],permanent:true}).openTooltip(); });
+    m.on('drag',()=>{ const v=m.getLatLng(); pts=P.map(p=>p.slice()); pts.splice(i,mid?0:1,[v.lat,v.lng]); pv.setLatLngs(pts); m.setTooltipContent(shapeSay(kind,o,pts)); });
+    m.on('dragend',()=>{ shapeDrag=false; pv.remove(); if(pts===P){ updateToolMsg(); return; } shapeSet(kind,id,P,pts,mid?'Point added':'Point moved'); });
+    if(!mid) m.on('click',()=>{ const min=zone?3:2, d=document.createElement('div'); d.className='vh-pop'; if(P.length<=min) d.textContent=`${zone?'An area':'A route'} needs at least ${min} points`; else { d.innerHTML='<button class="btn danger">Remove this point</button>'; d.firstChild.onclick=()=>{ map.closePopup(); shapeSet(kind,id,P,P.filter((_,k)=>k!==i),'Point removed'); }; }
+      L.popup({closeButton:false,offset:[0,-6],autoPanPaddingTopLeft:[20,Math.max(20,$('#toolbar').getBoundingClientRect().bottom-map.getContainer().getBoundingClientRect().top+12)],autoPanPaddingBottomRight:[$('#drawer').classList.contains('open')?390:20,20]}).setLatLng(P[i]).setContent(d).openOn(map); }); };
+  for(let i=1;i<P.length+(zone?1:0);i++){ const a=i-1, b=i%P.length; if(px[a].distanceTo(px[b])>(mob?84:54)) hand([(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2],true,i); }
+  P.forEach((p,i)=>hand(p,false,i)); return q; }
+map.on('zoomend',()=>{ if(editMode) drawShape(); });
+function shapeStart(){ const q=selected; if(!q||q.kind==='item') return; closeDrawer(); if(tool) toolStop(); shape={kind:q.kind,id:q.id,key:currentKey()}; $('#toolbar').classList.remove('open'); if(view!=='map') setView('map'); const o=find(q.kind,q.id); if(o) map.fitBounds(L.latLngBounds(o.pts),{paddingTopLeft:[50,190],paddingBottomRight:[50,90],maxZoom:19}); renderMap(); }
 /* post dupliceren: de volgende klikken op de kaart of in 3D zetten kopieen neer, tot Stop placing. Contact (telefoon of roepnaam) hoort bij een persoon en gaat niet mee */
 function dupStart(o){ drawEnd(); closeDrawer(); const k=typeKey(o); dup={key:currentKey(),o:JSON.parse(JSON.stringify(o))}; tool='item:'+k; $('#toolbar').classList.remove('open'); if(visible[k]===false){ visible[k]=true; renderLayers(); applyVisibility(); } renderLib(); updateToolMsg(); }
 function dupName(n){ n=String(n||'').trim(); if(!n) return ''; const b=n.replace(/ \(copy(?: \d+)?\)$/,''), S=new Set(state.items.map(i=>String(i.name||'').trim())); let i=1, x; do x=b+(i>1?` (copy ${i})`:' (copy)'); while(S.has(x)&&++i); return x; }
@@ -3249,7 +3278,7 @@ function setEdit(on){ if(BR.on) return;
   if(on && !canWriteCur()){ toast('Your account can only view this plan'); on=false; } // kijkers en steward-links nooit in de bewerkstand (Jurre 24 dec)
   editMode=on; $('#editBtn').classList.toggle('on',on); $('#editBtn').textContent=on?(isMob()?'✓ Done':'✓ Done editing'):'✎ Edit'; // telefoon liggend: korte tekst, anders valt Match moment van het scherm (check-up 19 dec)
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
-  if(!on){ tool=null; cancelDrawing(); map.getContainer().style.cursor=''; }
+  if(!on){ tool=null; shape=null; cancelDrawing(); map.getContainer().style.cursor=''; }
   if(!on && state.phaseText){ let ch=false; for(const k in state.phaseText) for(const w of ['pri','risk']){ const a=state.phaseText[k][w]; if(Array.isArray(a)){ const b=a.map(x=>String(x).trim()).filter(Boolean); if(b.length!==a.length||b.some((x,i)=>x!==a[i])){ state.phaseText[k][w]=b; ch=true; } } } if(ch) save(); }
   renderLib(); updateToolMsg(); renderMap(); renderPhase(); renderStats(); renderLayers(); renderStatus(); if(selected) openDrawer();
 }
@@ -3282,7 +3311,7 @@ map.on('click',e=>{
   if(tool.startsWith('item:')){
     addItemAt(ll); return;
   }
-  if(!drawing){ drawing = tool.startsWith('zone')?{kind:'zone',zt:tool.slice(5)||undefined,pts:[]}:{kind:'route',type:tool.slice(6),pts:[]}; map.doubleClickZoom.disable(); }
+  if(!drawing){ shape=null; drawing = tool.startsWith('zone')?{kind:'zone',zt:tool.slice(5)||undefined,pts:[]}:{kind:'route',type:tool.slice(6),pts:[]}; map.doubleClickZoom.disable(); drawShape(); }
   drawing.pts.push(ll);
   if(tempLayer) map.removeLayer(tempLayer);
   const col = drawing.kind==='zone'?ztOf({type:drawing.zt}).color:ROUTE_TYPES[drawing.type].color;
