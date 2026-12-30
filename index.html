@@ -8795,7 +8795,7 @@ function buildAthlone(group){
   { const g=new THREE.Group(); g.position.z=63; g.rotation.y=-Math.PI/2; group.add(g); const hl=r=>2*athZ(r*0.95);
     tiers(g,84,48,0,0.8,0.95,0.4,[seatA,seatB],hl,3.2,{walk:[10,11,12],aisles:[...[-33,-16.5,0,16.5,33].map(z=>[z,0,9]),...[-32,-11,11,32].flatMap(z=>[[z,13,32],[z,37,47]])],front:1.1}); // luchtfoto z20: 10 rijen, dwarspad z 72..75, trappen gemeten
     for(const z of [-22,0,22]) vomBox(g,13*0.95,0.8+10*0.4,z,3.2,3.6,2.3,0.8+16*0.4+0.3); for(const z of [-32,-11,11,32]) vomBox(g,33*0.95,0.8+32*0.4,z,3.2,3.6,2.3,0.8+36*0.4+0.3); // 3 vomitoria op het dwarspad, 4 achterin (luchtfoto)
-    { const wit=new THREE.MeshStandardMaterial({color:0xefede8,roughness:.8}); vBox(g,41,2.1,0,5,4.2,40,wit); vBox(g,44.3,4.35,0,3.2,0.3,46,wit); for(let z=-21;z<=21;z+=6) vBox(g,45.6,2.1,z,0.25,4.2,0.25,wit); for(const z of [-13,0,13]) vGate(g,45,z,Math.PI/2,4); } // foto: onder de ronde achterkant een laag wit ingangsgebouw met luifel en draaihekken
+    { const wit=new THREE.MeshStandardMaterial({color:0xefede8,roughness:.8}); vBox(g,35.4,1.6,0,5,3.2,40,wit); vBox(g,38.7,3.45,0,3.2,0.3,46,wit); for(let z=-21;z<=21;z+=6) vBox(g,40,1.65,z,0.25,3.2,0.25,wit); for(const z of [-13,0,13]) vGate(g,39.4,z,Math.PI/2,4); } // foto: onder de ronde achterkant een laag wit ingangsgebouw met luifel en draaihekken
 
     // (30 dec: de blauw-witte band op de luchtfoto zijn losse tenten op de grond achter de tribune, geen stoelen)
     { // Street View Lower Klipfontein Rd (sep 2026): achterkant van de ronde zuidtribune = open betonnen skelet met 4 vloeren (omlopen), kolommen, betonnen borstwering met witte leuning
