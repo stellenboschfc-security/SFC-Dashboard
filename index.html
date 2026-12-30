@@ -708,6 +708,24 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .blkLbl{transform:translate(-50%,-50%);width:max-content;background:rgba(255,255,255,.92);border:2px solid;border-radius:4px;padding:0 3px;font:700 10px/12px Inter,sans-serif;color:#222;text-align:center;white-space:nowrap}.blkLbl i{display:block;font:500 8.5px/10px Inter,sans-serif;font-style:normal;color:#555}
 .sfIcon{transform:translate(-50%,-50%);min-width:15px;height:15px;padding:0 2px;border-radius:3px;border:1.5px solid #fff;color:#fff;font:700 9px/12px Inter,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.45);box-sizing:border-box}
 .sfIcon.big{min-width:22px;height:18px;font-size:10px;line-height:15px}
+#pr{display:none}
+@media print{
+  @page{size:A4;margin:11mm 11mm 13mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:8pt Arial,sans-serif;color:#555}}
+  html:has(#pr),body:has(>#pr){display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;position:static!important}
+  body:has(>#pr)>:not(#pr){display:none!important}
+  #pr{display:block;color:#1d1a19;font:9.5pt/1.38 Inter,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #pr table{width:100%;border-collapse:collapse}#pr td,#pr th{text-align:left;vertical-align:top;padding:0;overflow-wrap:anywhere}#pr p{margin:0}
+  #pr .pg>thead>tr>td{padding-bottom:4mm}#pr .hd{display:flex;justify-content:space-between;gap:6mm;align-items:baseline;padding-bottom:1.2mm}#pr .hd b{font-size:12pt}#pr .hd span{text-align:right}
+  #pr .st{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6mm;padding:1.3mm 2.5mm;font-size:8.5pt;font-weight:700;border-radius:1mm}#pr .st span{font-weight:400}#pr .st.ok{background:#e3f1e8;color:#14532d}#pr .st.no{background:#b3261e;color:#fff;font-size:9.5pt}
+  #pr h1{font:700 20pt/1.1 "Barlow Condensed",Arial,sans-serif;margin:0 0 3mm;color:#6e0c2c}#pr h2{font:700 14pt/1.1 "Barlow Condensed",Arial,sans-serif;margin:6mm 0 2mm;color:#6e0c2c;break-after:avoid}#pr h3{font-size:10pt;margin:0 0 1mm;break-after:avoid}
+  #pr dl{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 4mm;margin:0 0 4mm}#pr dt{font-size:8pt;color:#555}#pr dd{margin:0;font-weight:700}
+  #pr figure{margin:0;break-inside:avoid}#pr figure.pb{margin-top:5mm}#pr figure img{display:block;width:100%;max-height:205mm;object-fit:contain;object-position:left top}#pr figcaption{font-size:7.5pt;color:#555;margin-top:1mm}
+  #pr .k{break-inside:avoid;margin-bottom:3mm}#pr .two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}#pr ul{margin:.5mm 0 0;padding-left:4.5mm}
+  #pr .t{margin-bottom:4mm}#pr .t>tbody{break-inside:avoid;border-top:.25mm solid #cfc9c4}#pr .t td,#pr .t th{padding:1.2mm 2mm 1.2mm 0}#pr .t th{font-size:8pt;font-weight:600;color:#555}#pr .t th.g{font-size:10.5pt;font-weight:700;color:#1d1a19;background:#f1ece7;padding:1.4mm 2mm}#pr .t th.g span{font-weight:400;color:#555}#pr .t td.d{padding-top:0;font-size:8.8pt}#pr .t small{font-size:8.3pt;color:#555}
+  #pr .n{width:10mm}#pr .n i{display:inline-block;min-width:6mm;height:6mm;padding:0 1mm;box-sizing:border-box;border-radius:3mm;color:#fff;font:700 8pt/6mm Arial,sans-serif;text-align:center}#pr .n i.q{border-radius:.8mm}#pr .tm{width:27mm;font-weight:700}
+}
+#prP{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}body.mob #prP{font-size:16px}
+#fxeStay{margin:8px 0 0;padding:9px 11px;border-radius:8px;background:#fff4e0;border:1px solid #e6b45c;color:#4a3000;font-size:12.5px;line-height:1.45}#fxeStay[hidden]{display:none}
 </style>
 <script>/* Leaflet 1.9.4 (BSD-2-Clause, (c) Volodymyr Agafonkin, CloudMade) - built into this page so the map never depends on an external CDN */
 /* @preserve
@@ -838,6 +856,12 @@ body.mob .ty-add{padding:12px 10px}body.mob #layers .ty-ed{padding:9px 10px;font
 .seg button.on{background:#fff;color:var(--maroon);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .search{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#fcfaf7}
 .list{display:flex;flex-direction:column;gap:2px;max-height:290px;overflow:auto}
+/* zoeken (30 dec): één veld boven in het zijpaneel; tijdens het zoeken staan alleen de resultaten er */
+#findBox{padding:12px 16px 10px}.fq{position:relative}.fq .search{margin:0;padding-right:40px}.fq button{position:absolute;right:0;top:0;bottom:0;width:38px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+#findRes{margin-top:8px}#findRes .li{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit}#findRes .li:hover,#findRes .li.on{background:#faf3ea}#findRes .li>div{min-width:0;overflow-wrap:anywhere}
+body.mob:has(#drawer.open.mine) .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+aside.finding>*:not(.sidehead):not(#findBox){display:none!important}
+body.mob .fq .search{padding-top:11px;padding-bottom:11px}body.mob #findRes .li{min-height:44px}
 .li{display:flex;align-items:center;gap:9px;padding:6px 6px;border-radius:7px;cursor:pointer}
 .li:hover{background:#faf3ea}
 .li .t{font-weight:500;line-height:1.2}
@@ -1860,6 +1884,10 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 <aside>
   <div class="sidehead"><span>Plan &amp; layers</span><button id="sideClose" title="Close" aria-label="Close">×</button></div>
   <button id="brSide">▶ Start a briefing</button>
+  <div id="findBox">
+    <div class="fq"><input class="search" id="search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search posts, routes and areas…" aria-label="Search posts, routes and areas" aria-controls="findRes"><button id="findX" type="button" title="Clear search" aria-label="Clear search" hidden>×</button></div>
+    <div id="findRes" role="region" aria-label="Search results" hidden></div>
+  </div>
   <div id="sideTabs"><div class="stt" role="tablist" aria-label="Side panel"></div><button id="sideSt" style="display:none"></button></div>
   <div class="sec st-sec" id="statusSec" data-g="plan" style="display:none"></div>
   <div class="sec" id="priSec" data-g="plan" style="display:none"></div>
@@ -1882,7 +1910,6 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 
   <div class="sec" data-g="posts">
     <h3>Staff &amp; posts <span class="cnt" id="itemCount"></span></h3>
-    <input class="search" id="search" placeholder="Search by name, role or zone…">
     <button class="btn" id="ptabBtn">Fill in all posts as a table</button>
     <div class="list" id="itemList"></div>
   </div>
@@ -1915,6 +1942,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <h3>Data</h3>
     <div class="row">
       <button class="btn pri" id="exportBtn">Export</button>
+      <button class="btn" id="printBtn" style="display:none" title="Print this plan or save it as a PDF">Print / PDF</button>
       <button class="btn" id="importBtn">Import</button>
       <button class="btn" id="copyBtn2" title="Copy posts, routes, zones, priorities, timeline or checklist from a template or another match at this stadium">Copy from…</button>
       <button class="btn danger" id="resetBtn" title="Choose which parts of this plan to delete">Clear…</button>
@@ -1966,7 +1994,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   <div class="bd">
     <p class="who" id="fxeWho"></p><p class="was" id="fxeWas"></p>
     <div class="g"><div><label>New date</label><input id="fxeDate" type="date"></div><div><label>Kick-off</label><input id="fxeTime" type="time"></div></div>
-    <div id="fxeVenueBox"><label for="fxeVenue">Stadium</label><select id="fxeVenue"></select></div>
+    <div id="fxeVenueBox"><label for="fxeVenue">Stadium</label><select id="fxeVenue"></select><p id="fxeStay" role="status" hidden></p></div>
     <div class="rk-row fxe-rk" id="fxeRisk"></div>
     <label class="ppchk"><input type="checkbox" id="fxePP"> Postponed</label>
   </div>
@@ -2690,7 +2718,7 @@ function renderMap(){ drawDiff();
   for(const z of Object.values(ZONE_TYPES)) groups[z.k].clearLayers();
   const offOk = o => visible.phaseHide && selected?.id!==o.id; // buiten het moment: verbergen (optie) of vervaagd
   for(const z of state.zones){
-    const zon=phaseOn('zone',z); if(!zon && offOk(z)) continue;
+    const zon=phaseOn('zone',z)||selected?.id===z.id; if(!zon && offOk(z)) continue;
     const zt=ztOf(z), p=L.polygon(z.pts,{color:zt.color,weight:2,dashArray:zt.k==='zones'?null:'8 5',opacity:zon?1:.3,fillColor:zt.color,fillOpacity:selected?.id===z.id?.3:zon?.13:.04});
     p.bindTooltip(esc(z.name||zt.label+' (empty)'),{className:'lbl',sticky:true});
     p.on('click',e=>{ if(drawing||(editMode&&tool)) return; L.DomEvent.stop(e); select('zone',z.id); });
@@ -3057,17 +3085,17 @@ function renderLayers(){
   $('#layers').querySelectorAll('input').forEach(i=>i.onchange=()=>{ visible[i.dataset.k]=i.checked; if(i.dataset.k==='outline') drawPitch(); if(i.dataset.k==='r_walking') flowRebuild(); applyVisibility(); refresh3D(); });
 }
 function renderList(){
-  const q=$('#search').value.trim().toLowerCase();
+  findRender();
   let h='', total=0;
   for(const [k,t] of Object.entries(TYPES)){
-    const its=state.items.filter(i=>typeKey(i)===k && (!q || [i.name,i.role,i.zone,t.label].join(' ').toLowerCase().includes(q)));
+    const its=state.items.filter(i=>typeKey(i)===k);
     if(!its.length) continue;
     h+=`<div class="grouplabel">${t.plural}</div>`;
     its.forEach((i,idx)=>{ total++;
       h+=`<div class="li${phaseOn('item',i)?'':' offph'}" data-id="${i.id}"><span class="dot" style="background:${t.color}">${t.g}</span><div><div class="t">${i.name?esc(i.name):`<span class="empty">${t.label} ${idx+1} – not filled in yet</span>`}</div>${(i.role||i.zone)?`<div class="s">${esc([i.role,i.zone].filter(Boolean).join(' · '))}</div>`:''}</div></div>`;
     });
   }
-  $('#itemList').innerHTML = h || '<div class="hint">Nothing found.</div>';
+  $('#itemList').innerHTML = h || '<div class="hint">No posts yet.</div>';
   $('#itemCount').textContent = state.items.length+' total'; $('#ptabBtn').style.display=state.items.length?'':'none';
   $('#itemList').querySelectorAll('.li').forEach(el=>el.onclick=()=>select('item',el.dataset.id,true));
 
@@ -3090,7 +3118,27 @@ function renderList(){
     $('#zoneTable').querySelectorAll('tr.z').forEach(el=>el.onclick=()=>select('zone',el.dataset.id,true));
   }
 }
-$('#search').oninput=renderList;
+/* ============ ZOEKEN (30 dec): posten, routes en zones in één veld ============ */
+// losse woorden in elke volgorde; hoofdletters en accenten maken niet uit; een getal is een heel getal (2 vindt geen 12)
+const findNorm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function findWords(q){ return findNorm(q).split(/[\s,;·/]+/).filter(w=>/[\p{L}\p{N}]/u.test(w)); }
+function findHit(W,parts){ const t=findNorm(parts.filter(Boolean).join(' ')); return W.every(w=>{ for(let i=t.indexOf(w);i>=0;i=t.indexOf(w,i+1)) if(!(/^\d/.test(w)&&/\d/.test(t[i-1]||''))&&!(/\d$/.test(w)&&/\d/.test(t[i+w.length]||''))) return true; return false; }); }
+const itemParts=o=>{ const t=TYPES[typeKey(o)]; return [o.name,o.role,o.zone,t.label,t.plural]; };
+function findAll(q){ const W=findWords(q), out=[]; if(!W.length) return out;
+  const add=(kind,label,list,parts,view)=>{ const H=list.filter(o=>findHit(W,parts(o))).map(o=>({kind,o,n:findHit(W,[o.name])?0:1,...view(o)})).sort((a,b)=>a.n-b.n||a.t.localeCompare(b.t,'en',{numeric:true})); if(H.length) out.push({label,H}); };
+  add('item','Posts',state.items,o=>[...itemParts(o),supName(supOf(o))],o=>{ const t=TYPES[typeKey(o)]; return {t:itemTitle(o),s:[o.role||t.label,o.zone].filter(Boolean).join(' · '),ic:`<span class="dot" style="background:${t.color}">${t.g}</span>`}; });
+  add('route','Routes',state.routes,o=>[o.name,rtOf(o).label,'route'],o=>{ const t=rtOf(o); return {t:o.name||t.label+' (empty)',s:t.label+' · '+fmt(lineLen(o.pts))+' m',ic:`<span class="lineswatch ${t.dash?'dash':''}" style="border-color:${t.color}"></span>`}; });
+  add('zone','Areas',state.zones,o=>[o.name,ztOf(o).label,'zone area'],o=>{ const t=ztOf(o); return {t:o.name||t.label+' (empty)',s:t.label+' · '+fmt(polyArea(o.pts))+' m²',ic:`<span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>`}; });
+  return out; }
+function findRender(){ const i=$('#search'), q=i.value, on=findWords(q).length>0, R=$('#findRes'); $('aside').classList.toggle('finding',on); $('#findX').hidden=!q; R.hidden=!on; if(!on){ R.innerHTML=''; return; }
+  const G=findAll(q), f=R.contains(document.activeElement)?document.activeElement.dataset.id:null;
+  R.innerHTML=G.map(g=>`<div class="grouplabel">${g.label} · ${g.H.length}</div>`+g.H.map(x=>`<button type="button" class="li${phaseOn(x.kind,x.o)?'':' offph'}${selected&&selected.id===x.o.id?' on':''}" data-kind="${x.kind}" data-id="${esc(x.o.id)}">${x.ic}<div><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div></div></button>`).join('')).join('')||'<div class="hint">Nothing found.</div>';
+  if(f){ const b=[...R.querySelectorAll('.li')].find(b=>b.dataset.id===f); if(b) b.focus({preventScroll:true}); } }
+function findClear(){ if($('#search').value){ $('#search').value=''; findRender(); } }
+$('#search').oninput=()=>{ findRender(); $('aside').scrollTop=0; };
+$('#search').onkeydown=e=>{ if(e.key==='Escape'&&$('#search').value){ e.stopPropagation(); e.preventDefault(); findClear(); } else if(e.key==='Enter'){ const b=$('#findRes .li'); if(b){ e.preventDefault(); $('#search').blur(); b.click(); } } };
+$('#findX').onclick=()=>{ findClear(); $('#search').focus(); };
+$('#findRes').onclick=e=>{ const b=e.target.closest('.li'); if(!b) return; const {kind,id}=b.dataset; if(isMob()) setTimeout(findClear,350); if($('#ops').classList.contains('open')) opsClose(); select(kind,id,true); $('#findRes').querySelectorAll('.li').forEach(x=>x.classList.toggle('on',x.dataset.id===id)); };
 
 function renderEvent(){
   const e=state.event, m=matchById(currentId), ro=document.body.classList.contains('ro');
@@ -3142,15 +3190,20 @@ const supName=x=>x?[x.name,x.role].filter(Boolean).join(' · ')||(TYPES[typeKey(
 const supOpts=o=>{ const S=state.items.filter(x=>x.id!==o.id&&isSup(x)).sort((a,b)=>supName(a).localeCompare(supName(b),'en',{numeric:true})), c=supOf(o); return `<option value="">${S.length?'No supervisor':'No supervisors in this plan yet'}</option>`+S.map(x=>`<option value="${esc(x.id)}" ${c&&c.id===x.id?'selected':''}>${esc(supName(x))}</option>`).join(''); };
 function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id); shape=null;
   if(selected){ if(selected.id===id) drawerCommit(); else drawerLeave(); }
-  selected={kind,id}; const o=find(kind,id); if(!o) return;
-  if(fly && view==='map'){
-    if(kind==='item'&&id===Mine.id()) setTimeout(()=>Mine.fly(o),30); // naast of boven het postvenster
-    else if(kind==='item') map.flyTo(posOf(o), Math.max(map.getZoom(),18),{duration:.6});
-    else map.flyToBounds(L.latLngBounds(o.pts).pad(.3),{duration:.6});
-  }
-  renderMap(); openDrawer();
-  if(view==='3d' && window.Stadium3D) window.Stadium3D.highlight(id);
+  const half=isMob()&&!editMode&&!!(fly||(selected&&selected.half&&$('#drawer').classList.contains('open'))); // telefoon: half venster, zodat de kaart erboven zichtbaar blijft
+  selected={kind,id,half}; const o=find(kind,id); if(!o) return;
+  layerFor(kind,o); renderMap(); openDrawer();
+  if(view==='3d'){ if(window.Stadium3D) window.Stadium3D[fly?'focus':'highlight'](id); }
+  else setTimeout(()=>{ if(selected&&selected.id===id&&view==='map') showSel(kind,o,fly); },30); // na het openen van het venster, want dat bedekt een deel van de kaart
 }
+// wat je aanklikt is altijd zichtbaar (30 dec): staat de kaartlaag uit, dan gaat die aan
+function layerFor(kind,o){ const k=kind==='item'?typeKey(o):kind==='route'?rtKey(o):ztOf(o).k; if(visible[k]!==false) return; visible[k]=true; if(k==='r_walking') flowRebuild(); renderLayers(); toast('Map layer turned on: '+(kind==='item'?TYPES[k].plural:kind==='route'?rtOf(o).label:ztOf(o).plural)); }
+// en staat niet achter het venster: rechts (computer), onderaan (telefoon) of rechts (telefoon liggend)
+function showSel(kind,o,fly){ const s=map.getSize(), side=!isMob();
+  if(!fly){ if(!side||kind!=='item') return; const x=map.latLngToContainerPoint(posOf(o)).x-(s.x-370-50); if(x>0) map.panBy([x,0],{duration:.3}); return; }
+  if(kind==='item'){ Mine.fly(o,false,o.id===Mine.id()?19:18); return; }
+  map.invalidateSize({pan:false}); const z=map.getSize(), half=$('#drawer').classList.contains('mine'), low=innerHeight<=520;
+  map.flyToBounds(L.latLngBounds(o.pts),{paddingTopLeft:[40,50],paddingBottomRight:[side?410:half&&low?z.x*.55+30:40,half&&!low?z.y*.62+20:50],maxZoom:20,duration:.6}); }
 function closeDrawer(){ if(BR.on) return; drawerLeave(); const d=$('#drawer'); d.classList.remove('open'); if(d.contains(document.activeElement)) document.activeElement.blur(); selected=null; renderMap(); if(window.Stadium3D) window.Stadium3D.highlight(null); }
 /* velden in het paneel: f.init = de waarde uit het plan. Alleen wat hier echt is getypt wordt opgeslagen of bewaard,
    zodat een wijziging van iemand anders in een ander veld van dezelfde post blijft staan */
@@ -3253,7 +3306,7 @@ function openDrawer(){
   foot = editMode
     ? `<button class="btn pri" id="dSave">Save</button>${selected.kind==='item'?'<button class="btn" id="dDup" title="Place a copy of this post">Duplicate</button>':isMob()?'<button class="btn" id="dShape">Move points</button>':''}<button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
     : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${mb?Mine.btn(o):''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
-  const sc=d.dataset.o===o.id&&d.classList.contains('open')&&d.querySelector('.dbody')?d.querySelector('.dbody').scrollTop:0; d.dataset.o=o.id; d.classList.toggle('mine',!!mb&&o.id===Mine.id());
+  const sc=d.dataset.o===o.id&&d.classList.contains('open')&&d.querySelector('.dbody')?d.querySelector('.dbody').scrollTop:0; d.dataset.o=o.id; d.classList.toggle('mine',!editMode&&(!!mb&&o.id===Mine.id()||!!selected.half&&isMob()));
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
   d.classList.add('open');
   $('#dClose').onclick=closeDrawer; drawerInit(); if(sc) d.querySelector('.dbody').scrollTop=sc; if(mb) Mine.bind(o); // bijwerken laat de leesplek staan
@@ -3273,7 +3326,7 @@ function openDrawer(){
   } else {
     $('#dZoom').onclick=()=>{ setView('map'); select(selected.kind,selected.id,true); };
     { const b=$('#dEdit'); if(b) b.onclick=()=>setEdit(true); }
-    const b3=$('#d3d'); if(b3) b3.onclick=()=>{ const id=selected.id; setView('3d'); setTimeout(()=>window.Stadium3D&&window.Stadium3D.focus(id),60); };
+    const b3=$('#d3d'); if(b3) b3.onclick=()=>{ const id=selected.id; if(isMob()){ selected.half=true; openDrawer(); } setView('3d'); setTimeout(()=>window.Stadium3D&&window.Stadium3D.focus(id),60); };
   }
 }
 /* post verplaatsen: met Match moment aan alleen de plek voor dit moment (andere momenten houden hun plek);
@@ -3604,6 +3657,10 @@ $('#addFxBtn').onclick=()=>$('#addFx').classList.toggle('show');
 /* ---- datum/aftrap van een bestaande wedstrijd wijzigen, alleen admin (Jurre 7 dec) ----
    Het id van de wedstrijd blijft gelijk, zodat plan, steward-links en account-toegang eraan gekoppeld blijven. */
 let fxeId=null;
+// stadion wijzigen (Jurre 30 dec, punt 14): vooraf zeggen dat het plan niet meeverhuist, want elk stadion heeft een eigen plan voor deze wedstrijd
+function fxeStay(m,to){ const pl=v=>db.plans[planKey({...m,venue:v})], sum=p=>{ const f=planFacts(p), S=planStatus(p,m), L=[f.posts&&plural(f.posts,'post'),f.routes&&plural(f.routes,'route'),f.zones&&plural(f.zones,'zone'),f.tl&&'timeline',f.chkN&&'checklist',f.pr&&'priorities and risks',f.pk&&'car parks'].filter(Boolean); return L.length?L.join(', ')+(S.k==='ok'?' (approved)':''):''; };
+  const was=venueOf(m), nw=STADIUMS[to], a=sum(pl(was.id)), b=sum(pl(to)); if(!a||!nw) return '';
+  return `<b>The plan does not move along.</b> It stays saved with ${esc(was.name)}: ${esc(a)}. ${b?`${esc(nw.name)} already has its own plan for this match: ${esc(b)}.`:`${esc(nw.name)} has no plan for this match yet.`} Guards and view-only accounts will see the plan of ${esc(nw.name)}.`; }
 function fxLong(date,time){ if(!date) return ''; const d=new Date(date+'T12:00'); return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+(time?' · '+time:''); }
 function editFx(id){
   if(Auth.role()!=='admin'){ toast('Only an admin can change the date or time'); return; }
@@ -3619,7 +3676,8 @@ function editFx(id){
     // stadion van de wedstrijd: alleen hier, vanuit het hoofdmenu (Jurre 29 dec); in een geopende wedstrijd ligt het vast
     const vb=$('#fxeVenueBox'), vs=$('#fxeVenue'), on=m.home&&!awayGround(m)&&!$('#menu').classList.contains('hide'); vb.style.display=on?'':'none';
     vs.innerHTML=Object.values(STADIUMS).map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join(''); vs.value=vs.dataset.was=venueOf(m).id;
-    vs.onchange=()=>{ const k=(db.plans[planKey({...m,venue:vs.value})]||{}).risk; if(k){ box.dataset.v=k; draw(); } }; } // het andere stadion heeft een eigen plan: toon het risico dat daar al staat
+    const stay=()=>{ const h=vs.value!==vs.dataset.was?fxeStay(m,vs.value):'', w=$('#fxeStay'); w.innerHTML=h; w.hidden=!h; $('#fxeSave').textContent=h?'Change stadium':'Save'; }; stay();
+    vs.onchange=()=>{ stay(); const k=(db.plans[planKey({...m,venue:vs.value})]||{}).risk; if(k){ box.dataset.v=k; draw(); } }; } // het andere stadion heeft een eigen plan: toon het risico dat daar al staat
   if(m.postponed) $('#fxeWas').textContent='Postponed (was '+fxLong(m.date,m.time)+'). Enter the new date and untick Postponed.';
   $('#fxEdit').classList.add('show');
 }
@@ -3698,7 +3756,7 @@ function openPlan(id, keepView){
   if(m && canWriteCur()){ const d=dedupePlan(state); if(d.n){ save(); toast(plural(d.n,'duplicate checklist/timeline line')+' removed'); } }
   stateKey=m?planKey(m):'base'; phaseAuto=true; secReset();
   if(id==='base') state.event.match = state.event.match || 'Default set-up';
-  selected=null; $('#drawer').classList.remove('open');
+  selected=null; if(!keepView) findClear(); $('#drawer').classList.remove('open');
   $('#menu').classList.add('hide');
   { const nw=phaseNow(); if(nw&&nw.ph){ curPhase=nw.ph; db.phase=nw.ph; } }
   renderEvent(); renderAll(); BR.btn&&BR.btn(); setView(keepView?view:'map'); opsUpd=null; opsDel=null; opsRender(true);
@@ -5301,14 +5359,14 @@ var Mine=(()=>{
     if(visible[typeKey(p)]===false){ visible[typeKey(p)]=true; renderLayers(); }
     lastPos=JSON.stringify(posOf(p)); select('item',p.id); if(view==='3d') window.Stadium3D&&window.Stadium3D.focus(p.id); else fly(p,first); }
   // zo centreren dat de post naast (computer) of boven (telefoon) het postvenster staat
-  function fly(p,first){ map.invalidateSize({pan:false}); const s=map.getSize(), z=Math.max(first?19:map.getZoom(),19), d=!isMob()?[185,0]:innerHeight<=520?[s.x*.275,0]:[0,s.y*.31-14], c=map.unproject(map.project(posOf(p),z).add(d),z);
+  function fly(p,first,min=19){ map.invalidateSize({pan:false}); const s=map.getSize(), z=Math.max(first?19:map.getZoom(),min), d=!isMob()?[185,0]:innerHeight<=520?[s.x*.275,0]:[0,s.y*.31-14], c=map.unproject(map.project(posOf(p),z).add(d),z);
     if(first) map.setView(c,z,{animate:false}); else map.flyTo(c,z,{duration:.6}); }
   // na elke keer tekenen: staat de eigen post open en is hij verplaatst (nieuw plan of ander moment), dan schuift de kaart mee
   function drawn(){ if(!on()) return; const p=post(), o=$('#myBtn'); o.title=p?'Go to my post: '+itemTitle(p):'Choose your post'; if(!p){ lastPos=''; return; }
     const n=JSON.stringify(posOf(p)); if(n!==lastPos){ const mv=!!lastPos; lastPos=n; if(mv&&selected&&selected.id===p.id&&view==='map'&&$('#drawer').classList.contains('open')) setTimeout(()=>{ const q=post(); if(q&&selected&&selected.id===q.id) fly(q); },60); } }
   function choose(){ const G=state.items.map(o=>[o,isGuard(o)?0:1]).sort((a,b)=>a[1]-b[1]||itemTitle(a[0]).localeCompare(itemTitle(b[0]),'en',{numeric:true})).map(x=>x[0]);
     dlg({title:'Choose your post',body:G.length?'<input id="pkQ" type="search" placeholder="Search by name, role or zone…" aria-label="Search posts"><div class="pk-list"></div>':'<p>There are no posts in this plan yet.</p>',
-      onRender:b=>{ const q=b.querySelector('#pkQ'), l=b.querySelector('.pk-list'); if(!q) return; const f=()=>{ const s=q.value.trim().toLowerCase(), H=G.filter(o=>!s||[o.name,o.role,o.zone,TYPES[typeKey(o)].label].join(' ').toLowerCase().includes(s));
+      onRender:b=>{ const q=b.querySelector('#pkQ'), l=b.querySelector('.pk-list'); if(!q) return; const f=()=>{ const W=findWords(q.value), H=G.filter(o=>findHit(W,itemParts(o)));
           l.innerHTML=H.map(o=>{ const t=TYPES[typeKey(o)]; return `<button data-id="${esc(o.id)}"><span class="dot" style="background:${t.color}">${t.g}</span><span><b>${esc(itemTitle(o))}</b><small>${esc([o.role||t.label,o.zone].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')||'<p class="hint">Nothing found.</p>';
           l.querySelectorAll('button').forEach(x=>x.onclick=()=>{ dlgClose(); pin(x.dataset.id); go(); }); }; q.oninput=f; f(); if(!isMob()) q.focus(); }}); }
   // bovenaan het postvenster van de eigen post
@@ -5427,8 +5485,8 @@ menuTick(); setInterval(menuTick,1000);
   const src=()=>db.plans[planKey(BR.m0||matchById(currentId))]||null;
   const priv=()=>BR.mode==='sec'||showPriv, intn=()=>showInt&&seeInt(); // interne notities: in beide soorten briefing standaard verborgen (aan te zetten in Map layers)
   // Planning Meeting: telefoonnummers en mailadressen in teksten niet tonen (losse contactvelden staan daar standaard uit)
-  const mask=t=>{ t=String(t||''); return priv()?t:t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'•••').replace(/\+?\d[\d\s().\/-]{7,}\d/g,x=>/^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}$/.test(x.trim())||x.replace(/\D/g,'').length<9?x:'•••'); };
-  BR.mask=mask;
+  const scrub=t=>{ t=String(t||''); return t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'•••').replace(/\+?\d[\d\s().\/-]{7,}\d/g,x=>/^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}$/.test(x.trim())||x.replace(/\D/g,'').length<9?x:'•••'); }, mask=t=>priv()?String(t||''):scrub(t);
+  BR.mask=mask; BR.scrub=scrub;
   const when=a=>opsD(a)+', '+opsT(a);
   // welke versies zijn er? app = laatst goedgekeurd (kijkers krijgen van de database al alleen die), work = werkversie
   function versions(){ const m=matchById(currentId), p=src()||state, a=p.approval||{}, S=planStatus(p,m), ro=!['admin','partner'].includes(Auth.role());
@@ -5468,7 +5526,7 @@ menuTick(); setInterval(menuTick,1000);
       const nw=a.st==='approved'&&a.at!==BR.full.approval.at;
       note(nw?`<b>A new version was approved</b> (${esc(when(a.at))}). You are still showing the previous one.`:BR.ver==='app'?'<b>The approval of this plan was withdrawn.</b> You are still showing the version that was approved.':'<b>The working version was changed.</b> You are still showing the version you started with.',
         nw||BR.ver==='work'?()=>{ load(nw&&BR.mode==='sec'?'app':BR.ver); if(grp&&!curG()){ grp=null; if(panel==='gr') panel=null; } if(selected&&!find2(selected)){ selected=null; if(panel==='sel') panel=null; } apply(true); draw(); toast(nw?'New approved version loaded':'Latest working version loaded'); }:null); },
-    start, stop, ask });
+    start, stop, ask, versions, build, groups });
   const find2=s=>(s.kind==='item'?BR.full.items:s.kind==='route'?BR.full.routes:BR.full.zones).find(x=>x.id===s.id);
   function note(h,fn){ const n=el('bpNote'); noteFn=fn; n.innerHTML=`<span>${h}</span>${fn?'<button class="pri" data-n="go">Load it now</button>':''}<button data-n="no">${fn?'Later':'OK'}</button>`; n.classList.add('open'); }
   el('bpNote').onclick=e=>{ const b=e.target.closest('[data-n]'); if(!b) return; el('bpNote').classList.remove('open'); if(b.dataset.n==='go'&&noteFn){ seen=''; noteFn(); } };
@@ -5616,9 +5674,86 @@ menuTick(); setInterval(menuTick,1000);
   el('brBtn').onclick=ask; el('brSide').onclick=()=>{ document.body.classList.remove('side'); ask(); };
   const size=()=>document.body.style.setProperty('--ps',Math.max(1.15,Math.min(3,innerWidth/1500)).toFixed(2)); addEventListener('resize',size); size(); // posten groeien mee op een groot scherm
   // knop alleen bij een wedstrijd, en nooit in de steward-link
-  const btn=()=>{ const m=matchById(currentId), r=Auth.role(); const on=!!(m&&!m.tpl&&r&&r!=='steward'); el('brBtn').style.display=on?'':'none'; el('brSide').classList.toggle('on',on); }; BR.btn=btn;
+  const btn=()=>{ const m=matchById(currentId), r=Auth.role(); const on=!!(m&&!m.tpl&&r&&r!=='steward'); el('brBtn').style.display=on?'':'none'; el('brSide').classList.toggle('on',on); try{ PR.btn(); }catch(e){} }; BR.btn=btn;
   window.__SFC_BRIEF=BR;
 })();
+/* ============ PRINT / PDF (Jurre 30 dec, punt 12) ============ */
+// Het plan op papier of als PDF: gegevens, kaart met genummerde posten, posten per supervisor, tijdlijn, prioriteiten en risico's, routes, zones en parkeerterreinen.
+// Alleen admin en 'Can edit plans', niet via een beveiligerslink. Interne notities en contactgegevens staan standaard uit (ook telefoonnummers en mailadressen in teksten).
+// Papier verloopt niet: op elke pagina staat welke wedstrijd, wel of niet goedgekeurd, wanneer en door welk account het is gemaakt.
+const PR=(()=>{
+  const can=()=>{ const m=matchById(currentId); return !!m&&!m.tpl&&!BR.on&&seeInt(); };
+  const when=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Johannesburg'})+', '+opsT(t);
+  const wipe=()=>{ const e=$('#pr'); if(e) e.remove(); };
+  /* ---- kaart: luchtfoto + lijnen + nummers op een canvas, zodat hij in elke browser hetzelfde op papier komt ---- */
+  const px=(ll,z)=>L.CRS.EPSG3857.latLngToPoint(L.latLng(ll),z), W=1500;
+  const img=(u,ms)=>new Promise(r=>{ const i=new Image(); let t=setTimeout(()=>r(null),ms); i.crossOrigin='anonymous'; i.onload=()=>{ clearTimeout(t); r(i); }; i.onerror=()=>{ clearTimeout(t); r(null); }; i.src=u; });
+  const AIR=[(z,x,y)=>ESRI+`World_Imagery/MapServer/tile/${z}/${y}/${x}`,'Aerial photo © Esri, Maxar, Earthstar Geographics'], OSM=[(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,'© OpenStreetMap contributors'];
+  async function drawMap(pts,D){ if(!pts.length) return null;
+    const A=pts.map(p=>px(p,20)), x0=Math.min(...A.map(p=>p.x)), x1=Math.max(...A.map(p=>p.x)), y0=Math.min(...A.map(p=>p.y)), y1=Math.max(...A.map(p=>p.y)), mpp=40075016.7*Math.cos(pts[0][0]*Math.PI/180)/(256*2**20);
+    const min=160/mpp, w=Math.max(x1-x0,min), h=Math.max(y1-y0,min), pad=75, H=Math.round(Math.max(W*.62,Math.min(W*1.07,(W-2*pad)*h/w+2*pad))), k=Math.min((W-2*pad)/w,(H-2*pad)/h), z=20+Math.log2(k), O=[(x0+x1)/2*k-W/2,(y0+y1)/2*k-H/2];
+    const at=ll=>{ const q=px(ll,20); return [q.x*k-O[0],q.y*k-O[1]]; }, c=document.createElement('canvas'), g=c.getContext('2d'); c.width=W; c.height=H; g.fillStyle='#e9e6e1'; g.fillRect(0,0,W,H);
+    const tiles=async src=>{ const tz=Math.max(1,Math.min(19,Math.ceil(z))), s=256*2**(z-tz), J=[]; for(let x=Math.floor(O[0]/s);x*s<O[0]+W;x++) for(let y=Math.floor(O[1]/s);y*s<O[1]+H;y++) J.push(img(src[0](tz,x,y),9000).then(i=>i&&[i,x*s-O[0],y*s-O[1],s]));
+      const R=(await Promise.all(J)).filter(Boolean); if(R.length<J.length*.6) return false; for(const [i,x,y,q] of R) g.drawImage(i,x,y,q+.6,q+.6); return true; };
+    const cr=!navigator.onLine?'':await tiles(AIR)?AIR[1]:await tiles(OSM)?OSM[1]:''; 
+    const path=(P,shut)=>{ g.beginPath(); P.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p)); if(shut) g.closePath(); };
+    const tag=(x,y,t,col)=>{ g.font='700 22px Inter,Arial,sans-serif'; const b=g.measureText(t).width+14; g.fillStyle='#fff'; g.fillRect(x-b/2-2,y-17,b+4,34); g.fillStyle=col; g.fillRect(x-b/2,y-15,b,30); g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,x,y+1); }, T=[];
+    D.zones.forEach(o=>{ const P=o.pts.map(at), col=ztOf(o).color; path(P,true); g.globalAlpha=.28; g.fillStyle=col; g.fill(); g.globalAlpha=1; g.strokeStyle=col; g.lineWidth=5; g.stroke(); T.push([P.reduce((a,p)=>a+p[0],0)/P.length,P.reduce((a,p)=>a+p[1],0)/P.length,D.no.get(o.id),col]); });
+    g.lineJoin=g.lineCap='round';
+    D.routes.forEach(o=>{ const P=o.pts.map(at), t=rtOf(o); if(P.length<2) return; path(P); g.setLineDash([]); g.strokeStyle='#fff'; g.lineWidth=12; g.stroke(); g.strokeStyle=t.color; g.lineWidth=7; if(t.dash) g.setLineDash(t.dash.split(' ').map(n=>n*2)); g.stroke(); g.setLineDash([]);
+      if(!t.barrier){ const b=P[P.length-1]; let i=P.length-2; while(i>0&&Math.hypot(P[i][0]-b[0],P[i][1]-b[1])<20) i--; const a=Math.atan2(b[1]-P[i][1],b[0]-P[i][0]); g.save(); g.translate(...b); g.rotate(a); path([[16,0],[-14,-15],[-14,15]],true); g.fillStyle=t.color; g.strokeStyle='#fff'; g.lineWidth=3; g.fill(); g.stroke(); g.restore(); }
+      const n=Math.max(1,Math.floor(P.length/2)); T.push([(P[n-1][0]+P[n][0])/2,(P[n-1][1]+P[n][1])/2,D.no.get(o.id),t.color]); });
+    T.forEach(t=>tag(...t));
+    // nummers: staan posten op elkaar, dan schuift het nummer opzij met een lijntje naar de echte plek
+    const r=19, N=D.items.map(o=>{ const p=at(D.pos(o)); return {o,p,q:[...p]}; });
+    for(let n=0;n<240;n++){ let hit=false; for(let i=0;i<N.length;i++) for(let j=i+1;j<N.length;j++){ const a=N[i].q, b=N[j].q; let dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy); if(d>=2*r+3) continue; hit=true; if(d<.5){ dx=Math.cos(i*2.4+j); dy=Math.sin(i*2.4+j); d=1; } const m=(2*r+3.5-Math.min(d,2*r+3))/2; a[0]-=dx/d*m; a[1]-=dy/d*m; b[0]+=dx/d*m; b[1]+=dy/d*m; } for(const {q} of N) for(const [x,y] of T){ const dx=q[0]-x, dy=q[1]-y; if(Math.abs(dx)<44&&Math.abs(dy)<37){ hit=true; if(37-Math.abs(dy)<44-Math.abs(dx)) q[1]+=dy<0?-3:3; else q[0]+=dx<0?-3:3; } } if(!hit) break; }
+    for(const n of N){ n.q[0]=Math.max(r+3,Math.min(W-r-3,n.q[0])); n.q[1]=Math.max(r+3,Math.min(H-r-3,n.q[1])); }
+    for(const {p,q} of N) if(Math.hypot(p[0]-q[0],p[1]-q[1])>7){ path([p,q]); g.strokeStyle='#000'; g.lineWidth=5; g.stroke(); g.strokeStyle='#fff'; g.lineWidth=2.5; g.stroke(); g.beginPath(); g.arc(p[0],p[1],5,0,7); g.fillStyle='#fff'; g.strokeStyle='#000'; g.lineWidth=2; g.fill(); g.stroke(); }
+    for(const {o,q} of N){ g.beginPath(); g.arc(q[0],q[1],r,0,7); g.fillStyle=TYPES[typeKey(o)].color; g.strokeStyle='#fff'; g.lineWidth=3; g.fill(); g.stroke(); const t=String(D.no.get(o.id)); g.fillStyle='#fff'; g.font=`700 ${t.length>2?18:22}px Inter,Arial,sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,q[0],q[1]+1); }
+    // noordpijl en schaal
+    const M=mpp/k, sm=[500,200,100,50,20,10].find(m=>m/M<W*.22)||10; g.fillStyle='rgba(255,255,255,.9)'; g.fillRect(16,16,46,66); g.fillStyle='#222'; path([[39,20],[52,50],[39,43],[26,50]],true); g.fill(); g.font='700 24px Inter,Arial,sans-serif'; g.textAlign='center'; g.fillText('N',39,67);
+    g.fillStyle='rgba(255,255,255,.9)'; g.fillRect(16,H-52,sm/M+24,38); g.fillStyle='#222'; g.fillRect(28,H-26,sm/M,5); g.font='700 19px Inter,Arial,sans-serif'; g.fillText(sm+' m',28+sm/M/2,H-38);
+    return {src:c.toDataURL('image/jpeg',.88),cr}; }
+  /* ---- inhoud ---- */
+  async function build(opt){ const m=matchById(currentId), v=BR.versions(), a=v.a, F=BR.build(opt.ver), app=opt.ver==='app', ph=opt.ph, kinds={item:'items',route:'routes',zone:'zones'};
+    const x=t=>esc(opt.con?String(t||''):BR.scrub(t)), sees=t=>String(t==null?'':t).trim(), on=(k,o)=>!ph||phasesOf(k,o).includes(ph);
+    for(const k in kinds) F[kinds[k]]=F[kinds[k]].filter(o=>on(k,o)); const {items:I,routes:Rt,zones:Zn}=F;
+    const G=[], used=new Set(), put=(l,A)=>{ A=A.filter(o=>!used.has(o.id)); A.forEach(o=>used.add(o.id)); if(A.length) G.push([l,A]); };
+    for(const s of BR.groups('sup',I)){ const A=I.filter(o=>s.ids.has(o.id)), S=A.find(o=>o.id===s.k); put(s.k==='-'?'Security posts without a supervisor':'Supervisor: '+s.l,S?[S,...A.filter(o=>o!==S)]:A); }
+    for(const t of Object.keys(TYPES)) put(TYPES[t].plural,I.filter(o=>typeKey(o)===t));
+    const no=new Map(); let n=0; G.forEach(([,A])=>A.forEach(o=>no.set(o.id,++n))); Rt.forEach((o,i)=>no.set(o.id,'R'+(i+1))); Zn.forEach((o,i)=>no.set(o.id,'Z'+(i+1)));
+    const pos=o=>ph&&o.pos&&o.pos[ph]||o.ll, seen=G.flatMap(g=>g[1]), all=[...seen.map(pos),...Rt.flatMap(r=>r.pts),...Zn.flatMap(z=>z.pts)], c=curVenue().center, near=all.filter(p=>dist(c,p)<450), far=all.length>near.length, D={items:seen,routes:Rt,zones:Zn,no,pos};
+    const inr=near.length?{...D,items:seen.filter(o=>dist(c,pos(o))<450)}:D, maps=!opt.map||!all.length?[]:(await Promise.all([drawMap(near.length?near:all,inr),...(far&&near.length?[drawMap(all,D)]:[])])).filter(Boolean);
+    const rows=t=>x(t).split('\n').map(s=>s.trim()).filter(Boolean).join('<br>'), fld=(l,t)=>sees(t)?`<p><b>${l}:</b> ${rows(t)}</p>`:'', nts=(k,o)=>fld('Instructions',o[NF[k][0]])+(opt.int?fld('Internal notes',o[NF[k][1]]):'');
+    const mv=o=>ph||!o.pos?'':PHASE_KEYS.filter(k=>o.pos[k]&&dist(o.ll,o.pos[k])>=5).map(k=>PHASES[k].label.toLowerCase()).join(', '), act=(k,o)=>{ const A=phasesOf(k,o); return ph||A.length>2?'':A.map(p=>PHASES[p]?PHASES[p].label:'').filter(Boolean).join(', '); };
+    const post=o=>{ const t=TYPES[typeKey(o)], sub=[o.name?o.role:'',t.label].map(sees).filter(Boolean), body=fld('Tasks',o.tasks)+fld('Responsibilities',o.responsibilities)+nts('item',o)+(opt.con?fld('Contact',o.contact):'')+(act('item',o)?`<p><b>Active:</b> ${act('item',o)} the match</p>`:'')+(mv(o)?`<p><b>Stands somewhere else ${mv(o)} the match.</b></p>`:'');
+      return `<tbody><tr><td class="n"><i style="background:${t.color}">${no.get(o.id)}</i></td><td><b>${x(sees(o.name)||sees(o.role)||t.label)}</b><br><small>${x(sub.join(' · '))}</small></td><td>${x(o.zone)||'–'}</td><td>${x(o.shift)||'–'}</td><td>${x(o.staff)||'–'}</td><td>${x(o.radio)||'–'}</td></tr>${body?`<tr><td></td><td colspan="5" class="d">${body}</td></tr>`:''}</tbody>`; };
+    const posts=G.length?`<h2>Posts</h2>`+G.map(([l,A])=>`<table class="t"><thead><tr><th colspan="6" class="g">${x(l)} <span>${plural(A.length,'post')}</span></th></tr><tr><th></th><th style="width:36%">Post</th><th>Location</th><th style="width:15%">Shift</th><th style="width:7%">Staff</th><th style="width:9%">Radio</th></tr></thead>${A.map(post).join('')}</table>`).join(''):'';
+    const TL=tlSorted(tlRows(F,m)).filter(r=>sees(r.r.label)), tl=TL.length?`<h2>Timeline</h2><table class="t">${TL.map(r=>`<tbody><tr><td class="tm">${r.a.t!=null?hm(r.a.t)+(r.b.t!=null?'–'+hm(r.b.t):''):r.a.tbc?'TBC':'–'}</td><td><b>${x(r.r.label)}</b>${nts('sched',r.r)}</td></tr></tbody>`).join('')}</table>`:'';
+    const pr=(ph?[ph]:PHASE_KEYS).map(k=>{ const li=(w,l)=>{ const A=phLines(F.phaseText,k,w); return A.length?`<div><b>${l}</b><ul>${A.map(s=>'<li>'+x(s)+'</li>').join('')}</ul></div>`:''; }, h=li('pri','Priorities')+li('risk','Risks'); return h?`<section class="k"><h3>${PHASES[k].long}</h3><div class="two">${h}</div></section>`:''; }).join('');
+    const geo=[...Rt.map(o=>['route',o,rtOf(o),fmt(lineLen(o.pts))+' m']),...Zn.map(o=>['zone',o,ztOf(o),o.capacity&&ztKey(o)!=='restricted'?'Capacity '+fmt(o.capacity):fmt(polyArea(o.pts))+' m²'])], rz=geo.length?`<h2>Routes and zones</h2><table class="t">${geo.map(([k,o,t,s])=>`<tbody><tr><td class="n"><i class="q" style="background:${t.color}">${no.get(o.id)}</i></td><td><b>${x(o.name)||esc(t.label)}</b><br><small>${esc(t.label)} · ${esc(s)}${act(k,o)?' · '+act(k,o)+' the match':''}</small>${nts(k,o)}</td></tr></tbody>`).join('')}</table>`:'';
+    const pk=parksOf(curVenue().id).filter(p=>{ const s=(F.park||{})[p.id]; return s&&PARK_ST[s.st]||sees((F.parkNote||{})[p.id]); }), cars=pk.length?`<h2>Car parks</h2><table class="t">${pk.map(p=>{ const s=PARK_ST[((F.park||{})[p.id]||{}).st], N=(F.parkNote||{})[p.id]; return `<tbody><tr><td style="width:34%"><b>${esc(p.nm)}</b></td><td style="width:16%">${s?s.l:'–'}</td><td>${sees(N)?rows(N):''}</td></tr></tbody>`; }).join('')}</table>`:'';
+    const who=opsWho(), now=new Date().toISOString(), S=v.S, ko=app&&a.ko&&(a.ko.date!==m.date||a.ko.time!==m.time), st=app?`Approved ${when(a.at)}`:S.k==='ok'?`Approved ${when(a.at)}`:S.k==='changed'?'NOT APPROVED: changed after the approval':'NOT APPROVED: this plan can still change', bad=!app&&S.k!=='ok', ttl=(m.home?'Stellenbosch FC vs '+m.opp:m.opp+' vs Stellenbosch FC'), rk=RISK[F.risk], e=F.event||{}, dep=deployOf(I);
+    const facts=[['Kick-off',m.postponed?'Postponed':m.time],['Gates open',(TL.find(r=>/^gates?\s+open/i.test(r.r.label.trim())&&r.a.t!=null)||{a:{}}).a.t!=null?hm(TL.find(r=>/^gates?\s+open/i.test(r.r.label.trim())&&r.a.t!=null).a.t):e.gates],['Stadium',curVenue().name],['Expected visitors',e.visitors&&+e.visitors?fmt(+e.visitors):e.visitors],['Match risk',rk&&rk.l],['Security posts',dep.posts||''],['Security staff',dep.staff||''],['Moment',ph?PHASES[ph].long:'Whole match']].filter(f=>sees(f[1]));
+    wipe(); const el=document.createElement('div'); el.id='pr'; el.lang='en';
+    el.innerHTML=`<table class="pg"><thead><tr><td><div class="hd"><b>${esc(ttl)}</b><span>${esc(m.postponed?'Postponed':fxLong(m.date,m.time))} · ${esc(curVenue().name)}</span></div><div class="st ${bad?'no':'ok'}">${esc(st)}${ko?` · <b>The date or kick-off changed after this approval (was ${esc(fxLong(a.ko.date,a.ko.time))})</b>`:''}<span>Printed ${when(now)}${who?' by '+esc(who):''}</span></div></td></tr></thead><tbody><tr><td>
+      <h1>Security plan</h1><dl>${facts.map(([k,t])=>`<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>
+      ${maps.map((M,i)=>`<figure class="${i?'pb':''}"><img alt="Map" src="${M.src}"><figcaption>${maps.length>1?(i?'Overview including everything outside the stadium':'Stadium')+' · ':''}Numbers match the list of posts${M.cr?' · '+M.cr:''}</figcaption></figure>`).join('')}${pr?'<h2>Priorities and risks</h2>'+pr:''}${tl}${posts}${rz}${cars}${!all.length&&!TL.length&&!pr&&!cars?'<p>There is nothing in this plan yet.</p>':''}</td></tr></tbody></table>`;
+    document.body.appendChild(el); await Promise.all([...el.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    return {name:['Security plan',m.opp,m.date,ph?PHASES[ph].label:'',bad?'NOT APPROVED':''].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,' '),photo:!maps.length||maps.every(M=>M.cr===AIR[1])}; }
+  function print(name){ const old=document.title; document.title=name; let done=false; const back=()=>{ if(done) return; done=true; document.title=old; removeEventListener('afterprint',back); };
+    addEventListener('afterprint',back); setTimeout(()=>{ try{ window.print(); }catch(e){ toast('Printing is not possible here. Open the dashboard in a browser and try again'); } // op een iPhone gaat de pagina meteen verder: de afdruk blijft staan tot de volgende tik
+      setTimeout(()=>{ const f=()=>{ removeEventListener('pointerdown',f,true); removeEventListener('keydown',f,true); back(); wipe(); }; addEventListener('pointerdown',f,true); addEventListener('keydown',f,true); },600); },50); }
+  addEventListener('beforeprint',()=>{ if(!can()) wipe(); });
+  function ask(){ if(!can()) return; if(editMode&&drawerChanged()){ toast('Save or close the open item first'); return; } const v=BR.versions(), S=v.S, key=currentKey(), o=(n,l,s,c,t='checkbox',val='')=>`<label class="dlg-opt"><input type="${t}" name="${n}" value="${val}" ${c?'checked':''}><span><b>${l}</b>${s?`<small>${s}</small>`:''}</span></label>`; let busy=false;
+    const ok2=S.k==='ok';
+    dlg({title:'Print / PDF',ok:'Print / PDF',keep:()=>busy,body:`<p class="dlg-h">Version</p>${v.app?o('prV','Approved version',when(v.a.at),true,'radio','app'):''}${ok2?'':o('prV','Working version','“Not approved” is printed on every page',!v.app,'radio','work')}
+      <p class="dlg-h">Moment</p><select id="prP" aria-label="Moment"><option value="">Whole match</option>${PHASE_KEYS.map(k=>`<option value="${k}">${PHASES[k].long}</option>`).join('')}</select>
+      <p class="dlg-h">Include</p>${o('prM','Map','',true)}${o('prI','Internal notes','',false)}${o('prC','Contact details','Contacts, phone numbers and email addresses',false)}`,
+      onOk:box=>{ if(busy) return false; const q=n=>box.querySelector(`[name=${n}]`).checked, opt={ver:(box.querySelector('[name=prV]:checked')||{}).value||'app',ph:box.querySelector('#prP').value,map:q('prM'),int:q('prI'),con:q('prC')}, b=box.querySelector('#dlgOk'); busy=true; b.disabled=true; b.textContent='Preparing…';
+        build(opt).then(r=>{ busy=false; if(!box.isConnected||currentKey()!==key||!can()){ wipe(); return; } dlgClose(); if(!r.photo) toast('The aerial photo could not be loaded, the map is printed without it'); print(r.name); },e=>{ console.error(e); busy=false; wipe(); if(box.isConnected){ b.disabled=false; b.textContent='Print / PDF'; } toast('Preparing the print failed, please try again'); }); return false; }}); }
+  const btn=()=>{ $('#printBtn').style.display=can()?'':'none'; }; $('#printBtn').onclick=ask;
+  return {ask,build,btn,wipe}; })();
 </script>
 
 <script type="module">
@@ -9018,7 +9153,7 @@ function buildMarkers(){ redraw3D();
   prevPos3=newPos3;
   for(const r of curState.routes){
     if(curVisible[RTK(r)]===false || r.pts.length<2) continue;
-    const ron=PON('route',r); if(!ron && PH) continue;
+    const ron=PON('route',r)||r.id===highlightId; if(!ron && PH) continue;
     const rt=RTO(r); if(rt.barrier){ buildBarriers(r); continue; }
     const P0=r.pts.map(ll=>llToWorld(ll)), pts=[]; for(let i=0;i<P0.length;i++){ if(i===0){ pts.push(P0[0]); continue; } const a=P0[i-1], b=P0[i], n=Math.max(1,Math.ceil(a.distanceTo(b)/4)); for(let k=1;k<=n;k++) pts.push(a.clone().lerp(b,k/n)); } { let py=null; pts.forEach(v=>{ py=flowGround(v.x,v.z,py); v.y=py+0.35; }); } // route volgt het looppad en de tribunes, niet de boomkruinen
     const path=new THREE.CurvePath(); for(let i=1;i<pts.length;i++) path.add(new THREE.LineCurve3(pts[i-1],pts[i]));
@@ -9029,7 +9164,7 @@ function buildMarkers(){ redraw3D();
   }
   for(const z of curState.zones){ const zt=ZTO(z); if(curVisible[zt.k]===false) continue;
     if(z.pts.length<3) continue;
-    const zon=PON('zone',z); if(!zon && PH) continue;
+    const zon=PON('zone',z)||z.id===highlightId; if(!zon && PH) continue;
     const shape=new THREE.Shape(z.pts.map(ll=>{const v=llToWorld(ll); return new THREE.Vector2(v.x,-v.z);}));
     const m=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshBasicMaterial({color:new THREE.Color(zt.color),transparent:true,opacity:zon?.25:.07,side:THREE.DoubleSide,depthWrite:false}));
     m.rotation.x=-Math.PI/2; m.position.y=0.2; routeGroup.add(m);
@@ -9412,12 +9547,18 @@ window.Stadium3D={
   redraw(){ redraw3D(); },
   refresh(state,visible){ curState=state; curVisible=visible; this._sig=''; if(inited) buildMarkers(); },
   highlight(id){ highlightId=id; this._sig=''; if(inited) buildMarkers(); },
+  // open postvenster bedekt een deel van 3D: [w,h] = deel dat vrij blijft; _aim schuift het punt waar de camera naar kijkt naar het midden daarvan
+  _free(){ const d=document.querySelector('#drawer.open'), T=container.getBoundingClientRect(); if(!d||!T.width) return [1,1]; const w=(T.right-d.offsetLeft-d.offsetParent.getBoundingClientRect().left)/T.width, h=(T.bottom-d.offsetTop-d.offsetParent.getBoundingClientRect().top)/T.height; return w<.8?[1-w,1]:h<.8?[1,1-h]:[1,1]; },
+  _aim([w,h]){ const d=camera.position.distanceTo(controls.target), a=d*Math.tan(camera.fov*Math.PI/360), v=new THREE.Vector3((1-w)*camera.aspect*a,-(1-h)*a,0).applyQuaternion(camera.quaternion); camera.position.add(v); controls.target.add(v); controls.update(); },
   focus(id){
-    highlightId=id; this._sig=''; buildMarkers(); const it=curState.items.find(i=>i.id===id); if(!it) return;
+    highlightId=id; this._sig=''; buildMarkers(); const it=curState.items.find(i=>i.id===id);
+    if(!it){ const o=[...curState.routes,...curState.zones].find(x=>x.id===id); if(!o||!o.pts.length) return; // route of zone: van schuin boven, helemaal in beeld
+      const V=o.pts.map(ll=>llToWorld(ll)), c=new THREE.Box3().setFromPoints(V).getCenter(new THREE.Vector3()), R=Math.max(12,...V.map(v=>v.distanceTo(c))), F=this._free(), a=Math.tan(camera.fov*Math.PI/360)*Math.min(F[1],camera.aspect*F[0]), D=R*1.25/a, b=c.clone().setY(0); if(b.lengthSq()<1) b.set(0,0,1); b.normalize();
+      walk=false; controls.enabled=true; camera.position.set(c.x+b.x*D*.45,c.y+D*.9,c.z+b.z*D*.45); controls.target.copy(c); controls.update(); this._aim(F); container.querySelectorAll('.v3bar button').forEach(b=>b.classList.remove('on')); return; }
     const p=llToWorld((window.__SFC_POS||(i=>i.ll))(it)); const back=p.clone().setY(0).normalize().multiplyScalar(28); if(back.lengthSq()===0) back.set(0,0,28);
     walk=false; controls.enabled=true; camera.position.set(p.x+back.x, 22, p.z+back.z); controls.target.set(p.x,3,p.z); controls.update();
-    if(window.__SFC_MINE&&window.__SFC_MINE()===id){ window.__SFC_INK3.see((window.__SFC_POS||(i=>i.ll))(it)); // eigen post: vrij zicht zoeken, en op de telefoon boven het postvenster houden
-      if(document.body.classList.contains('mob')&&innerHeight>520){ const d=camera.position.distanceTo(controls.target); controls.target.addScaledVector(new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),-d*Math.tan(camera.fov*Math.PI/360)*.6); controls.update(); } }
+    { window.__SFC_INK3.see((window.__SFC_POS||(i=>i.ll))(it)); // vrij zicht zoeken, en op de telefoon boven het postvenster houden
+      this._aim(this._free()); }
     container.querySelectorAll('.v3bar button').forEach(b=>b.classList.remove('on'));
   }
 };
