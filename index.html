@@ -1623,7 +1623,7 @@ body.brief.bp-sel .leaflet-safety-pane{opacity:.3}
 .ops-time{font-family:"Barlow Condensed";font-size:17px}
 .ops-cat{color:#fff;border-radius:999px;padding:1px 8px;font-weight:600}
 .ops-pri,.ops-ph{font-weight:700}
-.ops-e.oq{background:#e8f6f8}.ops-e.oq .ops-act{flex-wrap:wrap}.ops-e.oq .ops-uin{flex:1 1 100%}.ops-day.ops-qh{color:#0b7285;font-weight:700}.st-ko{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff4e0;font-size:12.5px;line-height:1.45}.st-ko summary{cursor:pointer;font-weight:600;margin-top:5px}.st-ko table{width:100%;border-collapse:collapse}.st-ko td{padding:2px 6px 2px 0;vertical-align:top}.st-ko td+td{white-space:nowrap}.st-ko ul{margin:4px 0 0;padding-left:18px}
+.ops-e.oq{background:#e8f6f8}.ops-e.oq .ops-act{flex-wrap:wrap}.ops-e.oq .ops-uin{flex:1 1 100%}.ops-day.ops-qh{color:#0b7285;font-weight:700}.tm-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px;font-weight:700}.tm-h input{width:auto;min-width:96px}.tm-g{margin:0 0 6px}.tm-g .dlg-opt{margin:0}.dlg-opt .tm-x{flex:1;min-width:0;overflow-wrap:anywhere}.tm-x b+small{display:inline;margin-left:6px}.tm-v{display:block;margin-top:2px}.tm-v s{color:var(--muted);text-decoration:none}.dlg-opt input:checked~.tm-x s{text-decoration:line-through}.tm-v s+b:before{content:'→';font-weight:400;margin:0 5px}.tm-g details{margin:2px 0 0 30px;font-size:12.5px}.tm-g summary{cursor:pointer;padding:5px 0}.tm-g details label{display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer}.st-ko .btn{margin-top:6px}.st-ko{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff4e0;font-size:12.5px;line-height:1.45}.st-ko summary{cursor:pointer;font-weight:600;margin-top:5px}.st-ko table{width:100%;border-collapse:collapse}.st-ko td{padding:2px 6px 2px 0;vertical-align:top}.st-ko td+td{white-space:nowrap}.st-ko ul{margin:4px 0 0;padding-left:18px}
 .ops-st{margin-left:auto;border-radius:999px;padding:1px 8px;font-weight:700}.ops-st.o{background:#fde7e5;color:#b3261e}.ops-st.c{background:#e6f2ea;color:#1e6b3c}.ops-st.a{background:#ece8e3;color:#5f5a57}
 .ops-e.ar{background:#f6f4f1;border-style:dashed;border-left-style:solid}.ops-ar{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.45;word-break:break-word}
 .dlg-why{width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit}
@@ -2019,7 +2019,7 @@ for(const k of Object.keys(db.plans)){ const x=/^tpl-(low|med|high)@(\w+)$/.exec
 let state = getPlan('base');
 const BR={on:false}; // Briefing Mode (presentatie): zolang die aan staat wordt er niets opgeslagen, zie het blok BRIEFING MODE
 let stT=null; const statusSoon=()=>{ clearTimeout(stT); stT=setTimeout(()=>{ try{ renderStatus(); drawDiff(); }catch(e){} },250); }; // na elke wijziging: status en verschillen met de goedgekeurde versie
-function save(){ if(BR.on) return; statusSoon(); try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
+function save(){ if(BR.on) return; statusSoon(); try{ if(canWriteCur()) tmStamp(state,matchById(currentId)); }catch(e){} try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
 const matchById = id => BR.on&&id===BR.id ? BR.m : db.matches.find(m=>m.id===id) || tplById(id) || undefined;
 const isTpl = () => !!tplById(currentId);
@@ -3330,13 +3330,15 @@ $('#fxeSave').onclick=()=>{
   if(wasPP && date===m.date && time===m.time){ save(); fxeClose(); renderMenu(); if(currentId===m.id) updatePill(); toast('No longer postponed'); return; }
   const old={date:m.date,time:m.time};
   if(!m.orig) m.orig={date:m.date,time:m.time};
+  const mine=Object.keys(db.plans).filter(k=>db.plans[k]&&(k===m.id||k.startsWith(m.id+'@'))); mine.forEach(k=>tmStamp(db.plans[k],m)); // vaste tijden horen bij de aftrap van voor deze wijziging
   m.date=date; m.time=time; m.moved=(m.orig.date!==date||m.orig.time!==time); if(!m.moved) delete m.orig;
   // het plan van deze wedstrijd (ook op een ander stadion) volgt de nieuwe datum/aftrap
-  Object.keys(db.plans).forEach(k=>{ const p=db.plans[k]; if(!p||!(k===m.id||k.startsWith(m.id+'@'))) return; p.event=p.event||{}; p.event.date=date; p.event.time=time; });
+  mine.forEach(k=>{ const p=db.plans[k]; p.event=p.event||{}; p.event.date=date; p.event.time=time; tmMove(p,m); });
   save(); fxeClose(); renderMenu();
   if(currentId===m.id){ try{ renderEvent(); renderPhase(); renderStats(); renderStatus(); opsRender(); }catch(e){} }
   toast('Moved to '+fxLong(date,time)+(m.home&&planStatus(db.plans[planKey(m)],m).k==='changed'?' · the plan needs approval again':''));
   fxStewardLinks(m, old);
+  if(m.home&&m.time!==old.time) tmAsk(planKey(m));
 };
 // steward-links die vóór de nieuwe wedstrijddag zouden verlopen: geldig maken t/m 23:59 van de nieuwe dag (zelfde link en wachtwoord)
 async function fxStewardLinks(m, old){
@@ -3381,7 +3383,10 @@ function openPlan(id, keepView){
   const m=matchById(id); state=getPlan(m?planKey(m):'base'); state.config.center=[...curVenue().center]; const venueChanged = shownVenue!==curVenue().id; shownVenue=curVenue().id;
   if(m && !state.event.match){ state.event.match=m.tpl?m.opp:'Stellenbosch FC – '+m.opp; state.event.date=m.date; state.event.time=m.time; save(); }
   // oude plannen met een eigen (afwijkende) aftrap gelijkzetten met het wedstrijdschema (Jurre 13 dec)
+  if(m && canWriteCur() && tmStamp(state,{...m,time:state.event.time||m.time})) save();
   if(m && canWriteCur() && (state.event.date!==m.date || state.event.time!==m.time)){ state.event.date=m.date; state.event.time=m.time; save(); }
+  if(m && canWriteCur() && tmMove(state,m)) save();
+  if(m && !keepView && canWriteCur()){ const n=tmOpen(state).rows.length; if(n) toast('New kick-off: '+plural(n,'time')+' to check in Plan status'); }
   if(m && canWriteCur()){ const d=dedupePlan(state); if(d.n){ save(); toast(plural(d.n,'duplicate checklist/timeline line')+' removed'); } }
   stateKey=m?planKey(m):'base'; phaseAuto=true; secReset();
   if(id==='base') state.event.match = state.event.match || 'Default set-up';
@@ -3564,6 +3569,7 @@ const Cloud = (()=>{
   async function getDocs(ids){ const q=ids.map(id=>'"'+id.replace(/"/g,'')+'"');
     return Auth.role()==='viewer' && vMode()==='view' ? (await req('?want='+encodeURIComponent('{'+q.join(',')+'}'),VIEW)).json()
       : (await req('?select=id,data,version&id=in.('+q.map(encodeURIComponent).join(',')+')')).json(); }
+  let tmRan=false;
   async function pull(){
     const rows=await listDocs();
     const need=rows.filter(x=>!base[x.id] || x.version>base[x.id].v).map(x=>x.id);
@@ -3583,6 +3589,7 @@ const Cloud = (()=>{
       saveBase(); try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){}
       rerender(changed);
     }
+    if(need.length||!tmRan){ tmRan=true; let t=[]; try{ t=tmAll(); }catch(e){} if(t.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(t); } } // vaste tijden mee met een nieuwe aftrap
   }
   // de database kan een niet toegestane goedkeuring terugzetten (trigger sfc_docs_approval): dan is opgeslagen anders dan verstuurd,
   // en haalt de volgende ronde de opgeslagen versie op (versienummer blijft daarvoor op het vorige staan)
@@ -4095,9 +4102,11 @@ async function opsAddStw(){ const tx=$('#opsText'), text=tx.value.trim(); if(!te
     tx.value=''; $('#opsLoc').value=''; $('#opsCat').value=''; $('#opsPri').value='low'; toast(cat==='question'?'Question sent: it stays open until it is handled':'Sent: everyone sees this message'); opsRender(); try{ Cloud.sync(); }catch(x){}
   }catch(e){ toast('Could not send. Check your connection and try again'); }
   finally{ opsStwBusy=false; } }
+// zelf ingevulde tijd in het log: het laatste moment dat het zo laat was (Jurre 30 dec), niet de wedstrijddag. Tot een uur vooruit mag (klok loopt niet gelijk), ook rond middernacht
+function opsWhen(tv,now){ now=now||new Date(); const n=toMin(tv); if(n==null) return now; const x=new Date(sastNow(now).date+'T'+hm(n)+':00+02:00').getTime(), H=3600e3, d=x-now.getTime(); return new Date(d>H?x-24*H:d<-23*H?x+24*H:x); }
 function opsAdd(){ if(opsIsStw()){ opsAddStw(); return; } if(!opsWrite()){ toast('Your account can only view this log'); return; }
   const tx=$('#opsText'), text=tx.value.trim(); if(!text){ tx.focus(); return; }
-  let t=new Date(); const tv=$('#opsTime').value; if(tv){ const m=matchById(currentId); const day=(m&&m.date)||(state.event&&state.event.date)||new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'}); const x=new Date(day+'T'+tv+':00+02:00'); if(!isNaN(x)) t=x; }
+  let t=opsWhen($('#opsTime').value);
   const cat=$('#opsCat').value, pri=$('#opsPri').value, iso=t.toISOString();
   const e={id:'l'+uid()+uid(), t:iso, cat:LOG_CATS[cat]?cat:'info', pri:LOG_PRI[pri]?pri:'low', loc:$('#opsLoc').value.trim().slice(0,120), text:text.slice(0,2000), by:opsWho(), ph:opsPhaseAt(iso), st:'open', upd:[]};
   if($('#opsStw').checked) e.stw=true;
@@ -4459,22 +4468,83 @@ function planGaps(f,own){ const g=[], bare=own?f.bare:f.posts-f.tasked; // own: 
   if(!f.pr) g.push('No priorities or risks per match moment');
   return g; }
 // gevolgen van een andere datum/aftrap: welke regels schuiven mee, en welke vaste tijden moet iemand zelf nalopen
-const HAS_TIME=/(^|[^\d])([01]?\d|2[0-3])[:.h][0-5]\d(?!\d)/;
+/* vaste tijden schuiven mee met de aftrap (Jurre 30 dec: "dat de rest dan ook mee schuift"). KO-2:00 rekent al vanzelf; dit gaat over getypte tijden ("14:00", dienst "11:00 – 19:00").
+   plan.tko {map,tl,pr,chk,pk,ev:'HH:MM'} = bij welke aftrap de tijden van dat onderdeel horen ('?' = uit een template zonder aftrap). Wijkt dat af van de wedstrijd (aftrap gewijzigd,
+   automatisch schema, Copy from…), dan schuift tmMove de diensten en tijdlijnregels in een keer door. Tijden midden in een zin (free) staan alleen in de lijst, tot iemand ze aanvinkt.
+   plan.tkm {from,to,rows:[{k,o,n}]} = die lijst, tot iemand hem heeft nagelopen; daar kan een verschoven tijd ook terug.
+   plan.tkx ['sleutel|tekst'] = teruggezette tijden: die blijven ook bij een volgende wijziging staan. Alles volgt vast uit het plan, zodat twee toestellen tegelijk hetzelfde uitrekenen. */
+const TIME_RE=/(\d{1,2})([:.h])([0-5]\d)(?!\d)(\s*[ap]\.?m\b\.?)?/gi;
+// free = lopende tekst: daar zijn '1:50' (verhouding), '2.50 m', 'R12.50', '02:00 hours' en datums geen kloktijd
+function tmShift(s,d,free){ let n=0; s=String(s??''); const out=s.replace(TIME_RE,(t,hh,sep,mi,ap,i)=>{ const pre=s.slice(0,i), post=s.slice(i+t.length); let h=+hh;
+    if(h>23||/[\d]$|\d[.:,/]$|\+$|KO\s*[+\-−]\s*$/i.test(pre)||/^[.:,/]\d/.test(post)) return t;
+    if(free&&!ap&&(h<5&&hh.length<2||h<5&&/^\s*(h|hrs?|hours?|min|minutes?)\b/i.test(post)||sep==='.'&&(hh.length<2||/(\b(R|ZAR|EUR|USD|ch|channel)|[$€£])\s*$/i.test(pre)||/^\s*(%|(m|km|cm|mm|kg|l|x|mhz|metres?|meters?)\b)/i.test(post)))) return t;
+    if(ap&&(h<1||h>12)) return t; n++;
+    if(ap){ const pm=/p/i.test(ap), v=(((h%12+(pm?12:0))*60+(+mi)+d)%1440+1440)%1440, H=Math.floor(v/60); return String(H%12||12)+sep+String(v%60).padStart(2,'0')+ap.replace(/[ap]/i,c=>{ const x=H<12?'a':'p'; return c===c.toUpperCase()?x.toUpperCase():x; }); }
+    const v=hm(h*60+(+mi)+d); return (hh.length<2?v.replace(/^0/,''):v).replace(':',sep); });
+  return {n,s:out}; }
+// alle getypte tijden van een plan: part = onderdeel zoals in Copy from…, k = vaste sleutel, v = de tekst (per regel), set(oud,nieuw)
+function tmList(p){ const L=[], T=planTypes(p), add=(part,k,lab,sub,o,f,free)=>{ const seen=new Set(); String(o[f]??'').split('\n').forEach(v=>{ if(!tmShift(v,0,free).n||seen.has(v)) return; seen.add(v);
+      L.push({part,k,lab,sub,v,free,set:(a,b)=>{ o[f]=String(o[f]??'').split('\n').map(x=>x===a?b:x).join('\n'); }}); }); };
+  for(const o of (p.items||[])){ const nm=o.name||(T.find(t=>t.id===o.ct)||{}).label||(TYPES[o.type]||{}).label||'Post'; add('map','i:'+o.id+':shift',nm,'Shift',o,'shift');
+    for(const [f,l] of [['tasks','Tasks'],['responsibilities','Responsibilities'],['instr','Instructions'],['notes','Internal notes']]) add('map','i:'+o.id+':'+f,nm,l,o,f,true); }
+  for(const [w,A,F] of [['Route',p.routes,[['notes','Instructions'],['intn','Internal notes']]],['Zone',p.zones,[['instr','Instructions'],['notes','Internal notes']]]]) for(const o of (A||[])) for(const [f,l] of F) add('map',w[0].toLowerCase()+':'+o.id+':'+f,o.name||w,l,o,f,true);
+  for(const r of (p.sched||[])) if(r&&r.id){ const nm=r.label||'Line'; for(const [f,l] of [['from','Timeline'],['to','Timeline, until']]){ const x=tlParse(r[f],0); if(x.t!=null&&!x.rel) add('tl','s:'+r.id+':'+f,nm,l,r,f); }
+    for(const [f,l] of [['label','Timeline'],['note','Timeline, instructions'],['intn','Timeline, internal notes']]) add('tl','s:'+r.id+':'+f,nm,l,r,f,true); }
+  for(const q of PHASE_KEYS) for(const w of ['pri','risk']){ const A=((p.phaseText||{})[q]||{})[w]; if(Array.isArray(A)) A.forEach((v,i)=>{ if(tmShift(v,0,true).n) L.push({part:'pr',k:'p:'+q+':'+w,lab:PHASES[q].label,sub:w==='pri'?'Priority':'Risk',v:String(v),free:true,set:(a,b)=>{ if(String(A[i])===a) A[i]=b; }}); }); }
+  for(const c of (p.check||[])) if(c&&c.id&&!c.done) add('chk','c:'+c.id,'Checklist','',c,'text',true);
+  if(p.parkNote) for(const k in p.parkNote) if(typeof p.parkNote[k]==='string') add('pk','k:'+k,'Car park','Instructions',p.parkNote,k,true);
+  if(p.event&&toMin(p.event.gates)!=null) add('ev','e:gates','Gates open','',p.event,'gates');
+  return L; }
+// bij welke aftrap horen de vaste tijden van dit onderdeel?
+function tmRef(p,m,part){ const t=((p&&p.tko)||{})[part]; if(t) return t; if(m&&m.tpl||!m) return '?'; const a=p.approval||{}; return (a.st==='approved'&&a.v===2&&a.ko&&a.ko.time)||m.time||''; }
+function tmStamp(p,m){ if(!p||!m) return false; const has=new Set(tmList(p).map(x=>x.part)), T={...(p.tko||{})}; let ch=false;
+  for(const k in T) if(!has.has(k)){ delete T[k]; ch=true; }
+  if(!m.tpl) for(const k of has) if(!T[k]){ const r=tmRef(p,m,k); if(toMin(r)!=null){ T[k]=r; ch=true; } }
+  if(ch){ if(Object.keys(T).length) p.tko=T; else delete p.tko; } return ch; }
+// interne notities horen niet in de lijst die met het plan meegaat (kijkers en stewards krijgen die ook): daarvan alleen een controlegetal h en de verschuiving d; tmRows zoekt de tekst weer op
+const tmInt=k=>{ const [a,,f]=k.split(':'); return f==='intn'||f==='notes'&&(a==='i'||a==='z'); };
+const tmPack=r=>tmInt(r.k)?{k:r.k,h:hashS(r.o),d:r.d}:r;
+function tmRows(p,L){ const A=p&&p.tkm&&Array.isArray(p.tkm.rows)?p.tkm.rows:[]; L=L||tmList(p||{});
+  return A.map(r=>{ if(r.h===undefined) return r; for(const x of L) if(x.k===r.k){ if(hashS(x.v)===r.h) return {k:r.k,o:x.v,n:tmShift(x.v,r.d,true).s,d:r.d}; const o=tmShift(x.v,-r.d,true).s; if(hashS(o)===r.h) return {k:r.k,o,n:x.v,d:r.d}; } return null; }).filter(Boolean); }
+function tmMove(p,m){ if(!p||!m||m.tpl||m.score||toMin(m.time)==null||dayOver(m)) return 0; const T=p.tko||{}, ps=Object.keys(T).filter(k=>T[k]!==m.time&&toMin(T[k])!=null); if(!ps.length) return 0;
+  const X=new Set(Array.isArray(p.tkx)?p.tkx:[]), old=p.tkm||null, oR=tmRows(p), was=new Map(oR.map(r=>[r.k+'|'+r.n,r])), stay=new Map(oR.map(r=>[r.k+'|'+r.o,r])), rows=[], from=T[ps[0]];
+  for(const x of tmList(p)){ if(!ps.includes(x.part)) continue; const K=x.k+'|'+x.v, w=was.get(K), u=w?null:stay.get(K); // u = stond al in de lijst maar is nog niet verschoven: doorrekenen vanaf het eerdere voorstel
+    const dl=toMin(m.time)-toMin(T[x.part]), n=tmShift(u?u.n:x.v,dl,x.free).s, o=w?w.o:x.v; if(w||u) was.delete((w||u).k+'|'+(w||u).n);
+    if(!x.free&&!X.has(K)) x.set(x.v,n); if(o!==n) rows.push({k:x.k,o,n,d:((w||u||{}).d||0)+dl}); }
+  ps.forEach(k=>T[k]=m.time); p.tko=T;
+  const now=new Set(tmList(p).map(x=>x.k+'|'+x.v)), keep=[...was.values()].filter(r=>(now.has(r.k+'|'+r.n)||now.has(r.k+'|'+r.o))&&!rows.some(q=>q.k===r.k&&q.o===r.o)), all=[...keep,...rows];
+  if(all.length) p.tkm={from:old&&keep.length+rows.length&&old.to===from?old.from:from,to:m.time,rows:all.map(tmPack)}; else delete p.tkm;
+  return rows.length; }
+// na het ophalen van de gedeelde versie: ook plannen die niemand open heeft (automatisch schema). Alleen als plan en wedstrijdschema dezelfde aftrap hebben, dus niet halverwege een wijziging
+function tmAll(){ const ids=[]; if(BR.on||SFC_MODE==='steward') return ids; for(const m of db.matches) if(m.home) for(const v in STADIUMS){ const k=m.id+(v==='danie'?'':'@'+v), p=db.plans[k]; if(!p||!p.event||p.event.time!==m.time||!Auth.canWrite('plan:'+k)) continue; const s=tmStamp(p,m); if(tmMove(p,m)||s) ids.push('plan:'+k); }
+  return ids; }
+// wat staat er nog open voor dit plan? rows = verschoven tijden die nog niet zijn nagelopen, ask = tijden uit een template zonder aftrap
+function tmOpen(p){ const L=tmList(p||{}), at=new Map(L.map(x=>[x.k+'|'+x.v,x])), rows=[];
+  for(const r of tmRows(p,L)){ const a=at.get(r.k+'|'+r.n), b=at.get(r.k+'|'+r.o), x=a||b; if(x) rows.push({...r,x,on:!!a}); }
+  return {rows, ask:L.filter(x=>((p.tko||{})[x.part])==='?'), from:p.tkm&&p.tkm.from, to:p.tkm&&p.tkm.to}; }
+function tmBox(p,btn){ const O=tmOpen(p), n=O.rows.filter(r=>r.on).length, f=O.rows.length-n; if(!O.rows.length&&!O.ask.length) return '';
+  return `<div class="st-ko">${O.ask.length?`<b>${plural(O.ask.length,'time')} from the template to check</b>`:`<b>${n?plural(n,'time')+' moved with the kick-off':plural(f,'time')+' to check after the new kick-off'}</b><div>${esc(O.from)} → <b>${esc(O.to)}</b>${n&&f?' · '+plural(f,'other time')+' to check':''}</div>`}${btn?'<div><button class="btn" id="tmGo">Check the times…</button></div>':''}</div>`; }
+function tmDone(k){ save(); if(k===currentKey()&&$('#menu').classList.contains('hide')){ renderEvent(); renderAll(); updateBanner(); opsRender(); renderStatus(); } }
+function tmAsk(k){ const p=db.plans[k], m=db.matches.find(x=>planKey(x)===k); if(!p||!m||!Auth.canWrite('plan:'+k)) return; const O=tmOpen(p);
+  if(O.ask.length){ dlg({title:'Times from the template', ok:'Continue', cancel:'Later', body:`<p>${plural(O.ask.length,'time')} came along, for example <b>${esc(O.ask[0].v)}</b> (${esc(O.ask[0].lab)}).</p><div class="tm-h"><label for="tmKo">Made for a kick-off at</label><input type="time" id="tmKo"></div><p>This match kicks off at <b>${esc(m.time)}</b>.</p>`,
+      onOk:box=>{ const t=box.querySelector('#tmKo').value, q=db.plans[k]; if(toMin(t)==null){ toast('Enter the kick-off time'); return false; } if(!q) return; if(k===currentKey()) closeDrawer();
+        for(const x in (q.tko||{})) if(q.tko[x]==='?') q.tko[x]=t; tmMove(q,m); tmDone(k); setTimeout(()=>tmAsk(k),0); }}); return; }
+  if(!O.rows.length) return;
+  const G=new Map(); for(const r of O.rows){ const g=r.x.sub+'|'+r.o+'|'+r.n; if(!G.has(g)) G.set(g,[]); G.get(g).push(r); } const A=[...G.values()].sort((a,b)=>(a[0].x.free?1:0)-(b[0].x.free?1:0)), nF=A.filter(g=>!g[0].x.free).length, id=r=>r.k+'|'+r.o;
+  dlg({title:'Times and the new kick-off', ok:'Save', cancel:'Later', body:`<p style="margin-top:0">Kick-off ${esc(O.from)} → <b>${esc(O.to)}</b>.${nF?' Untick a time to put it back.':''}</p>`+A.map((g,i)=>{ const r=g[0], kinds={i:'post',r:'route',z:'zone',s:'line',c:'item',k:'car park',p:'line',e:'time'};
+      return `${i===nF?'<p class="dlg-h">In a text, tick to move</p>':''}<div class="tm-g"><label class="dlg-opt"><input type="checkbox" data-g="${i}"><span class="tm-x"><b>${g.length>1?esc(plural(g.length,kinds[r.k[0]]||'time')):esc(r.x.lab)}</b>${r.x.sub?`<small>${esc(r.x.sub)}</small>`:''}<span class="tm-v"><s>${esc(r.o)}</s><b>${esc(r.n)}</b></span></span></label>${g.length>1?`<details><summary>Choose one by one</summary>${g.map((x,j)=>`<label><input type="checkbox" data-r="${i}.${j}" ${x.on?'checked':''}>${esc(x.x.lab)}</label>`).join('')}</details>`:`<input type="checkbox" hidden data-r="${i}.0" ${r.on?'checked':''}>`}</div>`; }).join(''),
+    onRender:box=>A.forEach((g,i)=>{ const h=box.querySelector(`[data-g="${i}"]`), R=[...box.querySelectorAll('[data-r]')].filter(x=>x.dataset.r.split('.')[0]===String(i)), upd=()=>{ const n=R.filter(x=>x.checked).length; h.checked=n===R.length; h.indeterminate=n>0&&n<R.length; }; h.onchange=()=>R.forEach(x=>x.checked=h.checked); R.forEach(x=>x.onchange=upd); upd(); }),
+    onOk:box=>{ const on=new Map(); box.querySelectorAll('[data-r]').forEach(c=>{ const [i,j]=c.dataset.r.split('.'); on.set(id(A[i][j]),c.checked); });
+      const q=db.plans[k]; if(!q) return; if(k===currentKey()) closeDrawer(); const X=new Set(Array.isArray(q.tkx)?q.tkx:[]); let back=0, left=0; // opnieuw uitlezen: het plan kan intussen online gewijzigd zijn
+      for(const r of tmOpen(q).rows){ const w=on.get(id(r)); if(w===undefined){ left++; continue; } if(w){ X.delete(r.k+'|'+r.o); if(!r.on) r.x.set(r.o,r.n); } else { if(!r.x.free) X.add(r.k+'|'+r.o); if(r.on){ back++; r.x.set(r.n,r.o); } } }
+      if(X.size) q.tkx=[...X]; else delete q.tkx; if(!left) delete q.tkm; tmDone(k); toast(back?plural(back,'time')+' put back':'Times checked'); }}); }
+// gevolgen van een andere datum/aftrap: welke KO-regels van de tijdlijn staan nu op een andere tijd (de getypte tijden: zie tmMove)
 function koMoves(p,d){ const A=tlRows(p,{time:d.was.time}), B=tlRows(p,{time:d.now.time}), rng=x=>x.a.t==null?'':hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):'');
-  const old=new Map(A.map(x=>[x.r.id,rng(x)])), moved=[], fixed=[];
-  if(d.was.time!==d.now.time){
-    for(const x of tlSorted(B)){ const o=old.get(x.r.id), n=rng(x); if(o!==n) moved.push({l:x.r.label,o,n}); if((x.a.t!=null&&!x.a.rel)||(x.b.t!=null&&!x.b.rel)) fixed.push('Timeline: '+(x.r.label||'line')+' '+n); else if(HAS_TIME.test([x.r.note,x.r.intn].join('\n'))) fixed.push('Timeline note: '+(x.r.label||'line')); }
-    const T=planTypes(p);
-    for(const o of (p.items||[])){ const nm=o.name||(T.find(t=>t.id===o.ct)||{}).label||(TYPES[o.type]||{}).label||'Post';
-      if(String(o.shift||'').trim()) fixed.push('Post: '+nm+', shift '+String(o.shift).trim()); else if(HAS_TIME.test([o.tasks,o.responsibilities,o.instr,o.notes].join('\n'))) fixed.push('Post: '+nm+', time in the text'); }
-    for(const [l,A] of [['Route: ',p.routes],['Zone: ',p.zones]]) for(const o of (A||[])) if(HAS_TIME.test([o.notes,o.instr,o.intn].join('\n'))) fixed.push(l+(o.name||'without a name')+', time in the text');
-    for(const k in (p.phaseText||{})) for(const w of ['pri','risk']) for(const x of (Array.isArray((p.phaseText[k]||{})[w])?p.phaseText[k][w]:[])) if(HAS_TIME.test(x)) fixed.push((w==='pri'?'Priority: ':'Risk: ')+x);
-  }
-  return {moved,fixed}; }
-function koBox(p,d,w){ const M=koMoves(p,d), same=d.was.time===d.now.time;
+  const old=new Map(A.map(x=>[x.r.id,rng(x)])), moved=[]; if(d.was.time!==d.now.time) for(const x of tlSorted(B)){ const o=old.get(x.r.id), n=rng(x); if(o!==n) moved.push({l:x.r.label,o,n}); }
+  return moved; }
+function koBox(p,d){ const M=koMoves(p,d), same=d.was.time===d.now.time;
   return `<div class="st-ko"><b>${same?'Match date':'Kick-off'} changed</b><div>${esc(same?fxLong(d.was.date):d.was.date===d.now.date?d.was.time||'—':fxLong(d.was.date,d.was.time))} → <b>${esc(same?fxLong(d.now.date):d.was.date===d.now.date?d.now.time||'—':fxLong(d.now.date,d.now.time))}</b></div>`+
-    (M.moved.length?`<details open><summary>${plural(M.moved.length,'timeline line')} moved</summary><table>${M.moved.map(x=>`<tr><td>${esc(x.l)}</td><td>${esc(x.o||'—')}</td><td>→ <b>${esc(x.n||'—')}</b></td></tr>`).join('')}</table></details>`:'')+
-    (w&&M.fixed.length?`<details><summary>${plural(M.fixed.length,'fixed time')} to check (did not move)</summary><ul>${M.fixed.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:'')+'</div>'; }
+    (M.length?`<details open><summary>${plural(M.length,'timeline line')} moved</summary><table>${M.map(x=>`<tr><td>${esc(x.l)}</td><td>${esc(x.o||'—')}</td><td>→ <b>${esc(x.n||'—')}</b></td></tr>`).join('')}</table></details>`:'')+'</div>'; }
 function setApproval(st){ const w=canWriteCur(); if(!w){ toast('Your account can only view this plan'); return; }
   if(!isAdmin() && (st==='approved' || (state.approval||{}).st==='approved')){ toast(st==='approved'?'Only an admin can approve a plan':'Only an admin can change the approval'); return; }
   const a=Object.assign({},state.approval||{}), t=new Date().toISOString(), by=opsWho();
@@ -4492,7 +4562,7 @@ function statusAsk(st){ const f=planFacts(state), g=planGaps(f,true), M=postGaps
   const what = st==='approved' ? 'Approve this plan' : 'Mark this plan ready for review';
   dlg({title:what, ok: st==='approved'?(M.n?'Approve anyway':'Approve'):'Mark ready for review', okCls:'pri',
     body:`<p class="who">${esc(state.event.match||'This plan')}</p><p>${esc(factLine(f))}${f.routes||f.zones?' · '+plural(f.routes,'route')+' · '+plural(f.zones,'zone'):''}</p>`+
-      (st==='approved'&&D&&D.ko?koBox(state,D.ko,true):'')+(X?`<p class="dlg-h">Changed since the last approval</p><div class="df-c-row">${diffChips(X)}</div>${diffHtml(X)}`:'')+
+      (st==='approved'&&D&&D.ko?koBox(state,D.ko):'')+(st==='approved'?tmBox(state):'')+(X?`<p class="dlg-h">Changed since the last approval</p><div class="df-c-row">${diffChips(X)}</div>${diffHtml(X)}`:'')+
       (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:M.n?'':'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+missHtml(M)+
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
     onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>missBind(box,dlgClose) }); }
@@ -4503,9 +4573,10 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
     : `<div class="rk-row"><span>Match risk</span>${rk&&RISK[rk]?riskBadge(state):'<i class="rk-none">not set'+(w?' · set it in ✎ Edit':'')+'</i>'}</div>`;
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
+  if(w) h+=tmBox(state,true);
   if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
   h+=missHtml(M);
-  if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko,w):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`+(w&&a.snap?`<p class="st-seen">Stewards and view-only accounts still see the version approved ${esc(opsD(a.at)+' '+opsT(a.at))}. Urgent? Post it in the log and tick “Visible to stewards”.</p>`:'');
+  if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`+(w&&a.snap?`<p class="st-seen">Stewards and view-only accounts still see the version approved ${esc(opsD(a.at)+' '+opsT(a.at))}. Urgent? Post it in the log and tick “Visible to stewards”.</p>`:'');
   if(!w) h+=S.k==='ok'||S.k==='changed'?'<p class="st-seen">You see the approved version of this plan.</p>':readerNote()&&!opsIsStw()?'<p class="st-note">This plan has not been approved yet and can still change.</p>':'';
   const X=S.k==='changed'?curDiff():null;
   if(X) h+=`<div class="df-c-row">${diffChips(X)}</div><div class="st-act"><button class="btn" id="dfMap">${diffOn?'Hide on the map':'Show on the map'}</button></div><details class="st-df" ${diffOpen?'open':''}><summary>What changed since the approval</summary>${diffHtml(X)}</details>`;
@@ -4525,7 +4596,7 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   on('dfMap',()=>{ diffOn=!diffOn; if(diffOn&&view!=='map') setView('map'); drawDiff(); renderStatus(); });
   { const d=el.querySelector('.st-df'); if(d) d.ontoggle=()=>{ diffOpen=d.open; }; el.querySelectorAll('[data-df]').forEach(b=>{ b.onclick=()=>diffGo(X.map[+b.dataset.df]); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); b.click(); } }; }); }
   el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
-  on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
+  on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later. Until then, stewards and view-only accounts see the plan as it is now, marked as not approved.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
@@ -4583,7 +4654,7 @@ function planName(k){ if(k==='base') return 'Default set-up'; { const x=/^base@t
   return (m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC')+' ('+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+(m.venue&&m.venue!=='danie'?', '+venueOf(m).name:'')+')'; }
 function syncConcurrent(b,l,r,conflicts,key){ if(b==null || typeof b!=='object') return; /* geen gezamenlijke basis (bv. leeg plan dat deze browser zelf aanmaakte): dan valt niet te zeggen of iemand tegelijk werkte, geen melding (Jurre 14 dec: vals alarm) */ const keys=Object.keys(SECS);
   const ch=(x,y,k)=>stJ((x||{})[k])!==stJ((y||{})[k]);
-  const both=keys.filter(k=>ch(b,l,k)&&ch(b,r,k));
+  const both=keys.filter(k=>ch(b,l,k)&&ch(b,r,k)&&ch(l,r,k));
   const who=[...new Set(both.map(k=>(((r||{}).edits||{})[k]||{}).by).filter(Boolean))].join(', ');
   if(both.length) syncNote(`<b>${esc(planName(key||currentKey()))}</b><br>${esc(who||'Someone else')} changed the same part of this plan at the same time as you (${esc(both.map(k=>SECS[k]).join(', '))}). Both changes were combined${conflicts?'; where you both changed the same field, your version was kept':''}. Please check this plan.`,'c'+key+both.join()); }
 function syncWatch(r){ const E=(r&&r.edits)||{}, act=secActive(), me=Cloud.dev||'';
@@ -4697,8 +4768,9 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
       if(sel.has('pr')) state.phaseText=c.phaseText||{};
       if(sel.has('tl')){ state.sched=(c.sched||[]).filter(r=>r&&r.id).map(r=>({...cl('sched',r),id:nid(r)})); if(c.schedStd) state.schedStd=c.schedStd; else delete state.schedStd; }
       if(sel.has('chk')) state.check=(c.check||[]).filter(r=>r&&r.id).map(r=>({id:nid(r),g:r.g,text:r.text,done:false}));
+      { const T=state.tko={...(state.tko||{})}; for(const k of sel){ const r=tmRef(x.p,x.m,k); if(r) T[k]=r; else delete T[k]; } } tmMove(state,cur); // de vaste tijden horen bij de aftrap van de bron en schuiven mee naar deze wedstrijd
       state.copiedFrom={key:x.key, at:new Date().toISOString(), by:opsWho(), parts:[...sel], intn:inc};
-      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')+(nN?' · '+plural(nN,'internal note')+(inc?' included':' left out'):'')); } }); }
+      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')+(nN?' · '+plural(nN,'internal note')+(inc?' included':' left out'):'')); setTimeout(()=>tmAsk(currentKey()),0); } }); }
 
 /* ============ MY POST EN WIJZIGINGEN VOOR BEVEILIGERS (Jurre 30 dec) ============
    Alleen in de steward-link. Alles blijft op dit toestel (localStorage), er gaat niets naar het plan of de database:
