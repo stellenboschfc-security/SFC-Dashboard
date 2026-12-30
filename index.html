@@ -783,6 +783,16 @@ aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto
 .stat.m{border-left-color:var(--maroon);background:#f6e9ee}
 .stat .v{font-family:"Barlow Condensed";font-size:26px;font-weight:700;line-height:1;color:var(--maroon-d)}
 .stat .l{font-size:11.5px;color:var(--muted);margin-top:3px}
+#deploy{font-size:13px;margin-bottom:8px}
+.stats.t3{grid-template-columns:1fr 1fr}.stats.t3 .stat:last-child{grid-column:1/-1}
+/* inzet van beveiliging: zijpaneel en Security Briefing (maten in em, groeit mee op een groot scherm) */
+.dp{background:#f6e9ee;border-left:.3em solid var(--maroon);border-radius:.75em;padding:.65em .85em;line-height:1.3}
+.dp-h{display:flex;justify-content:space-between;align-items:baseline;gap:.6em;margin-bottom:.25em}.dp-h b{font:700 1.15em "Barlow Condensed",Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--maroon)}.dp-h span{font-size:.88em;font-weight:600;color:var(--muted);text-align:right}
+.dp-r{display:flex;justify-content:space-between;align-items:center;gap:.7em;padding:.24em 0;border-top:1px solid rgba(110,12,44,.13)}.dp-r small{display:block;font-size:.85em;color:var(--muted)}
+.dp-r>b{font:700 1.6em/1 "Barlow Condensed",Inter,sans-serif;color:var(--maroon-d);font-variant-numeric:tabular-nums}.dp-r.w,.dp-r.w>b{color:#8a4300}.dp-r.w{font-weight:600}
+.dp-i{display:inline-block;background:#fff0d6;color:#8a4300;border:1px solid #e0a04a;border-radius:.4em;font-size:.8em;font-weight:700;padding:.05em .45em;margin-left:.4em;white-space:nowrap}
+.dp-t{width:100%;border-collapse:collapse;margin-top:.45em;font-size:.93em;font-variant-numeric:tabular-nums}.dp-t th,.dp-t td{padding:.2em .3em;text-align:right;border-top:1px solid rgba(110,12,44,.13)}.dp-t th{font-weight:600;color:var(--muted)}.dp-t th:first-child{text-align:left}.dp-t td{font-weight:700}
+@media (min-width:761px) and (max-width:1340px){.bp-g button{padding:.55em .5em}}
 .layer{display:flex;align-items:center;gap:9px;padding:5px 2px;border-radius:6px;cursor:pointer;user-select:none}
 .layer:hover{background:#faf6f0}
 .layer input{accent-color:var(--maroon);margin:0}
@@ -1672,7 +1682,8 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   <div class="sec ph-sec" id="phaseSec"></div>
 
   <div class="sec">
-    <div class="stats" id="stats"></div>
+    <div id="deploy"></div>
+    <div class="stats t3" id="stats"></div>
   </div>
 
   <div class="sec">
@@ -2024,7 +2035,7 @@ function setMoment(on){ const old=markerSnap(); momentOn=!!on; db.momentOn=momen
 /* prioriteiten en risico's per wedstrijdplan en per moment (in het plan, dus gedeeld) */
 function phText(k,w){ const t=state.phaseText||(state.phaseText={}); const p=t[k]||(t[k]={}); return Array.isArray(p[w])?p[w]:(p[w]=[]); }
 function setPhase(p){ if(!PHASE_KEYS.includes(p)) return; const old=markerSnap(); curPhase=p; db.phase=p; save(); flowRebuild(); renderPhase(); renderMap(); moveMarkers(old); renderList(); window.__SFC_ANIM3D=true; refresh3D(); if(selected) drawerRedraw(); }
-function renderPhase(){
+function renderPhase(){ renderDeploy();
   const P=PHASES[curPhase], T=phaseTimes(), V=curVenue();
   $('#phaseTabs').classList.toggle('mon',momentOn);
   $('#phaseTabs').innerHTML=`<label class="msw" title="Match moment on/off"><input type="checkbox" id="momentSw" ${momentOn?'checked':''}><span class="sl"></span></label>`+
@@ -2770,7 +2781,6 @@ function renderStats(){
   const c=t=>state.items.filter(i=>i.type===t).length;
   const cap = state.zones.reduce((s,z)=>s+(+z.capacity||0),0);
   $('#stats').innerHTML = `
-    <div class="stat m"><div class="v">${c('security')+c('steward')}</div><div class="l">Security &amp; stewards</div></div>
     <div class="stat"><div class="v">${c('medical')+c('ambulance')}</div><div class="l">Medical &amp; ambulance</div></div>
     <div class="stat"><div class="v">${state.routes.filter(r=>r.type==='evacuation').length}</div><div class="l">Evacuation routes</div></div>
     ${editMode&&canWriteCur()?`<div class="stat m"><input class="vis-in" id="stVis" type="number" min="0" step="100" value="${esc(state.event.visitors||'')}" placeholder="${fmt(curVenue().capacity)}" title="Expected visitors for this match (empty = stadium capacity)"><div class="l">Expected visitors</div></div>`
@@ -2858,6 +2868,24 @@ function find(kind,id){ return (kind==='item'?state.items:kind==='route'?state.r
    Supervisor = post met 'supervis' in functie, naam of soort. Verwijst supId naar niets (meer), dan heeft de post geen supervisor. */
 const isSup=o=>/supervis/i.test([o.role,o.name,(TYPES[typeKey(o)]||{}).label].map(x=>x||'').join(' '));
 const isSecPost=o=>!isSup(o)&&(['security','steward','other'].includes(typeKey(o))||!BASE_TYPES.includes(typeKey(o)));
+/* Inzet van beveiliging (Jurre 30 dec): posten en mensen zijn twee verschillende getallen. Mensen = veld 'Number of staff'; niet ingevuld telt nooit als 1 maar als ontbrekend.
+   Supervisors staan apart en zitten niet in het totaal. Hele wedstrijd: iemand kan per moment op een andere post staan, dus nooit de momenten optellen maar het drukste moment nemen (de tabel toont ze alle drie). */
+const staffOf=o=>{ const n=Math.floor(+o.staff); return n>0&&n<1e6?n:0; };
+const isSecSup=o=>isSup(o)&&(['security','steward','other'].includes(typeKey(o))||!BASE_TYPES.includes(typeKey(o)));
+function deployOf(items,all){ // all = groep van een ander soort post (medisch, politie, ...): dan gaan de cijfers over die posten zelf
+  const isP=all?o=>true:isSecPost, isS=o=>!all&&isSecSup(o), sum=A=>A.reduce((n,o)=>n+staffOf(o),0);
+  const calc=A=>{ const P=A.filter(isP), S=A.filter(isS); return {posts:P.length, staff:sum(P), miss:P.filter(o=>!staffOf(o)&&!['gate','cctv','assembly'].includes(typeKey(o))).length, sup:S.length, supStaff:sum(S), other:sum(A.filter(o=>!isP(o)&&!isS(o)))}; };
+  const at=k=>calc(items.filter(o=>phasesOf('item',o).includes(k)));
+  if(momentOn) return at(curPhase);
+  const W=calc(items); if(items.every(o=>PHASE_KEYS.every(k=>phasesOf('item',o).includes(k))||!(isP(o)||isS(o)||staffOf(o)))) return W;
+  W.by=PHASE_KEYS.map(at); for(const k of ['staff','sup','supStaff','other']) W[k]=Math.max(...W.by.map(x=>x[k])); return W; }
+function deployHtml(items,all){ const D=deployOf(items,all), B=D.by, busy=k=>B&&B.some(x=>x[k]!==D[k])?'<small>At the busiest moment</small>':'', row=(l,v,c)=>`<div class="dp-r ${c||''}"><span>${l}</span><b>${v}</b></div>`, num=(n,p)=>n?fmt(n):p?'–':0;
+  const tr=(l,k,f)=>`<tr><th scope="row">${l}</th>${B.map(x=>`<td>${f?f(x):fmt(x[k])}</td>`).join('')}</tr>`;
+  return `<div class="dp"><div class="dp-h"><b>${all?'Deployment':'Security deployment'}</b><span>${momentOn?PHASES[curPhase].long:'Whole match'}</span></div>`+
+    row(all?'Posts':'Security posts',fmt(D.posts))+row('Assigned personnel'+(D.miss?' <i class="dp-i" style="font-style:normal">Incomplete</i>':'')+busy('staff'),num(D.staff,D.posts))+(all?'':row('Supervisors'+(D.supStaff>D.sup?`<small>${fmt(D.supStaff)} staff on supervisor posts</small>`:'')+busy('sup'),fmt(D.sup)))+
+    (D.miss||!all?row('Posts without staff numbers',fmt(D.miss),D.miss?'w':''):'')+(D.other?row('Other personnel<small>Medical, police, gates and other posts</small>',fmt(D.other)):'')+
+    (B?`<table class="dp-t"><thead><tr><th></th>${PHASE_KEYS.map(k=>`<th scope="col">${PHASES[k].label}</th>`).join('')}</tr></thead><tbody>${tr('Posts','posts')}${tr('Personnel','staff',x=>num(x.staff,x.posts))}${all?'':tr('Supervisors','sup')}</tbody></table>`:'')+'</div>'; }
+function renderDeploy(){ const el=$('#deploy'); if(el&&!BR.on) el.innerHTML=deployHtml(state.items); }
 const supOf=(o,items)=>o&&o.supId&&isSecPost(o)?(items||state.items).find(x=>x.id===o.supId&&x.id!==o.id&&isSup(x))||null:null;
 const supName=x=>x?[x.name,x.role].filter(Boolean).join(' · ')||(TYPES[typeKey(x)]||{}).label||'Supervisor':'';
 const supOpts=o=>{ const S=state.items.filter(x=>x.id!==o.id&&isSup(x)).sort((a,b)=>supName(a).localeCompare(supName(b),'en',{numeric:true})), c=supOf(o); return `<option value="">${S.length?'No supervisor':'No supervisors in this plan yet'}</option>`+S.map(x=>`<option value="${esc(x.id)}" ${c&&c.id===x.id?'selected':''}>${esc(supName(x))}</option>`).join(''); };
@@ -4338,8 +4366,8 @@ function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c
 const isGuard=o=>['security','steward'].includes(typeKey(o)), has=x=>!!String(x??'').trim();
 const POST_CHECK=[['Tasks',o=>has(o.tasks)],['Responsibilities',o=>has(o.responsibilities)],['Number of staff',o=>+o.staff>0],['Shift times',o=>has(o.shift)],['Supervisor',(o,I)=>isSup(o)||!!supOf(o,I)],['Radio channel',o=>has(o.radio)]];
 function postGaps(p){ const I=(p&&p.items)||[], G=I.filter(isGuard), bad=new Set();
-  const L=POST_CHECK.map(([l,ok])=>({l,items:G.filter(o=>!ok(o,I))})).filter(x=>x.items.length); L.forEach(x=>x.items.forEach(o=>bad.add(o.id))); return {n:bad.size, of:G.length, L}; }
-const missHtml=(M,open)=>M.n?`<div class="st-miss"><b>⚠ ${M.n} of ${plural(M.of,'security post')} ${M.n===1?'has':'have'} missing information</b>${M.L.map(x=>`<details ${open?'open':''}><summary>${esc(x.l)} missing · ${plural(x.items.length,'post')}</summary><div>${x.items.map(o=>`<button class="lnk" data-post="${esc(o.id)}">${esc(itemTitle(o))}</button>`).join('')}</div></details>`).join('')}</div>`:'';
+  const L=POST_CHECK.map(([l,ok])=>({l,items:G.filter(o=>!ok(o,I))})).filter(x=>x.items.length); L.forEach(x=>x.items.forEach(o=>bad.add(o.id))); return {n:bad.size, of:G.length, sup:G.some(isSup), L}; }
+const missHtml=(M,open)=>M.n?`<div class="st-miss"><b>⚠ ${M.n} of ${plural(M.of,'security post')}${M.sup?' and supervisors':''} ${M.n===1?'has':'have'} missing information</b>${M.L.map(x=>`<details ${open?'open':''}><summary>${esc(x.l)} missing · ${plural(x.items.length,'post')}</summary><div>${x.items.map(o=>`<button class="lnk" data-post="${esc(o.id)}">${esc(itemTitle(o))}</button>`).join('')}</div></details>`).join('')}</div>`:'';
 const missBind=(el,fn)=>el.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>{ if(fn) fn(); if(isMob()) document.body.classList.remove('side'); select('item',b.dataset.post,true); });
 // aftrap waarmee een plan nu rekent: uit het wedstrijdschema, anders uit het plan zelf
 const koOf=(p,m)=>{ const e=m||(p&&p.event)||{}; return {date:e.date||'', time:e.time||''}; };
@@ -4827,7 +4855,7 @@ menuTick(); setInterval(menuTick,1000);
       (draft()?`<div class="bp-draft ${BR.mode==='sec'?'no':''}">${BR.mode==='sec'?'⚠ NOT APPROVED YET: this plan can still change':S.k==='changed'?'DRAFT: this version has changes that are not approved yet':'DRAFT: this version is not approved yet'}</div>`:ko?`<div class="bp-draft">The date or kick-off changed after this plan was approved (was ${esc(fxLong(a.ko.date,a.ko.time))})</div>`:'');
     const b=(k,l,on,x)=>`<button data-a="${k}" class="${on?'on':''} ${x&&x.c?'ph':''}" aria-pressed="${!!on}" ${x&&x.c?`style="--c:${x.c}"`:''} ${x&&x.t?`title="${x.t}" aria-label="${x.t}"`:''}>${l}</button>`, fc=document.activeElement&&document.activeElement.closest('#bpDock')&&document.activeElement.dataset.a;
     el('bpDock').innerHTML=`<div class="bp-g">${b('map','2D Map',view==='map')}${b('3d','3D Stadium',view==='3d')}</div><div class="bp-g">${b('ph','Whole match',!momentOn)}${PHASE_KEYS.map(k=>b('ph:'+k,PHASES[k].label,momentOn&&curPhase===k,{c:PHASES[k].color})).join('')}</div>
-      <div class="bp-g">${b('p:tl','Timeline',panel==='tl')}${b('p:pr','Priorities &amp; Risks',panel==='pr')}${b('p:la','Map layers',panel==='la')}${b('posts','Posts',panel==='sel')}${BR.mode==='sec'?b('p:gr','Group',panel==='gr'||!!G):''}${D0?b('p:df','Changes',panel==='df'):''}</div>
+      <div class="bp-g">${b('p:tl','Timeline',panel==='tl')}${b('p:pr','Priorities &amp; Risks',panel==='pr')}${b('p:la','Map layers',panel==='la')}${b('posts','Posts',panel==='sel')}${BR.mode==='sec'?b('p:gr','Staff &amp; groups',panel==='gr'||!!G):''}${D0?b('p:df','Changes',panel==='df'):''}</div>
       <div class="bp-g">${[['ls','Laser pointer','Pointer'],['ci','Draw a circle','Circle'],['ar','Draw an arrow','Arrow'],['ro','Mark a route','Route'],['lo','Mark a location','Spot']].map(([k,t,l])=>b('t:'+k,svg(k)+`<span class="tl">${l}</span>`,tool===k,{t})).join('')}${b('clear',svg('cl')+'Clear',false,{t:'Clear all markings'})}</div>`;
     if(fc){ const x=[...el('bpDock').querySelectorAll('button')].find(q=>q.dataset.a===fc); if(x) x.focus(); }
     side(keep); if(!keep) render(); }
@@ -4847,10 +4875,10 @@ menuTick(); setInterval(menuTick,1000);
     else if(panel==='pr'){ h='Priorities &amp; Risks'; sm=F.risk&&RISK[F.risk]?RISK[F.risk].l:''; const li=(k,w,l)=>{ const a=phLines(F.phaseText,k,w); return a.length?`<h4 style="margin-top:.5em">${l}</h4><ul>${a.map(x=>'<li>'+esc(mask(x))+'</li>').join('')}</ul>`:''; };
       b=(momentOn?[curPhase]:PHASE_KEYS).map(k=>phB(k)+(li(k,'pri','Priorities')+li(k,'risk','Risks')||'<p>No priorities or risks in the plan for this moment.</p>')).join(''); }
     else if(panel==='la'){ h='Map layers'; b=`<div class="bp-q"><button data-a="l:all">Show all</button><button data-a="l:none">Hide all</button></div>`+LAY.map(([k,l,col,d])=>{ const n=cnt(k,d); return `<label class="bp-l ${n===0?'z':''}"><input type="checkbox" data-l="${k}" ${L0[k]?'checked':''}><i style="--c:${col}"></i><span>${esc(l)}</span><em>${n==null?'':n}</em></label>`; }).join('')+(BR.mode==='plan'||seeInt()?'<h4>Privacy</h4>':'')+(BR.mode==='plan'?`<label class="bp-l"><input type="checkbox" data-l="_p" ${showPriv?'checked':''}><span>Show contact details</span></label>`:'')+(seeInt()?`<label class="bp-l"><input type="checkbox" data-l="_n" ${showInt?'checked':''}><span>Show internal notes</span></label>`:''); }
-    else if(panel==='gr'){ const by=grp?grp.by:'all', GL=grp?groups(grp.by,F.items):[], G=curG(), A=G?order():[], E=G?state.items.filter(o=>EMERG(o)&&!G.ids.has(o.id)):[]; h=G?G.l:'Present by group'; sm=G?GRP[by].replace('By ','')+' · '+plural(A.length,'post'):'';
+    else if(panel==='gr'){ const by=grp?grp.by:'all', GL=grp?groups(grp.by,F.items):[], G=curG(), A=G?order():[], E=G?state.items.filter(o=>EMERG(o)&&!G.ids.has(o.id)):[]; h=G?G.l:'Staff & groups'; sm=G?GRP[by].replace('By ','')+' · '+plural(A.length,'post'):'';
       const pst=(o,long)=>`<button class="bp-p" data-post="${esc(o.id)}" style="--c:${TYPES[typeKey(o)].color}"><i>${TYPES[typeKey(o)].g}</i><span><b>${esc(mask(pname(o)))}</b>${[o.name?o.role:'',o.zone,o.shift,o.radio].filter(Boolean).length?`<small>${esc(mask([o.name?o.role:'',o.zone,o.shift,o.radio].filter(Boolean).join(' · ')))}</small>`:''}${long?[o.tasks,o.instr].filter(has).map(t=>`<em>${esc(mask(t))}</em>`).join(''):''}</span></button>`;
       const er=state.routes.filter(r=>['evacuation','emergency'].includes(r.type)&&inPh('route',r));
-      b=`<div class="bp-by">${Object.entries(GRP).map(([k,l])=>`<button data-g="${k}" class="${k===by?'on':''}" aria-pressed="${k===by}">${l}</button>`).join('')}</div>`+(grp?`<select class="bp-sg" data-l="_g" aria-label="Group">${GL.map(g=>`<option value="${esc(g.k)}" ${g.k===grp.k?'selected':''}>${esc(mask(g.l))} (${F.items.filter(o=>g.ids.has(o.id)&&inPh('item',o)).length})</option>`).join('')}</select>`:'')+
+      b=`<div class="bp-by">${Object.entries(GRP).map(([k,l])=>`<button data-g="${k}" class="${k===by?'on':''}" aria-pressed="${k===by}">${l}</button>`).join('')}</div>`+(grp?`<select class="bp-sg" data-l="_g" aria-label="Group">${GL.map(g=>`<option value="${esc(g.k)}" ${g.k===grp.k?'selected':''}>${esc(mask(g.l))} (${F.items.filter(o=>g.ids.has(o.id)&&inPh('item',o)).length})</option>`).join('')}</select>`:'')+deployHtml(G?F.items.filter(o=>G.ids.has(o.id)):F.items,!!G&&by==='type'&&!['security','steward','other'].includes(grp.k.slice(2))&&BASE_TYPES.includes(grp.k.slice(2)))+
         (G?(A.length?A.map(o=>pst(o,true)).join(''):'<p>No posts in this group at this moment.</p>')+(E.length||er.length?`<h4>Emergency facilities and routes</h4>${E.map(o=>pst(o)).join('')}${er.map(r=>`<button class="bp-p" data-route="${esc(r.id)}" style="--c:${rtOf(r).color}"><i>→</i><span><b>${esc(mask(r.name||rtOf(r).label))}</b>${r.name?`<small>${rtOf(r).label}</small>`:''}</span></button>`).join('')}`:''):''); }
     else if(panel==='df'){ const D=dv(); h='Changes'; sm='Compared with the version approved '+when(F.approval.at); b=`<label class="bp-l"><input type="checkbox" data-l="_d" ${BR.chg?'checked':''}><span>Show the changes on the map</span></label><div class="df-c-row">${diffChips(D)}</div>${diffHtml(D)}`; }
     h=panel==='pr'?h:esc(mask(h)); p.innerHTML=`<div class="bp-h" style="--c:${c}">${sm?`<small>${esc(sm)}</small>`:''}<h2>${h}</h2><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="bp-b">${b}</div>${f?`<div class="bp-f">${f}</div>`:''}`; p.className='open'+(fit?' fit':''); if(top) p.querySelector('.bp-b').scrollTop=top; }
