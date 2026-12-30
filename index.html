@@ -4567,7 +4567,8 @@ function opsAdd(){ if(opsIsStw()){ opsAddStw(); return; } if(!opsWrite()){ toast
   if(!Array.isArray(state.log)) state.log=[]; state.log.push(e); opsSeen && opsSeen.add(e.id);
   tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; delete $('#opsPri').dataset.u; opsFire(); save(); opsRender(); if(e.stw&&e.pri==='high') toast('Sent to all guards: stays on their screen until they tap Got it'); if(!isMob()) tx.focus(); }
 function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  // een cel die met = + - @ begint, opent Excel als formule: ' ervoor. Ook na een ; of nieuwe regel, want Excel deelt daar soms een cel op
+  const q=v=>'"'+String(v??'').replace(/(^|[;\t\r\n])(\s*)(?=[=+\-@＝＋－＠])/g,"$1$2'").replace(/"/g,'""')+'"';
   const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates','Archived','Archived by','Reason','Received']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.arch?'Archived':e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | '),e.arch?opsD(e.arch.at)+' '+opsT(e.arch.at):'',e.arch?e.arch.by:'',e.arch?e.arch.why:'',e.rt?opsD(e.rt)+' '+opsT(e.rt):'']));
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='match-log-'+currentKey().replace(/[^a-z0-9@_-]/gi,'')+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
