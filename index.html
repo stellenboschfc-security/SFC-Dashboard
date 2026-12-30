@@ -708,6 +708,24 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .blkLbl{transform:translate(-50%,-50%);width:max-content;background:rgba(255,255,255,.92);border:2px solid;border-radius:4px;padding:0 3px;font:700 10px/12px Inter,sans-serif;color:#222;text-align:center;white-space:nowrap}.blkLbl i{display:block;font:500 8.5px/10px Inter,sans-serif;font-style:normal;color:#555}
 .sfIcon{transform:translate(-50%,-50%);min-width:15px;height:15px;padding:0 2px;border-radius:3px;border:1.5px solid #fff;color:#fff;font:700 9px/12px Inter,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.45);box-sizing:border-box}
 .sfIcon.big{min-width:22px;height:18px;font-size:10px;line-height:15px}
+#pr{display:none}
+@media print{
+  @page{size:A4;margin:11mm 11mm 13mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:8pt Arial,sans-serif;color:#555}}
+  html:has(#pr),body:has(>#pr){display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;position:static!important}
+  body:has(>#pr)>:not(#pr){display:none!important}
+  #pr{display:block;color:#1d1a19;font:9.5pt/1.38 Inter,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #pr table{width:100%;border-collapse:collapse}#pr td,#pr th{text-align:left;vertical-align:top;padding:0;overflow-wrap:anywhere}#pr p{margin:0}
+  #pr .pg>thead>tr>td{padding-bottom:4mm}#pr .hd{display:flex;justify-content:space-between;gap:6mm;align-items:baseline;padding-bottom:1.2mm}#pr .hd b{font-size:12pt}#pr .hd span{text-align:right}
+  #pr .st{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6mm;padding:1.3mm 2.5mm;font-size:8.5pt;font-weight:700;border-radius:1mm}#pr .st span{font-weight:400}#pr .st.ok{background:#e3f1e8;color:#14532d}#pr .st.no{background:#b3261e;color:#fff;font-size:9.5pt}
+  #pr h1{font:700 20pt/1.1 "Barlow Condensed",Arial,sans-serif;margin:0 0 3mm;color:#6e0c2c}#pr h2{font:700 14pt/1.1 "Barlow Condensed",Arial,sans-serif;margin:6mm 0 2mm;color:#6e0c2c;break-after:avoid}#pr h3{font-size:10pt;margin:0 0 1mm;break-after:avoid}
+  #pr dl{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 4mm;margin:0 0 4mm}#pr dt{font-size:8pt;color:#555}#pr dd{margin:0;font-weight:700}
+  #pr figure{margin:0;break-inside:avoid}#pr figure.pb{margin-top:5mm}#pr figure img{display:block;width:100%;max-height:205mm;object-fit:contain;object-position:left top}#pr figcaption{font-size:7.5pt;color:#555;margin-top:1mm}
+  #pr .k{break-inside:avoid;margin-bottom:3mm}#pr .two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}#pr ul{margin:.5mm 0 0;padding-left:4.5mm}
+  #pr .t{margin-bottom:4mm}#pr .t>tbody{break-inside:avoid;border-top:.25mm solid #cfc9c4}#pr .t td,#pr .t th{padding:1.2mm 2mm 1.2mm 0}#pr .t th{font-size:8pt;font-weight:600;color:#555}#pr .t th.g{font-size:10.5pt;font-weight:700;color:#1d1a19;background:#f1ece7;padding:1.4mm 2mm}#pr .t th.g span{font-weight:400;color:#555}#pr .t td.d{padding-top:0;font-size:8.8pt}#pr .t small{font-size:8.3pt;color:#555}
+  #pr .n{width:10mm}#pr .n i{display:inline-block;min-width:6mm;height:6mm;padding:0 1mm;box-sizing:border-box;border-radius:3mm;color:#fff;font:700 8pt/6mm Arial,sans-serif;text-align:center}#pr .n i.q{border-radius:.8mm}#pr .tm{width:27mm;font-weight:700}
+}
+#prP{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}body.mob #prP{font-size:16px}
+#fxeStay{margin:8px 0 0;padding:9px 11px;border-radius:8px;background:#fff4e0;border:1px solid #e6b45c;color:#4a3000;font-size:12.5px;line-height:1.45}#fxeStay[hidden]{display:none}
 </style>
 <script>/* Leaflet 1.9.4 (BSD-2-Clause, (c) Volodymyr Agafonkin, CloudMade) - built into this page so the map never depends on an external CDN */
 /* @preserve
@@ -954,6 +972,13 @@ body.brief #flowTag{font-size:calc(var(--u)*.95)}
 #toolbar .msg.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--ink);font-size:13px}
 #toolbar .msg.pick>span{flex:1 1 170px}
 #toolbar .msg .btn{padding:6px 12px}
+/* punten van een route of gebied verslepen */
+.vh{display:grid;place-items:center;cursor:move}
+.vh i{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.vh.mid i{width:11px;height:11px;border-width:2px;opacity:.85}
+.vh:hover i,.vh:focus-visible i{background:var(--gold-l)}
+body.mob .vh i{width:20px;height:20px}body.mob .vh.mid i{width:14px;height:14px}
+.vh-pop{font-size:13px}.vh-pop .btn{padding:8px 12px}body.mob .vh-pop .btn{min-height:44px}
 #toolStop{border-color:var(--maroon);color:var(--maroon)}
 #toolbar.in3d .ttl span{display:none}
 #toolbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1001;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:10px 12px;display:none;max-width:calc(100% - 140px)}
@@ -1688,6 +1713,23 @@ body.brief.bp-sel .leaflet-safety-pane{opacity:.3}
 .ops-sw{border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700;background:#fbf1dc;color:#8a6417}.ops-swchk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink);margin-right:auto}.ops-swchk input{width:auto;margin:0}
 body.mob #ops{width:100%;box-shadow:none}
 body.mob #opsBtn{order:3;padding:6px 10px;font-size:12.5px}
+/* zijpaneel in tabbladen (Jurre 30 dec) */
+#sideTabs{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding:9px 12px}
+#sideTabs .stt{display:flex;gap:5px}
+#sideTabs .stt button{flex:1;min-height:36px;border:0;border-radius:9px;background:#f1ebe2;color:#5a4c51;font-weight:600;font-size:13.5px;cursor:pointer}
+#sideTabs .stt button.on{background:var(--maroon);color:#fff}
+#sideSt{width:100%;margin-top:8px;border:0;background:none;padding:2px;align-items:center;gap:7px;font-size:12px;color:#8a4300;text-align:left;cursor:pointer}
+body.mob #sideTabs{top:var(--sh,0px)}body.mob #sideTabs .stt button{min-height:44px;font-size:14.5px}body.mob #sideSt{min-height:40px;font-size:13px}
+aside[data-tab=plan]>.sec:not([data-g=plan]),aside[data-tab=map]>.sec:not([data-g=map]),aside[data-tab=posts]>.sec:not([data-g=posts]){display:none!important}
+aside .list{max-height:none}#priSec{scroll-margin-top:calc(var(--sh,0px) + 56px)}
+.pr-m{margin:0 0 6px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:9px;padding:0 10px}
+.pr-m>summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:34px;font-weight:700;font-size:13px;list-style:none}.pr-m>summary::-webkit-details-marker{display:none}
+.pr-m>summary small{margin-left:auto;font-weight:500;color:var(--muted);font-size:12px}
+.pr-m h4{margin:4px 0 2px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}.pr-m h4.pri{color:#1e7a46}.pr-m h4.risk{color:#b3261e}
+.pr-m ul{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.45}
+.pr-m .ph-add{margin:2px 0 9px}
+body.mob .pr-m>summary{min-height:44px;font-size:14px}body.mob .pr-m ul{font-size:14.5px}body.mob .ph-ed input{min-height:42px;font-size:16px}body.mob .ph-x{min-width:40px;min-height:42px}body.mob .ph-add{min-height:42px;padding:3px 14px;font-size:14px}
+.st-gaps .lnk{color:inherit;font:inherit;text-decoration:underline;padding:0;border:0;background:none;cursor:pointer;text-align:left}
 /* grote knoppen om te melden: telefoon, en altijd in de steward-link (Jurre 30 dec) */
 .rq,.rp{display:none}
 body.mob .rq,.ops-form.stw .rq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -1806,41 +1848,43 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 <aside>
   <div class="sidehead"><span>Plan &amp; layers</span><button id="sideClose" title="Close" aria-label="Close">×</button></div>
   <button id="brSide">▶ Start a briefing</button>
-  <div class="sec st-sec" id="statusSec" style="display:none"></div>
-  <div class="sec ph-sec" id="phaseSec"></div>
+  <div id="sideTabs"><div class="stt" role="tablist" aria-label="Side panel"></div><button id="sideSt" style="display:none"></button></div>
+  <div class="sec st-sec" id="statusSec" data-g="plan" style="display:none"></div>
+  <div class="sec" id="priSec" data-g="plan" style="display:none"></div>
+  <div class="sec ph-sec" id="phaseSec" data-g="plan"></div>
 
-  <div class="sec">
+  <div class="sec" data-g="plan">
     <div id="deploy"></div>
     <div class="stats t3" id="stats"></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="map">
     <h3>Map layers <span class="cnt">on/off</span></h3>
     <div id="layers"></div>
   </div>
 
-  <div class="sec" id="parkSec" style="display:none">
+  <div class="sec" id="parkSec" data-g="plan" style="display:none">
     <h3>Car parks <span class="cnt" id="parkCount"></span></h3>
     <div id="parkList"></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="posts">
     <h3>Staff &amp; posts <span class="cnt" id="itemCount"></span></h3>
     <input class="search" id="search" placeholder="Search by name, role or zone…">
     <div class="list" id="itemList"></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="posts">
     <h3>Routes <span class="cnt" id="routeCount"></span></h3>
     <div class="list" id="routeList"></div>
   </div>
 
-  <div class="sec" style="display:none">
+  <div class="sec" data-g="posts" style="display:none">
     <h3>Zones &amp; capacity</h3>
     <div id="zoneTable"></div>
   </div>
 
-  <div class="sec ev" style="display:none"><!-- Event-blok weggehaald (Jurre 14 dec): bezoekers in de tegel bovenaan (Edit), poorten in het tijdschema -->
+  <div class="sec ev" data-g="plan" style="display:none"><!-- Event-blok weggehaald (Jurre 14 dec): bezoekers in de tegel bovenaan (Edit), poorten in het tijdschema -->
     <h3>Event</h3>
     <label>Match</label><input id="evMatch" placeholder="e.g. Stellenbosch FC – opponent">
     <div class="two">
@@ -1854,10 +1898,11 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <p class="hint ev-note" id="evNote" style="display:none"></p>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-g="plan">
     <h3>Data</h3>
     <div class="row">
       <button class="btn pri" id="exportBtn">Export</button>
+      <button class="btn" id="printBtn" style="display:none" title="Print this plan or save it as a PDF">Print / PDF</button>
       <button class="btn" id="importBtn">Import</button>
       <button class="btn" id="copyBtn2" title="Copy posts, routes, zones, priorities, timeline or checklist from a template or another match at this stadium">Copy from…</button>
       <button class="btn danger" id="resetBtn" title="Choose which parts of this plan to delete">Clear…</button>
@@ -1909,7 +1954,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   <div class="bd">
     <p class="who" id="fxeWho"></p><p class="was" id="fxeWas"></p>
     <div class="g"><div><label>New date</label><input id="fxeDate" type="date"></div><div><label>Kick-off</label><input id="fxeTime" type="time"></div></div>
-    <div id="fxeVenueBox"><label for="fxeVenue">Stadium</label><select id="fxeVenue"></select></div>
+    <div id="fxeVenueBox"><label for="fxeVenue">Stadium</label><select id="fxeVenue"></select><p id="fxeStay" role="status" hidden></p></div>
     <div class="rk-row fxe-rk" id="fxeRisk"></div>
     <label class="ppchk"><input type="checkbox" id="fxePP"> Postponed</label>
   </div>
@@ -1987,6 +2032,13 @@ const SESS_KEY='sfc-auth-v1', STW_KEY='sfc-steward-token', OWNER_KEY='sfc-data-o
 })();
 const SFC_MODE = (()=>{ try{ return localStorage.getItem(STW_KEY) && !sessionStorage.getItem('sfc-setup') ? 'steward' : 'user'; }catch(e){ return 'user'; } })();
 const STORE_KEY = SFC_MODE==='steward' ? 'sfc-steward-v1' : 'sfc-security-dashboard-v3';
+// Niemand ingelogd = geen plannen op dit toestel (Jurre 30 dec). Uitzondering: eigen wijzigingen die nog niet verstuurd waren
+// toen de sessie stopte (UNSENT_KEY): die blijven hooguit 7 dagen staan, tot er opnieuw wordt ingelogd.
+const UNSENT_KEY='sfc-unsent', ACC_STORE=['sfc-security-dashboard-v3','sfc-security-dashboard-v3-seen','sfc-sync-base-v1',UNSENT_KEY];
+(function(){ try{ if(localStorage.getItem(SESS_KEY)) return; let u=null; try{ u=JSON.parse(localStorage.getItem(UNSENT_KEY)); }catch(e){}
+  if(!(u && Date.now()-u.at<7*864e5)) ACC_STORE.forEach(k=>localStorage.removeItem(k)); }catch(e){} })();
+let storeOff=false; // na het wissen niets meer terugschrijven vanuit het geheugen
+function storeDb(){ if(!storeOff) try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} }
 
 /* ============ TELEFOON: layout-klasse (Jurre 7 dec) ============ */
 const MOBQ=matchMedia('(max-width:820px), (max-height:520px) and (pointer:coarse)');
@@ -2121,7 +2173,7 @@ let state = getPlan('base');
 const BR={on:false}; // Briefing Mode (presentatie): zolang die aan staat wordt er niets opgeslagen, zie het blok BRIEFING MODE
 let stT=null, ptrDown=false; addEventListener('pointerdown',()=>{ ptrDown=true; },true); ['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,()=>{ ptrDown=false; },true));
 const statusSoon=()=>{ clearTimeout(stT); stT=setTimeout(()=>{ if(ptrDown){ statusSoon(); return; } try{ /* knop ingedrukt: niet hertekenen, anders gaat de klik verloren */ renderStatus(); drawDiff(); }catch(e){} },250); }; // na elke wijziging: status en verschillen met de goedgekeurde versie
-function save(){ if(BR.on) return; statusSoon(); try{ if(canWriteCur()) tmStamp(state,matchById(currentId)); }catch(e){} try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
+function save(){ if(BR.on) return; statusSoon(); try{ if(canWriteCur()) tmStamp(state,matchById(currentId)); }catch(e){} try{ secTrack(); }catch(e){} storeDb(); if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
 const matchById = id => BR.on&&id===BR.id ? BR.m : db.matches.find(m=>m.id===id) || tplById(id) || undefined;
 const isTpl = () => !!tplById(currentId);
@@ -2191,7 +2243,30 @@ function setMoment(on){ const old=markerSnap(); momentOn=!!on; db.momentOn=momen
 /* prioriteiten en risico's per wedstrijdplan en per moment (in het plan, dus gedeeld) */
 function phText(k,w){ const t=state.phaseText||(state.phaseText={}); const p=t[k]||(t[k]={}); return Array.isArray(p[w])?p[w]:(p[w]=[]); }
 function setPhase(p){ if(!PHASE_KEYS.includes(p)) return; const old=markerSnap(); curPhase=p; db.phase=p; save(); flowRebuild(); renderPhase(); renderMap(); moveMarkers(old); renderList(); window.__SFC_ANIM3D=true; refresh3D(); if(selected) drawerRedraw(); }
-function renderPhase(){ renderDeploy();
+/* vast blok met prioriteiten en risico's per moment, ook zonder Match moment (Jurre 30 dec) */
+const priShut=new Set(), priOpen=new Set(); let priLast='';
+function renderPri(){ const el=$('#priSec'); if(!el||BR.on) return; const w=editMode&&canWriteCur(), now=momentOn?curPhase:(phaseNow()||{}).ph||'', L=(k,x)=>phLines(state.phaseText,k,x);
+  if(priLast!==currentId+now){ priLast=currentId+now; priShut.clear(); priOpen.clear(); }
+  const n=PHASE_KEYS.reduce((a,k)=>a+L(k,'pri').length+L(k,'risk').length,0); el.style.display=n||canWriteCur()?'':'none';
+  const part=(k,x,l)=>{ if(w){ const a=(((state.phaseText||{})[k])||{})[x]||[]; return `<h4 class="${x}">${l}</h4>${a.length?`<ul class="ph-ed">${a.map((v,i)=>`<li><input data-ph="${k}" data-w="${x}" data-i="${i}" value="${esc(v)}" placeholder="Type here…" aria-label="${l}, ${PHASES[k].label}"><button class="ph-x" data-ph="${k}" data-w="${x}" data-i="${i}" title="Remove" aria-label="Remove">✕</button></li>`).join('')}</ul>`:''}<button class="ph-add" data-ph="${k}" data-w="${x}">+ Add</button>`; }
+    const a=L(k,x); return a.length?`<h4 class="${x}">${l}</h4><ul>${a.map(v=>'<li>'+esc(v)+'</li>').join('')}</ul>`:''; };
+  const keys=PHASE_KEYS.filter(k=>w||L(k,'pri').length||L(k,'risk').length);
+  el.innerHTML=`<h3>Priorities &amp; risks</h3>`+(keys.length?keys.map(k=>{ const c=L(k,'pri').length+L(k,'risk').length, o=priOpen.has(k)||(!priShut.has(k)&&(now?k===now:w?k===keys[0]||c>0:true)); return `<details class="pr-m" data-k="${k}" style="--c:${PHASES[k].color}" ${o?'open':''}><summary>${PHASES[k].label}<small>${k===now?'now · ':''}${c||'none'}</small></summary>${part(k,'pri','Priorities')}${part(k,'risk','Risks')}</details>`; }).join(''):'<p class="hint" style="margin:0">None added yet. Click ✎ Edit to add them.</p>');
+  el.querySelectorAll('.pr-m>summary').forEach(x=>x.onclick=()=>{ const d=x.parentNode, k=d.dataset.k; if(d.open){ priOpen.delete(k); priShut.add(k); } else { priShut.delete(k); priOpen.add(k); } });
+  el.querySelectorAll('.ph-ed input').forEach(x=>x.oninput=()=>{ phText(x.dataset.ph,x.dataset.w)[+x.dataset.i]=x.value; save(); });
+  el.querySelectorAll('.ph-x').forEach(b=>b.onclick=()=>{ phText(b.dataset.ph,b.dataset.w).splice(+b.dataset.i,1); save(); renderPri(); });
+  el.querySelectorAll('.ph-add').forEach(b=>b.onclick=()=>{ const {ph,w}=b.dataset; phText(ph,w).push(''); save(); renderPri(); const q=el.querySelectorAll(`.ph-ed input[data-ph="${ph}"][data-w="${w}"]`); if(q.length) q[q.length-1].focus(); }); }
+/* tabbladen van het zijpaneel: Plan, Layers, Posts. Op Layers en Posts blijft de planstatus als regel zichtbaar */
+const SIDE_TABS=[['plan','Plan'],['map','Layers'],['posts','Posts']];
+function sideTab(t,keep){ const as=document.querySelector('aside'), nav=as.querySelector('.stt'); as.dataset.tab=t;
+  nav.innerHTML=SIDE_TABS.map(([k,l])=>`<button role="tab" data-k="${k}" class="${k===t?'on':''}" aria-selected="${k===t}" tabindex="${k===t?0:-1}">${l}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ sideTab(b.dataset.k); nav.querySelector('.on').focus({preventScroll:true}); };
+    b.onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); const i=SIDE_TABS.findIndex(x=>x[0]===b.dataset.k); sideTab(SIDE_TABS[(i+d+3)%3][0]); nav.querySelector('.on').focus({preventScroll:true}); }; });
+  sideSt(); if(!keep) as.scrollTop=0; }
+function sideSt(){ const b=$('#sideSt'), m=matchById(currentId), as=document.querySelector('aside'); if(!b) return; const on=!!m&&!m.tpl&&canWriteCur()&&as.dataset.tab!=='plan'; b.style.display=on?'flex':'none'; if(!on) return;
+  const S=planStatus(state,m), n=postGaps(state).n; b.innerHTML=stBadge(S.k)+(n?`<span>${plural(n,'post')} with missing information</span>`:''); b.title='Show plan status'; }
+function priGo(){ sideTab('plan'); if(!editMode&&canWriteCur()) setEdit(true); PHASE_KEYS.forEach(k=>priShut.delete(k)); renderPri(); $('#priSec').scrollIntoView({block:'start'}); const b=$('#priSec .ph-ed input')||$('#priSec .ph-add'); if(b&&!isMob()) b.focus({preventScroll:true}); }
+function renderPhase(){ renderDeploy(); renderPri();
   const P=PHASES[curPhase], T=phaseTimes(), V=curVenue();
   $('#phaseTabs').classList.toggle('mon',momentOn);
   $('#phaseTabs').innerHTML=`<label class="msw" title="Match moment on/off"><input type="checkbox" id="momentSw" ${momentOn?'checked':''}><span class="sl"></span></label>`+
@@ -2207,9 +2282,6 @@ function renderPhase(){ renderDeploy();
   const now=phaseNow(); const nowMk = (now && now.min>=T.start && now.min<=T.clear) ? `<div class="now" style="left:${pct(now.min)}"></div>` : '';
   const n=(arr,k)=>arr.filter(o=>phaseOn(k,o)).length;
   const fi=n(state.items,'item'), fr=n(state.routes,'route'), fz=n(state.zones,'zone');
-  const li=w=>{ const a=editMode ? phText(curPhase,w) : ((((state.phaseText||{})[curPhase])||{})[w]||[]).filter(x=>String(x).trim());
-    if(editMode) return '<ul class="ph-ed">'+a.map((x,i)=>`<li><input data-w="${w}" data-i="${i}" value="${esc(x)}" placeholder="Type here…"><button class="ph-x" data-w="${w}" data-i="${i}" title="Remove">✕</button></li>`).join('')+`</ul><button class="ph-add" data-w="${w}">+ Add</button>`;
-    return a.length ? '<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '<p class="ph-empty">Nothing added yet. Click ✎ Edit to add.</p>'; };
   $('#phaseSec').innerHTML=`<h3>Match moment <span class="cnt">${now&&now.ph?'now: <b>'+PHASES[now.ph].label+'</b>':''}</span></h3>
     <div class="ph-head"><b style="color:${P.color}">${P.long}</b><span>${isTpl()?'':hm(win[0])+'–'+hm(win[1])+'<br>'}${esc(P.sub)}</span></div>
     ${isTpl()?'':`<div class="ph-tl">${segs}${ticks}${nowMk}</div>`}
@@ -2217,14 +2289,9 @@ function renderPhase(){ renderDeploy();
     <div class="fl-box"><label class="ph-opt"><input type="checkbox" id="flOn" ${flowOn?'checked':''}> Crowd flow simulation</label>
       <div class="fl-leg"><span><i style="background:#2fb36b"></i>flowing</span><span><i style="background:#f0a020"></i>busy</span><span><i style="background:#e0362c"></i>crowded / queue</span></div>
       ${flowNote()}
-</div>
-    <details class="ph-list pr" open><summary>Priorities</summary>${li('pri')}</details>
-    <details class="ph-list rk" open><summary>Risks</summary>${li('risk')}</details>`;
+</div>`;
   $('#phaseSec').querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ phaseAuto=false; setPhase(b.dataset.ph); });
   $('#flOn').onchange=e=>{ flowOn=e.target.checked; db.flowOn=flowOn; save(); flowRebuild(); refresh3D(); };
-  $('#phaseSec').querySelectorAll('.ph-ed input').forEach(x=>x.oninput=()=>{ phText(curPhase,x.dataset.w)[+x.dataset.i]=x.value; save(); });
-  $('#phaseSec').querySelectorAll('.ph-x').forEach(b=>b.onclick=()=>{ phText(curPhase,b.dataset.w).splice(+b.dataset.i,1); save(); renderPhase(); });
-  $('#phaseSec').querySelectorAll('.ph-add').forEach(b=>b.onclick=()=>{ const a=phText(curPhase,b.dataset.w); a.push(''); save(); renderPhase(); const ins=$('#phaseSec').querySelectorAll(`.ph-ed input[data-w="${b.dataset.w}"]`); if(ins.length) ins[ins.length-1].focus(); });
   if($('#phHide')) $('#phHide').onchange=e=>{ visible.phaseHide=e.target.checked; db.phaseHide=visible.phaseHide; save(); renderMap(); refresh3D(); };
 }
 
@@ -2421,7 +2488,7 @@ const dcLL=(x,z)=>dcRealLL(...DCW(x,z));
   const fix=r=>{ if(!r || !r.pts || !r.pts.length) return; const a=r.pts[0]; if(Math.abs(a[0]+33.940693)<0.0002 && Math.abs(a[1]-18.870474)<0.0002){ r.pts=NEW.map(p=>p.slice()); if(r.name==='Walking route public car park → main stand') r.name='Walking route big car park → main stand'; } };
   fix(DC_PLAN.routes.find(r=>r.id==='dc073'));
   for(const k in db.plans) (db.plans[k].routes||[]).filter(r=>r.id==='dc073').forEach(fix);
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} }
+  storeDb(); }
 // Brandveiligheid en EHBO in Danie Craven, overgenomen van de Emergency Evacuation Plans (level 1 en 2) in de hoofdtribune en de foto's van 27 nov 2026.
 // x/z in meters in het stadionmodel (x = oost, z = zuid, middenstip = 0), y = hoogte. Level 1 = gang op de begane grond, level 2 = omloop achter de stoelen.
 const SAFETY_TYPES={
@@ -2642,6 +2709,7 @@ function renderMap(){ drawDiff();
   drawPitch();
   applyVisibility();
   if(Mine) Mine.drawn();
+  if(editMode) updateToolMsg();
 }
 function applyVisibility(){
   { const on=visible.safety!==false; if(on && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); if(!on && map.hasLayer(safetyLayer)) map.removeLayer(safetyLayer); }
@@ -3062,7 +3130,7 @@ function renderDeploy(){ const el=$('#deploy'); if(el&&!BR.on) el.innerHTML=depl
 const supOf=(o,items)=>o&&o.supId&&isSecPost(o)?(items||state.items).find(x=>x.id===o.supId&&x.id!==o.id&&isSup(x))||null:null;
 const supName=x=>x?[x.name,x.role].filter(Boolean).join(' · ')||(TYPES[typeKey(x)]||{}).label||'Supervisor':'';
 const supOpts=o=>{ const S=state.items.filter(x=>x.id!==o.id&&isSup(x)).sort((a,b)=>supName(a).localeCompare(supName(b),'en',{numeric:true})), c=supOf(o); return `<option value="">${S.length?'No supervisor':'No supervisors in this plan yet'}</option>`+S.map(x=>`<option value="${esc(x.id)}" ${c&&c.id===x.id?'selected':''}>${esc(supName(x))}</option>`).join(''); };
-function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id);
+function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id); shape=null;
   if(selected){ if(selected.id===id) drawerCommit(); else drawerLeave(); }
   selected={kind,id}; const o=find(kind,id); if(!o) return;
   if(fly && view==='map'){
@@ -3173,7 +3241,7 @@ function openDrawer(){
   }
   const mb=selected.kind==='item'&&!editMode&&Mine&&Mine.on(); if(mb) body=Mine.box(o)+body;
   foot = editMode
-    ? `<button class="btn pri" id="dSave">Save</button>${selected.kind==='item'?'<button class="btn" id="dDup" title="Place a copy of this post">Duplicate</button>':''}<button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
+    ? `<button class="btn pri" id="dSave">Save</button>${selected.kind==='item'?'<button class="btn" id="dDup" title="Place a copy of this post">Duplicate</button>':isMob()?'<button class="btn" id="dShape">Move points</button>':''}<button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
     : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${mb?Mine.btn(o):''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
   const sc=d.dataset.o===o.id&&d.classList.contains('open')&&d.querySelector('.dbody')?d.querySelector('.dbody').scrollTop:0; d.dataset.o=o.id; d.classList.toggle('mine',!!mb&&o.id===Mine.id());
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
@@ -3188,6 +3256,7 @@ function openDrawer(){
       { const chk=[...d.querySelectorAll('.ph-checks input')].filter(c=>c.checked).map(c=>c.dataset.ph); const au=autoPhases(selected.kind,o);
         if(chk.length && chk.join()!==au.join()) o.phases=chk; else if(chk.join()===au.join()) delete o.phases; }
       save(); const ch=drawerLeave(); closeDrawer(); renderAll(); if(!ch) toast('Saved'); };
+    { const b=$('#dShape'); if(b) b.onclick=shapeStart; }
     { const b=$('#dDup'); if(b) b.onclick=()=>{ drawerCommit(); dupStart(o); }; }
     $('#dDel').onclick=()=>{ drawerCommit(); const set=selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones', arr=state[set], i=arr.findIndex(x=>x.id===o.id); if(i<0){ closeDrawer(); return; }
       const n=set==='items'&&isSup(o)?state.items.filter(x=>supOf(x)===o).length:0, U=undoMark([set]); arr.splice(i,1); save(); closeDrawer(); renderAll(); U(n?`Deleted · ${plural(n,'post')} now ${n===1?'has':'have'} no supervisor`:'Deleted'); };
@@ -3220,7 +3289,7 @@ function shade(hex){ const n=parseInt(hex.slice(1),16); const f=.7; return '#'+[
 /* ============ EDIT MODE & DRAWING ============ */
 const LIB_G=[['item','Posts'],['route','Routes'],['zone','Areas']]; let libG='item', dup=null; // dup = post waarvan kopieen worden geplaatst: {key, o}
 function renderLib(){
-  if(!tool) dup=null; else libG=tool.split(':')[0]; const g=view==='3d'?'item':libG, T=$('#toolbar'), on=q=>`class="${tool===q&&!dup?'on':''}" aria-pressed="${tool===q&&!dup}"`;
+  if(!tool) dup=null; else { libG=tool.split(':')[0]; shape=null; } const g=view==='3d'?'item':libG, T=$('#toolbar'), on=q=>`class="${tool===q&&!dup?'on':''}" aria-pressed="${tool===q&&!dup}"`;
   $('#libTabs').innerHTML=LIB_G.map(([k,l])=>`<button data-g="${k}" class="${k===g?'on':''}" aria-pressed="${k===g}">${l}</button>`).join('');
   $('#libTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=b.dataset.g, was=!!tool; if(tool) toolStop(); T.classList.toggle('open',was||k!==g||!T.classList.contains('open')); libG=k; renderLib(); });
   let h='';
@@ -3235,14 +3304,34 @@ function renderLib(){
 // klaar met plaatsen of tekenen; een getekende lijn met genoeg punten blijft bewaard
 function toolStop(){ drawEnd(); tool=null; dup=null; renderLib(); updateToolMsg(); }
 function updateToolMsg(){
-  const m=$('#toolmsg');
-  const v3=view==='3d'; $('#three').style.cursor = v3 && tool ? 'crosshair' : ''; m.classList.toggle('pick',!!tool);
-  if(!tool){ m.innerHTML= v3 ? 'Pick a post above and click in the 3D view to place it, or drag a post to move it. Routes and areas are drawn on the Map.' : 'Markers can now be dragged. Click on anything to fill in its details.'; map.getContainer().style.cursor=''; return; }
+  const m=$('#toolmsg'), sh=drawShape(), put=h=>{ if(m._h!==h){ m._h=h; m.innerHTML=h; } }; // alleen echt nieuwe tekst: een knop die net wordt ingedrukt blijft staan
+  const v3=view==='3d'; $('#three').style.cursor = v3 && tool ? 'crosshair' : ''; m.classList.toggle('pick',!!tool||!!sh);
+  if(!tool&&sh){ const mob=isMob(); put(`<span>Drag a <b>large dot</b> to move a point, a <b>small dot</b> to add one. ${mob?'Tap':'Click'} a large dot to remove it.</span>`+(mob?'<button class="btn pri" id="shapeDone">Done</button>':'')); const b=$('#shapeDone'); if(b) b.onclick=()=>{ shape=null; updateToolMsg(); }; map.getContainer().style.cursor=''; return; }
+  if(!tool){ put( v3 ? 'Pick a post above and click in the 3D view to place it, or drag a post to move it. Routes and areas are drawn on the Map.' : 'Markers can now be dragged. Click on anything to fill in its details.'); map.getContainer().style.cursor=''; return; }
   map.getContainer().style.cursor='crosshair'; const post=tool.startsWith('item:'), tap=isMob()?'Tap':'Click', lb=post?TYPES[tool.slice(5)].label:tool.startsWith('route:')?ROUTE_TYPES[tool.slice(6)].label:ztOf({type:tool.slice(5)||undefined}).label;
-  m.innerHTML=(post?`<span>${tap} ${v3?'in the 3D view':'on the map'} to place ${dup?`a copy of <b>${esc(itemTitle(dup.o))}</b>`:`<b>${esc(lb)}</b>`}.</span>`
-    :`<span><b>${esc(lb)}</b>: ${tap.toLowerCase()} points on the map, then Finish${isMob()?'':' (or double-click)'}.</span><button class="btn pri" id="finishDraw">Finish</button>`)+`<button class="btn" id="toolStop">${post?'Stop placing':'Stop drawing'}</button>`;
+  put((post?`<span>${tap} ${v3?'in the 3D view':'on the map'} to place ${dup?`a copy of <b>${esc(itemTitle(dup.o))}</b>`:`<b>${esc(lb)}</b>`}.</span>`
+    :`<span><b>${esc(lb)}</b>: ${tap.toLowerCase()} points on the map, then Finish${isMob()?'':' (or double-click)'}.</span><button class="btn pri" id="finishDraw">Finish</button>`)+`<button class="btn" id="toolStop">${post?'Stop placing':'Stop drawing'}</button>`);
   const f=$('#finishDraw'); if(f) f.onclick=()=>drawing?finishDrawing():toast(`${tap} on the map first to set points`); $('#toolStop').onclick=toolStop;
 }
+/* Punten van een getekende route of gebied: laptop = zodra hij open staat, telefoon (paneel vult het scherm) = na de knop Move points (shape).
+   Grote punt slepen = verplaatsen, kleine punt ertussen slepen = punt erbij, grote punt aantikken = weghalen. Elke stap heeft Undo. */
+let shape=null, shapeDrag=false; const shapeL=L.layerGroup().addTo(map);
+function shapeOf(){ if(!editMode||view!=='map'||drawing||BR.on||!canWriteCur()) return null; const q=selected&&selected.kind!=='item'&&!isMob()?selected:!selected&&shape&&shape.key===currentKey()?shape:null; const o=q&&find(q.kind,q.id); return o&&Array.isArray(o.pts)?{kind:q.kind,o}:null; }
+function shapeSay(kind,o,pts){ return kind==='zone'?fmt(polyArea(pts))+' m²':rtOf(o).barrier?plural(hekCount(pts),'barrier')+' · '+fmt(lineLen(pts))+' m':fmt(lineLen(pts))+' m'; }
+function shapeSet(kind,id,was,pts,msg){ const o=find(kind,id); if(!o||stJ(o.pts)!==stJ(was)){ toast('Someone else just changed this, please try again'); renderAll(); return; }
+  const U=undoMark([kind==='zone'?'zones':'routes']); o.pts=pts; save(); renderAll(); if(selected&&selected.id===id) drawerRedraw(); U(msg); }
+function drawShape(){ if(shapeDrag) return shapeOf(); shapeL.clearLayers(); const q=shapeOf(); if(!q) return null;
+  const {kind,o}=q, id=o.id, zone=kind==='zone', P=o.pts.map(p=>p.slice()), col=zone?ztOf(o).color:rtOf(o).color, mob=isMob(), px=P.map(p=>map.latLngToContainerPoint(p));
+  const hand=(ll,mid,i)=>{ const z=mob?40:26, m=L.marker(ll,{draggable:true,autoPan:true,zIndexOffset:mid?3000:4000,title:mid?'Drag to add a point':'Drag to move, click to remove',icon:L.divIcon({className:'vh'+(mid?' mid':''),iconSize:[z,z],iconAnchor:[z/2,z/2],html:`<i style="--c:${col}"></i>`})}).addTo(shapeL); let pv=null, pts=P;
+    m.on('dragstart',()=>{ shapeDrag=true; map.closePopup(); pv=(zone?L.polygon(P,{color:col,weight:3,fillOpacity:.12,dashArray:'5 5',interactive:false}):L.polyline(P,{color:'#fff',weight:4,dashArray:'6 6',interactive:false})).addTo(map); m.bindTooltip('',{className:'lbl',direction:'top',offset:[0,-14],permanent:true}).openTooltip(); });
+    m.on('drag',()=>{ const v=m.getLatLng(); pts=P.map(p=>p.slice()); pts.splice(i,mid?0:1,[v.lat,v.lng]); pv.setLatLngs(pts); m.setTooltipContent(shapeSay(kind,o,pts)); });
+    m.on('dragend',()=>{ shapeDrag=false; pv.remove(); if(pts===P){ updateToolMsg(); return; } shapeSet(kind,id,P,pts,mid?'Point added':'Point moved'); });
+    if(!mid) m.on('click',()=>{ const min=zone?3:2, d=document.createElement('div'); d.className='vh-pop'; if(P.length<=min) d.textContent=`${zone?'An area':'A route'} needs at least ${min} points`; else { d.innerHTML='<button class="btn danger">Remove this point</button>'; d.firstChild.onclick=()=>{ map.closePopup(); shapeSet(kind,id,P,P.filter((_,k)=>k!==i),'Point removed'); }; }
+      L.popup({closeButton:false,offset:[0,-6],autoPanPaddingTopLeft:[20,Math.max(20,$('#toolbar').getBoundingClientRect().bottom-map.getContainer().getBoundingClientRect().top+12)],autoPanPaddingBottomRight:[$('#drawer').classList.contains('open')?390:20,20]}).setLatLng(P[i]).setContent(d).openOn(map); }); };
+  for(let i=1;i<P.length+(zone?1:0);i++){ const a=i-1, b=i%P.length; if(px[a].distanceTo(px[b])>(mob?84:54)) hand([(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2],true,i); }
+  P.forEach((p,i)=>hand(p,false,i)); return q; }
+map.on('zoomend',()=>{ if(editMode) drawShape(); });
+function shapeStart(){ const q=selected; if(!q||q.kind==='item') return; closeDrawer(); if(tool) toolStop(); shape={kind:q.kind,id:q.id,key:currentKey()}; $('#toolbar').classList.remove('open'); if(view!=='map') setView('map'); const o=find(q.kind,q.id); if(o) map.fitBounds(L.latLngBounds(o.pts),{paddingTopLeft:[50,190],paddingBottomRight:[50,90],maxZoom:19}); renderMap(); }
 /* post dupliceren: de volgende klikken op de kaart of in 3D zetten kopieen neer, tot Stop placing. Contact (telefoon of roepnaam) hoort bij een persoon en gaat niet mee */
 function dupStart(o){ drawEnd(); closeDrawer(); const k=typeKey(o); dup={key:currentKey(),o:JSON.parse(JSON.stringify(o))}; tool='item:'+k; $('#toolbar').classList.remove('open'); if(visible[k]===false){ visible[k]=true; renderLayers(); applyVisibility(); } renderLib(); updateToolMsg(); }
 function dupName(n){ n=String(n||'').trim(); if(!n) return ''; const b=n.replace(/ \(copy(?: \d+)?\)$/,''), S=new Set(state.items.map(i=>String(i.name||'').trim())); let i=1, x; do x=b+(i>1?` (copy ${i})`:' (copy)'); while(S.has(x)&&++i); return x; }
@@ -3251,7 +3340,7 @@ function setEdit(on){ if(BR.on) return;
   if(on && !canWriteCur()){ toast('Your account can only view this plan'); on=false; } // kijkers en steward-links nooit in de bewerkstand (Jurre 24 dec)
   editMode=on; $('#editBtn').classList.toggle('on',on); $('#editBtn').textContent=on?(isMob()?'✓ Done':'✓ Done editing'):'✎ Edit'; // telefoon liggend: korte tekst, anders valt Match moment van het scherm (check-up 19 dec)
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
-  if(!on){ tool=null; cancelDrawing(); map.getContainer().style.cursor=''; }
+  if(!on){ tool=null; shape=null; cancelDrawing(); map.getContainer().style.cursor=''; }
   if(!on && state.phaseText){ let ch=false; for(const k in state.phaseText) for(const w of ['pri','risk']){ const a=state.phaseText[k][w]; if(Array.isArray(a)){ const b=a.map(x=>String(x).trim()).filter(Boolean); if(b.length!==a.length||b.some((x,i)=>x!==a[i])){ state.phaseText[k][w]=b; ch=true; } } } if(ch) save(); }
   renderLib(); updateToolMsg(); renderMap(); renderPhase(); renderStats(); renderLayers(); renderStatus(); if(selected) openDrawer();
 }
@@ -3284,7 +3373,7 @@ map.on('click',e=>{
   if(tool.startsWith('item:')){
     addItemAt(ll); return;
   }
-  if(!drawing){ drawing = tool.startsWith('zone')?{kind:'zone',zt:tool.slice(5)||undefined,pts:[]}:{kind:'route',type:tool.slice(6),pts:[]}; map.doubleClickZoom.disable(); }
+  if(!drawing){ shape=null; drawing = tool.startsWith('zone')?{kind:'zone',zt:tool.slice(5)||undefined,pts:[]}:{kind:'route',type:tool.slice(6),pts:[]}; map.doubleClickZoom.disable(); drawShape(); }
   drawing.pts.push(ll);
   if(tempLayer) map.removeLayer(tempLayer);
   const col = drawing.kind==='zone'?ztOf({type:drawing.zt}).color:ROUTE_TYPES[drawing.type].color;
@@ -3444,6 +3533,10 @@ $('#addFxBtn').onclick=()=>$('#addFx').classList.toggle('show');
 /* ---- datum/aftrap van een bestaande wedstrijd wijzigen, alleen admin (Jurre 7 dec) ----
    Het id van de wedstrijd blijft gelijk, zodat plan, steward-links en account-toegang eraan gekoppeld blijven. */
 let fxeId=null;
+// stadion wijzigen (Jurre 30 dec, punt 14): vooraf zeggen dat het plan niet meeverhuist, want elk stadion heeft een eigen plan voor deze wedstrijd
+function fxeStay(m,to){ const pl=v=>db.plans[planKey({...m,venue:v})], sum=p=>{ const f=planFacts(p), S=planStatus(p,m), L=[f.posts&&plural(f.posts,'post'),f.routes&&plural(f.routes,'route'),f.zones&&plural(f.zones,'zone'),f.tl&&'timeline',f.chkN&&'checklist',f.pr&&'priorities and risks',f.pk&&'car parks'].filter(Boolean); return L.length?L.join(', ')+(S.k==='ok'?' (approved)':''):''; };
+  const was=venueOf(m), nw=STADIUMS[to], a=sum(pl(was.id)), b=sum(pl(to)); if(!a||!nw) return '';
+  return `<b>The plan does not move along.</b> It stays saved with ${esc(was.name)}: ${esc(a)}. ${b?`${esc(nw.name)} already has its own plan for this match: ${esc(b)}.`:`${esc(nw.name)} has no plan for this match yet.`} Guards and view-only accounts will see the plan of ${esc(nw.name)}.`; }
 function fxLong(date,time){ if(!date) return ''; const d=new Date(date+'T12:00'); return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+(time?' · '+time:''); }
 function editFx(id){
   if(Auth.role()!=='admin'){ toast('Only an admin can change the date or time'); return; }
@@ -3459,7 +3552,8 @@ function editFx(id){
     // stadion van de wedstrijd: alleen hier, vanuit het hoofdmenu (Jurre 29 dec); in een geopende wedstrijd ligt het vast
     const vb=$('#fxeVenueBox'), vs=$('#fxeVenue'), on=m.home&&!awayGround(m)&&!$('#menu').classList.contains('hide'); vb.style.display=on?'':'none';
     vs.innerHTML=Object.values(STADIUMS).map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join(''); vs.value=vs.dataset.was=venueOf(m).id;
-    vs.onchange=()=>{ const k=(db.plans[planKey({...m,venue:vs.value})]||{}).risk; if(k){ box.dataset.v=k; draw(); } }; } // het andere stadion heeft een eigen plan: toon het risico dat daar al staat
+    const stay=()=>{ const h=vs.value!==vs.dataset.was?fxeStay(m,vs.value):'', w=$('#fxeStay'); w.innerHTML=h; w.hidden=!h; $('#fxeSave').textContent=h?'Change stadium':'Save'; }; stay();
+    vs.onchange=()=>{ stay(); const k=(db.plans[planKey({...m,venue:vs.value})]||{}).risk; if(k){ box.dataset.v=k; draw(); } }; } // het andere stadion heeft een eigen plan: toon het risico dat daar al staat
   if(m.postponed) $('#fxeWas').textContent='Postponed (was '+fxLong(m.date,m.time)+'). Enter the new date and untick Postponed.';
   $('#fxEdit').classList.add('show');
 }
@@ -3517,6 +3611,7 @@ $('#sideTog').onclick=e=>{ e.stopPropagation(); sideCollapse(!document.body.clas
 function headCollapse(on){ document.body.classList.toggle('hdcol',!!on); const b=$('#headTog'), t=on?'Show top bar':'Hide top bar'; b.title=t; b.setAttribute('aria-label',t); b.setAttribute('aria-expanded',on?'false':'true'); try{ localStorage.setItem('sfc-head-collapsed',on?'1':'0'); }catch(e){} }
 try{ if(localStorage.getItem('sfc-head-collapsed')==='1') headCollapse(true); }catch(e){}
 $('#headTog').onclick=()=>headCollapse(!document.body.classList.contains('hdcol'));
+sideTab('plan'); { const sh=document.querySelector('.sidehead'), f=()=>document.querySelector('aside').style.setProperty('--sh',sh.offsetHeight+'px'); if(window.ResizeObserver) new ResizeObserver(f).observe(sh,{box:'border-box'}); f(); }
 $('#sideShade').onclick=()=>sidePanel(false); $('#sideClose').onclick=()=>sidePanel(false);
 document.querySelector('aside').addEventListener('click',e=>{ if(isMob() && e.target.closest('.li,tr.z')) setTimeout(()=>sidePanel(false),120); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') sidePanel(false); });
@@ -3598,7 +3693,7 @@ const Cloud = (()=>{
   let status='local', busy=false, again=false, timer=null, pollT=null, lastErr='';
   const J=x=>JSON.stringify(x===undefined?null:x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k2)=>(o[k2]=v[k2],o),{}):v); // vaste volgorde van velden
   const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
-  const saveBase=()=>{ try{ localStorage.setItem(BASE_KEY, JSON.stringify(base)); }catch(e){} };
+  const saveBase=()=>{ if(!storeOff) try{ localStorage.setItem(BASE_KEY, JSON.stringify(base)); }catch(e){} };
   const ep=(q,path)=>SYNC.url+'/rest/v1/'+(path||SYNC.table)+(q||''), VIEW={path:'rpc/sfc_docs_view'};
   const enc=id=>encodeURIComponent(id);
   async function req(q,opt,retried){ const t=await Auth.token();
@@ -3733,10 +3828,10 @@ const Cloud = (()=>{
           if(id==='plan:'+currentKey() && $('#menu').classList.contains('hide')){ try{ syncWatch(row.data); }catch(e){} }
           base[id]={v:row.version, j:J(row.data)}; changed.push(id); }
       }
-      saveBase(); try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){}
+      saveBase(); storeDb();
       rerender(changed);
     }
-    if(need.length||!tmRan){ tmRan=true; let t=[]; try{ t=tmAll(); }catch(e){} if(t.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(t); } } // vaste tijden mee met een nieuwe aftrap
+    if(need.length||!tmRan){ tmRan=true; let t=[]; try{ t=tmAll(); }catch(e){} if(t.length){ storeDb(); rerender(t); } } // vaste tijden mee met een nieuwe aftrap
   }
   // de database kan een niet toegestane goedkeuring terugzetten (trigger sfc_docs_approval): dan is opgeslagen anders dan verstuurd,
   // en haalt de volgende ronde de opgeslagen versie op (versienummer blijft daarvoor op het vorige staan)
@@ -3774,18 +3869,23 @@ const Cloud = (()=>{
       if(id==='matches'){ const sc=Auth.scope(); const w=sc&&Array.isArray(want)?want.filter(m=>sc.includes(m.id)):want; if(J(L[id])!==J(w)){ setDoc(id,want); ch.push(id); } continue; }
       if(want==null || !Auth.canSee(id)) continue;
       if(J(L[id])!==J(want)){ setDoc(id,want); ch.push(id); } }
-    if(ch.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(ch); } }
+    if(ch.length){ storeDb(); rerender(ch); } }
   function hasPending(){ const L=docs(); return Object.keys(L).some(id=>Auth.canWrite(id)&&(!base[id]||base[id].j!==J(L[id]))) || Object.keys(base).some(id=>Auth.canWrite(id)&&id.startsWith('plan:')&&!(id in L)&&base[id].j!=='null'); }
   // steward-link: alleen lezen, één wedstrijd
   function stewardApply(d){ d=cleanData(d); const ch=[]; const mj=[d.match]; if(J(db.matches)!==J(mj)){ db.matches=clone(mj); ch.push('matches'); }
     for(const id in d.docs){ const k=id.slice(5); if(J(db.plans[k])!==J(d.docs[id])){ setDoc(id,d.docs[id]); ch.push(id); } }
     for(const k in db.plans) if(!(('plan:'+k) in (d.docs||{})) && k.split('@')[0]===(d.match||{}).id && k!==planKey(d.match)){ delete db.plans[k]; ch.push('plan:'+k); } // plan van een ander stadion hoort niet meer op dit toestel
-    if(ch.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(ch); } fails=0; seen(); show('ok',''); }
+    if(ch.length){ storeDb(); rerender(ch); } fails=0; seen(); show('ok',''); }
   async function stewardSync(){ if(stopped || busy) return; busy=true; try{ const d=await Auth.stewardFetch(); if(stopped) return;
       if(d && d.locked){ fails=2; why='Updates paused'; show('off','link paused for a few minutes after too many wrong passwords'); return; }
       if(d && d.error==='password'){ Auth.stewardWrongPw('The password for this link was changed.'); return; }
       if(!d || !d.match){ Auth.stewardEnded(); return; } stewardApply(d); }
-    catch(e){ failed(e); } finally{ busy=false; } }
+    catch(e){ if(!stopped && Auth.stwOver()){ Auth.stwShut(); return; } failed(e); } finally{ busy=false; } }
+  // toegang gestopt of kleiner geworden: alleen documenten met eigen, nog niet verstuurde wijzigingen blijven op dit toestel. Geeft het aantal terug
+  function strip(){ const L=docs(), open=id=>Auth.canWrite(id)&&(id in L? !base[id]||base[id].j!==J(L[id]) : id.startsWith('plan:')&&base[id].j!=='null'); let n=0;
+    const has=started&&Object.keys(base).length>0; // nog nooit gesynchroniseerd: niets van de gebruiker zelf
+     for(const id of new Set([...Object.keys(L),...Object.keys(base)])){ if(has && open(id)){ n++; continue; } if(id.startsWith('plan:')){ delete db.plans[id.slice(5)]; delete base[id]; } }
+    if(n){ saveBase(); storeDb(); } storeOff=true; return n; }
   function stop(){ stopped=true; clearInterval(pollT); clearTimeout(timer); clearTimeout(retryT); bar(); }
   function queue(ms){ if(!on || SFC_MODE==='steward') return; clearTimeout(timer); timer=setTimeout(sync, ms==null?700:ms); } // 'Saving…' alleen als er echt iets verstuurd wordt (zie sync)
   function start(){ show(on?'busy':'local'); if(!on) return; started=true; tickAt=visAt=Date.now(); sync(); setInterval(bar,3000); addEventListener('resize',bar);
@@ -3796,7 +3896,7 @@ const Cloud = (()=>{
     const p=document.getElementById('syncPill'); const again1=async()=>{ if(status==='off') toast('Trying to reconnect…'); await sync(); if(!barOn && status==='ok') toast('Up to date · last synchronised at '+seenTxt()); };
     if(p) p.onclick=again1; document.getElementById('netGo').onclick=again1;
   }
-  return { on, queue, start, sync, merge, applyIn, stop, rerender, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
+  return { on, queue, start, sync, merge, applyIn, stop, strip, rerender, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
 })();
 window.__sfcSyncQueue = ()=>Cloud.queue();
 window.__SFC_CLOUD = Cloud;
@@ -3853,26 +3953,38 @@ const Auth = (()=>{
     return r.status===204 ? null : r.json().catch(()=>null); }
   const rpc=(name,args)=>rest('rpc/'+name,{method:'POST',body:JSON.stringify(args)});
   async function profile(){ const rows=await rest('sfc_profiles?select=role,label,matches,active&user_id=eq.'+encodeURIComponent(s.uid)); const p=rows&&rows[0]; return p&&p.active?p:null; }
-  function clearData(){ try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY+'-seen'); localStorage.removeItem('sfc-sync-base-v1'); }catch(e){} }
+  function clearData(){ try{ ACC_STORE.forEach(k=>localStorage.removeItem(k)); }catch(e){} }
   async function signIn(name,pw){
     const email=acctEmail(name); if(!email) throw new Error('Enter your account name');
     let j; try{ j=await aReq('token?grant_type=password',{email,password:pw}); }
     catch(e){ if(e.net) throw e; throw new Error(e.status===400?'Account name or password is not correct':e.message); }
     s=null; setTok(j);
     const p=await profile();
-    if(!p){ try{ await aReq('logout',{}, {tok:s.at}); }catch(e){} s=null; saveS(); throw new Error('This account has no access to the dashboard. Ask the admin.'); }
+    if(!p){ try{ await aReq('logout?scope=local',{}, {tok:s.at}); }catch(e){} s=null; saveS(); throw new Error('This account has no access to the dashboard. Ask the admin.'); }
     s.role=p.role; s.label=p.label||acctShow(email); s.matches=p.matches||null; s.typed=String(name).trim(); saveS();
     let prev=null; try{ prev=localStorage.getItem(OWNER_KEY); }catch(e){}
     if(prev && prev!==s.uid) clearData();          // ander account op dit apparaat: niets van de vorige laten staan
-    try{ localStorage.setItem(OWNER_KEY,s.uid); }catch(e){}
+    try{ localStorage.setItem(OWNER_KEY,s.uid); localStorage.removeItem(UNSENT_KEY); }catch(e){}
   }
   async function signOut(){
     if(Cloud.pending && Cloud.pending() && !confirm('Some of your changes have not been sent yet (no connection). Sign out anyway? They will be lost.')) return;
-    try{ if(s) await aReq('logout',{}, {tok:s.at}); }catch(e){}
-    s=null; saveS(); clearData(); try{ localStorage.removeItem(OWNER_KEY); }catch(e){} location.reload();
+    try{ if(s) await aReq('logout?scope=local',{}, {tok:s.at}); }catch(e){}
+    storeOff=true; s=null; saveS(); clearData(); try{ localStorage.removeItem(OWNER_KEY); }catch(e){} location.reload();
   }
-  function lost(msg){ s=null; saveS(); Cloud.stop && Cloud.stop(); Gate.login(msg||'Your session has ended. Please sign in again.'); }
-  async function changePassword(pw){ await checkNewPw(pw); const t=await token(); await aReq('user',{password:pw},{method:'PUT',tok:t}); }
+  // toegang gestopt (nieuw wachtwoord door de admin, account geblokkeerd): plannen van dit toestel af en schoon opnieuw laden (Jurre 30 dec)
+  function lost(msg,all){ msg=msg||'Your session has ended. Please sign in again.'; Cloud.stop && Cloud.stop(); if(!s){ Gate.login(msg); return; }
+    let n=0; try{ if(!all) drawerCommit(); }catch(e){} try{ n=Cloud.strip(); }catch(e){} if(all) n=0; storeOff=true;
+    if(n) try{ localStorage.setItem(UNSENT_KEY,JSON.stringify({uid:s.uid,at:Date.now()})); msg+=' Changes that were not sent yet are kept on this device until you sign in.'; }catch(e){}
+    else { clearData(); try{ localStorage.removeItem(OWNER_KEY); }catch(e){} }
+    s=null; saveS(); note(msg); location.reload(); }
+  const note=t=>{ try{ sessionStorage.setItem('sfc-note',t); }catch(e){} }, noted=()=>{ try{ const t=sessionStorage.getItem('sfc-note'); sessionStorage.removeItem('sfc-note'); return t; }catch(e){ return null; } };
+  async function changePassword(old,pw){ if(!s||s.role!=='admin') throw new Error('Ask the SFC admin for a new password');
+    let j; try{ j=await aReq('token?grant_type=password',{email:s.email,password:old}); }catch(e){ if(e.net) throw e; throw new Error(e.status===400?'The current password is not correct':e.message); }
+    aReq('logout?scope=local',{},{tok:j.access_token}).catch(()=>{});
+    await checkNewPw(pw); const t=await token(); await aReq('user',{password:pw},{method:'PUT',tok:t}); }
+  // steward-link voorbij de einddatum, ook zonder internet: het plan gaat van dit toestel
+  const stwOver=()=>{ let i=stw; if(!i) try{ i=JSON.parse(localStorage.getItem('sfc-steward-info')); }catch(e){} return !!(i&&i.expires_at&&new Date(i.expires_at).getTime()<=Date.now()); };
+  function stwShut(){ storeOff=true; try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY+'-seen'); }catch(e){} Cloud.stop && Cloud.stop(); Gate.msg('This steward link has expired. Was the match moved? Connect to the internet and try again.',true); }
   // steward-link
   // 'sfc-steward-dev' = sleutel van dit toestel: wie een keer met het goede wachtwoord binnen was, wordt niet geblokkeerd als een ander te vaak fout typt (30 dec)
   async function stewardFetch(pw){ let t='', dev=null; try{ t=localStorage.getItem(STW_KEY)||''; dev=localStorage.getItem('sfc-steward-dev'); if(pw==null) pw=localStorage.getItem('sfc-steward-pw')||''; }catch(e){}
@@ -3891,8 +4003,10 @@ const Auth = (()=>{
     return s? {role:s.role, label:s.label, uid:s.uid, name:(s.typed && !s.typed.includes('@') ? s.typed : acctShow(s.email,s.label)), matches:s.matches} : null; }
   async function verify(){ // rol/toegang opnieuw controleren (kan door de admin gewijzigd zijn)
     if(!s) return; try{ const p=await profile();
-      if(!p){ s=null; saveS(); clearData(); Cloud.stop && Cloud.stop(); Gate.login('This account no longer has access. Ask the admin.'); return; }
+      if(!p){ lost('This account no longer has access. Ask the admin.',true); return; }
       const ch = p.role!==s.role || JSON.stringify(p.matches||null)!==JSON.stringify(s.matches||null) || (p.label||'')!==(s.label||'');
+      const rk={viewer:1,partner:2,admin:3}, nm=p.matches||null, less=(rk[p.role]||0)<(rk[s.role]||0) || (nm && (!s.matches || s.matches.some(x=>!nm.includes(x))));
+      if(less){ s.role=p.role; s.matches=nm; s.label=p.label||s.label; saveS(); Cloud.stop(); try{ drawerCommit(); }catch(e){} if(!Cloud.strip()) clearData(); note('The admin changed what this account can see or edit'); location.reload(); return; } // minder rechten: oude gegevens weg, opnieuw ophalen
       if(ch){ s.role=p.role; s.matches=p.matches||null; s.label=p.label||s.label; saveS(); applyRoleUI(); Cloud.resync && Cloud.resync(); }
     }catch(e){} }
   async function start(){
@@ -3902,18 +4016,18 @@ const Auth = (()=>{
       let pw=null; try{ pw=localStorage.getItem('sfc-steward-pw'); }catch(e){}
       if(!pw){ Gate.stewardPw(); return; }
       const hasCache=db.matches && db.matches.length;
-      if(hasCache) enter(); else Gate.msg('Loading the match plan…');
-      try{ const d=await stewardFetch(); if(d && d.locked){ if(!hasCache) Gate.stewardPw('Too many wrong passwords were tried on this link. Wait 10 minutes and try again.'); return; } if(d && d.error==='password'){ stewardWrongPw('The password is not correct (anymore).'); return; } if(!d||!d.match){ stewardEnded(); return; } if(!hasCache){ await Cloud.stewardApply(d); enter(); } else Cloud.stewardApply(d); }
-      catch(e){ if(!hasCache) Gate.msg('No connection. Check your internet and try again.', true); }
+      const over=stwOver(), closed=!hasCache||over; if(!closed) enter(); else Gate.msg('Loading the match plan…');
+      try{ const d=await stewardFetch(); if(d && d.locked){ if(closed) Gate.stewardPw('Too many wrong passwords were tried on this link. Wait 10 minutes and try again.'); return; } if(d && d.error==='password'){ stewardWrongPw('The password is not correct (anymore).'); return; } if(!d||!d.match){ stewardEnded(); return; } if(closed){ await Cloud.stewardApply(d); enter(); } else Cloud.stewardApply(d); }
+      catch(e){ if(over) stwShut(); else if(!hasCache) Gate.msg('No connection. Check your internet and try again.', true); }
       return;
     }
-    if(s && s.role){ enter(); verify(); setInterval(verify, 5*60e3); return; }
-    Gate.login();
+    const nt=noted(); if(s && s.role){ enter(); if(nt) toast(nt); verify(); setInterval(verify, 5*60e3); return; }
+    Gate.login(nt);
   }
   let entered=false;
   function enter(){ if(entered) return; entered=true; applyRoleUI(); Gate.hide(); Cloud.start();
     if(SFC_MODE==='steward'){ const m=db.matches[0]; if(m && m.home) openPlan(m.id); } }
-  return { stewardWrongPw, start, signIn, signOut, refresh, token, rest, rpc, role, scope, canSee, canWrite, info, changePassword, stewardFetch, stewardEnded, exitSteward, lost, verify };
+  return { stewardWrongPw, start, signIn, signOut, refresh, token, rest, rpc, role, scope, canSee, canWrite, info, changePassword, stewardFetch, stewardEnded, stwOver, stwShut, exitSteward, lost, verify };
 })();
 
 /* ---- oogje bij wachtwoordvelden (Jurre 7 dec) ---- */
@@ -4003,7 +4117,7 @@ function userMenu(){
   if(AppInst.standalone()) h+=`<button data-a="reload">⟳ Reload (get the latest version)</button>`;
   else h+=`<button data-a="install">📲 Install as app</button>`;
   if(r==='steward') h+=`<button data-a="exit">Leave steward view</button>`;
-  else h+=`<button data-a="pw">🔑 Change my password</button><button data-a="out">Sign out</button>`;
+  else h+=(r==='admin'?`<button data-a="pw">🔑 Change my password</button>`:'')+`<button data-a="out">Sign out</button>`; // groepsaccount: alleen de admin wijzigt het wachtwoord
   d.innerHTML=h; d.classList.toggle('show'); const src=$('#menuUser'); const rc=src.getBoundingClientRect(); d.style.top=(rc.bottom+8)+'px'; d.style.right=Math.max(8,innerWidth-rc.right)+'px';
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{ d.classList.remove('show'); const a=b.dataset.a;
     if(a==='people') Acct.people(); else if(a==='links') Acct.links(); else if(a==='exit') Auth.exitSteward(); else if(a==='out') Auth.signOut(); else if(a==='pw') Acct.password(); else if(a==='install') AppInst.open(); else if(a==='reload') location.reload(); });
@@ -4135,7 +4249,7 @@ const Acct = (()=>{
         if(a==='active'){ if(p.active) withLinks(b.parentElement,()=>patch({active:false})); else patch({active:true}); }
         if(a==='scope'){ const td=b.parentElement; td.innerHTML=`<select class="sc"><option value="all" ${!p.matches?'selected':''}>All matches</option><option value="pick" ${p.matches?'selected':''}>Only these:</option></select>${matchPicker(p.matches||[])}<button class="btn mini pri" style="margin-top:6px">Save</button>`;
           td.querySelector('.btn').onclick=()=>patch({matches: td.querySelector('.sc').value==='all'?null:[...td.querySelectorAll('input:checked')].map(x=>x.value)}); }
-        if(a==='pw'){ const pw=prompt('New password for “'+(p.label||acctShow(p.email))+'” (at least 8 characters). Everyone signed in with this account is signed out.', genPw()); if(!pw) return;
+        if(a==='pw'){ if(p.user_id===(Auth.info()||{}).uid){ password(); return; } const pw=prompt('New password for “'+(p.label||acctShow(p.email))+'” (at least 8 characters). Everyone signed in with this account is signed out.', genPw()); if(!pw) return;
           try{ await checkNewPw(pw); await Auth.rpc('sfc_admin_password',{u,pw}); showSecret('Password changed',`Sign-in name: ${acctShow(p.email,p.label)}\nPassword: ${pw}`); }catch(e){ toast(e.message); } }
         if(a==='del'){ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Sure?'; setTimeout(()=>{ delete b.dataset.armed; b.textContent='Delete'; },3000); return; }
           withLinks(b.parentElement,async()=>{ try{ await Auth.rpc('sfc_admin_delete',{u}); toast('Account deleted'); }catch(e){ toast(e.message); } people(); }); }
@@ -4178,11 +4292,10 @@ const Acct = (()=>{
         try{ await Auth.rest('sfc_steward_links?token=eq.'+t,{method:'DELETE'}); toast('Link withdrawn'); links(); }catch(e){ toast(e.message); } }); });
   }
   function password(){
-    open('Change my password',`<div class="frow"><div><label>New password (at least 8 characters)</label><input id="cpA" type="password" autocomplete="new-password" style="width:220px"></div><div><label>Repeat</label><input id="cpB" type="password" autocomplete="new-password" style="width:220px"></div><button class="btn pri" id="cpGo">Save</button></div><p class="hint" id="cpMsg"></p>
-      <p class="hint">Note: if this is a group account, everyone in the group needs the new password.</p>`);
+    open('Change my password',`<div class="frow"><div><label>Current password</label><input id="cpO" type="password" autocomplete="current-password" style="width:220px"></div><div><label>New password (at least 8 characters)</label><input id="cpA" type="password" autocomplete="new-password" style="width:220px"></div><div><label>Repeat</label><input id="cpB" type="password" autocomplete="new-password" style="width:220px"></div><button class="btn pri" id="cpGo">Save</button></div><p class="hint" id="cpMsg"></p>`);
     $('#cpGo').onclick=async()=>{ if($('#cpA').value!==$('#cpB').value){ $('#cpMsg').textContent='The two passwords are not the same'; return; }
       const b=$('#cpGo'), m=$('#cpMsg'); b.disabled=true; m.textContent='';
-      try{ await Auth.changePassword($('#cpA').value); m.textContent='Password changed.'; toast('Password changed'); }catch(e){ m.textContent=e.message; } b.disabled=false; };
+      try{ await Auth.changePassword($('#cpO').value,$('#cpA').value); m.textContent='Password changed.'; toast('Password changed'); }catch(e){ m.textContent=e.message; } b.disabled=false; };
   }
   document.addEventListener('DOMContentLoaded',()=>{});
   return { people, links, password, close };
@@ -4816,7 +4929,7 @@ function statusAsk(st){ const f=planFacts(state), g=planGaps(f,true), M=postGaps
       (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:M.n?'':'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+missHtml(M)+
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
     onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>missBind(box,dlgClose) }); }
-function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=matchById(currentId);
+function renderStatus(){ const el=$('#statusSec'); if(!el) return; sideSt(); const m=matchById(currentId);
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
   const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f,w), M=w?postGaps(state):{n:0};
   const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
@@ -4824,7 +4937,7 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
   if(w) h+=tmBox(state,true);
-  if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
+  if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+(/^No priorities/.test(x)?`<button class="lnk" id="stPri">${esc(x)}</button>`:esc(x))+'</li>').join('')}</ul>`;
   h+=missHtml(M);
   if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`+(w&&a.snap?`<p class="st-seen">Stewards and view-only accounts still see the version approved ${esc(opsD(a.at)+' '+opsT(a.at))}. Urgent? Post it in the log and tick “Visible to stewards”.</p>`:'');
   if(!w) h+=S.k==='ok'||S.k==='changed'?'<p class="st-seen">You see the approved version of this plan.</p>':readerNote()&&!opsIsStw()?'<p class="st-note">This plan has not been approved yet and can still change.</p>':'';
@@ -4846,7 +4959,7 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   on('dfMap',()=>{ diffOn=!diffOn; if(diffOn&&view!=='map') setView('map'); drawDiff(); renderStatus(); });
   { const d=el.querySelector('.st-df'); if(d) d.ontoggle=()=>{ diffOpen=d.open; }; el.querySelectorAll('[data-df]').forEach(b=>{ b.onclick=()=>diffGo(X.map[+b.dataset.df]); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); b.click(); } }; }); }
   el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
-  on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
+  on('stPri',priGo); on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later. Until then, stewards and view-only accounts see the plan as it is now, marked as not approved.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
@@ -5146,7 +5259,7 @@ window.__SFC_MINE=()=>Mine.id();
 
 let phaseAuto=true;
 // tijdens de wedstrijddag het moment automatisch laten meelopen (tot iemand zelf een moment kiest)
-setInterval(()=>{ try{ if(BR.on||!$('#menu').classList.contains('hide')||!phaseAuto||!momentOn) return; const a=document.activeElement; if(a && a.closest && a.closest('#phaseSec')) return;
+setInterval(()=>{ try{ if(BR.on||!$('#menu').classList.contains('hide')||!phaseAuto||!momentOn) return; const a=document.activeElement; if(a && a.closest && a.closest('#phaseSec,#priSec')) return;
   const nw=phaseNow(); if(nw&&nw.ph&&nw.ph!==curPhase) setPhase(nw.ph); }catch(e){} },30000);
 
 /* ---- kleinere punten: tijdschema t.o.v. de huidige standaard ---- */
@@ -5248,8 +5361,8 @@ menuTick(); setInterval(menuTick,1000);
   const src=()=>db.plans[planKey(BR.m0||matchById(currentId))]||null;
   const priv=()=>BR.mode==='sec'||showPriv, intn=()=>showInt&&seeInt(); // interne notities: in beide soorten briefing standaard verborgen (aan te zetten in Map layers)
   // Planning Meeting: telefoonnummers en mailadressen in teksten niet tonen (losse contactvelden staan daar standaard uit)
-  const mask=t=>{ t=String(t||''); return priv()?t:t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'•••').replace(/\+?\d[\d\s().\/-]{7,}\d/g,x=>/^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}$/.test(x.trim())||x.replace(/\D/g,'').length<9?x:'•••'); };
-  BR.mask=mask;
+  const scrub=t=>{ t=String(t||''); return t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'•••').replace(/\+?\d[\d\s().\/-]{7,}\d/g,x=>/^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}$/.test(x.trim())||x.replace(/\D/g,'').length<9?x:'•••'); }, mask=t=>priv()?String(t||''):scrub(t);
+  BR.mask=mask; BR.scrub=scrub;
   const when=a=>opsD(a)+', '+opsT(a);
   // welke versies zijn er? app = laatst goedgekeurd (kijkers krijgen van de database al alleen die), work = werkversie
   function versions(){ const m=matchById(currentId), p=src()||state, a=p.approval||{}, S=planStatus(p,m), ro=!['admin','partner'].includes(Auth.role());
@@ -5289,7 +5402,7 @@ menuTick(); setInterval(menuTick,1000);
       const nw=a.st==='approved'&&a.at!==BR.full.approval.at;
       note(nw?`<b>A new version was approved</b> (${esc(when(a.at))}). You are still showing the previous one.`:BR.ver==='app'?'<b>The approval of this plan was withdrawn.</b> You are still showing the version that was approved.':'<b>The working version was changed.</b> You are still showing the version you started with.',
         nw||BR.ver==='work'?()=>{ load(nw&&BR.mode==='sec'?'app':BR.ver); if(grp&&!curG()){ grp=null; if(panel==='gr') panel=null; } if(selected&&!find2(selected)){ selected=null; if(panel==='sel') panel=null; } apply(true); draw(); toast(nw?'New approved version loaded':'Latest working version loaded'); }:null); },
-    start, stop, ask });
+    start, stop, ask, versions, build, groups });
   const find2=s=>(s.kind==='item'?BR.full.items:s.kind==='route'?BR.full.routes:BR.full.zones).find(x=>x.id===s.id);
   function note(h,fn){ const n=el('bpNote'); noteFn=fn; n.innerHTML=`<span>${h}</span>${fn?'<button class="pri" data-n="go">Load it now</button>':''}<button data-n="no">${fn?'Later':'OK'}</button>`; n.classList.add('open'); }
   el('bpNote').onclick=e=>{ const b=e.target.closest('[data-n]'); if(!b) return; el('bpNote').classList.remove('open'); if(b.dataset.n==='go'&&noteFn){ seen=''; noteFn(); } };
@@ -5437,9 +5550,86 @@ menuTick(); setInterval(menuTick,1000);
   el('brBtn').onclick=ask; el('brSide').onclick=()=>{ document.body.classList.remove('side'); ask(); };
   const size=()=>document.body.style.setProperty('--ps',Math.max(1.15,Math.min(3,innerWidth/1500)).toFixed(2)); addEventListener('resize',size); size(); // posten groeien mee op een groot scherm
   // knop alleen bij een wedstrijd, en nooit in de steward-link
-  const btn=()=>{ const m=matchById(currentId), r=Auth.role(); const on=!!(m&&!m.tpl&&r&&r!=='steward'); el('brBtn').style.display=on?'':'none'; el('brSide').classList.toggle('on',on); }; BR.btn=btn;
+  const btn=()=>{ const m=matchById(currentId), r=Auth.role(); const on=!!(m&&!m.tpl&&r&&r!=='steward'); el('brBtn').style.display=on?'':'none'; el('brSide').classList.toggle('on',on); try{ PR.btn(); }catch(e){} }; BR.btn=btn;
   window.__SFC_BRIEF=BR;
 })();
+/* ============ PRINT / PDF (Jurre 30 dec, punt 12) ============ */
+// Het plan op papier of als PDF: gegevens, kaart met genummerde posten, posten per supervisor, tijdlijn, prioriteiten en risico's, routes, zones en parkeerterreinen.
+// Alleen admin en 'Can edit plans', niet via een beveiligerslink. Interne notities en contactgegevens staan standaard uit (ook telefoonnummers en mailadressen in teksten).
+// Papier verloopt niet: op elke pagina staat welke wedstrijd, wel of niet goedgekeurd, wanneer en door welk account het is gemaakt.
+const PR=(()=>{
+  const can=()=>{ const m=matchById(currentId); return !!m&&!m.tpl&&!BR.on&&seeInt(); };
+  const when=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Johannesburg'})+', '+opsT(t);
+  const wipe=()=>{ const e=$('#pr'); if(e) e.remove(); };
+  /* ---- kaart: luchtfoto + lijnen + nummers op een canvas, zodat hij in elke browser hetzelfde op papier komt ---- */
+  const px=(ll,z)=>L.CRS.EPSG3857.latLngToPoint(L.latLng(ll),z), W=1500;
+  const img=(u,ms)=>new Promise(r=>{ const i=new Image(); let t=setTimeout(()=>r(null),ms); i.crossOrigin='anonymous'; i.onload=()=>{ clearTimeout(t); r(i); }; i.onerror=()=>{ clearTimeout(t); r(null); }; i.src=u; });
+  const AIR=[(z,x,y)=>ESRI+`World_Imagery/MapServer/tile/${z}/${y}/${x}`,'Aerial photo © Esri, Maxar, Earthstar Geographics'], OSM=[(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,'© OpenStreetMap contributors'];
+  async function drawMap(pts,D){ if(!pts.length) return null;
+    const A=pts.map(p=>px(p,20)), x0=Math.min(...A.map(p=>p.x)), x1=Math.max(...A.map(p=>p.x)), y0=Math.min(...A.map(p=>p.y)), y1=Math.max(...A.map(p=>p.y)), mpp=40075016.7*Math.cos(pts[0][0]*Math.PI/180)/(256*2**20);
+    const min=160/mpp, w=Math.max(x1-x0,min), h=Math.max(y1-y0,min), pad=75, H=Math.round(Math.max(W*.62,Math.min(W*1.07,(W-2*pad)*h/w+2*pad))), k=Math.min((W-2*pad)/w,(H-2*pad)/h), z=20+Math.log2(k), O=[(x0+x1)/2*k-W/2,(y0+y1)/2*k-H/2];
+    const at=ll=>{ const q=px(ll,20); return [q.x*k-O[0],q.y*k-O[1]]; }, c=document.createElement('canvas'), g=c.getContext('2d'); c.width=W; c.height=H; g.fillStyle='#e9e6e1'; g.fillRect(0,0,W,H);
+    const tiles=async src=>{ const tz=Math.max(1,Math.min(19,Math.ceil(z))), s=256*2**(z-tz), J=[]; for(let x=Math.floor(O[0]/s);x*s<O[0]+W;x++) for(let y=Math.floor(O[1]/s);y*s<O[1]+H;y++) J.push(img(src[0](tz,x,y),9000).then(i=>i&&[i,x*s-O[0],y*s-O[1],s]));
+      const R=(await Promise.all(J)).filter(Boolean); if(R.length<J.length*.6) return false; for(const [i,x,y,q] of R) g.drawImage(i,x,y,q+.6,q+.6); return true; };
+    const cr=!navigator.onLine?'':await tiles(AIR)?AIR[1]:await tiles(OSM)?OSM[1]:''; 
+    const path=(P,shut)=>{ g.beginPath(); P.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p)); if(shut) g.closePath(); };
+    const tag=(x,y,t,col)=>{ g.font='700 22px Inter,Arial,sans-serif'; const b=g.measureText(t).width+14; g.fillStyle='#fff'; g.fillRect(x-b/2-2,y-17,b+4,34); g.fillStyle=col; g.fillRect(x-b/2,y-15,b,30); g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,x,y+1); }, T=[];
+    D.zones.forEach(o=>{ const P=o.pts.map(at), col=ztOf(o).color; path(P,true); g.globalAlpha=.28; g.fillStyle=col; g.fill(); g.globalAlpha=1; g.strokeStyle=col; g.lineWidth=5; g.stroke(); T.push([P.reduce((a,p)=>a+p[0],0)/P.length,P.reduce((a,p)=>a+p[1],0)/P.length,D.no.get(o.id),col]); });
+    g.lineJoin=g.lineCap='round';
+    D.routes.forEach(o=>{ const P=o.pts.map(at), t=rtOf(o); if(P.length<2) return; path(P); g.setLineDash([]); g.strokeStyle='#fff'; g.lineWidth=12; g.stroke(); g.strokeStyle=t.color; g.lineWidth=7; if(t.dash) g.setLineDash(t.dash.split(' ').map(n=>n*2)); g.stroke(); g.setLineDash([]);
+      if(!t.barrier){ const b=P[P.length-1]; let i=P.length-2; while(i>0&&Math.hypot(P[i][0]-b[0],P[i][1]-b[1])<20) i--; const a=Math.atan2(b[1]-P[i][1],b[0]-P[i][0]); g.save(); g.translate(...b); g.rotate(a); path([[16,0],[-14,-15],[-14,15]],true); g.fillStyle=t.color; g.strokeStyle='#fff'; g.lineWidth=3; g.fill(); g.stroke(); g.restore(); }
+      const n=Math.max(1,Math.floor(P.length/2)); T.push([(P[n-1][0]+P[n][0])/2,(P[n-1][1]+P[n][1])/2,D.no.get(o.id),t.color]); });
+    T.forEach(t=>tag(...t));
+    // nummers: staan posten op elkaar, dan schuift het nummer opzij met een lijntje naar de echte plek
+    const r=19, N=D.items.map(o=>{ const p=at(D.pos(o)); return {o,p,q:[...p]}; });
+    for(let n=0;n<240;n++){ let hit=false; for(let i=0;i<N.length;i++) for(let j=i+1;j<N.length;j++){ const a=N[i].q, b=N[j].q; let dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy); if(d>=2*r+3) continue; hit=true; if(d<.5){ dx=Math.cos(i*2.4+j); dy=Math.sin(i*2.4+j); d=1; } const m=(2*r+3.5-Math.min(d,2*r+3))/2; a[0]-=dx/d*m; a[1]-=dy/d*m; b[0]+=dx/d*m; b[1]+=dy/d*m; } for(const {q} of N) for(const [x,y] of T){ const dx=q[0]-x, dy=q[1]-y; if(Math.abs(dx)<44&&Math.abs(dy)<37){ hit=true; if(37-Math.abs(dy)<44-Math.abs(dx)) q[1]+=dy<0?-3:3; else q[0]+=dx<0?-3:3; } } if(!hit) break; }
+    for(const n of N){ n.q[0]=Math.max(r+3,Math.min(W-r-3,n.q[0])); n.q[1]=Math.max(r+3,Math.min(H-r-3,n.q[1])); }
+    for(const {p,q} of N) if(Math.hypot(p[0]-q[0],p[1]-q[1])>7){ path([p,q]); g.strokeStyle='#000'; g.lineWidth=5; g.stroke(); g.strokeStyle='#fff'; g.lineWidth=2.5; g.stroke(); g.beginPath(); g.arc(p[0],p[1],5,0,7); g.fillStyle='#fff'; g.strokeStyle='#000'; g.lineWidth=2; g.fill(); g.stroke(); }
+    for(const {o,q} of N){ g.beginPath(); g.arc(q[0],q[1],r,0,7); g.fillStyle=TYPES[typeKey(o)].color; g.strokeStyle='#fff'; g.lineWidth=3; g.fill(); g.stroke(); const t=String(D.no.get(o.id)); g.fillStyle='#fff'; g.font=`700 ${t.length>2?18:22}px Inter,Arial,sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,q[0],q[1]+1); }
+    // noordpijl en schaal
+    const M=mpp/k, sm=[500,200,100,50,20,10].find(m=>m/M<W*.22)||10; g.fillStyle='rgba(255,255,255,.9)'; g.fillRect(16,16,46,66); g.fillStyle='#222'; path([[39,20],[52,50],[39,43],[26,50]],true); g.fill(); g.font='700 24px Inter,Arial,sans-serif'; g.textAlign='center'; g.fillText('N',39,67);
+    g.fillStyle='rgba(255,255,255,.9)'; g.fillRect(16,H-52,sm/M+24,38); g.fillStyle='#222'; g.fillRect(28,H-26,sm/M,5); g.font='700 19px Inter,Arial,sans-serif'; g.fillText(sm+' m',28+sm/M/2,H-38);
+    return {src:c.toDataURL('image/jpeg',.88),cr}; }
+  /* ---- inhoud ---- */
+  async function build(opt){ const m=matchById(currentId), v=BR.versions(), a=v.a, F=BR.build(opt.ver), app=opt.ver==='app', ph=opt.ph, kinds={item:'items',route:'routes',zone:'zones'};
+    const x=t=>esc(opt.con?String(t||''):BR.scrub(t)), sees=t=>String(t==null?'':t).trim(), on=(k,o)=>!ph||phasesOf(k,o).includes(ph);
+    for(const k in kinds) F[kinds[k]]=F[kinds[k]].filter(o=>on(k,o)); const {items:I,routes:Rt,zones:Zn}=F;
+    const G=[], used=new Set(), put=(l,A)=>{ A=A.filter(o=>!used.has(o.id)); A.forEach(o=>used.add(o.id)); if(A.length) G.push([l,A]); };
+    for(const s of BR.groups('sup',I)){ const A=I.filter(o=>s.ids.has(o.id)), S=A.find(o=>o.id===s.k); put(s.k==='-'?'Security posts without a supervisor':'Supervisor: '+s.l,S?[S,...A.filter(o=>o!==S)]:A); }
+    for(const t of Object.keys(TYPES)) put(TYPES[t].plural,I.filter(o=>typeKey(o)===t));
+    const no=new Map(); let n=0; G.forEach(([,A])=>A.forEach(o=>no.set(o.id,++n))); Rt.forEach((o,i)=>no.set(o.id,'R'+(i+1))); Zn.forEach((o,i)=>no.set(o.id,'Z'+(i+1)));
+    const pos=o=>ph&&o.pos&&o.pos[ph]||o.ll, seen=G.flatMap(g=>g[1]), all=[...seen.map(pos),...Rt.flatMap(r=>r.pts),...Zn.flatMap(z=>z.pts)], c=curVenue().center, near=all.filter(p=>dist(c,p)<450), far=all.length>near.length, D={items:seen,routes:Rt,zones:Zn,no,pos};
+    const inr=near.length?{...D,items:seen.filter(o=>dist(c,pos(o))<450)}:D, maps=!opt.map||!all.length?[]:(await Promise.all([drawMap(near.length?near:all,inr),...(far&&near.length?[drawMap(all,D)]:[])])).filter(Boolean);
+    const rows=t=>x(t).split('\n').map(s=>s.trim()).filter(Boolean).join('<br>'), fld=(l,t)=>sees(t)?`<p><b>${l}:</b> ${rows(t)}</p>`:'', nts=(k,o)=>fld('Instructions',o[NF[k][0]])+(opt.int?fld('Internal notes',o[NF[k][1]]):'');
+    const mv=o=>ph||!o.pos?'':PHASE_KEYS.filter(k=>o.pos[k]&&dist(o.ll,o.pos[k])>=5).map(k=>PHASES[k].label.toLowerCase()).join(', '), act=(k,o)=>{ const A=phasesOf(k,o); return ph||A.length>2?'':A.map(p=>PHASES[p]?PHASES[p].label:'').filter(Boolean).join(', '); };
+    const post=o=>{ const t=TYPES[typeKey(o)], sub=[o.name?o.role:'',t.label].map(sees).filter(Boolean), body=fld('Tasks',o.tasks)+fld('Responsibilities',o.responsibilities)+nts('item',o)+(opt.con?fld('Contact',o.contact):'')+(act('item',o)?`<p><b>Active:</b> ${act('item',o)} the match</p>`:'')+(mv(o)?`<p><b>Stands somewhere else ${mv(o)} the match.</b></p>`:'');
+      return `<tbody><tr><td class="n"><i style="background:${t.color}">${no.get(o.id)}</i></td><td><b>${x(sees(o.name)||sees(o.role)||t.label)}</b><br><small>${x(sub.join(' · '))}</small></td><td>${x(o.zone)||'–'}</td><td>${x(o.shift)||'–'}</td><td>${x(o.staff)||'–'}</td><td>${x(o.radio)||'–'}</td></tr>${body?`<tr><td></td><td colspan="5" class="d">${body}</td></tr>`:''}</tbody>`; };
+    const posts=G.length?`<h2>Posts</h2>`+G.map(([l,A])=>`<table class="t"><thead><tr><th colspan="6" class="g">${x(l)} <span>${plural(A.length,'post')}</span></th></tr><tr><th></th><th style="width:36%">Post</th><th>Location</th><th style="width:15%">Shift</th><th style="width:7%">Staff</th><th style="width:9%">Radio</th></tr></thead>${A.map(post).join('')}</table>`).join(''):'';
+    const TL=tlSorted(tlRows(F,m)).filter(r=>sees(r.r.label)), tl=TL.length?`<h2>Timeline</h2><table class="t">${TL.map(r=>`<tbody><tr><td class="tm">${r.a.t!=null?hm(r.a.t)+(r.b.t!=null?'–'+hm(r.b.t):''):r.a.tbc?'TBC':'–'}</td><td><b>${x(r.r.label)}</b>${nts('sched',r.r)}</td></tr></tbody>`).join('')}</table>`:'';
+    const pr=(ph?[ph]:PHASE_KEYS).map(k=>{ const li=(w,l)=>{ const A=phLines(F.phaseText,k,w); return A.length?`<div><b>${l}</b><ul>${A.map(s=>'<li>'+x(s)+'</li>').join('')}</ul></div>`:''; }, h=li('pri','Priorities')+li('risk','Risks'); return h?`<section class="k"><h3>${PHASES[k].long}</h3><div class="two">${h}</div></section>`:''; }).join('');
+    const geo=[...Rt.map(o=>['route',o,rtOf(o),fmt(lineLen(o.pts))+' m']),...Zn.map(o=>['zone',o,ztOf(o),o.capacity&&ztKey(o)!=='restricted'?'Capacity '+fmt(o.capacity):fmt(polyArea(o.pts))+' m²'])], rz=geo.length?`<h2>Routes and zones</h2><table class="t">${geo.map(([k,o,t,s])=>`<tbody><tr><td class="n"><i class="q" style="background:${t.color}">${no.get(o.id)}</i></td><td><b>${x(o.name)||esc(t.label)}</b><br><small>${esc(t.label)} · ${esc(s)}${act(k,o)?' · '+act(k,o)+' the match':''}</small>${nts(k,o)}</td></tr></tbody>`).join('')}</table>`:'';
+    const pk=parksOf(curVenue().id).filter(p=>{ const s=(F.park||{})[p.id]; return s&&PARK_ST[s.st]||sees((F.parkNote||{})[p.id]); }), cars=pk.length?`<h2>Car parks</h2><table class="t">${pk.map(p=>{ const s=PARK_ST[((F.park||{})[p.id]||{}).st], N=(F.parkNote||{})[p.id]; return `<tbody><tr><td style="width:34%"><b>${esc(p.nm)}</b></td><td style="width:16%">${s?s.l:'–'}</td><td>${sees(N)?rows(N):''}</td></tr></tbody>`; }).join('')}</table>`:'';
+    const who=opsWho(), now=new Date().toISOString(), S=v.S, ko=app&&a.ko&&(a.ko.date!==m.date||a.ko.time!==m.time), st=app?`Approved ${when(a.at)}`:S.k==='ok'?`Approved ${when(a.at)}`:S.k==='changed'?'NOT APPROVED: changed after the approval':'NOT APPROVED: this plan can still change', bad=!app&&S.k!=='ok', ttl=(m.home?'Stellenbosch FC vs '+m.opp:m.opp+' vs Stellenbosch FC'), rk=RISK[F.risk], e=F.event||{}, dep=deployOf(I);
+    const facts=[['Kick-off',m.postponed?'Postponed':m.time],['Gates open',(TL.find(r=>/^gates?\s+open/i.test(r.r.label.trim())&&r.a.t!=null)||{a:{}}).a.t!=null?hm(TL.find(r=>/^gates?\s+open/i.test(r.r.label.trim())&&r.a.t!=null).a.t):e.gates],['Stadium',curVenue().name],['Expected visitors',e.visitors&&+e.visitors?fmt(+e.visitors):e.visitors],['Match risk',rk&&rk.l],['Security posts',dep.posts||''],['Security staff',dep.staff||''],['Moment',ph?PHASES[ph].long:'Whole match']].filter(f=>sees(f[1]));
+    wipe(); const el=document.createElement('div'); el.id='pr'; el.lang='en';
+    el.innerHTML=`<table class="pg"><thead><tr><td><div class="hd"><b>${esc(ttl)}</b><span>${esc(m.postponed?'Postponed':fxLong(m.date,m.time))} · ${esc(curVenue().name)}</span></div><div class="st ${bad?'no':'ok'}">${esc(st)}${ko?` · <b>The date or kick-off changed after this approval (was ${esc(fxLong(a.ko.date,a.ko.time))})</b>`:''}<span>Printed ${when(now)}${who?' by '+esc(who):''}</span></div></td></tr></thead><tbody><tr><td>
+      <h1>Security plan</h1><dl>${facts.map(([k,t])=>`<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>
+      ${maps.map((M,i)=>`<figure class="${i?'pb':''}"><img alt="Map" src="${M.src}"><figcaption>${maps.length>1?(i?'Overview including everything outside the stadium':'Stadium')+' · ':''}Numbers match the list of posts${M.cr?' · '+M.cr:''}</figcaption></figure>`).join('')}${pr?'<h2>Priorities and risks</h2>'+pr:''}${tl}${posts}${rz}${cars}${!all.length&&!TL.length&&!pr&&!cars?'<p>There is nothing in this plan yet.</p>':''}</td></tr></tbody></table>`;
+    document.body.appendChild(el); await Promise.all([...el.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    return {name:['Security plan',m.opp,m.date,ph?PHASES[ph].label:'',bad?'NOT APPROVED':''].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,' '),photo:!maps.length||maps.every(M=>M.cr===AIR[1])}; }
+  function print(name){ const old=document.title; document.title=name; let done=false; const back=()=>{ if(done) return; done=true; document.title=old; removeEventListener('afterprint',back); };
+    addEventListener('afterprint',back); setTimeout(()=>{ try{ window.print(); }catch(e){ toast('Printing is not possible here. Open the dashboard in a browser and try again'); } // op een iPhone gaat de pagina meteen verder: de afdruk blijft staan tot de volgende tik
+      setTimeout(()=>{ const f=()=>{ removeEventListener('pointerdown',f,true); removeEventListener('keydown',f,true); back(); wipe(); }; addEventListener('pointerdown',f,true); addEventListener('keydown',f,true); },600); },50); }
+  addEventListener('beforeprint',()=>{ if(!can()) wipe(); });
+  function ask(){ if(!can()) return; if(editMode&&drawerChanged()){ toast('Save or close the open item first'); return; } const v=BR.versions(), S=v.S, key=currentKey(), o=(n,l,s,c,t='checkbox',val='')=>`<label class="dlg-opt"><input type="${t}" name="${n}" value="${val}" ${c?'checked':''}><span><b>${l}</b>${s?`<small>${s}</small>`:''}</span></label>`; let busy=false;
+    const ok2=S.k==='ok';
+    dlg({title:'Print / PDF',ok:'Print / PDF',keep:()=>busy,body:`<p class="dlg-h">Version</p>${v.app?o('prV','Approved version',when(v.a.at),true,'radio','app'):''}${ok2?'':o('prV','Working version','“Not approved” is printed on every page',!v.app,'radio','work')}
+      <p class="dlg-h">Moment</p><select id="prP" aria-label="Moment"><option value="">Whole match</option>${PHASE_KEYS.map(k=>`<option value="${k}">${PHASES[k].long}</option>`).join('')}</select>
+      <p class="dlg-h">Include</p>${o('prM','Map','',true)}${o('prI','Internal notes','',false)}${o('prC','Contact details','Contacts, phone numbers and email addresses',false)}`,
+      onOk:box=>{ if(busy) return false; const q=n=>box.querySelector(`[name=${n}]`).checked, opt={ver:(box.querySelector('[name=prV]:checked')||{}).value||'app',ph:box.querySelector('#prP').value,map:q('prM'),int:q('prI'),con:q('prC')}, b=box.querySelector('#dlgOk'); busy=true; b.disabled=true; b.textContent='Preparing…';
+        build(opt).then(r=>{ busy=false; if(!box.isConnected||currentKey()!==key||!can()){ wipe(); return; } dlgClose(); if(!r.photo) toast('The aerial photo could not be loaded, the map is printed without it'); print(r.name); },e=>{ console.error(e); busy=false; wipe(); if(box.isConnected){ b.disabled=false; b.textContent='Print / PDF'; } toast('Preparing the print failed, please try again'); }); return false; }}); }
+  const btn=()=>{ $('#printBtn').style.display=can()?'':'none'; }; $('#printBtn').onclick=ask;
+  return {ask,build,btn,wipe}; })();
 </script>
 
 <script type="module">
