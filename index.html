@@ -1980,7 +1980,7 @@ const URG_KEY='sfc-urg-v1', READ_KEY='sfc-steward-read-v1', ASK_KEY='sfc-steward
 const SESS_KEY='sfc-auth-v1', STW_KEY='sfc-steward-token', OWNER_KEY='sfc-data-owner';
 (function(){ const h=location.hash||''; let m, strip=false;
   try{
-    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]){ localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(PIN_KEY); localStorage.removeItem(SEEN_KEY); [OUT_KEY,URG_KEY,READ_KEY,ASK_KEY].forEach(k=>localStorage.removeItem(k)); } localStorage.setItem(STW_KEY,m[1]); strip=true; }
+    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]){ localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(PIN_KEY); localStorage.removeItem(SEEN_KEY); ['sfc-steward-dev',OUT_KEY,URG_KEY,READ_KEY,ASK_KEY].forEach(k=>localStorage.removeItem(k)); } localStorage.setItem(STW_KEY,m[1]); strip=true; }
     if((m=h.match(/[#&]setup=([0-9a-f]{32})/))){ sessionStorage.setItem('sfc-setup',m[1]); strip=true; }
   }catch(e){}
   if(strip) try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
@@ -2489,9 +2489,19 @@ const DHL_SAFETY=[['aid',0,-116.4,'Medical office, Level 02 north core (next to 
   ['aid',-108.9,-35.1,'Medical room, Level 06 west. Official Level 06 floor plan.'],['aid',-108.9,35.1,'Medical room, Level 06 west. Official Level 06 floor plan.'],['aid',-7.1,-117.9,'Medical room, Level 06 north. Official Level 06 floor plan.'],['aid',-7.1,117.9,'Medical room, Level 06 south. Official Level 06 floor plan.'],['aid',108.1,35.2,'Medical room, Level 06 east. Official Level 06 floor plan.'],['aid',108.1,-7.1,'Medical room, Level 06 east. Official Level 06 floor plan.'],
   ['aid',-101.4,-16.3,'Medical room, Level 07 west. Official Level 07 floor plan.'],['aid',99.8,56.7,'Medical room, Level 07 east. Official Level 07 floor plan.'],['aid',-115.4,0.3,'Medical room, Level 08 west. Official Level 08 floor plan.'],['aid',115.8,1.9,'Medical room, Level 08 east. Official Level 08 floor plan.'],
   ['lift',-106,0,'2 lifts, west (main stand), all levels 00–08. Official floor plans (16 lifts in total).'],['lift',-90,-61,'3 lifts, north-west. Official floor plans.'],['lift',-90,61,'3 lifts, south-west. Official floor plans.'],['lift',90,-61,'3 lifts, north-east. Official floor plans.'],['lift',90,61,'3 lifts, south-east. Official floor plans.'],['lift',-2.8,-119.8,'Lift, north core (next to the medical office). Official floor plans.'],['lift',-2.8,119.8,'Lift, south core (next to the medical office). Official floor plans.'],
-  ...[[-111,-21.3],[-111,21.3],[-105.6,-42.5],[-105.6,42.5],[-88.2,-58.2],[-88.2,58.2],[-86.3,-81.7],[-82.1,79.5],[-59.3,-108.8],[-59.3,108.8],[-20.4,-117.2],[-20.4,117.1],[4.4,-119.5],[4.4,119.5],[20.3,-116.5],[20.3,116.4],[82.2,-79.9],[82.2,79.4],[86.6,-57.9],[87.2,65.4],[98.6,-42.2],[98.6,42.3],[104.9,-42.5],[104.9,42.5],[110.4,-21.3],[110.4,21.3]].map(([x,z])=>['stair',x,z,'Stair core from the Level 02 concourse to the levels above and below. Official Level 02 floor plan ("STAIRS" / "STAIR LOBBY").'])
+  ...[[-111,-21.3],[-111,21.3],[-105.6,-42.5],[-105.6,42.5],[-88.2,-58.2],[-88.2,58.2],[-86.3,-81.7],[-82.1,79.5],[-59.3,-108.8],[-59.3,108.8],[-20.4,-117.2],[-20.4,117.1],[4.4,-119.5],[4.4,119.5],[20.3,-116.5],[20.3,116.4],[82.2,-79.9],[82.2,79.4],[86.6,-57.9],[87.2,65.4],[98.6,-42.2],[98.6,42.3],[104.9,-42.5],[104.9,42.5],[110.4,-21.3],[110.4,21.3]].map(([x,z])=>['stair',x,z,'Stair core from the Level 02 concourse to the levels above and below. Official Level 02 floor plan ("STAIRS" / "STAIR LOBBY").']),
+  // poorten buiten: officiele DHL-kaart 2026 (namen), luchtfoto z20 en Street View sep 2026 (plek); zelfde punten als de zuilenrijen in buildDHLSite
+  ['acc',-45.3,215.7,'Main Gate: turnstiles and double gates between pillars 01 to 11, at the foot of the Grand Stair'],['acc',149.8,135.7,'South Gate: turnstiles and double gates at the foot of the stairs on the east side'],['acc',-212.4,-57.6,'North Gate: turnstiles and double gates between pillars 19 to 22, at the foot of the north-west stairs'],
+  ['acc',-211.9,-127.8,'Gate D: vehicle gate to the service road on the north-west side'],['acc',-191.5,2.1,'Parking 00 and Parking 01: vehicle entrances to the garage under the stadium, on Fritz Sonnenberg Rd']
+  ].map(([t,x,z,n],i,A)=>({t,x,z,n,w:i>=A.length-5})); // w: laatste vijf (buiten) in wereldmeters, de rest in de gedraaide maten van de kom
+// Athlone: poorten in modelmeters, dezelfde punten als ATH_FENCE en de luifels in buildAthlone (luchtfoto z20, Street View aug 2025 / sep 2026)
+const ATH_SAFETY=[['acc',-74.5,-95,'North-west entrance: turnstiles under the white canopy, next to the gate building with the blue band'],['acc',-85.5,84,'South-west entrance: turnstiles under the white canopy'],['acc',68.2,105.7,'South-east entrance: turnstiles under the dark canopy'],
+  ['acc',-102,-37,'West gate north: vehicle gate on Cross Blvd to the forecourt, with guard hut'],['acc',-103,26,'West gate south: vehicle gate on Cross Blvd to the forecourt, with guard hut'],
+  ['acc',-109.6,-102.3,'Gate on Cross Blvd to the north car park and the north-west entrance'],['acc',-106,90.1,'Gate on Cross Blvd to the south-west entrance'],
+  ['acc',-40.6,-167.1,'North car park gate, Springbok St (west)'],['acc',58.7,-192.5,'North car park gate, Springbok St (east)'],['acc',150.5,173.5,'South-east car park gate, corner of Hickory St and Lower Klipfontein Rd']
   ].map(([t,x,z,n])=>({t,x,z,n}));
-function dhlLL(x,z){ const V=STADIUMS.dhl, t=-(V.rot||0)*Math.PI/180, c=V.center, kk=111320*Math.cos(c[0]*Math.PI/180), X=x*Math.cos(t)+z*Math.sin(t), Z=-x*Math.sin(t)+z*Math.cos(t); return [c[0]-Z/111320, c[1]+X/kk]; }
+const SITE_SAFETY={dhl:DHL_SAFETY,athlone:ATH_SAFETY};
+function dhlLL(x,z,id='dhl',w){ const V=STADIUMS[id], t=w?0:-(V.rot||0)*Math.PI/180, c=V.center, kk=111320*Math.cos(c[0]*Math.PI/180), X=x*Math.cos(t)+z*Math.sin(t), Z=-x*Math.sin(t)+z*Math.cos(t); return [c[0]-Z/111320, c[1]+X/kk]; }
 const safetyLayer=L.layerGroup();
 const blocksLayer=L.layerGroup();
 function drawBlocks(){ blocksLayer.clearLayers(); if(curVenue().id!=='dhl'){ if(map.hasLayer(blocksLayer)) map.removeLayer(blocksLayer); return; }
@@ -2585,9 +2595,9 @@ function drawParking(){ parkingLayer.clearLayers(); const on=visible.parking!==f
     const m=L.marker(L_.at,{pane:'safety',icon:L.divIcon({className:'',iconSize:[0,0],html:parkSign(L_)})}).bindTooltip(tip,{direction:'top',className:'pk-tip'});
     m.on('click',klik); m.addTo(parkingLayer); }
   if(on&&!map.hasLayer(parkingLayer)) parkingLayer.addTo(map); if(!on&&map.hasLayer(parkingLayer)) map.removeLayer(parkingLayer); }
-function drawSafety(){ safetyLayer.clearLayers(); const vid=curVenue().id; if(vid!=='danie'&&vid!=='dhl') return;
+function drawSafety(){ safetyLayer.clearLayers(); const vid=curVenue().id, SS=SITE_SAFETY[vid]; if(vid!=='danie'&&!SS) return;
   const ic=(t)=>{ const T=SAFETY_TYPES[t], big=t==='ap'||t==='exit'; return L.divIcon({className:'',iconSize:[0,0],html:`<div class="sfIcon ${big?'big':''}" style="background:${T.color}">${T.g}</div>`}); };
-  if(vid==='dhl'){ for(const s of DHL_SAFETY) if(!BR.on||BR.safe(s.t)) L.marker(dhlLL(s.x,s.z),{icon:ic(s.t),pane:'safety'}).bindTooltip(`<b>${SAFETY_TYPES[s.t].label}</b><br>${esc(s.n)}`,{direction:'top'}).addTo(safetyLayer); if(visible.safety!==false && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); return; }
+  if(SS){ for(const s of SS) if(!BR.on||BR.safe(s.t)) L.marker(dhlLL(s.x,s.z,vid,s.w),{icon:ic(s.t),pane:'safety'}).bindTooltip(`<b>${SAFETY_TYPES[s.t].label}</b><br>${esc(s.n)}`,{direction:'top'}).addTo(safetyLayer); if(visible.safety!==false && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); return; }
   for(const s of DC_SAFETY) if(!BR.on||BR.safe(s.t)){ L.marker(dcLL(s.x,s.z),{icon:ic(s.t),pane:'safety'}).bindTooltip(`<b>${SAFETY_TYPES[s.t].label}</b><br>${esc(s.n)}`,{direction:'top'}).addTo(safetyLayer); }
   for(const a of DC_ASSEMBLY) if(!BR.on||BR.safe('ap')){ L.marker(a.ll,{icon:ic('ap'),pane:'safety'}).bindTooltip(`<b>${esc(a.n)}</b><br>${esc(a.d)}`,{direction:'top'}).addTo(safetyLayer); }
   if(visible.safety!==false && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map);
@@ -2959,7 +2969,8 @@ function renderLayers(){
   }
   for(const [k,t] of Object.entries(ZONE_TYPES)) h+=`<label class="layer"><input type="checkbox" data-k="${t.k}" ${visible[t.k]!==false?'checked':''}><span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>${t.plural}<span class="n">${state.zones.filter(z=>ztKey(z)===k).length}</span></label>`;
   if(curVenue().id==='danie' && !document.getElementById('tab3d').classList.contains('on')) h+=`<label class="layer"><input type="checkbox" data-k="safety" ${visible.safety?'checked':''}><span class="dot" style="background:#d32f2f">H</span>Fire safety, first aid &amp; exits<span class="n">${DC_SAFETY.length+DC_ASSEMBLY.length}</span></label>`;
-  if(curVenue().id==='dhl' && !document.getElementById('tab3d').classList.contains('on')) h+=`<label class="layer"><input type="checkbox" data-k="safety" ${visible.safety?'checked':''}><span class="dot" style="background:#1e8a4c">+</span>Safety &amp; operations (floor plans)<span class="n">${DHL_SAFETY.length}</span></label><label class="layer"><input type="checkbox" data-k="blocks" ${visible.blocks?'checked':''}><span class="dot" style="background:#3f7fc0">#</span>Seating blocks &amp; seats (bowl map)<span class="n">${DHL_BLK.list.length}</span></label>`;
+  if(curVenue().id==='dhl' && !document.getElementById('tab3d').classList.contains('on')) h+=`<label class="layer"><input type="checkbox" data-k="safety" ${visible.safety?'checked':''}><span class="dot" style="background:#1e8a4c">+</span>Gates, safety &amp; operations<span class="n">${DHL_SAFETY.length}</span></label><label class="layer"><input type="checkbox" data-k="blocks" ${visible.blocks?'checked':''}><span class="dot" style="background:#3f7fc0">#</span>Seating blocks &amp; seats (bowl map)<span class="n">${DHL_BLK.list.length}</span></label>`;
+  if(curVenue().id==='athlone' && !document.getElementById('tab3d').classList.contains('on')) h+=`<label class="layer"><input type="checkbox" data-k="safety" ${visible.safety?'checked':''}><span class="dot" style="background:${SAFETY_TYPES.acc.color}">${SAFETY_TYPES.acc.g}</span>Gates &amp; entrances<span class="n">${ATH_SAFETY.length}</span></label>`;
   h+=`<label class="layer"><input type="checkbox" data-k="parking" ${visible.parking!==false?'checked':''}><span class="dot" style="background:#1f5fbf">P</span>Car parks<span class="n">${parksOf(curVenue().id).length}</span></label>`;
   if(w) h+='<button class="ty-add" data-tyadd>+ Add your own post type</button>';
   $('#layers').innerHTML=h; typeBind($('#layers'));
@@ -3478,22 +3489,14 @@ $('#fxeSave').onclick=()=>{
   save(); fxeClose(); renderMenu();
   if(currentId===m.id){ try{ renderEvent(); renderPhase(); renderStats(); renderStatus(); opsRender(); }catch(e){} }
   toast('Moved to '+fxLong(date,time)+(m.home&&planStatus(db.plans[planKey(m)],m).k==='changed'?' · the plan needs approval again':''));
-  fxStewardLinks(m, old);
+  fxStewardLinks(m);
   if(m.home&&m.time!==old.time) tmAsk(planKey(m));
 };
 // steward-links die vóór de nieuwe wedstrijddag zouden verlopen: geldig maken t/m 23:59 van de nieuwe dag (zelfde link en wachtwoord)
-async function fxStewardLinks(m, old){
-  const until=new Date(m.date+'T23:59:00+02:00'); let rows;
-  try{ rows=await Auth.rest('sfc_steward_links?select=token,match_id,label,pw,expires_at&match_id=eq.'+encodeURIComponent(m.id)); }catch(e){ return; }
-  const now=Date.now(); let n=0, bad=0;
-  for(const l of rows||[]){ const ex=new Date(l.expires_at).getTime(); if(ex<=now || ex>=until.getTime()) continue;
-    const row={token:l.token,match_id:l.match_id,label:l.label,pw:l.pw,expires_at:until.toISOString()};
-    try{ await Auth.rest('sfc_steward_links?token=eq.'+encodeURIComponent(l.token),{method:'DELETE'});
-      try{ await Auth.rest('sfc_steward_links',{method:'POST',body:JSON.stringify(row)}); n++; }
-      catch(e){ bad++; try{ await Auth.rest('sfc_steward_links',{method:'POST',body:JSON.stringify({...row,expires_at:l.expires_at})}); }catch(e2){} } }
-    catch(e){ bad++; } }
-  if(n) toast(n+' steward link'+(n>1?'s':'')+' now valid until '+fxLong(m.date)+' 23:59');
-  if(bad) toast('Could not extend '+bad+' steward link'+(bad>1?'s':'')+': check Steward links');
+async function fxStewardLinks(m){
+  const until=new Date(m.date+'T23:59:00+02:00');
+  try{ const n=await Auth.rpc('sfc_links_extend',{mid:m.id,until:until.toISOString()}); if(n) toast(plural(n,'steward link')+' now valid until '+fxLong(m.date)+' 23:59'); }
+  catch(e){ toast('Could not extend the steward links: check Steward links'); }
 }
 $('#fSave').onclick=()=>{
   const opp=$('#fOpp').value.trim(), date=$('#fDate').value;
@@ -3774,6 +3777,7 @@ const Cloud = (()=>{
   // steward-link: alleen lezen, één wedstrijd
   function stewardApply(d){ d=cleanData(d); const ch=[]; const mj=[d.match]; if(J(db.matches)!==J(mj)){ db.matches=clone(mj); ch.push('matches'); }
     for(const id in d.docs){ const k=id.slice(5); if(J(db.plans[k])!==J(d.docs[id])){ setDoc(id,d.docs[id]); ch.push(id); } }
+    for(const k in db.plans) if(!(('plan:'+k) in (d.docs||{})) && k.split('@')[0]===(d.match||{}).id && k!==planKey(d.match)){ delete db.plans[k]; ch.push('plan:'+k); } // plan van een ander stadion hoort niet meer op dit toestel
     if(ch.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(ch); } fails=0; seen(); show('ok',''); }
   async function stewardSync(){ if(stopped || busy) return; busy=true; try{ const d=await Auth.stewardFetch(); if(stopped) return;
       if(d && d.locked){ fails=2; why='Updates paused'; show('off','link paused for a few minutes after too many wrong passwords'); return; }
@@ -3868,11 +3872,12 @@ const Auth = (()=>{
   function lost(msg){ s=null; saveS(); Cloud.stop && Cloud.stop(); Gate.login(msg||'Your session has ended. Please sign in again.'); }
   async function changePassword(pw){ await checkNewPw(pw); const t=await token(); await aReq('user',{password:pw},{method:'PUT',tok:t}); }
   // steward-link
-  async function stewardFetch(pw){ let t=''; try{ t=localStorage.getItem(STW_KEY)||''; if(pw==null) pw=localStorage.getItem('sfc-steward-pw')||''; }catch(e){}
-    let r; try{ r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({t,p:pw}),cache:'no-store',signal:tmo(30000)}); }
+  // 'sfc-steward-dev' = sleutel van dit toestel: wie een keer met het goede wachtwoord binnen was, wordt niet geblokkeerd als een ander te vaak fout typt (30 dec)
+  async function stewardFetch(pw){ let t='', dev=null; try{ t=localStorage.getItem(STW_KEY)||''; dev=localStorage.getItem('sfc-steward-dev'); if(pw==null) pw=localStorage.getItem('sfc-steward-pw')||''; }catch(e){}
+    let r; try{ r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({t,p:pw,d:dev}),cache:'no-store',signal:tmo(30000)}); }
     catch(e){ const er=new Error('No internet connection'); er.net=true; throw er; }
-    if(!r.ok) throw new Error('HTTP '+r.status); const d=await r.json(); if(d&&d.match){ stw=d; try{ localStorage.setItem('sfc-steward-info',JSON.stringify({label:d.label,expires_at:d.expires_at})); }catch(e){} } return d; }
-  const STW_ALL=[STW_KEY,'sfc-steward-v1','sfc-steward-v1-seen','sfc-steward-info','sfc-steward-pw',PIN_KEY,SEEN_KEY,OUT_KEY,URG_KEY,READ_KEY,ASK_KEY];
+    if(!r.ok) throw new Error('HTTP '+r.status); const d=await r.json(); if(d&&d.dev) try{ localStorage.setItem('sfc-steward-dev',d.dev); }catch(e){} if(d&&d.match){ stw=d; try{ localStorage.setItem('sfc-steward-info',JSON.stringify({label:d.label,expires_at:d.expires_at})); }catch(e){} } return d; }
+  const STW_ALL=[STW_KEY,'sfc-steward-dev','sfc-steward-v1','sfc-steward-v1-seen','sfc-steward-info','sfc-steward-pw',PIN_KEY,SEEN_KEY,OUT_KEY,URG_KEY,READ_KEY,ASK_KEY];
   function stewardEnded(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} Cloud.stop && Cloud.stop(); Gate.expired(); }
   function exitSteward(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} location.reload(); }
   function stewardWrongPw(msg){ try{ localStorage.removeItem('sfc-steward-pw'); localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(SEEN_KEY); }catch(e){} Cloud.stop && Cloud.stop(); Gate.stewardPw(msg); }
@@ -4070,7 +4075,7 @@ const Acct = (()=>{
   function close(){ box().classList.remove('show'); }
   const homeMatches=()=>db.matches.filter(m=>m.home).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const mLabel=m=>{ const d=new Date(m.date+'T12:00'); return d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+' '+d.getFullYear()+' · '+m.opp+(m.venue&&m.venue!=='danie'?' ('+venueOf(m).name+')':''); };
-  const fmtD=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const fmtD=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Johannesburg'});
   const genPw=()=>{ const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const v=new Uint32Array(12); crypto.getRandomValues(v); return Array.from(v,x=>a[x%a.length]).join(''); };
   async function copy(t){ try{ await navigator.clipboard.writeText(t); toast('Copied'); }catch(e){ toast('Select the text and copy it'); } }
   function matchPicker(sel){ // sel: null = alle
@@ -4117,15 +4122,21 @@ const Acct = (()=>{
       catch(e){ m.textContent=e.message; $('#naGo').disabled=false; } };
     body().querySelectorAll('tr[data-u]').forEach(tr=>{ const u=tr.dataset.u, p=rows.find(x=>x.user_id===u);
       const patch=async(o)=>{ try{ await Auth.rest('sfc_profiles?user_id=eq.'+u,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(o)}); toast('Saved'); }catch(e){ toast(e.message.includes('admin')?'There must always be at least one admin':'Not saved: '+e.message); } people(); };
-      const sel=tr.querySelector('select[data-k=role]'); if(sel) sel.onchange=()=>patch({role:sel.value});
+      // account verliest zijn rechten: eerst kiezen wat er met zijn steward-links gebeurt (Jurre 30 dec: overnemen of intrekken)
+      const withLinks=async(td,go)=>{ let L; try{ L=await Auth.rest('sfc_steward_links?select=token&created_by=eq.'+u+'&expires_at=gt.'+encodeURIComponent(new Date().toISOString())); }catch(e){ toast('Not saved: '+e.message); people(); return; }
+        if(!L||!L.length){ go(); return; }
+        td.innerHTML=`<div class="lkask" style="white-space:normal;font-size:12.5px;max-width:240px"><b>${plural(L.length,'steward link')} made by this account</b><br>Anyone with the link and password keeps access until you withdraw it.<br><button class="btn mini" data-l="keep" style="margin-top:6px">Keep working</button> <button class="btn mini danger" data-l="stop">Withdraw</button> <button class="btn mini" data-l="no">Cancel</button></div>`;
+        td.querySelectorAll('[data-l]').forEach(x=>x.onclick=async()=>{ const l=x.dataset.l; if(l==='no'){ people(); return; } td.querySelectorAll('[data-l]').forEach(y=>y.disabled=true);
+          try{ await Auth.rpc('sfc_links_handover',{u,keep:l==='keep'}); }catch(e){ toast('Not saved: '+e.message); people(); return; } go(); }); };
+      const sel=tr.querySelector('select[data-k=role]'); if(sel) sel.onchange=()=>sel.value==='viewer'&&p.role!=='viewer'?withLinks(sel.parentElement,()=>patch({role:'viewer'})):patch({role:sel.value});
       tr.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
-        if(a==='active') patch({active:!p.active});
+        if(a==='active'){ if(p.active) withLinks(b.parentElement,()=>patch({active:false})); else patch({active:true}); }
         if(a==='scope'){ const td=b.parentElement; td.innerHTML=`<select class="sc"><option value="all" ${!p.matches?'selected':''}>All matches</option><option value="pick" ${p.matches?'selected':''}>Only these:</option></select>${matchPicker(p.matches||[])}<button class="btn mini pri" style="margin-top:6px">Save</button>`;
           td.querySelector('.btn').onclick=()=>patch({matches: td.querySelector('.sc').value==='all'?null:[...td.querySelectorAll('input:checked')].map(x=>x.value)}); }
         if(a==='pw'){ const pw=prompt('New password for “'+(p.label||acctShow(p.email))+'” (at least 8 characters). Everyone signed in with this account is signed out.', genPw()); if(!pw) return;
           try{ await checkNewPw(pw); await Auth.rpc('sfc_admin_password',{u,pw}); showSecret('Password changed',`Sign-in name: ${acctShow(p.email,p.label)}\nPassword: ${pw}`); }catch(e){ toast(e.message); } }
         if(a==='del'){ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Sure?'; setTimeout(()=>{ delete b.dataset.armed; b.textContent='Delete'; },3000); return; }
-          try{ await Auth.rpc('sfc_admin_delete',{u}); toast('Account deleted'); people(); }catch(e){ toast(e.message); } }
+          withLinks(b.parentElement,async()=>{ try{ await Auth.rpc('sfc_admin_delete',{u}); toast('Account deleted'); }catch(e){ toast(e.message); } people(); }); }
       }); });
   }
   function showSecret(title,text){ const d=document.createElement('div'); d.className='newlink show'; d.style.cssText='margin:12px 0;flex-direction:column;align-items:stretch;background:#f3f9ef;border:1px solid #b9dcae;border-radius:10px;padding:10px';
@@ -4134,7 +4145,7 @@ const Acct = (()=>{
 
   async function links(){
     open('Steward links','<p class="hint">Loading…</p>');
-    let rows; try{ rows=await Auth.rest('sfc_steward_links?select=token,match_id,label,pw,expires_at,created_at&order=created_at.desc'); }catch(e){ body().innerHTML='<p class="hint">Could not load the links: '+esc(e.message)+'</p>'; return; }
+    const who={}; let rows; try{ rows=await Auth.rest('sfc_steward_links?select=token,match_id,label,pw,expires_at,created_at,created_by&order=created_at.desc'); if(Auth.role()==='admin') try{ (await Auth.rest('sfc_profiles?select=user_id,email,label')).forEach(p=>who[p.user_id]=p.label||acctShow(p.email)); }catch(e){} }catch(e){ body().innerHTML='<p class="hint">Could not load the links: '+esc(e.message)+'</p>'; return; }
     const base=location.origin+location.pathname;
     const stwUrl=t=>base+'#'+(/^[0-9a-f]{64}$/.test(SFC_UNLOCK)?'staticrypt_pwd='+SFC_UNLOCK+'&remember_me&':'')+'s='+t;
     const now=Date.now(); const hm=homeMatches().filter(m=>new Date(m.date+'T23:59').getTime()>=now-86400e3);
@@ -4147,14 +4158,15 @@ const Acct = (()=>{
       <div class="newlink" id="slNew"><input readonly id="slUrl"><button class="btn mini pri" id="slCopy">Copy</button></div>
       <h4>Links</h4>`;
     h+= rows.length? `<table><tr><th>Match</th><th>For</th><th>Password</th><th>Valid until</th><th></th></tr>${rows.map(l=>{ const m=db.matches.find(x=>x.id===l.match_id); const ex=new Date(l.expires_at).getTime()<now;
-      return `<tr data-t="${esc(l.token)}"><td>${esc(m?mLabel(m):l.match_id)}</td><td>${esc(l.label||'')}</td><td style="font-family:ui-monospace,Menlo,monospace">${esc(l.pw||'')}</td><td>${ex?'<span class="muted">expired</span>':esc(fmtD(l.expires_at))}</td><td style="white-space:nowrap">${ex?'':'<button class="btn mini" data-a="copy">Copy link + password</button> '}<button class="btn mini danger" data-a="del">${ex?'Remove':'Withdraw'}</button></td></tr>`; }).join('')}</table>` : '<p class="hint">No links yet.</p>';
+      return `<tr data-t="${esc(l.token)}"><td>${esc(m?mLabel(m):l.match_id)}</td><td>${esc(l.label||'')}${who[l.created_by]?`<br><span class="muted">made by ${esc(who[l.created_by])}</span>`:''}</td><td style="font-family:ui-monospace,Menlo,monospace">${esc(l.pw||'')}</td><td>${ex?'<span class="muted">expired</span>':esc(fmtD(l.expires_at))}</td><td style="white-space:nowrap">${ex?'':'<button class="btn mini" data-a="copy">Copy link + password</button> '}<button class="btn mini danger" data-a="del">${ex?'Remove':'Withdraw'}</button></td></tr>`; }).join('')}</table>` : '<p class="hint">No links yet.</p>';
     open('Steward links',h);
-    const setUntil=()=>{ const m=db.matches.find(x=>x.id===$('#slMatch').value); if(m) $('#slUntil').value=m.date+'T23:59'; };
+    const setUntil=()=>{ const m=db.matches.find(x=>x.id===$('#slMatch').value); if(m){ $('#slUntil').value=m.date+'T23:59'; const x=new Date(m.date+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()+1); $('#slUntil').max=x.toISOString().slice(0,10)+'T23:59'; } };
     if($('#slMatch')){ $('#slMatch').onchange=setUntil; setUntil(); }
     $('#slPw').value=genPw().slice(0,8).toLowerCase();
     const share=(url,pw,mid)=>{ const m=db.matches.find(x=>x.id===mid); return `SFC security plan${m?' – '+m.opp+' ('+m.date+')':''}\n${url}\nPassword: ${pw}`; };
     $('#slGo').onclick=async()=>{ const mid=$('#slMatch').value, until=$('#slUntil').value, pw=$('#slPw').value.trim(); if(!mid||!until){ toast('Choose a match and a time'); return; } if(pw.length<6){ toast('Use a password of at least 6 characters'); return; }
-      const t=new Date(until); if(!(t.getTime()>Date.now())){ toast('The time must be in the future'); return; }
+      const t=new Date(until+':00+02:00'); if(!(t.getTime()>Date.now())){ toast('The time must be in the future'); return; }
+      if($('#slUntil').max && until>$('#slUntil').max){ toast('A steward link can work until the day after the match'); return; }
       try{ const r=await Auth.rest('sfc_steward_links',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({match_id:mid,label:$('#slLabel').value.trim()||null,pw,expires_at:t.toISOString()})});
         const txt=share(stwUrl(r[0].token),pw,mid); await links(); $('#slNew').classList.add('show'); $('#slUrl').value=txt.replace(/\n/g,'  '); $('#slCopy').onclick=()=>copy(txt); copy(txt); }
       catch(e){ toast('Not made: '+e.message); } };
@@ -4302,7 +4314,7 @@ function opsAdd(){ if(opsIsStw()){ opsAddStw(); return; } if(!opsWrite()){ toast
   tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; delete $('#opsPri').dataset.u; opsFire(); save(); opsRender(); if(e.stw&&e.pri==='high') toast('Sent to all guards: stays on their screen until they tap Got it'); if(!isMob()) tx.focus(); }
 function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates','Archived','Archived by','Reason']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.arch?'Archived':e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | '),e.arch?opsD(e.arch.at)+' '+opsT(e.arch.at):'',e.arch?e.arch.by:'',e.arch?e.arch.why:'']));
+  const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates','Archived','Archived by','Reason','Received']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.arch?'Archived':e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | '),e.arch?opsD(e.arch.at)+' '+opsT(e.arch.at):'',e.arch?e.arch.by:'',e.arch?e.arch.why:'',e.rt?opsD(e.rt)+' '+opsT(e.rt):'']));
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='match-log-'+currentKey().replace(/[^a-z0-9@_-]/gi,'')+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
 // bewaartermijn (Jurre 24 dec): het logboek wordt 1 maand na de wedstrijddag gewist door de database (sfc_auto.log_retention)
@@ -4326,7 +4338,7 @@ function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role(
     const upd=(Array.isArray(e.upd)?e.upd:[]).filter(u=>u&&u.text);
     const fresh=!inA && opsSeen && !opsSeen.has(e.id);
     h+=`<div class="ops-e ${inA?'ar':isOpenQ(e)?'oq':''} ${cl?'cl':''} ${fresh?'new':''}" data-id="${esc(e.id)}" style="border-left-color:${C.c}">
-      <div class="ops-h"><b class="ops-time">${esc(opsT(e.t))}</b><span class="ops-cat" style="background:${C.c}">${esc(C.l)}</span>${e.pri!=='low'?`<span class="ops-pri" style="color:${P.c}">● ${esc(P.l)}</span>`:''}${PHASES[e.ph]?`<span class="ops-ph" style="color:${PHASES[e.ph].color}">${esc(PHASES[e.ph].label)}</span>`:''}${e.src==='steward'?'<span class="ops-sw" title="Sent from a steward link; everyone sees it">From stewards</span>':e.stw&&!opsIsStw()?'<span class="ops-sw" title="Steward links for this match see this entry">Stewards</span>':''}
+      <div class="ops-h"><b class="ops-time">${esc(opsT(e.t))}</b>${e.rt?`<span class="ops-ph">received ${esc((opsD(e.rt)===day?'':opsD(e.rt)+' ')+opsT(e.rt))}</span>`:''}<span class="ops-cat" style="background:${C.c}">${esc(C.l)}</span>${e.pri!=='low'?`<span class="ops-pri" style="color:${P.c}">● ${esc(P.l)}</span>`:''}${PHASES[e.ph]?`<span class="ops-ph" style="color:${PHASES[e.ph].color}">${esc(PHASES[e.ph].label)}</span>`:''}${e.src==='steward'?'<span class="ops-sw" title="Sent from a steward link; everyone sees it">From stewards</span>':e.stw&&!opsIsStw()?'<span class="ops-sw" title="Steward links for this match see this entry">Stewards</span>':''}
         <span class="ops-st ${inA?'a':cl?'c':'o'}">${inA?'Archived':cl?'Closed':e.cat==='question'?(hasAnswer(e)?'Answered · open':'Unanswered'):'Open'}</span></div>
       <div class="ops-tx">${esc(e.text)}</div>
       ${e.loc?`<div class="ops-loc">📍 ${esc(e.loc)}</div>`:''}
@@ -5265,7 +5277,7 @@ menuTick(); setInterval(menuTick,1000);
   const curG=()=>grp&&BR.full?groups(grp.by,BR.full.items).find(g=>g.k===grp.k)||null:null;
   const inPh=(kind,o)=>!momentOn||phasesOf(kind,o).includes(curPhase); // hoort dit bij het gekozen moment?
   const live=(o,g=curG())=>inPh('item',o)&&(!g||g.ids.has(o.id)||EMERG(o));
-  const SAFE={danie:()=>[...DC_SAFETY.map(x=>x.t),...DC_ASSEMBLY.map(()=>'ap')],dhl:()=>DHL_SAFETY.map(x=>x.t)};
+  const SAFE={danie:()=>[...DC_SAFETY.map(x=>x.t),...DC_ASSEMBLY.map(()=>'ap')],dhl:()=>DHL_SAFETY.map(x=>x.t),athlone:()=>ATH_SAFETY.map(x=>x.t)};
   const lay=k=>LAY.find(x=>x[0]===k)[3];
   const cnt=(k,d,g=curG())=>k==='park'?parksOf(curVenue().id).length:k==='flow'?null:(d.i?BR.full.items.filter(o=>d.i(o)&&live(o,g)).length:0)+(d.r?BR.full.routes.filter(o=>d.r(o)&&inPh('route',o)).length:0)+(d.z?BR.full.zones.filter(o=>d.z(o)&&inPh('zone',o)).length:0)+(d.s&&view==='map'&&SAFE[curVenue().id]?SAFE[curVenue().id]().filter(t=>d.s.includes(t)).length:0);
   Object.assign(BR,{ diff:()=>{ if(!BR.chg) return null; const D=dv(); return D&&{...D,map:D.map.filter(c=>c.kind!=='item'||inPh('item',c.n||c.o))}; }, // ringen alleen bij posten van dit moment; de lijst blijft compleet
