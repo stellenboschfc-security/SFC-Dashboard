@@ -764,9 +764,29 @@ header #matchPill{flex-shrink:1;min-width:0;max-width:380px;overflow:hidden;text
 #netBar button{flex:none;border:1px solid #2a1018;background:transparent;color:inherit;border-radius:8px;padding:5px 12px;font:inherit;font-weight:600;cursor:pointer}
 #netBar button:hover{background:rgba(42,16,24,.12)}
 body.netoff #netBar{display:flex}
-body.netoff .app{margin-top:var(--nb,0px);height:calc(100vh - var(--nb,0px))}
-body.netoff #menu{top:var(--nb,0px)}
-body.netoff #syncNote{top:calc(64px + var(--nb,0px))}
+/* rode balk voor dringende berichten + antwoord op je eigen bericht (Jurre 30 dec): boven alle schermen, onder de oranje balk */
+#urg{position:fixed;top:var(--nt,0px);left:0;right:0;z-index:2400;display:none;align-items:center;gap:8px 16px;background:#b3150f;color:#fff;padding:10px 16px;font-size:14px;line-height:1.4;box-shadow:0 3px 12px rgba(40,10,20,.4)}
+#urg.show{display:flex}
+#urg.ans{background:#0b6474}
+#urg .ug-m{flex:1;min-width:0;max-height:34vh;overflow:auto;overflow-wrap:anywhere}
+#urg .ug-h{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;font-weight:600}
+#urg .ug-h b{text-transform:uppercase;letter-spacing:.04em}
+#urg .ug-t{font-size:17px;font-weight:700;white-space:pre-wrap}
+#urg .ug-u{font-size:15px;font-weight:600;border-left:3px solid rgba(255,255,255,.7);padding-left:8px;margin-top:4px;white-space:pre-wrap}
+#urg .ug-l{font-size:13px}
+#urg .ug-b{flex:none;display:flex;gap:8px}
+#urg button{min-height:44px;border:1px solid #fff;border-radius:9px;padding:8px 18px;font:inherit;font-weight:700;background:#fff;color:#7d0f0a;cursor:pointer;white-space:nowrap}
+#urg.ans button{color:#084a56}
+#urg button.gh{background:transparent;color:#fff}
+#urg button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+body.mob #urg{padding:9px 12px;flex-wrap:wrap}
+body.mob #urg .ug-m{flex-basis:100%}body.mob #urg .ug-b{flex:1}body.mob #urg button{flex:1}
+@media (max-height:520px){body.mob #urg{flex-wrap:nowrap}body.mob #urg .ug-m{flex-basis:0}body.mob #urg .ug-b{flex:none}}
+body.mob:not(.netoff) #urg{padding-top:calc(9px + env(safe-area-inset-top))}
+.ops-swchk.all{color:#b3150f;font-weight:700}
+body.topbar .app{margin-top:var(--nb,0px);height:calc(100vh - var(--nb,0px))}
+body.topbar #menu{top:var(--nb,0px)}
+body.topbar #syncNote{top:calc(64px + var(--nb,0px))}
 .pill.sync{cursor:pointer;font-size:12px;padding:5px 10px}.pill.sync i{font-style:normal;font-size:10px;margin-right:2px}.pill.sync.ok i{color:#5fd38a}.pill.sync.busy i{color:#f0c25a}.pill.sync.off i{color:#ff8a65}.pill.sync.off{border-color:#ff8a65}
 #clock{font-family:"Barlow Condensed";font-size:22px;font-weight:600;letter-spacing:.04em;min-width:86px;text-align:right}
 .editbtn{border:1px solid var(--gold);background:transparent;color:var(--gold-l);padding:8px 14px;border-radius:8px;font-weight:600}
@@ -1115,6 +1135,8 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 #modal .box header{border-radius:14px 14px 0 0;height:auto;padding:12px 16px;font-family:"Barlow Condensed";font-size:20px;letter-spacing:.04em}
 #modal textarea{flex:1;margin:12px 16px;min-height:300px;font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:10px}
 #modal .foot{padding:0 16px 14px;display:flex;gap:8px;justify-content:flex-end}
+.toast.undo{display:flex;align-items:center;gap:12px;padding:5px 6px 5px 16px;z-index:3001}.toast.undo button{border:0;border-radius:999px;background:var(--gold);color:#2b1015;font:inherit;font-weight:700;padding:0 16px;min-height:34px;cursor:pointer;white-space:nowrap}body.hasundo .toast:not(.undo){margin-bottom:54px}
+body.mob .toast.undo{width:max-content}body.mob .toast.undo button{min-height:44px}body.brief .toast.undo{display:none}body.mob:has(#drawer.open) #banner{display:none!important}body.mob:has(#drawer.open) .toast.undo{bottom:calc(72px + env(safe-area-inset-bottom))}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--maroon-d);color:#fff;padding:9px 16px;border-radius:999px;z-index:3000;font-weight:600;font-size:13px;border:1px solid var(--gold)}
 /* ---- accounts (stap 4) ---- */
 #gate{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#8a1238,#3d0618 70%);color:#fff;font-family:Inter,system-ui,sans-serif}
@@ -1215,15 +1237,15 @@ body.hdcol .app>header{display:none}
 body.hdcol #headTog svg{transform:rotate(180deg)}
 body.hdcol .app>header:has(#opsBtn .n:not([style*="none"]))~.main #headTog::after{content:"";position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;border-radius:50%;background:#e0362c;border:2px solid #fff} /* open meldingen in het log blijven zichtbaar */
 body.hdcol #syncNote{top:32px}
-body.hdcol.netoff #syncNote{top:calc(32px + var(--nb,0px))}
-body.mob.hdcol:not(.brief):not(.netoff) .app{box-sizing:border-box;padding-top:env(safe-area-inset-top);background:var(--maroon-d)}
+body.hdcol.topbar #syncNote{top:calc(32px + var(--nb,0px))}
+body.mob.hdcol:not(.brief):not(.topbar) .app{box-sizing:border-box;padding-top:env(safe-area-inset-top);background:var(--maroon-d)}
 .v3joy{display:none}
 body.mob{font-size:14px;-webkit-text-size-adjust:100%}
 body.mob .app{height:100dvh;grid-template-rows:auto minmax(0,1fr)}
 body.mob header{flex-wrap:wrap;gap:6px 8px;padding:6px 8px 7px;padding-top:max(6px,env(safe-area-inset-top));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
-body.mob.netoff .app{height:calc(100dvh - var(--nb,0px))}
-body.mob.netoff aside{top:var(--nb,0px)}
-body.mob.netoff header,body.mob.netoff .mwrap,body.mob.netoff .sidehead{padding-top:8px}
+body.mob.topbar .app{height:calc(100dvh - var(--nb,0px))}
+body.mob.topbar aside{top:var(--nb,0px)}
+body.mob.topbar header,body.mob.topbar .mwrap,body.mob.topbar .sidehead{padding-top:8px}
 body.mob #netBar{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top));justify-content:space-between;font-size:12.5px}
 body.mob #netBar b{display:block;font-size:14px;white-space:normal}
 body.mob #netBar button{padding:8px 12px}
@@ -1572,7 +1594,7 @@ body.brief .pin{scale:var(--ps,1.25);translate:0 calc((var(--ps,1.25) - 1)*-21px
 @keyframes bpP{50%{transform:scale(1.35);opacity:.45}}@media (prefers-reduced-motion:reduce){.bp-ring{animation:none}}
 body.brief .v3help{font-size:calc(var(--u)*.8);max-width:26em}body.brief .v3bar button{font-size:calc(var(--u)*.85)}
 #brAsk{position:fixed;inset:0;top:var(--nb,0px);z-index:2100;display:grid;place-items:center;overflow:auto;padding:20px;background:rgba(43,4,18,.82)}
-body:not(.netoff) #brAsk{top:0}
+body:not(.topbar) #brAsk{top:0}
 #brAsk .in{width:min(980px,100%);color:#fff}#brAsk h1{font:700 34px "Barlow Condensed",Inter,sans-serif;margin:0 0 2px}#brAsk .sub{margin:0 0 16px;color:#f3e6d4}
 #brAsk .cs{display:grid;grid-template-columns:1fr 1fr;gap:16px}#brAsk .c{background:#fff;color:var(--ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--gold)}
 #brAsk h2{font:700 27px "Barlow Condensed",Inter,sans-serif;color:var(--maroon);margin:0}#brAsk .c p{margin:0;line-height:1.5}#brAsk .st{border-radius:9px;padding:10px 12px;font-weight:600;line-height:1.4;background:#e9f5ec;color:#14602f}#brAsk .st.no{background:#fdeceb;color:#a01d16}#brAsk .st.dr{background:#fff3d9;color:#6b4200}
@@ -1623,7 +1645,7 @@ body.brief.bp-sel .leaflet-safety-pane{opacity:.3}
 .ops-time{font-family:"Barlow Condensed";font-size:17px}
 .ops-cat{color:#fff;border-radius:999px;padding:1px 8px;font-weight:600}
 .ops-pri,.ops-ph{font-weight:700}
-.ops-e.oq{background:#e8f6f8}.ops-e.oq .ops-act{flex-wrap:wrap}.ops-e.oq .ops-uin{flex:1 1 100%}.ops-day.ops-qh{color:#0b7285;font-weight:700}.st-ko{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff4e0;font-size:12.5px;line-height:1.45}.st-ko summary{cursor:pointer;font-weight:600;margin-top:5px}.st-ko table{width:100%;border-collapse:collapse}.st-ko td{padding:2px 6px 2px 0;vertical-align:top}.st-ko td+td{white-space:nowrap}.st-ko ul{margin:4px 0 0;padding-left:18px}
+.ops-e.oq{background:#e8f6f8}.ops-e.oq .ops-act{flex-wrap:wrap}.ops-e.oq .ops-uin{flex:1 1 100%}.ops-day.ops-qh{color:#0b7285;font-weight:700}.tm-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px;font-weight:700}.tm-h input{width:auto;min-width:96px}.tm-g{margin:0 0 6px}.tm-g .dlg-opt{margin:0}.dlg-opt .tm-x{flex:1;min-width:0;overflow-wrap:anywhere}.tm-x b+small{display:inline;margin-left:6px}.tm-v{display:block;margin-top:2px}.tm-v s{color:var(--muted);text-decoration:none}.dlg-opt input:checked~.tm-x s{text-decoration:line-through}.tm-v s+b:before{content:'→';font-weight:400;margin:0 5px}.tm-g details{margin:2px 0 0 30px;font-size:12.5px}.tm-g summary{cursor:pointer;padding:5px 0}.tm-g details label{display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer}.st-ko .btn{margin-top:6px}.st-ko{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff4e0;font-size:12.5px;line-height:1.45}.st-ko summary{cursor:pointer;font-weight:600;margin-top:5px}.st-ko table{width:100%;border-collapse:collapse}.st-ko td{padding:2px 6px 2px 0;vertical-align:top}.st-ko td+td{white-space:nowrap}.st-ko ul{margin:4px 0 0;padding-left:18px}
 .ops-st{margin-left:auto;border-radius:999px;padding:1px 8px;font-weight:700}.ops-st.o{background:#fde7e5;color:#b3261e}.ops-st.c{background:#e6f2ea;color:#1e6b3c}.ops-st.a{background:#ece8e3;color:#5f5a57}
 .ops-e.ar{background:#f6f4f1;border-style:dashed;border-left-style:solid}.ops-ar{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.45;word-break:break-word}
 .dlg-why{width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit}
@@ -1675,7 +1697,7 @@ body.mob #opsClose{width:44px;height:44px}
 .ops-tabs button span{white-space:nowrap}
 /* log of post open op de telefoon: de bovenbalk maakt plaats (balken met waarschuwingen blijven staan) */
 body.mob:not(.brief):has(#ops.open,#drawer.open:not(.mine)) .app{grid-template-rows:minmax(0,1fr);box-sizing:border-box;background:var(--maroon-d)}
-body.mob:not(.brief):not(.netoff):has(#ops.open,#drawer.open:not(.mine)) .app{padding-top:env(safe-area-inset-top)}
+body.mob:not(.brief):not(.topbar):has(#ops.open,#drawer.open:not(.mine)) .app{padding-top:env(safe-area-inset-top)}
 body.mob:not(.brief):has(#ops.open,#drawer.open:not(.mine)) .app>header{display:none}
 /* post lezen: taken eerst */
 .rd .dsec:first-child{margin-top:0}.rd .kv{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
@@ -1732,6 +1754,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
  </div>
 </div>
 
+<div id="urg" role="alert"></div>
 <div id="netBar" role="status" aria-live="polite"><div><b id="netT"></b> <span id="netS"></span></div><button id="netGo">Try again</button></div>
 <div class="app">
 <header>
@@ -1935,10 +1958,11 @@ const SB = { url:'https://tsciugixmeydodybvmqv.supabase.co', key:'sb_publishable
 // Steward-links openen ook het algemene slot (StatiCrypt) vanzelf; wordt bij het publiceren ingevuld.
 const SFC_UNLOCK='__SFC_UNLOCK__';
 const PIN_KEY='sfc-steward-pin-v1', SEEN_KEY='sfc-steward-seen-v1', OUT_KEY='sfc-steward-outbox-v1'; // OUT_KEY = berichten die nog niet verstuurd zijn; eigen post en bekeken wijzigingen van een beveiliger, alleen op dit toestel
+const URG_KEY='sfc-urg-v1', READ_KEY='sfc-steward-read-v1', ASK_KEY='sfc-steward-ask-v1'; // dringende berichten waar al op 'Got it' is getikt, gelezen berichten en zelf verstuurde berichten (alleen op dit toestel)
 const SESS_KEY='sfc-auth-v1', STW_KEY='sfc-steward-token', OWNER_KEY='sfc-data-owner';
 (function(){ const h=location.hash||''; let m, strip=false;
   try{
-    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]){ localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(PIN_KEY); localStorage.removeItem(SEEN_KEY); localStorage.removeItem('sfc-steward-dev'); localStorage.removeItem(OUT_KEY); } localStorage.setItem(STW_KEY,m[1]); strip=true; }
+    if((m=h.match(/[#&]s=([0-9a-f]{64})/))){ if(localStorage.getItem(STW_KEY)!==m[1]){ localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(PIN_KEY); localStorage.removeItem(SEEN_KEY); ['sfc-steward-dev',OUT_KEY,URG_KEY,READ_KEY,ASK_KEY].forEach(k=>localStorage.removeItem(k)); } localStorage.setItem(STW_KEY,m[1]); strip=true; }
     if((m=h.match(/[#&]setup=([0-9a-f]{32})/))){ sessionStorage.setItem('sfc-setup',m[1]); strip=true; }
   }catch(e){}
   if(strip) try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
@@ -1971,6 +1995,28 @@ function dist(a,b){ const p=toEN(b,a); return Math.hypot(p.e,p.n); }
 function lineLen(pts){ let s=0; for(let i=1;i<pts.length;i++) s+=dist(pts[i-1],pts[i]); return s; }
 function polyArea(pts){ if(pts.length<3) return 0; const c=pts[0]; const p=pts.map(x=>toEN(x,c)); let a=0; for(let i=0;i<p.length;i++){const j=(i+1)%p.length; a+=p[i].e*p[j].n-p[j].e*p[i].n;} return Math.abs(a/2); }
 const fmt = n => Math.round(n).toLocaleString('en-GB');
+/* ---- niets meer kwijt (Jurre 30 dec): Undo bij verwijderen, slepen, Clear, kopieren en vanzelf opgeslagen tekst ----
+   undoMark(onderdelen) onthoudt hoe die onderdelen er nu uitzien; de functie die je terugkrijgt toont na de wijziging een melding met Undo.
+   Undo draait alleen het verschil van die ene wijziging terug (zelfde drieweg-samenvoegen als bij synchroniseren). Wat een collega intussen veranderde blijft staan. */
+const UNDO_MS=10000; let undoNow=null;
+function undoHide(){ if(!undoNow) return; clearTimeout(undoNow.t); undoNow.el.remove(); undoNow=null; document.body.classList.remove('hasundo'); }
+function undoToast(msg,fn){ undoHide(); const el=document.createElement('div'); el.className='toast undo'; el.setAttribute('role','status'); el.innerHTML=`<span></span><button type="button">Undo</button>`; el.firstChild.textContent=msg;
+  const u=undoNow={el,run:()=>{ if(BR.on) return; undoHide(); fn(); }}, end=()=>{ if(undoNow!==u) return; const d=$('#dlg'); if((d&&d.classList.contains('show'))||el.matches(':hover')||el.contains(document.activeElement)){ u.t=setTimeout(end,3000); return; } undoHide(); };
+  el.lastChild.onclick=e=>{ e.stopPropagation(); u.run(); }; document.body.appendChild(el); document.body.classList.add('hasundo'); u.t=setTimeout(end,UNDO_MS); }
+const undoPick=(p,parts)=>{ const o={}; for(const k of parts) if(p[k]!==undefined) o[k]=JSON.parse(JSON.stringify(p[k])); return o; };
+function undoMark(parts){ const key=currentKey(), before=undoPick(state,parts); return msg=>{ const after=undoPick(state,parts); undoToast(msg,()=>undoApply(key,parts,before,after)); }; }
+function undoApply(key,parts,before,after){ const p=db.plans[key]; if(!p||!Auth.canWrite('plan:'+key)){ toast('This plan can no longer be changed'); return; }
+  if(p===state) drawerCommit();
+  const cur=undoPick(p,parts), out=Cloud.merge(after,cur,before,'undo');
+  for(const k of parts){ if(![before[k],after[k],cur[k]].some(a=>Array.isArray(a)&&a.length&&a.every(x=>x&&x.id!=null))) continue;
+    const C=cur[k]||[], A=new Set((after[k]||[]).map(x=>x.id)), here=new Set(C.map(x=>x.id)), M=new Map((out[k]||[]).map(x=>[x.id,x]));
+    const L=C.filter(x=>M.has(x.id)).map(x=>M.get(x.id)); // volgorde van nu; door een ander verwijderd blijft weg
+    let prev=null; for(const b of before[k]||[]){ if(!here.has(b.id)&&!A.has(b.id)&&M.has(b.id)){ const i=prev==null?0:L.findIndex(x=>x.id===prev)+1; L.splice(i,0,M.get(b.id)); } if(L.some(x=>x.id===b.id)) prev=b.id; }
+    if(L.length||before[k]) out[k]=L; else delete out[k]; }
+  if(stJ(out)===stJ(cur)){ toast('Someone else already changed this, so nothing was undone'); return; }
+  const t={}; for(const k of parts) if(p[k]!==undefined) t[k]=p[k]; Cloud.applyIn(t,out); for(const k of parts){ if(k in t) p[k]=t[k]; else delete p[k]; }
+  save(); if(p===state){ if(selected&&!find(selected.kind,selected.id)) closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); if(selected) drawerRefresh(); } if(!$('#menu').classList.contains('hide')) renderMenu(); toast('Undone'); }
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&undoNow&&!BR.on&&!drawing&&!e.target.matches('input,textarea,select')){ e.preventDefault(); undoNow.run(); } });
 function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
 
 /* ============ SAMPLE DATA (leeg) ============ */
@@ -2055,8 +2101,9 @@ function getPlan(id){ if(!db.plans[id]) db.plans[id]=sampleData(); const p=db.pl
 for(const k of Object.keys(db.plans)){ const x=/^tpl-(low|med|high)@(\w+)$/.exec(k); if(!x) continue; const n=tplId(x[1],x[2]); if(!db.plans[n]) db.plans[n]=db.plans[k]; delete db.plans[k]; }
 let state = getPlan('base');
 const BR={on:false}; // Briefing Mode (presentatie): zolang die aan staat wordt er niets opgeslagen, zie het blok BRIEFING MODE
-let stT=null; const statusSoon=()=>{ clearTimeout(stT); stT=setTimeout(()=>{ try{ renderStatus(); drawDiff(); }catch(e){} },250); }; // na elke wijziging: status en verschillen met de goedgekeurde versie
-function save(){ if(BR.on) return; statusSoon(); try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
+let stT=null, ptrDown=false; addEventListener('pointerdown',()=>{ ptrDown=true; },true); ['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,()=>{ ptrDown=false; },true));
+const statusSoon=()=>{ clearTimeout(stT); stT=setTimeout(()=>{ if(ptrDown){ statusSoon(); return; } try{ /* knop ingedrukt: niet hertekenen, anders gaat de klik verloren */ renderStatus(); drawDiff(); }catch(e){} },250); }; // na elke wijziging: status en verschillen met de goedgekeurde versie
+function save(){ if(BR.on) return; statusSoon(); try{ if(canWriteCur()) tmStamp(state,matchById(currentId)); }catch(e){} try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
 const matchById = id => BR.on&&id===BR.id ? BR.m : db.matches.find(m=>m.id===id) || tplById(id) || undefined;
 const isTpl = () => !!tplById(currentId);
@@ -2389,14 +2436,16 @@ const DC_SAFETY=(()=>{ const L=[], add=(t,x,y,z,n)=>L.push({t,x,y,z,n});
   add('db',-67.89,4.46,-23,'Level 2 concourse'); add('db',-67.89,4.46,11,'Level 2 concourse');
   add('key',-67.95,4.46,5,'Level 2 concourse, near the centre');
   // buiten
-  add('aid',-71.5,1.3,54,'First-aid container at the south end of the main stand (section A)');
+  const re=(t,X,Z,n)=>{ const p=DCWinv(X,Z); add(t,p[0],0,p[1],n); return L[L.length-1]; }; // plek in echte meters (luchtfoto z19/z20, 30 dec 2026)
+  re('aid',-61.3,62.6,'First-aid container at the south end of the main stand, inside the fence next to Entrance 4').box=1;
   // toegangen (foto's 27 nov 2026)
   add('acc',-77,0,-92,'Vehicle access: maroon double swing gate on the concrete road north of the main stand, brick gate building in the wall beside it');
   add('acc',0,0,-121,'Maties Rugby sliding gate behind the opening in the north terrace. "Field closed, no unauthorised entry"');
   add('acc',9,0,-124,'Ticket windows 9–14 with queue rails on the gravel, toilets at the gate end (left of the Maties gate)');
-  add('acc',73,0,-15,'Stair from the top walkway down the grass bank to the practice-field fence');
-  add('acc',71,0,-48.6,'Exit gate to the practice field');
-  add('acc',50,0,93,'South-east entrance/exit: stair with red rails down the bank, 3 turnstiles + double exit gate in the practice-field fence, toilet block and container. Next to the "Home of Stellenbosch FC" board');
+  re('acc',64.5,-70,'North-east entrance/exit: stair from the top walkway, turnstiles 15 and 16 and a double exit gate in the practice-field fence');
+  re('acc',64.8,-1.4,'East exit: stair from the top walkway down the grass bank to the exit gate in the practice-field fence');
+  re('acc',62.3,108.6,'South-east entrance/exit: stair with red rails down the bank, turnstiles 17 and 18 and a double exit gate in the practice-field fence, toilet block and container. Next to the "Home of Stellenbosch FC" board');
+  re('acc',-65.6,69,'Exit gate next to Entrance 4: black double gate in the fence at the south end of the main stand, at the foot of the wide stair from the terrace');
   return L; })();
 // verzamelpunten (luchtfoto, meters oost/noord vanaf het middenpunt); de plattegrond bij de trap noemt er drie
 const DC_ASSEMBLY=[
@@ -2983,6 +3032,7 @@ const supOf=(o,items)=>o&&o.supId&&isSecPost(o)?(items||state.items).find(x=>x.i
 const supName=x=>x?[x.name,x.role].filter(Boolean).join(' · ')||(TYPES[typeKey(x)]||{}).label||'Supervisor':'';
 const supOpts=o=>{ const S=state.items.filter(x=>x.id!==o.id&&isSup(x)).sort((a,b)=>supName(a).localeCompare(supName(b),'en',{numeric:true})), c=supOf(o); return `<option value="">${S.length?'No supervisor':'No supervisors in this plan yet'}</option>`+S.map(x=>`<option value="${esc(x.id)}" ${c&&c.id===x.id?'selected':''}>${esc(supName(x))}</option>`).join(''); };
 function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id);
+  if(selected){ if(selected.id===id) drawerCommit(); else drawerLeave(); }
   selected={kind,id}; const o=find(kind,id); if(!o) return;
   if(fly && view==='map'){
     if(kind==='item'&&id===Mine.id()) setTimeout(()=>Mine.fly(o),30); // naast of boven het postvenster
@@ -2992,13 +3042,28 @@ function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id);
   renderMap(); openDrawer();
   if(view==='3d' && window.Stadium3D) window.Stadium3D.highlight(id);
 }
-function closeDrawer(){ if(BR.on) return; const d=$('#drawer'); d.classList.remove('open'); if(d.contains(document.activeElement)) document.activeElement.blur(); selected=null; renderMap(); if(window.Stadium3D) window.Stadium3D.highlight(null); }
+function closeDrawer(){ if(BR.on) return; drawerLeave(); const d=$('#drawer'); d.classList.remove('open'); if(d.contains(document.activeElement)) document.activeElement.blur(); selected=null; renderMap(); if(window.Stadium3D) window.Stadium3D.highlight(null); }
 /* velden in het paneel: f.init = de waarde uit het plan. Alleen wat hier echt is getypt wordt opgeslagen of bewaard,
    zodat een wijziging van iemand anders in een ander veld van dezelfde post blijft staan */
 const drawerFields = () => [...$('#drawer').querySelectorAll('[data-f]')];
 const drawerVal = (o,k) => k==='type'&&selected.kind==='item' ? typeKey(o) : k==='type'&&selected.kind==='zone' ? ztKey(o) : k==='norm' ? (o.norm||2) : k==='supId' ? (supOf(o)||{}).id : o[k];
 function drawerInit(){ drawerFields().forEach(f=>f.init=f.value); }
 const drawerChanged = () => $('#drawer').classList.contains('open') && drawerFields().some(f=>f.value!==f.init);
+/* Vanzelf opslaan (Jurre 30 dec): getypte tekst gaat het plan in zodra je het veld of de post verlaat. Alleen wat echt anders is, dus alleen kijken verandert niets aan een goedkeuring.
+   dEd = wat er in deze post is veranderd sinds hij openging: {id, set, key, was:{veld: vorige waarde}}; daarmee kan Undo precies die velden terugzetten. */
+let dEd=null;
+function drawerCommit(){ if(!editMode||!selected||!canWriteCur()||!drawerChanged()) return false; const o=find(selected.kind,selected.id); if(!o||$('#drawer').dataset.o!==o.id) return false;
+  if(!dEd||dEd.id!==o.id||dEd.key!==currentKey()) dEd={id:o.id,set:selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones',key:currentKey(),was:{}};
+  const old={...o}; drawerFields().forEach(f=>{ if(f.value===f.init) return; if(selected.kind==='item' && f.dataset.f==='type') setTypeKey(o,f.value); else if(selected.kind==='zone' && f.dataset.f==='type' && f.value==='zone') delete o.type; else o[f.dataset.f]=f.value; f.init=f.value; });
+  for(const k of new Set([...Object.keys(old),...Object.keys(o)])) if(old[k]!==o[k]&&!(k in dEd.was)) dEd.was[k]=old[k];
+  save(); return true; }
+// weg uit deze post: opslaan, kaart en lijst bijwerken en Undo aanbieden. true = er is iets gewijzigd
+function drawerLeave(quiet){ drawerCommit(); const e=dEd; dEd=null; if(!e||e.key!==currentKey()) return false; const o=(state[e.set]||[]).find(x=>x.id===e.id); if(!o) return false;
+  const S=k=>String(k??''), ks=Object.keys(e.was).filter(k=>S(e.was[k])!==S(o[k])); if(!ks.length) return false;
+  const now=JSON.parse(JSON.stringify(o)), was={...now}; for(const k of ks){ if(e.was[k]===undefined) delete was[k]; else was[k]=e.was[k]; }
+  if(!quiet) renderAll(); undoToast('Saved',()=>undoApply(e.key,[e.set],{[e.set]:[was]},{[e.set]:[now]})); return true; }
+$('#drawer').addEventListener('change',e=>{ if(e.target.matches('[data-f]')) drawerCommit(); }); // geen kaart hertekenen: de klik die het veld verliet moet nog aankomen
+addEventListener('pagehide',()=>drawerCommit()); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') drawerCommit(); });
 function drawerRedraw(){ const keep=drawerFields().filter(f=>f.value!==f.init).map(f=>[f.dataset.f,f.value]); openDrawer(); drawerFields().forEach(f=>{ const k=keep.find(x=>x[0]===f.dataset.f); if(k) f.value=k[1]; }); }
 function drawerRefresh(){ // online wijziging binnengekomen terwijl het paneel open staat
   const o=selected&&find(selected.kind,selected.id); if(!o||!$('#drawer').classList.contains('open')) return; const F=drawerFields(); if(!F.length){ openDrawer(); return; }
@@ -3077,7 +3142,7 @@ function openDrawer(){
   }
   const mb=selected.kind==='item'&&!editMode&&Mine&&Mine.on(); if(mb) body=Mine.box(o)+body;
   foot = editMode
-    ? `<button class="btn pri" id="dSave">Save</button><button class="btn danger" id="dDel">Delete</button>`
+    ? `<button class="btn pri" id="dSave">Save</button><button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
     : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${mb?Mine.btn(o):''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
   const sc=d.dataset.o===o.id&&d.classList.contains('open')&&d.querySelector('.dbody')?d.querySelector('.dbody').scrollTop:0; d.dataset.o=o.id; d.classList.toggle('mine',!!mb&&o.id===Mine.id());
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
@@ -3088,11 +3153,12 @@ function openDrawer(){
       if(!chk.length){ c.checked=true; toast('Pick at least one moment'); return; } if(chk.join()!==au.join()) o.phases=chk; else delete o.phases; save(); if(selected.kind==='route') flowRebuild(); renderPhase(); renderMap(); renderList(); refresh3D(); drawerRedraw(); });
     { const pr=$('#posReset'); if(pr) pr.onclick=e=>{ e.preventDefault(); if(o.pos){ delete o.pos[curPhase]; if(!Object.keys(o.pos).length) delete o.pos; } save(); renderMap(); refresh3D(); drawerRedraw(); }; }
     { const pa=$('#phAuto'); if(pa) pa.onclick=e=>{ e.preventDefault(); delete o.phases; save(); renderAll(); drawerRedraw(); }; }
-    $('#dSave').onclick=()=>{ drawerFields().forEach(f=>{ if(f.value===f.init) return; if(selected.kind==='item' && f.dataset.f==='type') setTypeKey(o,f.value); else if(selected.kind==='zone' && f.dataset.f==='type' && f.value==='zone') delete o.type; else o[f.dataset.f]=f.value; });
+    $('#dSave').onclick=()=>{ drawerCommit();
       { const chk=[...d.querySelectorAll('.ph-checks input')].filter(c=>c.checked).map(c=>c.dataset.ph); const au=autoPhases(selected.kind,o);
         if(chk.length && chk.join()!==au.join()) o.phases=chk; else if(chk.join()===au.join()) delete o.phases; }
-      save(); closeDrawer(); renderAll(); toast('Saved'); };
-    $('#dDel').onclick=()=>{ const arr=selected.kind==='item'?state.items:selected.kind==='route'?state.routes:state.zones; arr.splice(arr.indexOf(o),1); save(); closeDrawer(); renderAll(); toast('Deleted'); };
+      save(); const ch=drawerLeave(); closeDrawer(); renderAll(); if(!ch) toast('Saved'); };
+    $('#dDel').onclick=()=>{ drawerCommit(); const set=selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones', arr=state[set], i=arr.findIndex(x=>x.id===o.id); if(i<0){ closeDrawer(); return; }
+      const n=set==='items'&&isSup(o)?state.items.filter(x=>supOf(x)===o).length:0, U=undoMark([set]); arr.splice(i,1); save(); closeDrawer(); renderAll(); U(n?`Deleted · ${plural(n,'post')} now ${n===1?'has':'have'} no supervisor`:'Deleted'); };
   } else {
     $('#dZoom').onclick=()=>{ setView('map'); select(selected.kind,selected.id,true); };
     { const b=$('#dEdit'); if(b) b.onclick=()=>setEdit(true); }
@@ -3101,13 +3167,14 @@ function openDrawer(){
 }
 /* post verplaatsen: met Match moment aan alleen de plek voor dit moment (andere momenten houden hun plek);
    kwam de post uit een ander moment, dan hoort hij na het slepen ook bij dit moment */
-function moveItemTo(it,v){
+function moveItemTo(it,v){ const U=undoMark(['items']), from=posOf(it).slice(); let msg='';
   if(momentOn){ const k=curPhase, ph=phasesOf('item',it);
     if(!ph.includes(k)){ (it.pos=it.pos||{}); for(const q of ph) if(!it.pos[q]) it.pos[q]=it.ll.slice(); const n=PHASE_KEYS.filter(x=>ph.includes(x)||x===k); if(n.length===3) delete it.phases; else it.phases=n;
-      it.pos[k]=v; toast(`Now also used ${PHASES[k].label.toLowerCase()} the match, at this spot. ${ph.map(q=>PHASES[q].label).join(' and ')} unchanged.`); }
+      it.pos[k]=v; msg=`Now also used ${PHASES[k].label.toLowerCase()} the match, at this spot. ${ph.map(q=>PHASES[q].label).join(' and ')} unchanged.`; }
     else { it.pos=it.pos||{}; it.pos[k]=v; }
   } else it.ll=v;
-  save(); renderMap(); renderList(); renderPhase(); refresh3D(); if(selected?.id===it.id) drawerRedraw(); }
+  save(); renderMap(); renderList(); renderPhase(); refresh3D(); if(selected?.id===it.id) drawerRedraw();
+  const m=dist(from,v); U(msg||`${it.name||'Post'} moved ${m<1?'less than 1':fmt(m)} m`); }
 window.__SFC_MOVE3D=(id,ll)=>{ const it=state.items.find(i=>i.id===id); if(it) moveItemTo(it,ll); };
 window.__SFC_DRAG3D=()=>editMode && view==='3d';
 function posBlk(o){
@@ -3127,7 +3194,7 @@ function renderLib(){
   for(const [k,t] of Object.entries(ZONE_TYPES)){ const q=k==='zone'?'zone':'zone:'+k; h+=`<button data-tool="${q}" class="${tool===q?'on':''}"><span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>${t.label}</button>`; }
   $('#lib').innerHTML=h;
   typeBind($('#lib'));
-  $('#lib').querySelectorAll('button[data-tool]').forEach(b=>b.onclick=()=>{ cancelDrawing(); tool = tool===b.dataset.tool?null:b.dataset.tool; renderLib(); updateToolMsg(); });
+  $('#lib').querySelectorAll('button[data-tool]').forEach(b=>b.onclick=()=>{ drawEnd(); tool = tool===b.dataset.tool?null:b.dataset.tool; renderLib(); updateToolMsg(); });
 }
 function updateToolMsg(){
   const m=$('#toolmsg');
@@ -3139,7 +3206,7 @@ function updateToolMsg(){
   const f=$('#finishDraw'); if(f) f.onclick=finishDrawing;
 }
 function setEdit(on){ if(BR.on) return;
-  if(!on && editMode && drawerChanged()) $('#dSave').click(); // 'Done' met nog niet opgeslagen tekst in het paneel: eerst opslaan
+  if(!on && editMode){ drawEnd(); drawerCommit(); if(dEd) closeDrawer(); } // 'Done' met een half getekende route of getypte tekst: eerst opslaan
   if(on && !canWriteCur()){ toast('Your account can only view this plan'); on=false; } // kijkers en steward-links nooit in de bewerkstand (Jurre 24 dec)
   editMode=on; $('#editBtn').classList.toggle('on',on); $('#editBtn').textContent=on?(isMob()?'✓ Done':'✓ Done editing'):'✎ Edit'; // telefoon liggend: korte tekst, anders valt Match moment van het scherm (check-up 19 dec)
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
@@ -3151,13 +3218,15 @@ $('#editBtn').onclick=()=>setEdit(!editMode);
 
 let tempLayer=null;
 function cancelDrawing(){ drawing=null; if(tempLayer){map.removeLayer(tempLayer); tempLayer=null;} map.doubleClickZoom.enable(); }
-function finishDrawing(){
+// weg uit het tekenen zonder Finish (Done editing, ander gereedschap, andere wedstrijd): genoeg punten = bewaren
+function drawEnd(){ if(!drawing) return; const n=drawing.pts.length, z=drawing.kind==='zone'; if(n<(z?3:2)){ cancelDrawing(); toast(`Drawing not saved: a ${z?'zone needs at least 3':'route needs at least 2'} points`); return; } const U=undoMark([z?'zones':'routes']); finishDrawing(true); U(z?'Area saved':'Route saved'); }
+function finishDrawing(quiet){
   if(!drawing) return;
   const min = drawing.kind==='zone'?3:2;
   if(drawing.pts.length>=min){
     const o={id:uid(), name:'', notes:'', pts:drawing.pts}, kind=drawing.kind;
     if(drawing.kind==='zone'){ o.capacity=''; o.norm=2; if(drawing.zt) o.type=drawing.zt; state.zones.push(o); } else { o.type=drawing.type; state.routes.push(o); }
-    save(); cancelDrawing(); renderAll(); select(kind, o.id);
+    save(); cancelDrawing(); renderAll(); if(quiet!==true) select(kind, o.id);
   } else { toast(drawing.kind==='zone'?'A zone needs at least 3 points':'A route needs at least 2 points'); }
 }
 function addItemAt(ll){ if(!tool||!tool.startsWith('item:')) return;
@@ -3371,13 +3440,15 @@ $('#fxeSave').onclick=()=>{
   if(wasPP && date===m.date && time===m.time){ save(); fxeClose(); renderMenu(); if(currentId===m.id) updatePill(); toast('No longer postponed'); return; }
   const old={date:m.date,time:m.time};
   if(!m.orig) m.orig={date:m.date,time:m.time};
+  const mine=Object.keys(db.plans).filter(k=>db.plans[k]&&(k===m.id||k.startsWith(m.id+'@'))); mine.forEach(k=>tmStamp(db.plans[k],m)); // vaste tijden horen bij de aftrap van voor deze wijziging
   m.date=date; m.time=time; m.moved=(m.orig.date!==date||m.orig.time!==time); if(!m.moved) delete m.orig;
   // het plan van deze wedstrijd (ook op een ander stadion) volgt de nieuwe datum/aftrap
-  Object.keys(db.plans).forEach(k=>{ const p=db.plans[k]; if(!p||!(k===m.id||k.startsWith(m.id+'@'))) return; p.event=p.event||{}; p.event.date=date; p.event.time=time; });
+  mine.forEach(k=>{ const p=db.plans[k]; p.event=p.event||{}; p.event.date=date; p.event.time=time; tmMove(p,m); });
   save(); fxeClose(); renderMenu();
   if(currentId===m.id){ try{ renderEvent(); renderPhase(); renderStats(); renderStatus(); opsRender(); }catch(e){} }
   toast('Moved to '+fxLong(date,time)+(m.home&&planStatus(db.plans[planKey(m)],m).k==='changed'?' · the plan needs approval again':''));
   fxStewardLinks(m);
+  if(m.home&&m.time!==old.time) tmAsk(planKey(m));
 };
 // steward-links die vóór de nieuwe wedstrijddag zouden verlopen: geldig maken t/m 23:59 van de nieuwe dag (zelfde link en wachtwoord)
 async function fxStewardLinks(m){
@@ -3410,11 +3481,15 @@ if(window.ResizeObserver){ let rzT=null; new ResizeObserver(()=>{ clearTimeout(r
 
 function showMenu(){ opsClose(); $('#mdd').classList.remove('show'); setEdit(false); window.Stadium3D && window.Stadium3D.pause(); renderMenu(); $('#menu').classList.remove('hide'); $('#menu').scrollTop=0; }
 function openPlan(id, keepView){
+  if(state&&currentId){ try{ drawEnd(); drawerLeave(true); }catch(e){} } // vorige plan: niets kwijtraken
   currentId=id;
   const m=matchById(id); state=getPlan(m?planKey(m):'base'); state.config.center=[...curVenue().center]; const venueChanged = shownVenue!==curVenue().id; shownVenue=curVenue().id;
   if(m && !state.event.match){ state.event.match=m.tpl?m.opp:'Stellenbosch FC – '+m.opp; state.event.date=m.date; state.event.time=m.time; save(); }
   // oude plannen met een eigen (afwijkende) aftrap gelijkzetten met het wedstrijdschema (Jurre 13 dec)
+  if(m && canWriteCur() && tmStamp(state,{...m,time:state.event.time||m.time})) save();
   if(m && canWriteCur() && (state.event.date!==m.date || state.event.time!==m.time)){ state.event.date=m.date; state.event.time=m.time; save(); }
+  if(m && canWriteCur() && tmMove(state,m)) save();
+  if(m && !keepView && canWriteCur()){ const n=tmOpen(state).rows.length; if(n) toast('New kick-off: '+plural(n,'time')+' to check in Plan status'); }
   if(m && canWriteCur()){ const d=dedupePlan(state); if(d.n){ save(); toast(plural(d.n,'duplicate checklist/timeline line')+' removed'); } }
   stateKey=m?planKey(m):'base'; phaseAuto=true; secReset();
   if(id==='base') state.event.match = state.event.match || 'Default set-up';
@@ -3547,7 +3622,7 @@ const Cloud = (()=>{
   ['input','keydown','pointerdown'].forEach(t=>document.addEventListener(t,()=>{ fT=Date.now(); },true));
   const idle=a=>a===fEl && fv(a)===fVal && Date.now()-fT>20000;
   function userBusy(){ const a=document.activeElement; return !!(drawing || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !idle(a) && a.closest('.sec,#addFx,#modal,#fxEdit,#opsBody,#dlg')) || document.querySelector('.leaflet-dragging')); }
-  function rerender(ids){ if(BR.on){ BR.changed(); return; } // tijdens een presentatie verandert het beeld niet vanzelf
+  function rerender(ids){ setTimeout(()=>Urg.check(),0); if(BR.on){ BR.changed(); return; } // tijdens een presentatie verandert het beeld niet vanzelf
     const curK='plan:'+currentKey(), inPlan=$('#menu').classList.contains('hide');
     if(ids.includes('plan:'+currentKey()) && !db.plans[currentKey()] && inPlan){ showMenu(); toast('This plan was removed by someone else'); return; }
     // Jurre 13 dec: stadion (of wedstrijd) door iemand anders gewijzigd terwijl dit plan open staat -> het juiste plan opnieuw openen
@@ -3577,7 +3652,7 @@ const Cloud = (()=>{
     if(down){ const t=seenTxt(); set('netT',why+(t?' – Last synchronised at '+t:''));
       set('netS','New messages and deployment changes may be unavailable.'+(SFC_MODE!=='steward' && hasPending()?' Your own changes are sent when the connection is back.':'')); }
     if(down!==barOn){ barOn=down; document.body.classList.toggle('netoff',down); if(!down && !stopped) toast('Back online · last synchronised at '+seenTxt()); }
-    if(down) document.documentElement.style.setProperty('--nb',el.offsetHeight+'px');
+    topBars();
   }
   // één mislukt verzoek kan toeval zijn: na 3 seconden nog eens proberen, pas daarna de balk
   function failed(e){ const off=navigator.onLine===false; fails=off?Math.max(2,fails+1):fails+1; why='Offline';
@@ -3597,6 +3672,7 @@ const Cloud = (()=>{
   async function getDocs(ids){ const q=ids.map(id=>'"'+id.replace(/"/g,'')+'"');
     return Auth.role()==='viewer' && vMode()==='view' ? (await req('?want='+encodeURIComponent('{'+q.join(',')+'}'),VIEW)).json()
       : (await req('?select=id,data,version&id=in.('+q.map(encodeURIComponent).join(',')+')')).json(); }
+  let tmRan=false;
   async function pull(){
     const rows=await listDocs();
     const need=rows.filter(x=>!base[x.id] || x.version>base[x.id].v).map(x=>x.id);
@@ -3616,6 +3692,7 @@ const Cloud = (()=>{
       saveBase(); try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){}
       rerender(changed);
     }
+    if(need.length||!tmRan){ tmRan=true; let t=[]; try{ t=tmAll(); }catch(e){} if(t.length){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} rerender(t); } } // vaste tijden mee met een nieuwe aftrap
   }
   // de database kan een niet toegestane goedkeuring terugzetten (trigger sfc_docs_approval): dan is opgeslagen anders dan verstuurd,
   // en haalt de volgende ronde de opgeslagen versie op (versienummer blijft daarvoor op het vorige staan)
@@ -3675,7 +3752,7 @@ const Cloud = (()=>{
     const p=document.getElementById('syncPill'); const again1=async()=>{ if(status==='off') toast('Trying to reconnect…'); await sync(); if(!barOn && status==='ok') toast('Up to date · last synchronised at '+seenTxt()); };
     if(p) p.onclick=again1; document.getElementById('netGo').onclick=again1;
   }
-  return { on, queue, start, sync, merge, stop, rerender, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
+  return { on, queue, start, sync, merge, applyIn, stop, rerender, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
 })();
 window.__sfcSyncQueue = ()=>Cloud.queue();
 window.__SFC_CLOUD = Cloud;
@@ -3758,7 +3835,7 @@ const Auth = (()=>{
     let r; try{ r=await fetch(SB.url+'/rest/v1/rpc/sfc_steward',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({t,p:pw,d:dev}),cache:'no-store',signal:tmo(30000)}); }
     catch(e){ const er=new Error('No internet connection'); er.net=true; throw er; }
     if(!r.ok) throw new Error('HTTP '+r.status); const d=await r.json(); if(d&&d.dev) try{ localStorage.setItem('sfc-steward-dev',d.dev); }catch(e){} if(d&&d.match){ stw=d; try{ localStorage.setItem('sfc-steward-info',JSON.stringify({label:d.label,expires_at:d.expires_at})); }catch(e){} } return d; }
-  const STW_ALL=[STW_KEY,'sfc-steward-dev','sfc-steward-v1','sfc-steward-v1-seen','sfc-steward-info','sfc-steward-pw',PIN_KEY,SEEN_KEY,OUT_KEY];
+  const STW_ALL=[STW_KEY,'sfc-steward-dev','sfc-steward-v1','sfc-steward-v1-seen','sfc-steward-info','sfc-steward-pw',PIN_KEY,SEEN_KEY,OUT_KEY,URG_KEY,READ_KEY,ASK_KEY];
   function stewardEnded(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} Cloud.stop && Cloud.stop(); Gate.expired(); }
   function exitSteward(){ try{ STW_ALL.forEach(k=>localStorage.removeItem(k)); }catch(e){} location.reload(); }
   function stewardWrongPw(msg){ try{ localStorage.removeItem('sfc-steward-pw'); localStorage.removeItem('sfc-steward-v1'); localStorage.removeItem('sfc-steward-v1-seen'); localStorage.removeItem(SEEN_KEY); }catch(e){} Cloud.stop && Cloud.stop(); Gate.stewardPw(msg); }
@@ -4114,9 +4191,9 @@ function opsPhaseAt(iso){ const T=phaseTimes(); const d=new Date(iso); const day
   if(T.date && day!==T.date) return day<T.date ? 'prep' : 'post';
   const p=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'}); const n=toMin(p); if(n==null) return '';
   return n<T.ko?'pre': n<T.ft?'live':'post'; }
-function opsBadge(){ const b=$('#opsBtn'); if(!b) return; const open=opsLog().filter(e=>e.st!=='closed').length; const n=b.querySelector('.n'); n.textContent=open||''; n.style.display=open?'':'none'; }
+function opsBadge(){ const b=$('#opsBtn'); if(!b) return; const open=opsIsStw()?Urg.unread():opsLog().filter(e=>e.st!=='closed').length; /* beveiligers: ongelezen, want zij kunnen niets sluiten (30 dec) */ const n=b.querySelector('.n'); n.textContent=open||''; n.style.display=open?'':'none'; }
 function opsClose(){ opsOpen=false; const p=$('#ops'); if(p) p.classList.remove('open'); const b=$('#opsBtn'); if(b) b.classList.remove('on'); }
-function opsToggle(){ if(opsOpen){ opsClose(); return; } if(document.body.classList.contains('mob')) document.body.classList.remove('side'); if(selected) closeDrawer(); opsOpen=true; $('#ops').classList.add('open'); $('#opsBtn').classList.add('on'); opsRender(true); }
+function opsToggle(){ if(opsOpen){ opsClose(); return; } if(document.body.classList.contains('mob')) document.body.classList.remove('side'); if(selected) closeDrawer(); if(opsIsStw()&&Urg.unread()) opsTab='log'; opsOpen=true; $('#ops').classList.add('open'); $('#opsBtn').classList.add('on'); opsRender(true); }
 function opsForm(){ const w=opsWrite(), f=$('#opsForm'); if(!f) return;
   f.style.display = (opsTab==='log' && (w||opsIsStw())) ? '' : 'none';
   { const sw=$('#opsStw'); if(sw) sw.closest('label').style.display = opsIsStw() ? 'none' : ''; const tm=$('#opsTime'); if(tm) tm.style.display = opsIsStw() ? 'none' : ''; const cs=$('#opsCat'); if(cs && opsIsStw() && !cs.querySelector('[value=""]')){ cs.insertAdjacentHTML('afterbegin','<option value="">Choose type…</option>'); cs.insertBefore(cs.querySelector('[value=info]'),cs.children[1]); cs.insertBefore(cs.querySelector('[value=question]'),cs.children[1]); cs.value=''; } /* beveiligers kiezen zelf: vraag, mededeling of melding */ const ab=$('#opsAdd'); if(ab) ab.textContent = opsIsStw() ? 'Send' : 'Log'; }
@@ -4182,15 +4259,17 @@ function opsAddStw(){ const tx=$('#opsText'), cat=$('#opsCat').value, q=RQ.find(
   const hx=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
   const x={id:'s'+hx,m:currentId,t:iso,cat,pri:$('#opsPri').value,loc:$('#opsLoc').value.trim().slice(0,120),text:text.slice(0,1000),ph:opsPhaseAt(iso)};
   tx.value=''; tx.blur(); delete $('#opsLoc').dataset.u; delete $('#opsPri').dataset.u; opsMore=false; opsPick('','low'); opsForm(); Out.add(x); }
+// zelf ingevulde tijd in het log: het laatste moment dat het zo laat was (Jurre 30 dec), niet de wedstrijddag. Tot een uur vooruit mag (klok loopt niet gelijk), ook rond middernacht
+function opsWhen(tv,now){ now=now||new Date(); const n=toMin(tv); if(n==null) return now; const x=new Date(sastNow(now).date+'T'+hm(n)+':00+02:00').getTime(), H=3600e3, d=x-now.getTime(); return new Date(d>H?x-24*H:d<-23*H?x+24*H:x); }
 function opsAdd(){ if(opsIsStw()){ opsAddStw(); return; } if(!opsWrite()){ toast('Your account can only view this log'); return; }
   const tx=$('#opsText'), text=tx.value.trim(); if(!text){ tx.focus(); return; }
-  let t=new Date(); const tv=$('#opsTime').value; if(tv){ const m=matchById(currentId); const day=(m&&m.date)||(state.event&&state.event.date)||new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'}); const x=new Date(day+'T'+tv+':00+02:00'); if(!isNaN(x)) t=x; }
+  let t=opsWhen($('#opsTime').value);
   const cat=$('#opsCat').value, pri=$('#opsPri').value, iso=t.toISOString();
   const e={id:'l'+uid()+uid(), t:iso, cat:LOG_CATS[cat]?cat:'info', pri:LOG_PRI[pri]?pri:'low', loc:$('#opsLoc').value.trim().slice(0,120), text:text.slice(0,2000), by:opsWho(), ph:opsPhaseAt(iso), st:'open', upd:[]};
   if($('#opsStw').checked) e.stw=true;
   if(e.cat==='info' && e.pri==='low') e.st='closed'; // gewone melding: hoeft niet afgesloten te worden
   if(!Array.isArray(state.log)) state.log=[]; state.log.push(e); opsSeen && opsSeen.add(e.id);
-  tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; delete $('#opsPri').dataset.u; opsFire(); save(); opsRender(); if(!isMob()) tx.focus(); }
+  tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; delete $('#opsPri').dataset.u; opsFire(); save(); opsRender(); if(e.stw&&e.pri==='high') toast('Sent to all guards: stays on their screen until they tap Got it'); if(!isMob()) tx.focus(); }
 function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['Date','Time (SAST)','Moment','Category','Priority','Location','Entry','Logged by','Status','Closed','Updates','Archived','Archived by','Reason','Received']].concat(L.map(e=>[opsD(e.t),opsT(e.t),(PHASES[e.ph]||{}).label||(e.ph==='prep'?'Before match day':''),(LOG_CATS[e.cat]||LOG_CATS.info).l,(LOG_PRI[e.pri]||LOG_PRI.low).l,e.loc,e.text,e.by,e.arch?'Archived':e.st==='closed'?'Closed':'Open',e.ct?opsT(e.ct)+(e.cb?' by '+e.cb:''):'',(Array.isArray(e.upd)?e.upd:[]).map(u=>opsT(u.t)+' '+(u.by?'('+u.by+') ':'')+u.text).join(' | '),e.arch?opsD(e.arch.at)+' '+opsT(e.arch.at):'',e.arch?e.arch.by:'',e.arch?e.arch.why:'',e.rt?opsD(e.rt)+' '+opsT(e.rt):'']));
@@ -4239,10 +4318,56 @@ function opsRenderChk(){ const w=opsWrite(), C=opsChk(); const done=C.filter(c=>
     if(w) h+=`<div class="ops-cadd"><input data-g="${g}" maxlength="300" placeholder="+ Add item…"></div>`;
     h+='</div>'; }
   return h; }
-function opsRender(force){ opsBadge(); const p=$('#ops'); if(!p) return;
+/* ---- dringende berichten (Jurre 30 dec) ----
+   Rode balk die blijft staan tot 'Got it' op dit toestel, of tot het bericht is gesloten. Komt er een aanvulling bij, dan verschijnt hij opnieuw.
+   - steward-link: berichten met High die de meldkamer (admin of Can edit plans) voor stewards zichtbaar maakt. High van een andere beveiliger geeft geen balk.
+   - meldkamer: High van een beveiliger, uit elke wedstrijd, van de laatste 24 uur.
+   - steward-link, blauwgroen: antwoord op een bericht dat vanaf dit toestel is verstuurd. */
+function topBars(){ const h=id=>{ const e=document.getElementById(id); return e&&getComputedStyle(e).display!=='none'?e.offsetHeight:0; }, n=h('netBar'), u=h('urg'), R=document.documentElement.style;
+  R.setProperty('--nt',n+'px'); R.setProperty('--nb',(n+u)+'px'); document.body.classList.toggle('topbar',!!(n+u)); }
+var Urg=(()=>{
+  const rd=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } }, wr=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const cap=o=>{ const k=Object.keys(o); k.slice(0,Math.max(0,k.length-500)).forEach(x=>delete o[x]); return o; };
+  const ups=e=>(Array.isArray(e.upd)?e.upd:[]).filter(u=>u&&u.text), high=e=>e.pri==='high'&&e.st!=='closed';
+  let was='', cur=null, told=new Set();
+  const sig=e=>ups(e).length+(e.cat==='question'&&e.st==='closed'?.5:0);
+  function list(){ const S=rd(URG_KEY,{}), nw=e=>!(e.id in S)||ups(e).length>S[e.id], by=(a,b)=>String(b.e.t).localeCompare(String(a.e.t));
+    if(opsIsStw()){ const A=rd(ASK_KEY,{}), L=opsLog();
+      return [...L.filter(e=>e.src!=='steward'&&high(e)&&nw(e)).map(e=>({e,k:'urg'})).sort(by),
+        ...L.filter(e=>e.id in A&&(ups(e).length>Math.floor(A[e.id])||(!ups(e).length&&sig(e)>A[e.id]))).map(e=>({e,k:'ans'})).sort(by)]; }
+    const r=Auth.role(); if(r!=='admin'&&r!=='partner') return []; const min=Date.now()-864e5, out=[];
+    for(const k in db.plans){ const m=matchById(k.split('@')[0]); if(!m||m.tpl||!Auth.canWrite('plan:'+k)) continue;
+      for(const e of logLive(db.plans[k])) if(e.src==='steward'&&high(e)&&nw(e)&&new Date(e.t).getTime()>min) out.push({e,k:'urg',p:k,m}); }
+    return out.sort(by); }
+  function check(){ const el=$('#urg'); if(!el) return; let L=[]; try{ L=list(); }catch(e){ console.warn(e); } cur=L[0]||null; let h='';
+    if(cur){ const {e,k,m}=cur, stw=opsIsStw(), C=LOG_CATS[e.cat]||LOG_CATS.info, U=ups(e), n=L.length>1?`<span>1 of ${L.length}</span>`:'';
+      const when=opsT(e.t)+(opsD(e.t)!==opsD(new Date().toISOString())?' · '+opsD(e.t):'');
+      h=k==='ans'?`<div class="ug-m"><div class="ug-h"><b>${e.cat==='question'?(U.length?'Your question was answered':'Your question was closed'):'Update on your message'}</b>${n}</div><div class="ug-l">${esc(e.text)}</div>${U.slice(Math.floor(rd(ASK_KEY,{})[e.id]||0)).map(u=>`<div class="ug-t">${esc(u.text)}</div>`).join('')}</div>`
+        :`<div class="ug-m"><div class="ug-h"><b>${stw?'Urgent':'Urgent from stewards'} · ${esc(C.l)}</b><span>${esc(when)}</span>${n}</div><div class="ug-t">${esc(e.text)}</div>${U.map(u=>`<div class="ug-u">${esc(opsT(u.t))} ${esc(u.text)}</div>`).join('')}<div class="ug-l">${[e.loc?'📍 '+esc(e.loc):'',e.by?esc(e.by):'',m&&m.id!==currentId?esc((m.home?'vs ':'at ')+m.opp):''].filter(Boolean).join(' · ')}</div></div>`;
+      h+=`<div class="ug-b">${!stw&&!BR.on?'<button class="gh" data-u="log">Open log</button>':''}<button data-u="ok">Got it</button></div>`; }
+    if(h!==was){ was=h; el.innerHTML=h; el.className=h?'show '+cur.k:''; el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ const c=cur; ack(); if(b.dataset.u==='log') openLog(c); });
+      const id=cur&&cur.k==='urg'?cur.e.id+':'+ups(cur.e).length:''; if(id&&!told.has(id)){ told.add(id); try{ navigator.vibrate&&(navigator.userActivation||{hasBeenActive:true}).hasBeenActive&&navigator.vibrate([400,150,400]); }catch(e){} } }
+    topBars(); }
+  function ack(){ if(!cur) return; const {e,k}=cur; if(k==='ans'){ const A=rd(ASK_KEY,{}); A[e.id]=sig(e); wr(ASK_KEY,A); } else { const S=rd(URG_KEY,{}); delete S[e.id]; S[e.id]=ups(e).length; wr(URG_KEY,cap(S)); }
+    if(opsIsStw()) read([e]); opsBadge(); check(); }
+  function openLog(c){ const id=c.p.split('@')[0]; if(currentId!==id||!$('#menu').classList.contains('hide')) openPlan(id); opsTab='log'; opsFilter='all'; if(!opsOpen) opsToggle(); else opsRender();
+    const x=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(c.e.id)+'"]'); if(x){ x.classList.add('new'); x.scrollIntoView({block:'center'}); } }
+  function read(L){ const R=rd(READ_KEY,{}); let n=0; L.forEach(e=>{ if(!R[e.id]){ R[e.id]=1; n++; } }); if(n) wr(READ_KEY,cap(R)); }
+  const unread=()=>{ const R=rd(READ_KEY,{}); return opsLog().filter(e=>!R[e.id]).length; };
+  function sent(e){ const A=rd(ASK_KEY,{}); A[e.id]=sig(e); wr(ASK_KEY,cap(A)); read([e]); }
+  // meldkamer: bij High zegt het vinkje wat er gebeurt
+  function lab(){ const c=$('#opsStw'), l=c&&c.closest('label'); if(!l) return; const hi=$('#opsPri').value==='high'; l.classList.toggle('all',hi); let t=l.querySelector('.ug-lab'); if(!t){ [...l.childNodes].forEach(x=>{ if(x!==c&&x.nodeType===3) x.remove(); }); t=document.createElement('span'); t.className='ug-lab'; l.append(t); }
+    t.textContent=hi?'Send to all guards now (red bar)':'Visible to stewards'; }
+  $('#opsPri').addEventListener('change',lab);
+  if(window.ResizeObserver) new ResizeObserver(topBars).observe($('#urg'));
+  document.addEventListener('visibilitychange',()=>{ if(opsIsStw()&&opsOpen&&opsTab==='log'&&document.visibilityState==='visible') opsRender(); });
+  return { check, unread, read, sent, lab, shows:e=>list().some(x=>x.e.id===e.id) };
+})();
+function opsRender(force){ opsBadge(); Urg.check(); Urg.lab(); const p=$('#ops'); if(!p) return;
   const L=opsLog(); if(!opsSeen || force) opsSeen=new Set(L.map(e=>e.id));
   const fresh=L.filter(e=>!opsSeen.has(e.id));
-  if(!opsOpen){ if(fresh.length){ const e=fresh[fresh.length-1]; toast('New in the log: '+(LOG_CATS[e.cat]||LOG_CATS.info).l+' · '+String(e.text||'').slice(0,60)); } L.forEach(e=>opsSeen.add(e.id)); return; }
+  { const F=opsOpen&&opsTab==='log'?[]:fresh.filter(e=>!Urg.shows(e)); if(F.length){ const e=F[F.length-1], x=String(e.text||''); toast((opsIsStw()?'New message: ':'New in the log: ')+(LOG_CATS[e.cat]||LOG_CATS.info).l+' · '+(x.length>60?x.slice(0,59).trim()+'…':x)); } }
+  if(!opsOpen){ L.forEach(e=>opsSeen.add(e.id)); return; }
   const m=matchById(currentId); $('#opsSub').textContent = m&&m.tpl ? m.opp+' · '+venueOf(m).name : m ? (m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC')+' · '+mDay(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : 'Default set-up';
   const C=opsChk(); const nOpen=L.filter(e=>e.st!=='closed').length;
   if(opsIsStw() && (opsTab==='chk'||opsTab==='ev')) opsTab='tl';
@@ -4253,6 +4378,7 @@ function opsRender(force){ opsBadge(); const p=$('#ops'); if(!p) return;
   $('#opsTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ opsTab=b.dataset.t; opsDel=null; opsRender(); });
   opsForm(); const ro=!opsWrite(); $('#opsRo').style.display = ro&&!opsIsStw() ? '' : 'none';
   const body=$('#opsBody'); const st=body.scrollTop; body.innerHTML = opsTab==='log' ? opsRenderLog() : opsTab==='tl' ? tlRender() : opsTab==='ev' ? evRender() : opsRenderChk(); body.scrollTop=st;
+  if(opsIsStw()&&opsTab==='log'&&document.visibilityState==='visible'){ Urg.read(L); opsBadge(); }
   L.forEach(e=>opsSeen.add(e.id)); }
 // klikken in de lijst (één keer gekoppeld)
 function opsBind(){ const body=$('#opsBody');
@@ -4548,22 +4674,83 @@ function planGaps(f,own){ const g=[], bare=own?f.bare:f.posts-f.tasked; // own: 
   if(!f.pr) g.push('No priorities or risks per match moment');
   return g; }
 // gevolgen van een andere datum/aftrap: welke regels schuiven mee, en welke vaste tijden moet iemand zelf nalopen
-const HAS_TIME=/(^|[^\d])([01]?\d|2[0-3])[:.h][0-5]\d(?!\d)/;
+/* vaste tijden schuiven mee met de aftrap (Jurre 30 dec: "dat de rest dan ook mee schuift"). KO-2:00 rekent al vanzelf; dit gaat over getypte tijden ("14:00", dienst "11:00 – 19:00").
+   plan.tko {map,tl,pr,chk,pk,ev:'HH:MM'} = bij welke aftrap de tijden van dat onderdeel horen ('?' = uit een template zonder aftrap). Wijkt dat af van de wedstrijd (aftrap gewijzigd,
+   automatisch schema, Copy from…), dan schuift tmMove de diensten en tijdlijnregels in een keer door. Tijden midden in een zin (free) staan alleen in de lijst, tot iemand ze aanvinkt.
+   plan.tkm {from,to,rows:[{k,o,n}]} = die lijst, tot iemand hem heeft nagelopen; daar kan een verschoven tijd ook terug.
+   plan.tkx ['sleutel|tekst'] = teruggezette tijden: die blijven ook bij een volgende wijziging staan. Alles volgt vast uit het plan, zodat twee toestellen tegelijk hetzelfde uitrekenen. */
+const TIME_RE=/(\d{1,2})([:.h])([0-5]\d)(?!\d)(\s*[ap]\.?m\b\.?)?/gi;
+// free = lopende tekst: daar zijn '1:50' (verhouding), '2.50 m', 'R12.50', '02:00 hours' en datums geen kloktijd
+function tmShift(s,d,free){ let n=0; s=String(s??''); const out=s.replace(TIME_RE,(t,hh,sep,mi,ap,i)=>{ const pre=s.slice(0,i), post=s.slice(i+t.length); let h=+hh;
+    if(h>23||/[\d]$|\d[.:,/]$|\+$|KO\s*[+\-−]\s*$/i.test(pre)||/^[.:,/]\d/.test(post)) return t;
+    if(free&&!ap&&(h<5&&hh.length<2||h<5&&/^\s*(h|hrs?|hours?|min|minutes?)\b/i.test(post)||sep==='.'&&(hh.length<2||/(\b(R|ZAR|EUR|USD|ch|channel)|[$€£])\s*$/i.test(pre)||/^\s*(%|(m|km|cm|mm|kg|l|x|mhz|metres?|meters?)\b)/i.test(post)))) return t;
+    if(ap&&(h<1||h>12)) return t; n++;
+    if(ap){ const pm=/p/i.test(ap), v=(((h%12+(pm?12:0))*60+(+mi)+d)%1440+1440)%1440, H=Math.floor(v/60); return String(H%12||12)+sep+String(v%60).padStart(2,'0')+ap.replace(/[ap]/i,c=>{ const x=H<12?'a':'p'; return c===c.toUpperCase()?x.toUpperCase():x; }); }
+    const v=hm(h*60+(+mi)+d); return (hh.length<2?v.replace(/^0/,''):v).replace(':',sep); });
+  return {n,s:out}; }
+// alle getypte tijden van een plan: part = onderdeel zoals in Copy from…, k = vaste sleutel, v = de tekst (per regel), set(oud,nieuw)
+function tmList(p){ const L=[], T=planTypes(p), add=(part,k,lab,sub,o,f,free)=>{ const seen=new Set(); String(o[f]??'').split('\n').forEach(v=>{ if(!tmShift(v,0,free).n||seen.has(v)) return; seen.add(v);
+      L.push({part,k,lab,sub,v,free,set:(a,b)=>{ o[f]=String(o[f]??'').split('\n').map(x=>x===a?b:x).join('\n'); }}); }); };
+  for(const o of (p.items||[])){ const nm=o.name||(T.find(t=>t.id===o.ct)||{}).label||(TYPES[o.type]||{}).label||'Post'; add('map','i:'+o.id+':shift',nm,'Shift',o,'shift');
+    for(const [f,l] of [['tasks','Tasks'],['responsibilities','Responsibilities'],['instr','Instructions'],['notes','Internal notes']]) add('map','i:'+o.id+':'+f,nm,l,o,f,true); }
+  for(const [w,A,F] of [['Route',p.routes,[['notes','Instructions'],['intn','Internal notes']]],['Zone',p.zones,[['instr','Instructions'],['notes','Internal notes']]]]) for(const o of (A||[])) for(const [f,l] of F) add('map',w[0].toLowerCase()+':'+o.id+':'+f,o.name||w,l,o,f,true);
+  for(const r of (p.sched||[])) if(r&&r.id){ const nm=r.label||'Line'; for(const [f,l] of [['from','Timeline'],['to','Timeline, until']]){ const x=tlParse(r[f],0); if(x.t!=null&&!x.rel) add('tl','s:'+r.id+':'+f,nm,l,r,f); }
+    for(const [f,l] of [['label','Timeline'],['note','Timeline, instructions'],['intn','Timeline, internal notes']]) add('tl','s:'+r.id+':'+f,nm,l,r,f,true); }
+  for(const q of PHASE_KEYS) for(const w of ['pri','risk']){ const A=((p.phaseText||{})[q]||{})[w]; if(Array.isArray(A)) A.forEach((v,i)=>{ if(tmShift(v,0,true).n) L.push({part:'pr',k:'p:'+q+':'+w,lab:PHASES[q].label,sub:w==='pri'?'Priority':'Risk',v:String(v),free:true,set:(a,b)=>{ if(String(A[i])===a) A[i]=b; }}); }); }
+  for(const c of (p.check||[])) if(c&&c.id&&!c.done) add('chk','c:'+c.id,'Checklist','',c,'text',true);
+  if(p.parkNote) for(const k in p.parkNote) if(typeof p.parkNote[k]==='string') add('pk','k:'+k,'Car park','Instructions',p.parkNote,k,true);
+  if(p.event&&toMin(p.event.gates)!=null) add('ev','e:gates','Gates open','',p.event,'gates');
+  return L; }
+// bij welke aftrap horen de vaste tijden van dit onderdeel?
+function tmRef(p,m,part){ const t=((p&&p.tko)||{})[part]; if(t) return t; if(m&&m.tpl||!m) return '?'; const a=p.approval||{}; return (a.st==='approved'&&a.v===2&&a.ko&&a.ko.time)||m.time||''; }
+function tmStamp(p,m){ if(!p||!m) return false; const has=new Set(tmList(p).map(x=>x.part)), T={...(p.tko||{})}; let ch=false;
+  for(const k in T) if(!has.has(k)){ delete T[k]; ch=true; }
+  if(!m.tpl) for(const k of has) if(!T[k]){ const r=tmRef(p,m,k); if(toMin(r)!=null){ T[k]=r; ch=true; } }
+  if(ch){ if(Object.keys(T).length) p.tko=T; else delete p.tko; } return ch; }
+// interne notities horen niet in de lijst die met het plan meegaat (kijkers en stewards krijgen die ook): daarvan alleen een controlegetal h en de verschuiving d; tmRows zoekt de tekst weer op
+const tmInt=k=>{ const [a,,f]=k.split(':'); return f==='intn'||f==='notes'&&(a==='i'||a==='z'); };
+const tmPack=r=>tmInt(r.k)?{k:r.k,h:hashS(r.o),d:r.d}:r;
+function tmRows(p,L){ const A=p&&p.tkm&&Array.isArray(p.tkm.rows)?p.tkm.rows:[]; L=L||tmList(p||{});
+  return A.map(r=>{ if(r.h===undefined) return r; for(const x of L) if(x.k===r.k){ if(hashS(x.v)===r.h) return {k:r.k,o:x.v,n:tmShift(x.v,r.d,true).s,d:r.d}; const o=tmShift(x.v,-r.d,true).s; if(hashS(o)===r.h) return {k:r.k,o,n:x.v,d:r.d}; } return null; }).filter(Boolean); }
+function tmMove(p,m){ if(!p||!m||m.tpl||m.score||toMin(m.time)==null||dayOver(m)) return 0; const T=p.tko||{}, ps=Object.keys(T).filter(k=>T[k]!==m.time&&toMin(T[k])!=null); if(!ps.length) return 0;
+  const X=new Set(Array.isArray(p.tkx)?p.tkx:[]), old=p.tkm||null, oR=tmRows(p), was=new Map(oR.map(r=>[r.k+'|'+r.n,r])), stay=new Map(oR.map(r=>[r.k+'|'+r.o,r])), rows=[], from=T[ps[0]];
+  for(const x of tmList(p)){ if(!ps.includes(x.part)) continue; const K=x.k+'|'+x.v, w=was.get(K), u=w?null:stay.get(K); // u = stond al in de lijst maar is nog niet verschoven: doorrekenen vanaf het eerdere voorstel
+    const dl=toMin(m.time)-toMin(T[x.part]), n=tmShift(u?u.n:x.v,dl,x.free).s, o=w?w.o:x.v; if(w||u) was.delete((w||u).k+'|'+(w||u).n);
+    if(!x.free&&!X.has(K)) x.set(x.v,n); if(o!==n) rows.push({k:x.k,o,n,d:((w||u||{}).d||0)+dl}); }
+  ps.forEach(k=>T[k]=m.time); p.tko=T;
+  const now=new Set(tmList(p).map(x=>x.k+'|'+x.v)), keep=[...was.values()].filter(r=>(now.has(r.k+'|'+r.n)||now.has(r.k+'|'+r.o))&&!rows.some(q=>q.k===r.k&&q.o===r.o)), all=[...keep,...rows];
+  if(all.length) p.tkm={from:old&&keep.length+rows.length&&old.to===from?old.from:from,to:m.time,rows:all.map(tmPack)}; else delete p.tkm;
+  return rows.length; }
+// na het ophalen van de gedeelde versie: ook plannen die niemand open heeft (automatisch schema). Alleen als plan en wedstrijdschema dezelfde aftrap hebben, dus niet halverwege een wijziging
+function tmAll(){ const ids=[]; if(BR.on||SFC_MODE==='steward') return ids; for(const m of db.matches) if(m.home) for(const v in STADIUMS){ const k=m.id+(v==='danie'?'':'@'+v), p=db.plans[k]; if(!p||!p.event||p.event.time!==m.time||!Auth.canWrite('plan:'+k)) continue; const s=tmStamp(p,m); if(tmMove(p,m)||s) ids.push('plan:'+k); }
+  return ids; }
+// wat staat er nog open voor dit plan? rows = verschoven tijden die nog niet zijn nagelopen, ask = tijden uit een template zonder aftrap
+function tmOpen(p){ const L=tmList(p||{}), at=new Map(L.map(x=>[x.k+'|'+x.v,x])), rows=[];
+  for(const r of tmRows(p,L)){ const a=at.get(r.k+'|'+r.n), b=at.get(r.k+'|'+r.o), x=a||b; if(x) rows.push({...r,x,on:!!a}); }
+  return {rows, ask:L.filter(x=>((p.tko||{})[x.part])==='?'), from:p.tkm&&p.tkm.from, to:p.tkm&&p.tkm.to}; }
+function tmBox(p,btn){ const O=tmOpen(p), n=O.rows.filter(r=>r.on).length, f=O.rows.length-n; if(!O.rows.length&&!O.ask.length) return '';
+  return `<div class="st-ko">${O.ask.length?`<b>${plural(O.ask.length,'time')} from the template to check</b>`:`<b>${n?plural(n,'time')+' moved with the kick-off':plural(f,'time')+' to check after the new kick-off'}</b><div>${esc(O.from)} → <b>${esc(O.to)}</b>${n&&f?' · '+plural(f,'other time')+' to check':''}</div>`}${btn?'<div><button class="btn" id="tmGo">Check the times…</button></div>':''}</div>`; }
+function tmDone(k){ save(); if(k===currentKey()&&$('#menu').classList.contains('hide')){ renderEvent(); renderAll(); updateBanner(); opsRender(); renderStatus(); } }
+function tmAsk(k,again){ const p=db.plans[k], m=db.matches.find(x=>planKey(x)===k); if(!p||!m||!Auth.canWrite('plan:'+k)) return; const O=tmOpen(p);
+  if(O.ask.length){ dlg({title:'Times from the template', ok:'Continue', cancel:'Later', body:`<p>${plural(O.ask.length,'time')} came along, for example <b>${esc(O.ask[0].v)}</b> (${esc(O.ask[0].lab)}).</p><div class="tm-h"><label for="tmKo">Made for a kick-off at</label><input type="time" id="tmKo"></div><p>This match kicks off at <b>${esc(m.time)}</b>.</p>`,
+      onOk:box=>{ const t=box.querySelector('#tmKo').value, q=db.plans[k]; if(toMin(t)==null){ toast('Enter the kick-off time'); return false; } if(!q) return; if(k===currentKey()) closeDrawer();
+        for(const x in (q.tko||{})) if(q.tko[x]==='?') q.tko[x]=t; tmMove(q,m); tmDone(k); if(again) again(); setTimeout(()=>tmAsk(k,again),0); }}); return; }
+  if(!O.rows.length) return;
+  const G=new Map(); for(const r of O.rows){ const g=r.x.sub+'|'+r.o+'|'+r.n; if(!G.has(g)) G.set(g,[]); G.get(g).push(r); } const A=[...G.values()].sort((a,b)=>(a[0].x.free?1:0)-(b[0].x.free?1:0)), nF=A.filter(g=>!g[0].x.free).length, id=r=>r.k+'|'+r.o;
+  dlg({title:'Times and the new kick-off', ok:'Save', cancel:'Later', body:`<p style="margin-top:0">Kick-off ${esc(O.from)} → <b>${esc(O.to)}</b>.${nF?' Untick a time to put it back.':''}</p>`+A.map((g,i)=>{ const r=g[0], kinds={i:'post',r:'route',z:'zone',s:'line',c:'item',k:'car park',p:'line',e:'time'};
+      return `${i===nF?'<p class="dlg-h">In a text, tick to move</p>':''}<div class="tm-g"><label class="dlg-opt"><input type="checkbox" data-g="${i}"><span class="tm-x"><b>${g.length>1?esc(plural(g.length,kinds[r.k[0]]||'time')):esc(r.x.lab)}</b>${r.x.sub?`<small>${esc(r.x.sub)}</small>`:''}<span class="tm-v"><s>${esc(r.o)}</s><b>${esc(r.n)}</b></span></span></label>${g.length>1?`<details><summary>Choose one by one</summary>${g.map((x,j)=>`<label><input type="checkbox" data-r="${i}.${j}" ${x.on?'checked':''}>${esc(x.x.lab)}</label>`).join('')}</details>`:`<input type="checkbox" hidden data-r="${i}.0" ${r.on?'checked':''}>`}</div>`; }).join(''),
+    onRender:box=>A.forEach((g,i)=>{ const h=box.querySelector(`[data-g="${i}"]`), R=[...box.querySelectorAll('[data-r]')].filter(x=>x.dataset.r.split('.')[0]===String(i)), upd=()=>{ const n=R.filter(x=>x.checked).length; h.checked=n===R.length; h.indeterminate=n>0&&n<R.length; }; h.onchange=()=>R.forEach(x=>x.checked=h.checked); R.forEach(x=>x.onchange=upd); upd(); }),
+    onOk:box=>{ const on=new Map(); box.querySelectorAll('[data-r]').forEach(c=>{ const [i,j]=c.dataset.r.split('.'); on.set(id(A[i][j]),c.checked); });
+      const q=db.plans[k]; if(!q) return; if(k===currentKey()) closeDrawer(); const X=new Set(Array.isArray(q.tkx)?q.tkx:[]), U=k===currentKey()&&!again?undoMark(['items','routes','zones','sched','phaseText','check','parkNote','event','tko','tkm','tkx']):null; let back=0, fwd=0, left=0; // opnieuw uitlezen: het plan kan intussen online gewijzigd zijn
+      for(const r of tmOpen(q).rows){ const w=on.get(id(r)); if(w===undefined){ left++; continue; } if(w){ X.delete(r.k+'|'+r.o); if(!r.on){ fwd++; r.x.set(r.o,r.n); } } else { if(!r.x.free) X.add(r.k+'|'+r.o); if(r.on){ back++; r.x.set(r.n,r.o); } } }
+      if(X.size) q.tkx=[...X]; else delete q.tkx; if(!left) delete q.tkm; tmDone(k); const msg=[back?plural(back,'time')+' put back':'',fwd?plural(fwd,'time')+' moved':''].filter(Boolean).join(' · ')||'Times checked'; if(again) again(); else if(U&&(back||fwd)) U(msg); else toast(msg); }}); }
+// gevolgen van een andere datum/aftrap: welke KO-regels van de tijdlijn staan nu op een andere tijd (de getypte tijden: zie tmMove)
 function koMoves(p,d){ const A=tlRows(p,{time:d.was.time}), B=tlRows(p,{time:d.now.time}), rng=x=>x.a.t==null?'':hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):'');
-  const old=new Map(A.map(x=>[x.r.id,rng(x)])), moved=[], fixed=[];
-  if(d.was.time!==d.now.time){
-    for(const x of tlSorted(B)){ const o=old.get(x.r.id), n=rng(x); if(o!==n) moved.push({l:x.r.label,o,n}); if((x.a.t!=null&&!x.a.rel)||(x.b.t!=null&&!x.b.rel)) fixed.push('Timeline: '+(x.r.label||'line')+' '+n); else if(HAS_TIME.test([x.r.note,x.r.intn].join('\n'))) fixed.push('Timeline note: '+(x.r.label||'line')); }
-    const T=planTypes(p);
-    for(const o of (p.items||[])){ const nm=o.name||(T.find(t=>t.id===o.ct)||{}).label||(TYPES[o.type]||{}).label||'Post';
-      if(String(o.shift||'').trim()) fixed.push('Post: '+nm+', shift '+String(o.shift).trim()); else if(HAS_TIME.test([o.tasks,o.responsibilities,o.instr,o.notes].join('\n'))) fixed.push('Post: '+nm+', time in the text'); }
-    for(const [l,A] of [['Route: ',p.routes],['Zone: ',p.zones]]) for(const o of (A||[])) if(HAS_TIME.test([o.notes,o.instr,o.intn].join('\n'))) fixed.push(l+(o.name||'without a name')+', time in the text');
-    for(const k in (p.phaseText||{})) for(const w of ['pri','risk']) for(const x of (Array.isArray((p.phaseText[k]||{})[w])?p.phaseText[k][w]:[])) if(HAS_TIME.test(x)) fixed.push((w==='pri'?'Priority: ':'Risk: ')+x);
-  }
-  return {moved,fixed}; }
-function koBox(p,d,w){ const M=koMoves(p,d), same=d.was.time===d.now.time;
+  const old=new Map(A.map(x=>[x.r.id,rng(x)])), moved=[]; if(d.was.time!==d.now.time) for(const x of tlSorted(B)){ const o=old.get(x.r.id), n=rng(x); if(o!==n) moved.push({l:x.r.label,o,n}); }
+  return moved; }
+function koBox(p,d){ const M=koMoves(p,d), same=d.was.time===d.now.time;
   return `<div class="st-ko"><b>${same?'Match date':'Kick-off'} changed</b><div>${esc(same?fxLong(d.was.date):d.was.date===d.now.date?d.was.time||'—':fxLong(d.was.date,d.was.time))} → <b>${esc(same?fxLong(d.now.date):d.was.date===d.now.date?d.now.time||'—':fxLong(d.now.date,d.now.time))}</b></div>`+
-    (M.moved.length?`<details open><summary>${plural(M.moved.length,'timeline line')} moved</summary><table>${M.moved.map(x=>`<tr><td>${esc(x.l)}</td><td>${esc(x.o||'—')}</td><td>→ <b>${esc(x.n||'—')}</b></td></tr>`).join('')}</table></details>`:'')+
-    (w&&M.fixed.length?`<details><summary>${plural(M.fixed.length,'fixed time')} to check (did not move)</summary><ul>${M.fixed.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:'')+'</div>'; }
+    (M.length?`<details open><summary>${plural(M.length,'timeline line')} moved</summary><table>${M.map(x=>`<tr><td>${esc(x.l)}</td><td>${esc(x.o||'—')}</td><td>→ <b>${esc(x.n||'—')}</b></td></tr>`).join('')}</table></details>`:'')+'</div>'; }
 function setApproval(st){ const w=canWriteCur(); if(!w){ toast('Your account can only view this plan'); return; }
   if(!isAdmin() && (st==='approved' || (state.approval||{}).st==='approved')){ toast(st==='approved'?'Only an admin can approve a plan':'Only an admin can change the approval'); return; }
   const a=Object.assign({},state.approval||{}), t=new Date().toISOString(), by=opsWho();
@@ -4581,7 +4768,7 @@ function statusAsk(st){ const f=planFacts(state), g=planGaps(f,true), M=postGaps
   const what = st==='approved' ? 'Approve this plan' : 'Mark this plan ready for review';
   dlg({title:what, ok: st==='approved'?(M.n?'Approve anyway':'Approve'):'Mark ready for review', okCls:'pri',
     body:`<p class="who">${esc(state.event.match||'This plan')}</p><p>${esc(factLine(f))}${f.routes||f.zones?' · '+plural(f.routes,'route')+' · '+plural(f.zones,'zone'):''}</p>`+
-      (st==='approved'&&D&&D.ko?koBox(state,D.ko,true):'')+(X?`<p class="dlg-h">Changed since the last approval</p><div class="df-c-row">${diffChips(X)}</div>${diffHtml(X)}`:'')+
+      (st==='approved'&&D&&D.ko?koBox(state,D.ko):'')+(st==='approved'?tmBox(state):'')+(X?`<p class="dlg-h">Changed since the last approval</p><div class="df-c-row">${diffChips(X)}</div>${diffHtml(X)}`:'')+
       (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:M.n?'':'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+missHtml(M)+
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
     onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>missBind(box,dlgClose) }); }
@@ -4592,9 +4779,10 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
     : `<div class="rk-row"><span>Match risk</span>${rk&&RISK[rk]?riskBadge(state):'<i class="rk-none">not set'+(w?' · set it in ✎ Edit':'')+'</i>'}</div>`;
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
+  if(w) h+=tmBox(state,true);
   if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
   h+=missHtml(M);
-  if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko,w):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`+(w&&a.snap?`<p class="st-seen">Stewards and view-only accounts still see the version approved ${esc(opsD(a.at)+' '+opsT(a.at))}. Urgent? Post it in the log and tick “Visible to stewards”.</p>`:'');
+  if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`+(w&&a.snap?`<p class="st-seen">Stewards and view-only accounts still see the version approved ${esc(opsD(a.at)+' '+opsT(a.at))}. Urgent? Post it in the log and tick “Visible to stewards”.</p>`:'');
   if(!w) h+=S.k==='ok'||S.k==='changed'?'<p class="st-seen">You see the approved version of this plan.</p>':readerNote()&&!opsIsStw()?'<p class="st-note">This plan has not been approved yet and can still change.</p>':'';
   const X=S.k==='changed'?curDiff():null;
   if(X) h+=`<div class="df-c-row">${diffChips(X)}</div><div class="st-act"><button class="btn" id="dfMap">${diffOn?'Hide on the map':'Show on the map'}</button></div><details class="st-df" ${diffOpen?'open':''}><summary>What changed since the approval</summary>${diffHtml(X)}</details>`;
@@ -4614,7 +4802,7 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   on('dfMap',()=>{ diffOn=!diffOn; if(diffOn&&view!=='map') setView('map'); drawDiff(); renderStatus(); });
   { const d=el.querySelector('.st-df'); if(d) d.ontoggle=()=>{ diffOpen=d.open; }; el.querySelectorAll('[data-df]').forEach(b=>{ b.onclick=()=>diffGo(X.map[+b.dataset.df]); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); b.click(); } }; }); }
   el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
-  on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
+  on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later. Until then, stewards and view-only accounts see the plan as it is now, marked as not approved.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
@@ -4672,7 +4860,7 @@ function planName(k){ if(k==='base') return 'Default set-up'; { const x=/^base@t
   return (m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC')+' ('+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+(m.venue&&m.venue!=='danie'?', '+venueOf(m).name:'')+')'; }
 function syncConcurrent(b,l,r,conflicts,key){ if(b==null || typeof b!=='object') return; /* geen gezamenlijke basis (bv. leeg plan dat deze browser zelf aanmaakte): dan valt niet te zeggen of iemand tegelijk werkte, geen melding (Jurre 14 dec: vals alarm) */ const keys=Object.keys(SECS);
   const ch=(x,y,k)=>stJ((x||{})[k])!==stJ((y||{})[k]);
-  const both=keys.filter(k=>ch(b,l,k)&&ch(b,r,k));
+  const both=keys.filter(k=>ch(b,l,k)&&ch(b,r,k)&&ch(l,r,k));
   const who=[...new Set(both.map(k=>(((r||{}).edits||{})[k]||{}).by).filter(Boolean))].join(', ');
   if(both.length) syncNote(`<b>${esc(planName(key||currentKey()))}</b><br>${esc(who||'Someone else')} changed the same part of this plan at the same time as you (${esc(both.map(k=>SECS[k]).join(', '))}). Both changes were combined${conflicts?'; where you both changed the same field, your version was kept':''}. Please check this plan.`,'c'+key+both.join()); }
 function syncWatch(r){ const E=(r&&r.edits)||{}, act=secActive(), me=Cloud.dev||'';
@@ -4689,7 +4877,7 @@ const stdId=(pre,s)=>pre+hashS(s)+hashS(s+'#').slice(0,3);
 
 /* ---- eigen soorten posten toevoegen, wijzigen, verwijderen (Jurre 23 dec) ---- */
 function typeBind(el){ el.querySelectorAll('[data-tyadd]').forEach(b=>b.onclick=()=>typeAsk()); el.querySelectorAll('[data-ty]').forEach(b=>b.onclick=e=>{ e.preventDefault(); typeAsk(b.dataset.ty); }); }
-function typePlace(k){ syncTypes(); if(isMob()) document.body.classList.remove('side'); cancelDrawing(); closeDrawer(); tool='item:'+k; visible[k]=true; if(!editMode) setEdit(true); renderAll(); renderLib(); updateToolMsg(); }
+function typePlace(k){ syncTypes(); if(isMob()) document.body.classList.remove('side'); drawEnd(); closeDrawer(); tool='item:'+k; visible[k]=true; if(!editMode) setEdit(true); renderAll(); renderLib(); updateToolMsg(); }
 function typeAsk(id){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
   const mine=planTypes(state), cur=id&&mine.find(t=>t.id===id); if(id&&!cur) return;
   const low=x=>x.toLowerCase(), used=state.items.filter(i=>i.ct===id).length;
@@ -4709,7 +4897,7 @@ function typeAsk(id){ if(!canWriteCur()){ toast('Your account can only view this
       [N,G].forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter'&&!$('#dlgOk').disabled){ e.preventDefault(); $('#dlgOk').click(); } });
       box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ color=b.dataset.c; upd(); });
       box.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{ const t=[...before.values()].find(x=>x.id===b.dataset.re); state.types=[...planTypes(state),t]; save(); dlgClose(); typePlace(t.id); });
-      const del=box.querySelector('#tyDel'); if(del) del.onclick=()=>{ state.types=planTypes(state).filter(t=>t.id!==id); state.items.forEach(i=>{ if(i.ct===id) delete i.ct; }); save(); dlgClose(); renderAll(); if(selected) drawerRedraw(); toast(cur.label+' deleted'); };
+      const del=box.querySelector('#tyDel'); if(del) del.onclick=()=>{ const U=undoMark(['items','types']); state.types=planTypes(state).filter(t=>t.id!==id); state.items.forEach(i=>{ if(i.ct===id) delete i.ct; }); save(); dlgClose(); renderAll(); if(selected) drawerRedraw(); U(cur.label+' deleted'); };
       upd(); if(!isMob()||!before.size) N.focus(); },
     onOk:box=>{ const label=typeTxt(box.querySelector('#tyName').value,40), g=typeTxt(box.querySelector('#tyG').value,2)||typeLetter(label), all=planTypes(state);
       if(cur){ state.types=all.map(t=>t.id===id?{id,label,color,g}:t); save(); renderAll(); if(selected) drawerRedraw(); toast('Saved'); return; }
@@ -4734,14 +4922,14 @@ function clearAsk(){ if(!canWriteCur()){ toast('Your account can only view this 
         $('#dlgOk').textContent=lg?(del.length?'Delete and archive':'Archive log'):'Delete selected'; $('#dlgOk').disabled=!sel.length||(lg&&!why.value.trim()); };
       box.querySelector('#clrWhy').oninput=upd;
       box.querySelectorAll('input[data-k]').forEach(i=>i.onchange=upd); upd(); const e=box.querySelector('#clrExp'); if(e) e.onclick=()=>{ $('#modalText').value=exportJSON(); $('#modal').classList.add('show'); }; },
-    onOk:box=>{ const k=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!k.size) return false;
+    onOk:box=>{ const k=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!k.size) return false; const U=undoMark(['items','routes','zones','park','parkNote','phaseText','sched','schedStd','check','tko','tkm','tkx']);
       if(k.has('map')){ state.items=[]; state.routes=[]; state.zones=[]; }
       if(k.has('pk')){ state.park={}; delete state.parkNote; }
       if(k.has('pr')) state.phaseText={};
       if(k.has('tl')){ state.sched=[]; delete state.schedStd; }
       if(k.has('chk')) state.check=[];
       if(k.has('log') && adm){ const why=box.querySelector('#clrWhy').value; logLive(state).forEach(e=>archive(e,why)); }
-      save(); closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); toast('Deleted: '+[...k].map(x=>opt.find(o=>o[0]===x)[1]).join(', ')); } }); }
+      save(); closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); const T='Deleted: '+[...k].map(x=>opt.find(o=>o[0]===x)[1]).join(', '); if(k.size===1&&k.has('log')) toast(T); else U(T); } }); }
 
 /* ---- 7. set-up overnemen van een gekozen wedstrijd, met overzicht van wat er wordt overgenomen ---- */
 // interne notities (NF) per soort onderdeel; bij kopieren zijn ze een aparte keuze (Jurre 30 dec): vanuit een template standaard mee, vanuit een wedstrijd niet
@@ -4778,7 +4966,7 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
         const N=intNotes(x.p,sel), n=N.reduce((a,y)=>a+y[0],0), inc=box.querySelector('#cpInt').checked; box.querySelector('#cpIntN').innerHTML=n?`<b>${esc(plural(n,'internal note'))} will be ${inc?'copied':'left out'}</b> (${esc(N.map(y=>plural(y[0],y[1])).join(', '))})`:'No internal notes in the selected parts.'; };
       const srcDef=()=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value; box.querySelector('#cpInt').checked=!!tplById(k); box.querySelector('input[data-k=chk]').checked=!!tplById(k)&&!f0.chkN; };
       box.querySelectorAll('input').forEach(i=>i.onchange=i.name==='cpSrc'?()=>{ srcDef(); upd(); }:upd); srcDef(); upd(); },
-    onOk:box=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k); const sel=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!x||!sel.size) return false;
+    onOk:box=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k); const sel=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!x||!sel.size) return false; closeDrawer(); const U=undoMark(['items','routes','zones','types','park','parkNote','phaseText','sched','schedStd','check','copiedFrom','tko','tkm','tkx']);
       const inc=box.querySelector('#cpInt').checked, nN=intNotes(x.p,[...sel]).reduce((a,y)=>a+y[0],0), cl=(kind,o)=>inc?o:noInt(kind,o);
       const c=JSON.parse(JSON.stringify(x.p)), nid=o=>stdId('k',x.key+':'+o.id); // vaste id per bron: twee keer tegelijk kopiëren geeft geen dubbele posten
       if(sel.has('map')){ INT_SETS.map.forEach(([t,kind])=>state[t]=(c[t]||[]).map(o=>({...cl(kind,o),id:nid(o),...(o.supId?{supId:nid({id:o.supId})}:{})}))); const own=planTypes(state), add=planTypes(c).filter(t=>!own.some(x=>x.id===t.id)); if(add.length) state.types=[...own,...add]; }
@@ -4786,8 +4974,9 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
       if(sel.has('pr')) state.phaseText=c.phaseText||{};
       if(sel.has('tl')){ state.sched=(c.sched||[]).filter(r=>r&&r.id).map(r=>({...cl('sched',r),id:nid(r)})); if(c.schedStd) state.schedStd=c.schedStd; else delete state.schedStd; }
       if(sel.has('chk')) state.check=(c.check||[]).filter(r=>r&&r.id).map(r=>({id:nid(r),g:r.g,text:r.text,done:false}));
+      { const T=state.tko={...(state.tko||{})}; for(const k of sel){ const r=tmRef(x.p,x.m,k); if(r) T[k]=r; else delete T[k]; } } tmMove(state,cur); // de vaste tijden horen bij de aftrap van de bron en schuiven mee naar deze wedstrijd
       state.copiedFrom={key:x.key, at:new Date().toISOString(), by:opsWho(), parts:[...sel], intn:inc};
-      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')+(nN?' · '+plural(nN,'internal note')+(inc?' included':' left out'):'')); } }); }
+      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); const msg='Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')+(nN?' · '+plural(nN,'internal note')+(inc?' included':' left out'):''); U(msg); setTimeout(()=>tmAsk(currentKey(),()=>U(msg)),0); } }); }
 
 /* ============ MY POST EN WIJZIGINGEN VOOR BEVEILIGERS (Jurre 30 dec) ============
    Alleen in de steward-link. Alles blijft op dit toestel (localStorage), er gaat niets naar het plan of de database:
@@ -5397,7 +5586,7 @@ function buildDCSafety(group){
     else if(s.t==='alarm'){ vBox(o,0,0,0,0.08,0.14,0.14,red); }
     else if(s.t==='key'){ vBox(o,0,0,0,0.1,0.3,0.22,red); }
     else if(s.t==='db'){ vBox(o,0,0,0,0.22,1.0,0.7,grey); face(o,dir,0.3,0.3,yel,0.115).position.y=0.25; }
-    else if(s.t==='aid' && s.x<-70){ o.position.y=0; vBox(o,0,1.2,0,2.2,2.4,2.4,cont); const p=face(o,1,0.6,0.6,aidM,1.11); p.position.set(1.11,1.9,0.5); const l=labelSprite('First aid','#1e8a4c','#ffffff',1.0); l.material.depthTest=true; l.position.set(0,4.2,0); o.add(l); }
+    else if(s.box){ const p=face(o,1,0.45,0.45,aidM,1.24); p.position.set(1.24,2.1,1.0); /* container zelf: addPoorten */ const l=labelSprite('First aid','#1e8a4c','#ffffff',1.0); l.material.depthTest=true; l.position.set(0,4.2,0); o.add(l); }
     else if(s.t==='aid'){ vBox(o,0,0,0,0.12,0.5,0.5,new THREE.MeshStandardMaterial({color:0x1e8a4c})); face(o,dir,0.45,0.45,aidM,0.065); }
     else if(s.t==='exit'){ face(o,dir,0.9,0.34,exitM,0.02); const l=labelSprite('Exit','#1f7a3d','#ffffff',0.8); l.material.depthTest=true; l.position.set(dir*1.2,1.2,0); o.add(l); }
     g.add(o); }
@@ -5489,7 +5678,14 @@ function buildDanieCraven(group, scenery){
   // onder de twee trappen aan de oostkant ligt het gras net onder de treden (anders steken er graspunten door de trap)
   const DC_CUT=[]; const cutH=(x,z,h)=>{ for(const c of DC_CUT){ const dx=x-c.a[0], dz=z-c.a[1], lz=dx*c.s+dz*c.c, lx=Math.abs(dx*c.c-dz*c.s-c.x); if(lz<-.2||lz>c.run-.3||lx>c.w+2.2) continue; const y=c.y0-(c.y0-c.yb)*(lz/c.run)-.3, w=1-S01((lx-c.w-.9)/1.3); if(h>y) h+=(y-h)*w; } return h; };
   const gH=(x,z,de)=>cutH(x,z,gH0(x,z,de));
-  const gH0=(x,z,de)=>{ let h=0; const fE=S01((x-95)/12), fN=Math.max(S01((z+120)/22),fE*S01((z+140)/12)), fS=Math.max(S01((118-z)/22),fE*S01((180-z)/12));
+  // zuidoosthoek: tussen het talud, het hek en de begroeide heuvel is het vlak (luchtfoto z19/z20, IMG_3213, 3216, 3255-3260). Voet van de heuvel in echte meters
+  const DC_SEVOET=[[42,109],[46,116.5],[50,122.5],[54,126],[58,129.5],[65,132],[72,134],[80,137],[92,142.5],[106,149.5],[122,156]];
+  const seVoet=(X,Z)=>{ const P=DC_SEVOET; let i=0; while(i<P.length-2&&X>P[i+1][0]) i++; const a=P[i], b=P[i+1], k=(b[1]-a[1])/(b[0]-a[0]); return (Z-a[1]-(X-a[0])*k)/Math.hypot(1,k); }; // afstand voorbij de voet, min = vlak
+  const seVlak=(x,z)=>{ if(x<30||x>116||z<74||z>150) return -1; const [X,Z]=DCW(x,z); return X<41||X>120||seVoet(X,Z)>0?-1:X; };
+  const gH0=(x,z,de)=>{ const h=gH1(x,z,de); if(x<30||x>116||z<74||z>150) return h; const [X,Z]=DCW(x,z), w=S01((X-40.5)/4.5)*(1-S01((X-104)/18)); if(w<=0) return h;
+    const d2=de===undefined?dEffAt(x,z):de, th=dEffAt.th, W=bankW(th); let cap=hP; if(d2<dLip+W){ if(d2<=dLip) return h; const top=yTop+extR(th)*DC.rise; cap=top+(hP-top)*bankProf((d2-dLip)/W); }
+    const o=Math.max(0,seVoet(X,Z)); cap+=o*.62+Math.min(o,6)*.12; return h>cap?h+(cap-h)*w:h; };
+  const gH1=(x,z,de)=>{ let h=0; const fE=S01((x-95)/12), fN=Math.max(S01((z+120)/22),fE*S01((z+140)/12)), fS=Math.max(S01((118-z)/22),fE*S01((180-z)/12));
     if(x>20) h=hP*Math.max(S01((x-28)/20)*fN*fS*S01((500-x)/16), S01((x-32)/7)*S01((z-86)/8)*S01((140-z)/10)); // zuidoost: vlak veld/erf tot aan de heuvel (geen kuil voor de poort)
     if(x>8 && x<95 && Math.abs(z)<125){ const d2=de===undefined?dEffAt(x,z):de, th=dEffAt.th, W=bankW(th); if(W>0 && d2>dLip-0.05 && d2<dLip+W){ const top=yTop+extR(th)*DC.rise; h=top+(h-top)*bankProf((d2-dLip)/W); } }
     const c=cribW(x,z); if(c>0.001){ const d2=dEffAt(x,z), th=dEffAt.th; if(de===undefined) de=d2; const o=Math.max(0,de-dFoot), top=yTop+extR(th)*DC.rise, up=top+1.6+Math.min(o,40)*0.1, w=c*Math.exp(-o/45); h+=(up-h)*w; }
@@ -5677,31 +5873,26 @@ function buildDanieCraven(group, scenery){
   const wallN=[[-70.3,-48],[-69.5,-62],[-67.6,-92],[-60.4,-98.2],[-48,-107],[-37,-111.5],[-17,-118],[-3.5,-119.5]]; // Street View dec 2014 (Jurre 1 dec): muur loopt ca. 9,5 m oost van het hart van de weg evenwijdig mee tot bij het voertuighek, buigt daar naar het noordoosten; het bakstenen gebouw zit in die muur net na de knik
   // zuidwest: gespiegeld (geen luchtfoto van deze kant)
   const toeAt=th=>dLip+(bankW(th)||DC.bank)+0.25;
-  // poort zuidoost: onderaan de trap met rode leuningen een betonpad naar de poort in het hek (IMG_3213)
-  // gemeten op de luchtfoto (echte meters): bovenkant trap (48.8, 97), draaihekken (60.8, 101.5), toiletgebouw (49.3, 114)
-  const seG=(()=>{ const th=thReal(48.8,97), a=ovalB(th,dLip), b=ovalB(th,dFence+8), ux=b[0]-a[0], uz=b[1]-a[1], L=Math.hypot(ux,uz), u=[ux/L,uz/L], fb=DCWinv(57.8,104.8), A=DCWinv(60.8,101.5), dl=Math.hypot(A[0]-fb[0],A[1]-fb[1]), sd=[(A[0]-fb[0])/dl,(A[1]-fb[1])/dl], n=[-sd[1],sd[0]]; return {th,a,u,fb,sd,n,L:9,R:16}; })();
-  const gateN={th:thReal(60,-1.5)}; gateN.b=ovalB(gateN.th,toeAt(gateN.th)+0.5); const gateMid={th:thReal(55,-68.8), b:[60.35,-72], c:[60.35,-74]};
+  // poort zuidoost en uitgang naast Entrance 4, gemeten op de luchtfoto z19 (sep 2025) naast IMG_3172, 3173, 3211-3216, 3236, 3237, 3255-3260; echte meters
+  const seG={th:thReal(48.8,97)}, SE_T=[63.9,104.2], SE_G=[62.3,112.6], SW_G=[-65.6,69]; // draaihekken 17/18, dubbele poort, poort naast Entrance 4
+  const gateN={th:thReal(60,-1.5)}; gateN.b=ovalB(gateN.th,toeAt(gateN.th)+0.5); const gateMid={th:thReal(55,-68.8), b:[60.35,-72], c:[60.35,-72.68]};
   const fenceE=[[30.7,-124.7],[56.4,-121.1],[59.9,-97.9],[60.3,-82],[60.35,-79.2],[60.35,-68.8]]; // Jurre 2 dec: hek begint op de noordoosthoek van het lange gebouw en loopt recht naar het oosten, dan recht langs het veld; geen hekje om het oranje blok
-  { // langs de voet van het talud naar het zuiden; waar de voet de lijn van de zuidoostpoort nadert, buigt het hek naar die lijn (IMG_3213: het hek loopt links van de poort recht door langs het veld)
-    const u=[-seG.sd[1],seG.sd[0]]; let last=null; for(let th=5.56;th<2*Math.PI+1.2;th+=0.02){ const t=th%(2*Math.PI), [x,z]=ovalB(t,toeAt(t)+0.5); if(z>78 && z<100) break; if(z<-68.3) continue; fenceE.push([x,z]); last=[x,z]; }
-    fenceE.push([seG.fb[0]+seG.sd[0]*seG.L,seG.fb[1]+seG.sd[1]*seG.L]); }
-  const fenceSE=[[seG.fb[0]-seG.sd[0]*seG.R,seG.fb[1]-seG.sd[1]*seG.R]];
-  for(const k of [19,21.5]) fenceSE.push([seG.fb[0]-seG.sd[0]*k,seG.fb[1]-seG.sd[1]*k]); // loopt door tot tegen de begroeide heuvel en de helling op, tot in de struiken (IMG_3248, 3258)
-  const fenceSouthEnd=ovalB(Math.PI-0.75,dFoot+5);
-  const wallS=[[-70.3,48],[-69,66],fenceSouthEnd,ovalB(Math.PI-0.75,dFoot-0.5)];
+  for(let th=5.56;th<2*Math.PI+1.2;th+=0.02){ const t=th%(2*Math.PI), [x,z]=ovalB(t,toeAt(t)+0.5); if(z>66 && z<100) break; if(z<-68.3) continue; fenceE.push([x,z]); } // langs de voet van het talud naar het zuiden
+  for(const p of [[66.3,90],[65,97],[64.3,101.6]]) fenceE.push(DCWinv(...p)); // tot aan de draaihekken 17/18
+  const fenceSE=[[61.9,114.4],[60.6,120],[58.6,125],[56.4,129.5]].map(p=>DCWinv(...p)), fenceTP=[[63.4,106.8],[62.7,110.8]].map(p=>DCWinv(...p)); // voorbij de poort tot in de struiken op de heuvel (IMG_3248, 3258); stukje tussen draaihekken en poort
+  const fenceSW=[[[-66.2,59.4],[-65.9,66.8]],[[-65.3,71.2],[-64.5,73.8],[-62.4,80],[-60.8,86],[-60.2,92]]].map(P=>P.map(p=>DCWinv(...p))); // van de hoek van de hoofdtribune naar de poort en dan door de struiken de helling op
   const smooth=(pts)=>{ const out=[]; for(let i=0;i<pts.length-1;i++){ const a=pts[i], b=pts[i+1]; const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3)); for(let k=0;k<n;k++) out.push([a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n]); } out.push(pts[pts.length-1]); return out; };
   { // openingen: Maties-poort (noord) en trap midden oost; de poort zuidoost tekent zijn eigen stuk hek
-    const pfT=canvasTex(64,128,g=>{ g.clearRect(0,0,64,128); g.fillStyle='#141416'; for(let x=0;x<64;x+=5) g.fillRect(x,0,1.6,128); for(let y=0;y<128;y+=20) g.fillRect(0,y,64,1.8); g.fillRect(0,0,7,128); }); pfT.wrapS=THREE.RepeatWrapping;
-    const pfM=new THREE.MeshStandardMaterial({map:pfT,transparent:true,alphaTest:.3,side:THREE.DoubleSide,metalness:.4,roughness:.5}), spT=canvasTex(64,32,g=>{ g.clearRect(0,0,64,32); g.fillStyle='#141416'; for(let x=0;x<64;x+=8){ g.beginPath(); g.moveTo(x,32); g.lineTo(x+4,0); g.lineTo(x+8,32); g.fill(); } }); spT.wrapS=THREE.RepeatWrapping; const spM=new THREE.MeshStandardMaterial({map:spT,transparent:true,alphaTest:.3,side:THREE.DoubleSide});
+    const spT=canvasTex(64,32,g=>{ g.clearRect(0,0,64,32); g.fillStyle='#141416'; for(let x=0;x<64;x+=8){ g.beginPath(); g.moveTo(x,32); g.lineTo(x+4,0); g.lineTo(x+8,32); g.fill(); } }); spT.wrapS=THREE.RepeatWrapping; const spM=new THREE.MeshStandardMaterial({map:spT,transparent:true,alphaTest:.3,side:THREE.DoubleSide});
     const gT=canvasTex(128,128,c=>{ c.clearRect(0,0,128,128); c.strokeStyle='#141416'; c.lineWidth=3; for(let i=0;i<=128;i+=10){ c.beginPath(); c.moveTo(i,0); c.lineTo(i,128); c.stroke(); } for(let i=0;i<=128;i+=32){ c.beginPath(); c.moveTo(0,i); c.lineTo(128,i); c.stroke(); } }); gT.wrapS=gT.wrapT=THREE.RepeatWrapping; gT.repeat.set(1,1);
     const gfM=new THREE.MeshStandardMaterial({map:gT,transparent:true,alphaTest:.3,side:THREE.DoubleSide}), postB=new THREE.MeshStandardMaterial({color:0x17181a,roughness:.55,metalness:.3});
     let tallAll=false; const tall=()=>tallAll; // hoog hek met spijlen tussen VOC en de zuidelijke mast
-    const holes=[[gateN.b,1.62],[gateMid.c,5.2]];
-    const draw=(pts)=>{ const p0=smooth(pts), p=[]; for(let i=0;i<p0.length;i++){ p.push(p0[i]); if(i===p0.length-1) break; const A=p0[i], B=p0[i+1], dx=B[0]-A[0], dz=B[1]-A[1], aa=dx*dx+dz*dz, ts=[]; for(const [h,r] of holes){ const fx=A[0]-h[0], fz=A[1]-h[1], bb=2*(fx*dx+fz*dz), cc=fx*fx+fz*fz-r*r, D=bb*bb-4*aa*cc; if(D<=0||aa<1e-9) continue; for(const t of [(-bb-Math.sqrt(D))/(2*aa),(-bb+Math.sqrt(D))/(2*aa)]) if(t>1e-4&&t<1-1e-4) ts.push(t); } ts.sort((x,y)=>x-y).forEach(t=>p.push([A[0]+dx*t,A[1]+dz*t])); } let part=[], kind=null; const out=()=>{ if(part.length>1){ const H=kind?3.0:2.2; group.add(new THREE.Mesh(ribbon(part.map(([x,z])=>[x,gH(x,z),z]),part.map(([x,z])=>[x,gH(x,z)+H,z]),kind?1.2:1.0),kind?pfM:gfM)); if(kind) group.add(new THREE.Mesh(ribbon(part.map(([x,z])=>[x,gH(x,z)+3.0,z]),part.map(([x,z])=>[x,gH(x,z)+3.35,z]),0.5),spM));
-          let acc=0; for(let i=0;i<part.length;i++){ if(i>0) acc+=Math.hypot(part[i][0]-part[i-1][0],part[i][1]-part[i-1][1]); if(i===0||i===part.length-1||acc>=2.5){ acc=0; const [x,z]=part[i], y=gH(x,z); const pm=new THREE.Mesh(new THREE.BoxGeometry(kind?0.1:0.07,H+(kind?0.3:0.05),kind?0.1:0.07),postB); pm.position.set(x,y+(H+(kind?0.3:0.05))/2,z); pm.userData.noLift=true; group.add(pm); } } }
+    const holes=[[gateN.b,1.62],[gateMid.c,3.87]];
+    const draw=(pts)=>{ const p0=smooth(pts), p=[]; for(let i=0;i<p0.length;i++){ p.push(p0[i]); if(i===p0.length-1) break; const A=p0[i], B=p0[i+1], dx=B[0]-A[0], dz=B[1]-A[1], aa=dx*dx+dz*dz, ts=[]; for(const [h,r] of holes){ const fx=A[0]-h[0], fz=A[1]-h[1], bb=2*(fx*dx+fz*dz), cc=fx*fx+fz*fz-r*r, D=bb*bb-4*aa*cc; if(D<=0||aa<1e-9) continue; for(const t of [(-bb-Math.sqrt(D))/(2*aa),(-bb+Math.sqrt(D))/(2*aa)]) if(t>1e-4&&t<1-1e-4) ts.push(t); } ts.sort((x,y)=>x-y).forEach(t=>p.push([A[0]+dx*t,A[1]+dz*t])); } let part=[], kind=null; const out=()=>{ if(part.length>1){ const H=kind?2.4:2.2; group.add(new THREE.Mesh(ribbon(part.map(([x,z])=>[x,gH(x,z),z]),part.map(([x,z])=>[x,gH(x,z)+H,z]),1.0),gfM)); if(kind) group.add(new THREE.Mesh(ribbon(part.map(([x,z])=>[x,gH(x,z)+2.38,z]),part.map(([x,z])=>[x,gH(x,z)+2.55,z]),0.5),spM));
+          let acc=0; for(let i=0;i<part.length;i++){ if(i>0) acc+=Math.hypot(part[i][0]-part[i-1][0],part[i][1]-part[i-1][1]); if(i===0||i===part.length-1||acc>=2.5){ acc=0; const [x,z]=part[i], y=gH(x,z); const pm=new THREE.Mesh(new THREE.BoxGeometry(kind?0.1:0.07,H+(kind?0.15:0.05),kind?0.1:0.07),postB); pm.position.set(x,y+(H+(kind?0.15:0.05))/2,z); pm.userData.noLift=true; group.add(pm); } } }
         part=part.length?[part[part.length-1]]:[]; };
       for(let i=0;i<p.length;i++){ const q=p[i], k=tall(q[0],q[1]); if(holes.some(([h,r])=>Math.hypot(q[0]-h[0],q[1]-h[1])<r-1e-3)){ out(); part=[]; continue; } if(kind!==null && k!==kind){ part.push(q); out(); kind=k; continue; } kind=k; part.push(q); } out(); };
-    draw(fenceE); tallAll=true; draw(fenceSE);
+    draw(fenceE); fenceSW.forEach(draw); tallAll=true; draw(fenceTP); draw(fenceSE);
     {
       vBox(group,52,1.3,-93,6.06,2.6,2.44,new THREE.MeshStandardMaterial({color:0xc4622d,roughness:.7,metalness:.2}));
       vBox(group,56.4,0.6,-91.5,1.2,1.2,1.8,new THREE.MeshStandardMaterial({color:0x3f6b2a,roughness:.6}));
@@ -5723,7 +5914,6 @@ function buildDanieCraven(group, scenery){
           for(let s=a+0.5;s<b;s+=0.9){ const tor=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.02,4,10),wireM); tor.position.set(p[0]+ux*s,2.9,p[1]+uz*s); tor.rotation.y=Math.atan2(dx,dz); group.add(tor); } }
         acc+=len; } };
     brickWall(wallN,16,'Gate north-west');
-    brickWall(wallS,16,'Gate south-west');
     const pointAt=(pts,dist)=>{ let acc=0; for(let i=0;i<pts.length-1;i++){ const p=pts[i],q=pts[i+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]); if(acc+l>=dist){ const t=(dist-acc)/l; return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]; } acc+=l; } return pts[pts.length-1]; };
     const stairM2=new THREE.MeshStandardMaterial({color:0xc4c0b8,roughness:.95}), railM=new THREE.MeshStandardMaterial({color:0xa3202c,roughness:.5,metalness:.3});
     // trap achter het hek, de grasbank op naar het terras
@@ -5733,14 +5923,14 @@ function buildDanieCraven(group, scenery){
       for(const sx of [-1.15,1.15]){ const v=new THREE.Vector3(0,h,len); const r=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,v.length(),6),railM); r.position.set(sx,1+h/2,len/2); r.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize()); g.add(r); }
       group.add(g); register(g,'trapbank'+(a[1]<0?'N':'Z'),'Stairs to terrace'); };
     const lipLine=ths.map(th=>ovalPt(th,dLip-0.4));
-    for(const [wall,inward] of [[wallN,1],[wallS,1]]){
+    for(const wall of [wallN]){
       const gp=pointAt(wall,16); let best=lipLine[0], bd=1e9; for(const p of lipLine){ const d=Math.hypot(p[0]-gp[0],p[1]-gp[1]); if(d<bd){bd=d;best=p;} }
       const dx=best[0]-gp[0], dz=best[1]-gp[1], l=Math.hypot(dx,dz); const start=[gp[0]+dx/l*1.5, gp[1]+dz/l*1.5];
       stairUp(start,best,yTop);
     }
     // weg onder de trappen loopt door langs de muur
     const roadM=new THREE.MeshStandardMaterial({color:0xb1aca3,roughness:1});
-    for(const [z0,z1] of [[-60,-48],[48,100]]){ const rd=new THREE.Mesh(new THREE.PlaneGeometry(6.2,Math.abs(z1-z0)),roadM); rd.rotation.x=-Math.PI/2; rd.position.set(-78.3,0.04,(z0+z1)/2); group.add(rd); }
+    for(const [z0,z1] of [[-60,-48],[48,DCWinv(-78.5,69)[1]]]){ const rd=new THREE.Mesh(new THREE.PlaneGeometry(6.2,Math.abs(z1-z0)),roadM); rd.rotation.x=-Math.PI/2; rd.position.set(-78.3,0.04,(z0+z1)/2); group.add(rd); }
   }
   // open zandvlakte buiten het hek aan de noordkant
   const sand=new THREE.Mesh(new THREE.PlaneGeometry(157,34),new THREE.MeshStandardMaterial({color:0xcdb994,roughness:1})); sand.rotation.x=-Math.PI/2; sand.position.set(16.5,0.025,-140); group.add(sand);
@@ -6338,9 +6528,9 @@ function buildDanieCraven(group, scenery){
     const fenceM=w=>{ const t=fT.clone(); t.needsUpdate=true; t.repeat.set(w/1.3,2); return new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.3,side:THREE.DoubleSide}); };
     const exitS=new THREE.MeshBasicMaterial({map:textTex('EXIT',256,96,'#e9f3e3','#1f7a3d','700 64px Inter, sans-serif')});
     const rail3=(o,p,q,m)=>{ const v=new THREE.Vector3(q[0]-p[0],q[1]-p[1],q[2]-p[2]), c=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,v.length(),6),m); c.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()); o.add(c); };
-    const eastGate=(th,a,b,turn,noStair)=>{ const ux=b[0]-a[0], uz=b[1]-a[1], Lu=Math.hypot(ux,uz), r=Math.atan2(ux/Lu,uz/Lu);
+    const eastGate=(th,a,b,turn)=>{ const ux=b[0]-a[0], uz=b[1]-a[1], Lu=Math.hypot(ux,uz), r=Math.atan2(ux/Lu,uz/Lu);
       // trap van het looppad naar beneden (massief), met rode leuningen, en bovenaan een gegalvaniseerd EXIT-portaal
-      const sg=new THREE.Group(); sg.position.set(a[0],0,a[1]); sg.rotation.y=r; sg.userData.noLift=true; if(!noStair) group.add(sg); const y0=yTop+extR(th)*DC.rise, run=Math.min(Lu-1.2,9.5), yb=gH(a[0]+ux/Lu*run,a[1]+uz/Lu*run), n=Math.max(4,Math.round((y0-yb)/0.18)), rM=galvM, sw=turn===true?3.6:2.6; // Maties-poort: gegalvaniseerde leuning (IMG_3222)
+      const sg=new THREE.Group(); sg.position.set(a[0],0,a[1]); sg.rotation.y=r; sg.userData.noLift=true; group.add(sg); const y0=yTop+extR(th)*DC.rise, run=Math.min(Lu-1.2,9.5), yb=gH(a[0]+ux/Lu*run,a[1]+uz/Lu*run), n=Math.max(4,Math.round((y0-yb)/0.18)), rM=galvM, sw=turn===true?3.6:2.6; // Maties-poort: gegalvaniseerde leuning (IMG_3222)
       for(let k=0;k<n;k++){ const top=y0-k*((y0-yb)/n); vBox(sg,turn===true?-1.2:0,top/2,(k+0.5)*run/n,sw,top,run/n+0.01,stairM); }
       vBox(sg,turn===true?-1.2:0,yb+0.03,(run-0.1+Lu)/2,sw,0.06,Lu-run+0.1,pathM);
       for(const sx of (turn===true?[-3.0,0.6]:[-1.35,1.35])){ rail3(sg,[sx,y0+0.95,0],[sx,yb+0.95,run],rM); for(let k=0;k<=4;k++){ const zz=k*run/4, yy=y0-(y0-yb)*k/4; rail3(sg,[sx,yy,zz],[sx,yy+0.95,zz],rM); } }
@@ -6348,7 +6538,7 @@ function buildDanieCraven(group, scenery){
       if(turn==='none') return;
       // hek van het oefenveld met de poorten
       const gg=new THREE.Group(); gg.position.set(b[0],0,b[1]); gg.rotation.y=r; group.add(gg);
-      const gaps=turn?[[-2.6,0.2],[2.0,6.8]]:[[-1.8,1.8]], W=turn?24:16; let x=turn?(noStair?-seG.R:-3.2):0; const cuts=turn?[...gaps,noStair?[seG.L,seG.L]:[7.2,7.2]]:[]; // alleen bij de zuidoostpoort een eigen stuk hek; elders zit de poort in het doorlopende hek
+      const gaps=turn?[[-2.6,0.2],[2.0,6.8]]:[[-1.8,1.8]]; let x=turn?-3.2:0; const cuts=turn?[...gaps,[7.2,7.2]]:[]; // elders zit de poort in het doorlopende hek
       for(const [g0,g1] of cuts){ if(g0-x>0.2){ const m=new THREE.Mesh(new THREE.PlaneGeometry(g0-x,2.2),fenceM(g0-x)); m.position.set((x+g0)/2,1.1,0); gg.add(m); for(let px=x;px<=g0+0.01;px+=2.5) vBox(gg,px,1.2,0,0.08,2.4,0.08,blkM); } x=g1; }
       // dubbele EXIT-poort met panic bars
       { const cx=turn?-1.2:0; for(const dx of [-1.65,1.65]) vBox(gg,cx+dx,1.45,0,0.12,2.9,0.12,blkM); vBox(gg,cx,2.85,0,3.4,0.12,0.12,blkM);
@@ -6361,12 +6551,8 @@ function buildDanieCraven(group, scenery){
         const cx=4.4; vBox(gg,cx,0.03,-1.6,5.4,0.06,3.4,pathM); vBox(gg,cx,2.45,0,4.8,0.2,1.7,canM); vBox(gg,cx,3.3,0.05,5.0,1.2,0.06,new THREE.MeshStandardMaterial({color:0x17181a,transparent:true,opacity:.35})); for(const dx of [-2.5,2.5]) vBox(gg,cx+dx,2.9,0.05,0.1,1.3,0.1,blkM); vBox(gg,cx,3.92,0.05,5.0,0.1,0.1,blkM);
         for(let i=0;i<2;i++){ const ux2=cx-1.25+i*2.5; vBox(gg,ux2-0.7,1.17,0,0.08,2.34,1.5,tsM); const rot=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2.2,8),tsM); rot.position.set(ux2,1.1,0); gg.add(rot);
           for(let y=0.35;y<2.1;y+=0.24) for(const ang of [0.3,2.4,4.5]){ const arm=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.035,0.035),tsM); arm.position.set(ux2+Math.cos(ang)*0.31,y,Math.sin(ang)*0.31); arm.rotation.y=-ang; gg.add(arm); } }
-        { const nums=noStair?['17','18']:['16','15']; nums.forEach((t,i)=>{ const d=new THREE.Mesh(new THREE.CircleGeometry(0.2,20),new THREE.MeshBasicMaterial({map:textTex(t,64,64,'#ffffff','#222222','700 30px Inter, sans-serif'),side:THREE.DoubleSide})); d.position.set(cx-1.25+i*2.5,2.75,0.12); gg.add(d); }); }
-        if(noStair){ // laag bakstenen toiletgebouw met plat dak in een eigen omheind hok (IMG_3257, 3259)
-          vBox(gg,-10.5,1.6,-3.2,7.5,3.2,4.2,brickB); vBox(gg,-10.5,3.2,-3.2,7.9,0.42,4.6,canM); // witte dakrand zoals IMG_3259
-          { const wM=new THREE.MeshStandardMaterial({color:0x2c3136,roughness:.3,metalness:.2}), fr=new THREE.MeshStandardMaterial({color:0xe8e6df,roughness:.7}); for(const wx of [-13.2,-11.9,-9.6,-8.3]){ vBox(gg,wx,2.05,-1.07,0.95,0.75,0.04,fr); vBox(gg,wx,2.05,-1.05,0.8,0.6,0.04,wM); } } // rij ramen aan de veldkant (IMG_3259)
-          vBox(gg,-1.2,0.025,1.3,3.6,0.05,2.2,pathM); // betonnen plaat buiten voor de poort (IMG_3259)
-          for(const [x0,z0,x1,z1] of [[-15.2,-0.6,-15.2,-6.4],[-15.2,-6.4,-5.8,-6.4],[-5.8,-6.4,-5.8,-0.6]]){ const L=Math.hypot(x1-x0,z1-z0), m=new THREE.Mesh(new THREE.PlaneGeometry(L,2.2),fenceM(L)); m.position.set((x0+x1)/2,1.1,(z0+z1)/2); m.rotation.y=Math.atan2(-(z1-z0),x1-x0); gg.add(m); for(const [px,pz] of [[x0,z0],[x1,z1]]) vBox(gg,px,1.15,pz,0.08,2.3,0.08,blkM); } } }
+        { const nums=['16','15']; nums.forEach((t,i)=>{ const d=new THREE.Mesh(new THREE.CircleGeometry(0.2,20),new THREE.MeshBasicMaterial({map:textTex(t,64,64,'#ffffff','#222222','700 30px Inter, sans-serif'),side:THREE.DoubleSide})); d.position.set(cx-1.25+i*2.5,2.75,0.12); gg.add(d); }); }
+      }
     };
     // oostkant (Stellenbosch FC: open tribunes via de oostkant)
     { const th=gateMid.th, b=gateMid.b, a=ovalB(th,dLip);
@@ -6381,11 +6567,6 @@ function buildDanieCraven(group, scenery){
       { const ct=canvasTex(128,64,c=>{ c.fillStyle='#bdb3a0'; c.fillRect(0,0,128,64); for(let r=0;r<4;r++) for(let k=-1;k<4;k++){ c.fillStyle=['#cfc6b3','#c4baa6','#d6cdb9'][(r+k+3)%3]; c.fillRect(k*36+(r%2)*18+2,r*16+2,32,12); } }); ct.wrapS=THREE.RepeatWrapping; ct.repeat.set(4,1);
         vBox(sg,5.6,yb+0.6,run-0.4,7.6,1.2,0.6,new THREE.MeshStandardMaterial({map:ct,roughness:.95})); }
       
-      // onderaan de trap: hek van het oefenveld met 3 draaihekken onder een wit afdak, dubbele EXIT-poort, toiletgebouw, grijze container en straatlantaarn (IMG_3211–3216)
-      { const fb=seG.fb; eastGate(th,[fb[0]-seG.n[0]*10,fb[1]-seG.n[1]*10],fb,true,true); { const ft=[a[0]+ux/Lu*(run+0.5),a[1]+uz/Lu*(run+0.5)], gp=[fb[0]-seG.n[0]*4.3-seG.sd[0]*1.2,fb[1]-seG.n[1]*4.3-seG.sd[1]*1.2]; boxBetween(group,ft,gp,3,0.06,0.04,pathM); }
-        const cpos=[a[0]+ux/Lu*(run+2)-uz/Lu*6,a[1]+uz/Lu*(run+2)+ux/Lu*6]; const cg=new THREE.Group(); cg.position.set(cpos[0],0,cpos[1]); cg.rotation.y=Math.atan2(ux/Lu,uz/Lu); group.add(cg);
-        { const rt=canvasTex(256,64,c=>{ c.fillStyle='#c3c9cf'; c.fillRect(0,0,256,64); for(let x=0;x<256;x+=16){ c.fillStyle='#a9b0b7'; c.fillRect(x,0,5,64); c.fillStyle='#d8dde2'; c.fillRect(x+8,0,3,64); } }); rt.wrapS=THREE.RepeatWrapping; rt.repeat.set(3,1); vBox(cg,0,1.3,0,2.44,2.6,6.1,new THREE.MeshStandardMaterial({map:rt,roughness:.55,metalness:.3})); } // gegolfde zeecontainer (IMG_3213)
-        const lp=[a[0]+ux/Lu*(run+3)+uz/Lu*3.5,a[1]+uz/Lu*(run+3)-ux/Lu*3.5]; vBox(group,lp[0],3.5,lp[1],0.12,7,0.12,galvM); vBox(group,lp[0],7.05,lp[1],0.8,0.15,0.35,new THREE.MeshStandardMaterial({color:0xeeeeee,emissive:0x444433})); }
       lbl('Exit south-east · turnstiles 17/18 + exit gate',ovalB(th,dFence+12),5.5); }
   // bord "The Home of Stellenbosch Football Club" met cabine erachter op rode stalen poten, ladder en vlaggenmast, bij de uitgang in de zuidoosthoek (Jurre, 27 nov 2026)
     { const th=thReal(55.8,87.5);
@@ -6403,6 +6584,46 @@ function buildDanieCraven(group, scenery){
     { const p2=pole.clone(); p2.position.x=5.4; g.add(p2); const f2=flag.clone(); f2.position.x=6.25; g.add(f2); } // twee vlaggenmasten (IMG_3210)
     group.add(g); register(g,'homeboard','Board "The Home of Stellenbosch FC"'); }
     // (geen trappen achter de zuidtribune: daar ligt de heuvel)
+    // ---- alles rond de zuidoostpoort en de uitgang naast Entrance 4, in echte meters (dcKeep: gaat niet door DCW) ----
+    { const G=new THREE.Group(); G.userData.dcKeep=true; G.userData.noLift=true; group.add(G);
+      const tsM=new THREE.MeshStandardMaterial({color:0xd3d6d9,roughness:.6,metalness:.1}), Y=(X,Z)=>gH(...DCWinv(X,Z)), sub=(X,Z,ry,y)=>{ const g=new THREE.Group(); g.position.set(X,y===undefined?Y(X,Z):y,Z); g.rotation.y=ry; G.add(g); return g; }, dark=new THREE.MeshStandardMaterial({color:0x3f4144,roughness:.8,metalness:.2});
+      const beton=pathM.clone(); beton.side=THREE.DoubleSide; const vlak=(P,y,m)=>vPoly(G,P,y,m);
+      const signM=new THREE.MeshBasicMaterial({map:textTex('EXIT',256,96,'#f1f5ec','#1f7a3d','700 64px Inter, sans-serif')});
+      // zwarte dubbele poort met panic bars en EXIT-bord; lokale x langs het hek, sz = kant van de tribune
+      const poort=(X,Z,ry,sz,bord)=>{ const g=sub(X,Z,ry), W=1.95; for(const x of [-W-.06,W+.06]) vBox(g,x,1.35,0,.12,2.7,.12,blkM); vBox(g,0,2.55,0,2*W,.08,.08,blkM); vBox(g,0,2.3,0,2*W,.08,.08,blkM);
+        for(const s of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(W-.06,2.15),fenceM(W)); m.position.set(s*W/2,1.18,0); g.add(m); for(const x of [.05,W/2,W-.05]) vBox(g,s*x,1.18,0,.07,2.2,.06,blkM); vBox(g,s*W/2,.12,0,W-.06,.06,.06,blkM); vBox(g,s*W/2,1.02,sz*.07,W-.3,.05,.05,tsM); }
+        if(bord) for(const q of [1,-1]){ const e=new THREE.Mesh(new THREE.PlaneGeometry(.55,.28),signM); e.position.set(0,2.55,q*.07); if(q<0) e.rotation.y=Math.PI; g.add(e); } };
+      // grijze container van 10 voet (3 x 2,44 x 2,6 m), lange kant langs lokale z, deuren aan het +z-eind
+      const rt=canvasTex(256,64,c=>{ c.fillStyle='#c6cbd0'; c.fillRect(0,0,256,64); for(let x=0;x<256;x+=16){ c.fillStyle='#aab1b7'; c.fillRect(x,0,5,64); c.fillStyle='#dce1e5'; c.fillRect(x+8,0,3,64); } }), ctM=new THREE.MeshStandardMaterial({map:rt,roughness:.6,metalness:.25}), ctD=new THREE.MeshStandardMaterial({color:0x9fb0ab,roughness:.6,metalness:.2}), ctR=new THREE.MeshStandardMaterial({color:0xcbc3b0,roughness:.95});
+      const container=(X,Z,ry)=>{ const g=sub(X,Z,ry); vBox(g,0,1.38,0,2.44,2.5,3,ctM); vBox(g,0,2.65,0,2.4,.05,2.96,ctR); vBox(g,0,1.38,1.52,2.2,2.3,.04,ctD); vBox(g,0,1.38,1.55,.05,2.3,.04,tsM); for(const x of [-1.2,1.2]) for(const z of [-1.48,1.48]) vBox(g,x,1.36,z,.1,2.62,.1,tsM); };
+      const padR=(a,b,w,y,m)=>{ const dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz), nx=-dz/l*w/2, nz=dx/l*w/2; vlak([[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]],y,m); };
+
+      // zuidoost: draaihekken 17/18 en rechts ervan (vanaf de trap gezien) de dubbele poort, toiletgebouw, container en lantaarn
+      { const f=Math.atan2(SE_G[0]-SE_T[0],SE_G[1]-SE_T[1])-Math.PI/2, y0=Y(60,108)+.02; // lokale +x = langs het hek naar het zuiden, +z = naar het veld
+        poort(...SE_G,f,-1);
+        { const a=[52,104.6], b=[62.4,112.5], L=[], R=[]; for(let i=0;i<=14;i++){ const x=a[0]+(b[0]-a[0])*i/14, z=a[1]+(b[1]-a[1])*i/14, w=2.2-.3*i/14, l=[x-.6*w,z+.8*w], r=[x+.6*w,z-.8*w], y=Math.max(Y(...l),Y(...r),Y(x,z))+.05; L.push([l[0],y,l[1]]); R.push([r[0],y,r[1]]); } const q=new THREE.Mesh(ribbon(L,R),beton); q.receiveShadow=true; G.add(q); } /* pad volgt de grond vanaf de voet van de trap */ padR([62,112.6],[64.6,113],4.2,y0+.031,beton); padR([61.6,103.8],[66.2,104.6],5.2,y0+.03,beton);
+        const g=sub(...SE_T,f); vBox(g,0,2.32,0,4.8,.16,1.7,canM); for(const x of [-2.35,-.95,.95,2.35]) for(const z of [-.7,.7]) vBox(g,x,1.12,z,.07,2.24,.07,tsM);
+        for(const x of [-2.45,2.45]) vBox(g,x,1.75,0,.1,3.5,.1,blkM); vBox(g,0,3.45,0,4.9,.08,.08,blkM); vBox(g,0,2.5,0,4.9,.08,.08,blkM); { const m=new THREE.Mesh(new THREE.PlaneGeometry(4.8,.9),fenceM(4.8)); m.material.map.repeat.y=.7; m.position.set(0,2.97,0); g.add(m); }
+        for(let x=-.8;x<.85;x+=.16) vBox(g,x,1.1,0,.03,2.1,.03,tsM); for(const y of [.15,1.1,2.1]) vBox(g,0,y,0,1.8,.05,.05,tsM); // vast hek in het midden
+        for(const [cx,nr] of [[-1.65,'17'],[1.65,'18']]){ const as=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.2,8),tsM); as.position.set(cx,1.1,0); g.add(as); for(let y=.3;y<2.15;y+=.2) for(const q of [.3,2.4,4.5]){ const r=new THREE.Mesh(new THREE.BoxGeometry(.62,.035,.035),tsM); r.position.set(cx+Math.cos(q)*.31,y,Math.sin(q)*.31); r.rotation.y=-q; g.add(r); }
+          for(const sz of [-1,1]) for(let k=0;k<5;k++) vBox(g,cx-.6*sz+.02*sz,1.1,sz*(.1+k*.14),.03,2.1,.03,tsM); // gebogen kooi: open spijlen
+          const d=new THREE.Mesh(new THREE.CircleGeometry(.2,20),new THREE.MeshBasicMaterial({map:textTex(nr,64,64,'#ffffff','#222222','700 30px Inter, sans-serif'),side:THREE.DoubleSide})); d.position.set(cx,2.5,.9); g.add(d); }
+        const t=sub(52.7,116.8,-Math.PI/4); // toiletgebouw: 13 x 4,1 m, ramen aan de veldkant (lokale -z), witte dakrand, donker ribbeldak
+        vBox(t,0,1.15,0,12.6,2.3,3.7,brickB); vBox(t,0,2.65,0,13,.8,4.1,canM); const dak=vBox(t,0,3.12,0,12.7,.16,3.8,dark); dak.rotation.x=.03; for(let x=-6;x<=6;x+=.75) vBox(t,x,3.22,0,.1,.06,3.8,dark);
+        const wM=new THREE.MeshStandardMaterial({color:0x2c3136,roughness:.3,metalness:.2}); for(const x of [-5.3,-4.3,-2.2,-1.2,1.2,2.2,4.3,5.3]) vBox(t,x,1.85,-1.87,.75,.6,.05,wM);
+        container(47.1,109.3,-Math.PI/4);
+        const yl=Y(52.6,109.4); vBox(G,52.6,yl+3.5,109.4,.11,7,.11,galvM); for(const s of [-1,1]) vBox(G,52.6+s*.45,yl+7.05,109.4,.75,.08,.3,canM); }
+
+      // zuidwest: naast Entrance 4 een open zwart gaashek met dubbele poort, betonplein, grijze container en een brede betontrap naar het terras
+      { poort(...SW_G,Math.atan2(-.35,-2)+Math.PI/2+Math.PI,1,true);
+        vlak([[-73,66],[-66,66.6],[-66.1,59.3],[-57,59.3],[-56.3,64.6],[-55.4,71.4],[-58.5,71.9],[-65.4,71.3],[-73,70.2]],.052,beton);
+        container(-61.3,62.6,0);
+        const a=[-49.6,65.2], b=[-57,67.4], dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz), th=thReal(-48.5,65.5), y0=yTop+extR(th)*DC.rise, n=17, g=sub(a[0],a[1],Math.atan2(dx,dz),0), w=k=>5.4-.6*k/n; // lokale z = de trap af
+        for(let k=0;k<n;k++){ const top=y0*(1-(k+.0)/n); vBox(g,0,top/2,(k+.5)*L/n,w(k),top,L/n+.01,stairM); }
+        const mr=new THREE.MeshStandardMaterial({color:0x6b1f2b,roughness:.5,metalness:.3});
+        for(const [x,m] of [[0,mr],[-2.65,galvM],[2.65,galvM]]) for(const h of [.5,.95]) rail3(g,[x,y0+h,.1],[x*.92,h+.1,L],m);
+        for(const [x,m] of [[0,mr],[-2.65,galvM],[2.65,galvM]]) for(let k=0;k<=5;k++){ const q=k/5; rail3(g,[x*(1-.08*q),y0*(1-q)-.05,.1+(L-.1)*q],[x*(1-.08*q),y0*(1-q)+.95+.1*q,.1+(L-.1)*q],m); }
+        const bm=new THREE.MeshStandardMaterial({color:0x33562c,roughness:1,flatShading:true}); for(const [x,z,r] of [[-63.2,74.4,1.7],[-69.2,74.4,2.3],[-66.2,76.6,2.2],[-61.4,76.4,2.4],[-70.6,78.6,2.1],[-66.4,80.8,2.6],[-62.2,81.6,2.1]]){ const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),bm); m.scale.set(r,r*.72,r); m.position.set(x,Y(x,z)+r*.55,z); m.rotation.y=x; m.castShadow=true; G.add(m); } } }
   }
   // ---- lichtmasten ----
   const mm=new THREE.MeshStandardMaterial({color:0x3f2220,metalness:.4,roughness:.5}), mBase=new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:.95}), mPlate=new THREE.MeshStandardMaterial({color:0x151515,metalness:.5,roughness:.5});
@@ -6676,7 +6897,7 @@ function buildDanieCraven(group, scenery){
     for(let i=0;i<60;i++){ const th=1.6+r2()*0.72, p=ovalB(th,dLip+4+r2()*20); if(p[0]<-62) continue; tp.push([p[0],p[1],0.45+r2()*0.5]); } // bomen op de heuvel achter vak 6
     for(let i=0;i<22;i++){ const x=24+r2()*22, z=99+r2()*14, q=(x-46.76)*0.812-(z-88.8)*0.583; if(q>-13) continue; tp.push([x,z,0.4+r2()*0.45]); } // begroeiing op de aansluiting heuvel-tribune
     for(let i=0;i<16;i++){ const x=55+r2()*12, z=123.5+r2()*7; tp.push([x,z,0.35+r2()*0.3]); } // struiken waarin het hek eindigt (IMG_3258) // struiken op de heuvel aan het eind van het hek
-    for(let i=tp.length-1;i>=0;i--){ const [x,z]=tp[i], c=DCENV.cl(x,z); if(onEastField(x,z)||inPoly(x,z,DC_EGRASS)||nearMast(x,z)||c==='S'||c==='W'||DCENV.resD(x,z)<3) tp.splice(i,1); } // niet op de rugbyvelden oost
+    for(let i=tp.length-1;i>=0;i--){ const [x,z]=tp[i], c=DCENV.cl(x,z); if(onEastField(x,z)||inPoly(x,z,DC_EGRASS)||seVlak(x,z)>0||nearMast(x,z)||c==='S'||c==='W'||DCENV.resD(x,z)<3) tp.splice(i,1); } // niet op de rugbyvelden oost
     const tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.35,.5,3,6),new THREE.MeshStandardMaterial({color:0x5b4632}),tp.length), cr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(3.2,1),new THREE.MeshStandardMaterial({color:0x37602f,roughness:1,flatShading:true}),tp.length);
     const m4=new THREE.Matrix4(), qq=new THREE.Quaternion();
     tp.forEach(([x,z,s2],i)=>{ const y=gH(x,z); m4.compose(new THREE.Vector3(x,y+1.5*s2,z),qq,new THREE.Vector3(s2,s2,s2)); tr.setMatrixAt(i,m4); m4.compose(new THREE.Vector3(x,y+4.2*s2,z),qq,new THREE.Vector3(s2*1.1,s2*0.8,s2*1.1)); cr.setMatrixAt(i,m4); });
@@ -6685,7 +6906,7 @@ function buildDanieCraven(group, scenery){
       const r3=(()=>{ let s=23; return ()=>(s=(s*16807)%2147483647)/2147483647; })(), pn=[], sh=[];
       for(let z=102;z<=438;z+=4) for(let x=-278;x<=538;x+=4){ const c=DCENV.cl(x,z); if(c!=='F' && c!=='B'){ r3(); r3(); r3(); continue; }
         const jx=x+(r3()-0.5)*3.6, jz=z+(r3()-0.5)*3.6, p=r3();
-        if(Math.max(Math.abs(jx)-44,Math.abs(jz)-72)<40 && dEffAt(jx,jz)<dLip+30) continue; if(onEastField(jx,jz)||inPoly(jx,jz,DC_EGRASS)||DCENV.resD(jx,jz)<5||(x<-88&&z<136)) continue;
+        if(Math.max(Math.abs(jx)-44,Math.abs(jz)-72)<40 && dEffAt(jx,jz)<dLip+30) continue; if(onEastField(jx,jz)||inPoly(jx,jz,DC_EGRASS)||seVlak(jx,jz)>0||DCENV.resD(jx,jz)<5||(x<-88&&z<136)) continue;
         if(c==='F' && p<0.27) pn.push([jx,jz,0.8+r3()*0.5]); else if(c==='B' && p<0.07) sh.push([jx,jz,0.5+r3()*0.8]); }
       const m4b=new THREE.Matrix4(), qb=new THREE.Quaternion(), cB2=new THREE.Color();
       const pT=new THREE.InstancedMesh(new THREE.CylinderGeometry(.24,.4,1,4,1,true),new THREE.MeshStandardMaterial({color:0x6b5844,roughness:1}),pn.length);
