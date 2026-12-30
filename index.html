@@ -1115,6 +1115,8 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 #modal .box header{border-radius:14px 14px 0 0;height:auto;padding:12px 16px;font-family:"Barlow Condensed";font-size:20px;letter-spacing:.04em}
 #modal textarea{flex:1;margin:12px 16px;min-height:300px;font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:10px}
 #modal .foot{padding:0 16px 14px;display:flex;gap:8px;justify-content:flex-end}
+.toast.undo{display:flex;align-items:center;gap:12px;padding:5px 6px 5px 16px;z-index:3001}.toast.undo button{border:0;border-radius:999px;background:var(--gold);color:#2b1015;font:inherit;font-weight:700;padding:0 16px;min-height:34px;cursor:pointer;white-space:nowrap}body.hasundo .toast:not(.undo){margin-bottom:54px}
+body.mob .toast.undo{width:max-content}body.mob .toast.undo button{min-height:44px}body.brief .toast.undo{display:none}body.mob:has(#drawer.open) #banner{display:none!important}body.mob:has(#drawer.open) .toast.undo{bottom:calc(72px + env(safe-area-inset-bottom))}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--maroon-d);color:#fff;padding:9px 16px;border-radius:999px;z-index:3000;font-weight:600;font-size:13px;border:1px solid var(--gold)}
 /* ---- accounts (stap 4) ---- */
 #gate{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#8a1238,#3d0618 70%);color:#fff;font-family:Inter,system-ui,sans-serif}
@@ -1934,6 +1936,28 @@ function dist(a,b){ const p=toEN(b,a); return Math.hypot(p.e,p.n); }
 function lineLen(pts){ let s=0; for(let i=1;i<pts.length;i++) s+=dist(pts[i-1],pts[i]); return s; }
 function polyArea(pts){ if(pts.length<3) return 0; const c=pts[0]; const p=pts.map(x=>toEN(x,c)); let a=0; for(let i=0;i<p.length;i++){const j=(i+1)%p.length; a+=p[i].e*p[j].n-p[j].e*p[i].n;} return Math.abs(a/2); }
 const fmt = n => Math.round(n).toLocaleString('en-GB');
+/* ---- niets meer kwijt (Jurre 30 dec): Undo bij verwijderen, slepen, Clear, kopieren en vanzelf opgeslagen tekst ----
+   undoMark(onderdelen) onthoudt hoe die onderdelen er nu uitzien; de functie die je terugkrijgt toont na de wijziging een melding met Undo.
+   Undo draait alleen het verschil van die ene wijziging terug (zelfde drieweg-samenvoegen als bij synchroniseren). Wat een collega intussen veranderde blijft staan. */
+const UNDO_MS=10000; let undoNow=null;
+function undoHide(){ if(!undoNow) return; clearTimeout(undoNow.t); undoNow.el.remove(); undoNow=null; document.body.classList.remove('hasundo'); }
+function undoToast(msg,fn){ undoHide(); const el=document.createElement('div'); el.className='toast undo'; el.setAttribute('role','status'); el.innerHTML=`<span></span><button type="button">Undo</button>`; el.firstChild.textContent=msg;
+  const u=undoNow={el,run:()=>{ if(BR.on) return; undoHide(); fn(); }}, end=()=>{ if(undoNow!==u) return; const d=$('#dlg'); if((d&&d.classList.contains('show'))||el.matches(':hover')||el.contains(document.activeElement)){ u.t=setTimeout(end,3000); return; } undoHide(); };
+  el.lastChild.onclick=e=>{ e.stopPropagation(); u.run(); }; document.body.appendChild(el); document.body.classList.add('hasundo'); u.t=setTimeout(end,UNDO_MS); }
+const undoPick=(p,parts)=>{ const o={}; for(const k of parts) if(p[k]!==undefined) o[k]=JSON.parse(JSON.stringify(p[k])); return o; };
+function undoMark(parts){ const key=currentKey(), before=undoPick(state,parts); return msg=>{ const after=undoPick(state,parts); undoToast(msg,()=>undoApply(key,parts,before,after)); }; }
+function undoApply(key,parts,before,after){ const p=db.plans[key]; if(!p||!Auth.canWrite('plan:'+key)){ toast('This plan can no longer be changed'); return; }
+  if(p===state) drawerCommit();
+  const cur=undoPick(p,parts), out=Cloud.merge(after,cur,before,'undo');
+  for(const k of parts){ if(![before[k],after[k],cur[k]].some(a=>Array.isArray(a)&&a.length&&a.every(x=>x&&x.id!=null))) continue;
+    const C=cur[k]||[], A=new Set((after[k]||[]).map(x=>x.id)), here=new Set(C.map(x=>x.id)), M=new Map((out[k]||[]).map(x=>[x.id,x]));
+    const L=C.filter(x=>M.has(x.id)).map(x=>M.get(x.id)); // volgorde van nu; door een ander verwijderd blijft weg
+    let prev=null; for(const b of before[k]||[]){ if(!here.has(b.id)&&!A.has(b.id)&&M.has(b.id)){ const i=prev==null?0:L.findIndex(x=>x.id===prev)+1; L.splice(i,0,M.get(b.id)); } if(L.some(x=>x.id===b.id)) prev=b.id; }
+    if(L.length||before[k]) out[k]=L; else delete out[k]; }
+  if(stJ(out)===stJ(cur)){ toast('Someone else already changed this, so nothing was undone'); return; }
+  const t={}; for(const k of parts) if(p[k]!==undefined) t[k]=p[k]; Cloud.applyIn(t,out); for(const k of parts){ if(k in t) p[k]=t[k]; else delete p[k]; }
+  save(); if(p===state){ if(selected&&!find(selected.kind,selected.id)) closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); if(selected) drawerRefresh(); } if(!$('#menu').classList.contains('hide')) renderMenu(); toast('Undone'); }
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&undoNow&&!BR.on&&!drawing&&!e.target.matches('input,textarea,select')){ e.preventDefault(); undoNow.run(); } });
 function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
 
 /* ============ SAMPLE DATA (leeg) ============ */
@@ -2018,7 +2042,8 @@ function getPlan(id){ if(!db.plans[id]) db.plans[id]=sampleData(); const p=db.pl
 for(const k of Object.keys(db.plans)){ const x=/^tpl-(low|med|high)@(\w+)$/.exec(k); if(!x) continue; const n=tplId(x[1],x[2]); if(!db.plans[n]) db.plans[n]=db.plans[k]; delete db.plans[k]; }
 let state = getPlan('base');
 const BR={on:false}; // Briefing Mode (presentatie): zolang die aan staat wordt er niets opgeslagen, zie het blok BRIEFING MODE
-let stT=null; const statusSoon=()=>{ clearTimeout(stT); stT=setTimeout(()=>{ try{ renderStatus(); drawDiff(); }catch(e){} },250); }; // na elke wijziging: status en verschillen met de goedgekeurde versie
+let stT=null, ptrDown=false; addEventListener('pointerdown',()=>{ ptrDown=true; },true); ['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,()=>{ ptrDown=false; },true));
+const statusSoon=()=>{ clearTimeout(stT); stT=setTimeout(()=>{ if(ptrDown){ statusSoon(); return; } try{ /* knop ingedrukt: niet hertekenen, anders gaat de klik verloren */ renderStatus(); drawDiff(); }catch(e){} },250); }; // na elke wijziging: status en verschillen met de goedgekeurde versie
 function save(){ if(BR.on) return; statusSoon(); try{ secTrack(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} if(window.__sfcSyncQueue) window.__sfcSyncQueue(); }
 const planCount = p => p ? (p.items||[]).length + (p.routes||[]).length + (p.zones||[]).length : 0;
 const matchById = id => BR.on&&id===BR.id ? BR.m : db.matches.find(m=>m.id===id) || tplById(id) || undefined;
@@ -2946,6 +2971,7 @@ const supOf=(o,items)=>o&&o.supId&&isSecPost(o)?(items||state.items).find(x=>x.i
 const supName=x=>x?[x.name,x.role].filter(Boolean).join(' · ')||(TYPES[typeKey(x)]||{}).label||'Supervisor':'';
 const supOpts=o=>{ const S=state.items.filter(x=>x.id!==o.id&&isSup(x)).sort((a,b)=>supName(a).localeCompare(supName(b),'en',{numeric:true})), c=supOf(o); return `<option value="">${S.length?'No supervisor':'No supervisors in this plan yet'}</option>`+S.map(x=>`<option value="${esc(x.id)}" ${c&&c.id===x.id?'selected':''}>${esc(supName(x))}</option>`).join(''); };
 function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id);
+  if(selected){ if(selected.id===id) drawerCommit(); else drawerLeave(); }
   selected={kind,id}; const o=find(kind,id); if(!o) return;
   if(fly && view==='map'){
     if(kind==='item'&&id===Mine.id()) setTimeout(()=>Mine.fly(o),30); // naast of boven het postvenster
@@ -2955,13 +2981,28 @@ function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id);
   renderMap(); openDrawer();
   if(view==='3d' && window.Stadium3D) window.Stadium3D.highlight(id);
 }
-function closeDrawer(){ if(BR.on) return; const d=$('#drawer'); d.classList.remove('open'); if(d.contains(document.activeElement)) document.activeElement.blur(); selected=null; renderMap(); if(window.Stadium3D) window.Stadium3D.highlight(null); }
+function closeDrawer(){ if(BR.on) return; drawerLeave(); const d=$('#drawer'); d.classList.remove('open'); if(d.contains(document.activeElement)) document.activeElement.blur(); selected=null; renderMap(); if(window.Stadium3D) window.Stadium3D.highlight(null); }
 /* velden in het paneel: f.init = de waarde uit het plan. Alleen wat hier echt is getypt wordt opgeslagen of bewaard,
    zodat een wijziging van iemand anders in een ander veld van dezelfde post blijft staan */
 const drawerFields = () => [...$('#drawer').querySelectorAll('[data-f]')];
 const drawerVal = (o,k) => k==='type'&&selected.kind==='item' ? typeKey(o) : k==='type'&&selected.kind==='zone' ? ztKey(o) : k==='norm' ? (o.norm||2) : k==='supId' ? (supOf(o)||{}).id : o[k];
 function drawerInit(){ drawerFields().forEach(f=>f.init=f.value); }
 const drawerChanged = () => $('#drawer').classList.contains('open') && drawerFields().some(f=>f.value!==f.init);
+/* Vanzelf opslaan (Jurre 30 dec): getypte tekst gaat het plan in zodra je het veld of de post verlaat. Alleen wat echt anders is, dus alleen kijken verandert niets aan een goedkeuring.
+   dEd = wat er in deze post is veranderd sinds hij openging: {id, set, key, was:{veld: vorige waarde}}; daarmee kan Undo precies die velden terugzetten. */
+let dEd=null;
+function drawerCommit(){ if(!editMode||!selected||!canWriteCur()||!drawerChanged()) return false; const o=find(selected.kind,selected.id); if(!o||$('#drawer').dataset.o!==o.id) return false;
+  if(!dEd||dEd.id!==o.id||dEd.key!==currentKey()) dEd={id:o.id,set:selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones',key:currentKey(),was:{}};
+  const old={...o}; drawerFields().forEach(f=>{ if(f.value===f.init) return; if(selected.kind==='item' && f.dataset.f==='type') setTypeKey(o,f.value); else if(selected.kind==='zone' && f.dataset.f==='type' && f.value==='zone') delete o.type; else o[f.dataset.f]=f.value; f.init=f.value; });
+  for(const k of new Set([...Object.keys(old),...Object.keys(o)])) if(old[k]!==o[k]&&!(k in dEd.was)) dEd.was[k]=old[k];
+  save(); return true; }
+// weg uit deze post: opslaan, kaart en lijst bijwerken en Undo aanbieden. true = er is iets gewijzigd
+function drawerLeave(quiet){ drawerCommit(); const e=dEd; dEd=null; if(!e||e.key!==currentKey()) return false; const o=(state[e.set]||[]).find(x=>x.id===e.id); if(!o) return false;
+  const S=k=>String(k??''), ks=Object.keys(e.was).filter(k=>S(e.was[k])!==S(o[k])); if(!ks.length) return false;
+  const now=JSON.parse(JSON.stringify(o)), was={...now}; for(const k of ks){ if(e.was[k]===undefined) delete was[k]; else was[k]=e.was[k]; }
+  if(!quiet) renderAll(); undoToast('Saved',()=>undoApply(e.key,[e.set],{[e.set]:[was]},{[e.set]:[now]})); return true; }
+$('#drawer').addEventListener('change',e=>{ if(e.target.matches('[data-f]')) drawerCommit(); }); // geen kaart hertekenen: de klik die het veld verliet moet nog aankomen
+addEventListener('pagehide',()=>drawerCommit()); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') drawerCommit(); });
 function drawerRedraw(){ const keep=drawerFields().filter(f=>f.value!==f.init).map(f=>[f.dataset.f,f.value]); openDrawer(); drawerFields().forEach(f=>{ const k=keep.find(x=>x[0]===f.dataset.f); if(k) f.value=k[1]; }); }
 function drawerRefresh(){ // online wijziging binnengekomen terwijl het paneel open staat
   const o=selected&&find(selected.kind,selected.id); if(!o||!$('#drawer').classList.contains('open')) return; const F=drawerFields(); if(!F.length){ openDrawer(); return; }
@@ -3036,7 +3077,7 @@ function openDrawer(){
   }
   const mb=selected.kind==='item'&&!editMode&&Mine&&Mine.on(); if(mb) body=Mine.box(o)+body;
   foot = editMode
-    ? `<button class="btn pri" id="dSave">Save</button><button class="btn danger" id="dDel">Delete</button>`
+    ? `<button class="btn pri" id="dSave">Save</button><button class="btn danger" id="dDel" style="margin-left:auto">Delete</button>`
     : `<button class="btn" id="dZoom">Zoom to</button>${selected.kind==='item'?'<button class="btn gold" id="d3d">View in 3D</button>':''}${mb?Mine.btn(o):''}${canWriteCur()?'<button class="btn" id="dEdit">✎ Edit</button>':''}`;
   const sc=d.dataset.o===o.id&&d.classList.contains('open')&&d.querySelector('.dbody')?d.querySelector('.dbody').scrollTop:0; d.dataset.o=o.id; d.classList.toggle('mine',!!mb&&o.id===Mine.id());
   d.innerHTML=`<div class="dhead" style="background:linear-gradient(135deg,${color},${shade(color)})"><div class="ty">${glyph}${typeLabel}</div><h2 class="${title?'':'empty'}">${title?esc(title):'Not filled in yet'}</h2><button class="x" id="dClose">×</button></div><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;
@@ -3047,11 +3088,12 @@ function openDrawer(){
       if(!chk.length){ c.checked=true; toast('Pick at least one moment'); return; } if(chk.join()!==au.join()) o.phases=chk; else delete o.phases; save(); if(selected.kind==='route') flowRebuild(); renderPhase(); renderMap(); renderList(); refresh3D(); drawerRedraw(); });
     { const pr=$('#posReset'); if(pr) pr.onclick=e=>{ e.preventDefault(); if(o.pos){ delete o.pos[curPhase]; if(!Object.keys(o.pos).length) delete o.pos; } save(); renderMap(); refresh3D(); drawerRedraw(); }; }
     { const pa=$('#phAuto'); if(pa) pa.onclick=e=>{ e.preventDefault(); delete o.phases; save(); renderAll(); drawerRedraw(); }; }
-    $('#dSave').onclick=()=>{ drawerFields().forEach(f=>{ if(f.value===f.init) return; if(selected.kind==='item' && f.dataset.f==='type') setTypeKey(o,f.value); else if(selected.kind==='zone' && f.dataset.f==='type' && f.value==='zone') delete o.type; else o[f.dataset.f]=f.value; });
+    $('#dSave').onclick=()=>{ drawerCommit();
       { const chk=[...d.querySelectorAll('.ph-checks input')].filter(c=>c.checked).map(c=>c.dataset.ph); const au=autoPhases(selected.kind,o);
         if(chk.length && chk.join()!==au.join()) o.phases=chk; else if(chk.join()===au.join()) delete o.phases; }
-      save(); closeDrawer(); renderAll(); toast('Saved'); };
-    $('#dDel').onclick=()=>{ const arr=selected.kind==='item'?state.items:selected.kind==='route'?state.routes:state.zones; arr.splice(arr.indexOf(o),1); save(); closeDrawer(); renderAll(); toast('Deleted'); };
+      save(); const ch=drawerLeave(); closeDrawer(); renderAll(); if(!ch) toast('Saved'); };
+    $('#dDel').onclick=()=>{ drawerCommit(); const set=selected.kind==='item'?'items':selected.kind==='route'?'routes':'zones', arr=state[set], i=arr.findIndex(x=>x.id===o.id); if(i<0){ closeDrawer(); return; }
+      const n=set==='items'&&isSup(o)?state.items.filter(x=>supOf(x)===o).length:0, U=undoMark([set]); arr.splice(i,1); save(); closeDrawer(); renderAll(); U(n?`Deleted · ${plural(n,'post')} now ${n===1?'has':'have'} no supervisor`:'Deleted'); };
   } else {
     $('#dZoom').onclick=()=>{ setView('map'); select(selected.kind,selected.id,true); };
     { const b=$('#dEdit'); if(b) b.onclick=()=>setEdit(true); }
@@ -3060,13 +3102,14 @@ function openDrawer(){
 }
 /* post verplaatsen: met Match moment aan alleen de plek voor dit moment (andere momenten houden hun plek);
    kwam de post uit een ander moment, dan hoort hij na het slepen ook bij dit moment */
-function moveItemTo(it,v){
+function moveItemTo(it,v){ const U=undoMark(['items']), from=posOf(it).slice(); let msg='';
   if(momentOn){ const k=curPhase, ph=phasesOf('item',it);
     if(!ph.includes(k)){ (it.pos=it.pos||{}); for(const q of ph) if(!it.pos[q]) it.pos[q]=it.ll.slice(); const n=PHASE_KEYS.filter(x=>ph.includes(x)||x===k); if(n.length===3) delete it.phases; else it.phases=n;
-      it.pos[k]=v; toast(`Now also used ${PHASES[k].label.toLowerCase()} the match, at this spot. ${ph.map(q=>PHASES[q].label).join(' and ')} unchanged.`); }
+      it.pos[k]=v; msg=`Now also used ${PHASES[k].label.toLowerCase()} the match, at this spot. ${ph.map(q=>PHASES[q].label).join(' and ')} unchanged.`; }
     else { it.pos=it.pos||{}; it.pos[k]=v; }
   } else it.ll=v;
-  save(); renderMap(); renderList(); renderPhase(); refresh3D(); if(selected?.id===it.id) drawerRedraw(); }
+  save(); renderMap(); renderList(); renderPhase(); refresh3D(); if(selected?.id===it.id) drawerRedraw();
+  const m=dist(from,v); U(msg||`${it.name||'Post'} moved ${m<1?'less than 1':fmt(m)} m`); }
 window.__SFC_MOVE3D=(id,ll)=>{ const it=state.items.find(i=>i.id===id); if(it) moveItemTo(it,ll); };
 window.__SFC_DRAG3D=()=>editMode && view==='3d';
 function posBlk(o){
@@ -3086,7 +3129,7 @@ function renderLib(){
   for(const [k,t] of Object.entries(ZONE_TYPES)){ const q=k==='zone'?'zone':'zone:'+k; h+=`<button data-tool="${q}" class="${tool===q?'on':''}"><span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>${t.label}</button>`; }
   $('#lib').innerHTML=h;
   typeBind($('#lib'));
-  $('#lib').querySelectorAll('button[data-tool]').forEach(b=>b.onclick=()=>{ cancelDrawing(); tool = tool===b.dataset.tool?null:b.dataset.tool; renderLib(); updateToolMsg(); });
+  $('#lib').querySelectorAll('button[data-tool]').forEach(b=>b.onclick=()=>{ drawEnd(); tool = tool===b.dataset.tool?null:b.dataset.tool; renderLib(); updateToolMsg(); });
 }
 function updateToolMsg(){
   const m=$('#toolmsg');
@@ -3098,7 +3141,7 @@ function updateToolMsg(){
   const f=$('#finishDraw'); if(f) f.onclick=finishDrawing;
 }
 function setEdit(on){ if(BR.on) return;
-  if(!on && editMode && drawerChanged()) $('#dSave').click(); // 'Done' met nog niet opgeslagen tekst in het paneel: eerst opslaan
+  if(!on && editMode){ drawEnd(); drawerCommit(); if(dEd) closeDrawer(); } // 'Done' met een half getekende route of getypte tekst: eerst opslaan
   if(on && !canWriteCur()){ toast('Your account can only view this plan'); on=false; } // kijkers en steward-links nooit in de bewerkstand (Jurre 24 dec)
   editMode=on; $('#editBtn').classList.toggle('on',on); $('#editBtn').textContent=on?(isMob()?'✓ Done':'✓ Done editing'):'✎ Edit'; // telefoon liggend: korte tekst, anders valt Match moment van het scherm (check-up 19 dec)
   $('#toolbar').classList.toggle('show',on); $('#toolbar').classList.toggle('in3d',view==='3d'); updateBanner();
@@ -3110,13 +3153,15 @@ $('#editBtn').onclick=()=>setEdit(!editMode);
 
 let tempLayer=null;
 function cancelDrawing(){ drawing=null; if(tempLayer){map.removeLayer(tempLayer); tempLayer=null;} map.doubleClickZoom.enable(); }
-function finishDrawing(){
+// weg uit het tekenen zonder Finish (Done editing, ander gereedschap, andere wedstrijd): genoeg punten = bewaren
+function drawEnd(){ if(!drawing) return; const n=drawing.pts.length, z=drawing.kind==='zone'; if(n<(z?3:2)){ cancelDrawing(); toast(`Drawing not saved: a ${z?'zone needs at least 3':'route needs at least 2'} points`); return; } const U=undoMark([z?'zones':'routes']); finishDrawing(true); U(z?'Area saved':'Route saved'); }
+function finishDrawing(quiet){
   if(!drawing) return;
   const min = drawing.kind==='zone'?3:2;
   if(drawing.pts.length>=min){
     const o={id:uid(), name:'', notes:'', pts:drawing.pts}, kind=drawing.kind;
     if(drawing.kind==='zone'){ o.capacity=''; o.norm=2; if(drawing.zt) o.type=drawing.zt; state.zones.push(o); } else { o.type=drawing.type; state.routes.push(o); }
-    save(); cancelDrawing(); renderAll(); select(kind, o.id);
+    save(); cancelDrawing(); renderAll(); if(quiet!==true) select(kind, o.id);
   } else { toast(drawing.kind==='zone'?'A zone needs at least 3 points':'A route needs at least 2 points'); }
 }
 function addItemAt(ll){ if(!tool||!tool.startsWith('item:')) return;
@@ -3377,6 +3422,7 @@ if(window.ResizeObserver){ let rzT=null; new ResizeObserver(()=>{ clearTimeout(r
 
 function showMenu(){ opsClose(); $('#mdd').classList.remove('show'); setEdit(false); window.Stadium3D && window.Stadium3D.pause(); renderMenu(); $('#menu').classList.remove('hide'); $('#menu').scrollTop=0; }
 function openPlan(id, keepView){
+  if(state&&currentId){ try{ drawEnd(); drawerLeave(true); }catch(e){} } // vorige plan: niets kwijtraken
   currentId=id;
   const m=matchById(id); state=getPlan(m?planKey(m):'base'); state.config.center=[...curVenue().center]; const venueChanged = shownVenue!==curVenue().id; shownVenue=curVenue().id;
   if(m && !state.event.match){ state.event.match=m.tpl?m.opp:'Stellenbosch FC – '+m.opp; state.event.date=m.date; state.event.time=m.time; save(); }
@@ -3641,7 +3687,7 @@ const Cloud = (()=>{
     const p=document.getElementById('syncPill'); const again1=async()=>{ if(status==='off') toast('Trying to reconnect…'); await sync(); if(!barOn && status==='ok') toast('Up to date · last synchronised at '+seenTxt()); };
     if(p) p.onclick=again1; document.getElementById('netGo').onclick=again1;
   }
-  return { on, queue, start, sync, merge, stop, rerender, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
+  return { on, queue, start, sync, merge, applyIn, stop, rerender, stewardApply, pending:hasPending, resync:()=>sync(), dev, get status(){ return status; } };
 })();
 window.__sfcSyncQueue = ()=>Cloud.queue();
 window.__SFC_CLOUD = Cloud;
@@ -4600,7 +4646,7 @@ const stdId=(pre,s)=>pre+hashS(s)+hashS(s+'#').slice(0,3);
 
 /* ---- eigen soorten posten toevoegen, wijzigen, verwijderen (Jurre 23 dec) ---- */
 function typeBind(el){ el.querySelectorAll('[data-tyadd]').forEach(b=>b.onclick=()=>typeAsk()); el.querySelectorAll('[data-ty]').forEach(b=>b.onclick=e=>{ e.preventDefault(); typeAsk(b.dataset.ty); }); }
-function typePlace(k){ syncTypes(); if(isMob()) document.body.classList.remove('side'); cancelDrawing(); closeDrawer(); tool='item:'+k; visible[k]=true; if(!editMode) setEdit(true); renderAll(); renderLib(); updateToolMsg(); }
+function typePlace(k){ syncTypes(); if(isMob()) document.body.classList.remove('side'); drawEnd(); closeDrawer(); tool='item:'+k; visible[k]=true; if(!editMode) setEdit(true); renderAll(); renderLib(); updateToolMsg(); }
 function typeAsk(id){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
   const mine=planTypes(state), cur=id&&mine.find(t=>t.id===id); if(id&&!cur) return;
   const low=x=>x.toLowerCase(), used=state.items.filter(i=>i.ct===id).length;
@@ -4620,7 +4666,7 @@ function typeAsk(id){ if(!canWriteCur()){ toast('Your account can only view this
       [N,G].forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter'&&!$('#dlgOk').disabled){ e.preventDefault(); $('#dlgOk').click(); } });
       box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ color=b.dataset.c; upd(); });
       box.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{ const t=[...before.values()].find(x=>x.id===b.dataset.re); state.types=[...planTypes(state),t]; save(); dlgClose(); typePlace(t.id); });
-      const del=box.querySelector('#tyDel'); if(del) del.onclick=()=>{ state.types=planTypes(state).filter(t=>t.id!==id); state.items.forEach(i=>{ if(i.ct===id) delete i.ct; }); save(); dlgClose(); renderAll(); if(selected) drawerRedraw(); toast(cur.label+' deleted'); };
+      const del=box.querySelector('#tyDel'); if(del) del.onclick=()=>{ const U=undoMark(['items','types']); state.types=planTypes(state).filter(t=>t.id!==id); state.items.forEach(i=>{ if(i.ct===id) delete i.ct; }); save(); dlgClose(); renderAll(); if(selected) drawerRedraw(); U(cur.label+' deleted'); };
       upd(); if(!isMob()||!before.size) N.focus(); },
     onOk:box=>{ const label=typeTxt(box.querySelector('#tyName').value,40), g=typeTxt(box.querySelector('#tyG').value,2)||typeLetter(label), all=planTypes(state);
       if(cur){ state.types=all.map(t=>t.id===id?{id,label,color,g}:t); save(); renderAll(); if(selected) drawerRedraw(); toast('Saved'); return; }
@@ -4645,14 +4691,14 @@ function clearAsk(){ if(!canWriteCur()){ toast('Your account can only view this 
         $('#dlgOk').textContent=lg?(del.length?'Delete and archive':'Archive log'):'Delete selected'; $('#dlgOk').disabled=!sel.length||(lg&&!why.value.trim()); };
       box.querySelector('#clrWhy').oninput=upd;
       box.querySelectorAll('input[data-k]').forEach(i=>i.onchange=upd); upd(); const e=box.querySelector('#clrExp'); if(e) e.onclick=()=>{ $('#modalText').value=exportJSON(); $('#modal').classList.add('show'); }; },
-    onOk:box=>{ const k=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!k.size) return false;
+    onOk:box=>{ const k=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!k.size) return false; const U=undoMark(['items','routes','zones','park','parkNote','phaseText','sched','schedStd','check']);
       if(k.has('map')){ state.items=[]; state.routes=[]; state.zones=[]; }
       if(k.has('pk')){ state.park={}; delete state.parkNote; }
       if(k.has('pr')) state.phaseText={};
       if(k.has('tl')){ state.sched=[]; delete state.schedStd; }
       if(k.has('chk')) state.check=[];
       if(k.has('log') && adm){ const why=box.querySelector('#clrWhy').value; logLive(state).forEach(e=>archive(e,why)); }
-      save(); closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); toast('Deleted: '+[...k].map(x=>opt.find(o=>o[0]===x)[1]).join(', ')); } }); }
+      save(); closeDrawer(); renderEvent(); renderAll(); updateBanner(); opsRender(); const T='Deleted: '+[...k].map(x=>opt.find(o=>o[0]===x)[1]).join(', '); if(k.size===1&&k.has('log')) toast(T); else U(T); } }); }
 
 /* ---- 7. set-up overnemen van een gekozen wedstrijd, met overzicht van wat er wordt overgenomen ---- */
 // interne notities (NF) per soort onderdeel; bij kopieren zijn ze een aparte keuze (Jurre 30 dec): vanuit een template standaard mee, vanuit een wedstrijd niet
@@ -4689,7 +4735,7 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
         const N=intNotes(x.p,sel), n=N.reduce((a,y)=>a+y[0],0), inc=box.querySelector('#cpInt').checked; box.querySelector('#cpIntN').innerHTML=n?`<b>${esc(plural(n,'internal note'))} will be ${inc?'copied':'left out'}</b> (${esc(N.map(y=>plural(y[0],y[1])).join(', '))})`:'No internal notes in the selected parts.'; };
       const srcDef=()=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value; box.querySelector('#cpInt').checked=!!tplById(k); box.querySelector('input[data-k=chk]').checked=!!tplById(k)&&!f0.chkN; };
       box.querySelectorAll('input').forEach(i=>i.onchange=i.name==='cpSrc'?()=>{ srcDef(); upd(); }:upd); srcDef(); upd(); },
-    onOk:box=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k); const sel=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!x||!sel.size) return false;
+    onOk:box=>{ const k=(box.querySelector('input[name=cpSrc]:checked')||{}).value, x=src.find(s=>s.key===k); const sel=new Set([...box.querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k)); if(!x||!sel.size) return false; closeDrawer(); const U=undoMark(['items','routes','zones','types','park','parkNote','phaseText','sched','schedStd','check','copiedFrom']);
       const inc=box.querySelector('#cpInt').checked, nN=intNotes(x.p,[...sel]).reduce((a,y)=>a+y[0],0), cl=(kind,o)=>inc?o:noInt(kind,o);
       const c=JSON.parse(JSON.stringify(x.p)), nid=o=>stdId('k',x.key+':'+o.id); // vaste id per bron: twee keer tegelijk kopiëren geeft geen dubbele posten
       if(sel.has('map')){ INT_SETS.map.forEach(([t,kind])=>state[t]=(c[t]||[]).map(o=>({...cl(kind,o),id:nid(o),...(o.supId?{supId:nid({id:o.supId})}:{})}))); const own=planTypes(state), add=planTypes(c).filter(t=>!own.some(x=>x.id===t.id)); if(add.length) state.types=[...own,...add]; }
@@ -4698,7 +4744,7 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
       if(sel.has('tl')){ state.sched=(c.sched||[]).filter(r=>r&&r.id).map(r=>({...cl('sched',r),id:nid(r)})); if(c.schedStd) state.schedStd=c.schedStd; else delete state.schedStd; }
       if(sel.has('chk')) state.check=(c.check||[]).filter(r=>r&&r.id).map(r=>({id:nid(r),g:r.g,text:r.text,done:false}));
       state.copiedFrom={key:x.key, at:new Date().toISOString(), by:opsWho(), parts:[...sel], intn:inc};
-      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); toast('Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')+(nN?' · '+plural(nN,'internal note')+(inc?' included':' left out'):'')); } }); }
+      save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); U('Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')+(nN?' · '+plural(nN,'internal note')+(inc?' included':' left out'):'')); } }); }
 
 /* ============ MY POST EN WIJZIGINGEN VOOR BEVEILIGERS (Jurre 30 dec) ============
    Alleen in de steward-link. Alles blijft op dit toestel (localStorage), er gaat niets naar het plan of de database:
