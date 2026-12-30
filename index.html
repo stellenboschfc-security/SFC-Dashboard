@@ -1444,7 +1444,7 @@ body.mob #drawer.mine .dhead{padding:10px 54px 10px 14px}
 #gn{position:absolute;top:0;left:0;right:0;z-index:1003;display:none;font-size:13.5px;line-height:1.35;box-shadow:0 2px 8px rgba(40,10,20,.25)}
 #gn.show{display:block}
 #gn>div{padding:7px 16px;color:#fff}
-#gn .gn-w{background:#8a4b00}#gn .gn-b{background:#a51d17}
+#gn .gn-b{background:#a51d17}
 #gn .gn-u{background:#fff8ea;color:var(--ink);border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:6px 14px}
 #gn .gn-u>div{min-width:0;overflow-wrap:anywhere}
 #gn .gn-u b{display:block;color:var(--maroon-d);font-size:14.5px}
@@ -4163,7 +4163,7 @@ function opsRender(force){ opsBadge(); const p=$('#ops'); if(!p) return;
   $('#opsTabs').innerHTML= opsIsStw() ? `<button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="log" class="${opsTab==='log'?'on':''}">Messages <span>${L.length||''}</span></button>` : `<button data-t="log" class="${opsTab==='log'?'on':''}">Live log <span>${L.length}${nOpen?' · '+nOpen+' open':''}</span></button><button data-t="chk" class="${opsTab==='chk'?'on':''}">Checklist <span>${C.length?(tp?'':C.filter(c=>c.done).length+'/')+C.length:''}</span></button><button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="ev" class="${opsTab==='ev'?'on':''}">Evaluation</button>`;
   if(tp) $('#opsTabs').querySelectorAll('[data-t=log],[data-t=ev]').forEach(b=>b.remove());
   $('#opsTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ opsTab=b.dataset.t; opsDel=null; opsRender(); });
-  opsForm(); const ro=!opsWrite(); $('#opsRo').style.display = ro ? '' : 'none'; $('#opsRo').textContent = opsIsStw() ? 'Timeline and messages for stewards. Messages you send here are seen by everyone.' : 'View only: your account can read this log and checklist.';
+  opsForm(); const ro=!opsWrite(); $('#opsRo').style.display = ro&&!opsIsStw() ? '' : 'none';
   const body=$('#opsBody'); const st=body.scrollTop; body.innerHTML = opsTab==='log' ? opsRenderLog() : opsTab==='tl' ? tlRender() : opsTab==='ev' ? evRender() : opsRenderChk(); body.scrollTop=st;
   L.forEach(e=>opsSeen.add(e.id)); }
 // klikken in de lijst (één keer gekoppeld)
@@ -4506,7 +4506,7 @@ function renderStatus(){ const el=$('#statusSec'); if(!el) return; const m=match
   if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`;
   h+=missHtml(M);
   if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko,w):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`+(w&&a.snap?`<p class="st-seen">Stewards and view-only accounts still see the version approved ${esc(opsD(a.at)+' '+opsT(a.at))}. Urgent? Post it in the log and tick “Visible to stewards”.</p>`:'');
-  if(!w) h+=S.k==='ok'||S.k==='changed'?'<p class="st-seen">You see the approved version of this plan.</p>':readerNote()?'<p class="st-note">This plan has not been approved yet and can still change.</p>':'';
+  if(!w) h+=S.k==='ok'||S.k==='changed'?'<p class="st-seen">You see the approved version of this plan.</p>':readerNote()&&!opsIsStw()?'<p class="st-note">This plan has not been approved yet and can still change.</p>':'';
   const X=S.k==='changed'?curDiff():null;
   if(X) h+=`<div class="df-c-row">${diffChips(X)}</div><div class="st-act"><button class="btn" id="dfMap">${diffOn?'Hide on the map':'Show on the map'}</button></div><details class="st-df" ${diffOpen?'open':''}><summary>What changed since the approval</summary>${diffHtml(X)}</details>`;
   if(w){ h+='<div class="st-act">';
@@ -4760,7 +4760,7 @@ var Mine=(()=>{
     if(JSON.stringify(S)!==s0) wr(SEEN_KEY,S);
     // waarschuwingen die blijven staan tot het is opgelost
     const W=[]; if(m.postponed) W.push(['b','<b>Match postponed.</b> Was '+esc(fxLong(m.date,m.time))+'.']);
-    if(!rel){ if(C&&C.rel) W.push(['b','<b>Approval withdrawn.</b> This plan can change until it is approved again.']); else if(planHas(state)) W.push(['w','<b>Not approved yet.</b> This plan can still change.']); }
+    if(!rel){ if(C&&C.rel) W.push(['b','<b>Approval withdrawn.</b> This plan can change until it is approved again.']); } // nooit goedgekeurd: geen melding (Jurre, 30 dec)
     else { const d=(planStatus(state,m).d||{}).ko; if(d){ const sd=d.was.date===d.now.date, t=x=>esc(sd?x.time||'—':fxLong(x.date,x.time)); W.push(['b',`<b>New approval needed.</b> ${sd?'Kick-off':'The match'} moved from ${t(d.was)} to ${t(d.now)}. The plan has not been approved for this yet.`]); X.ko=1; } }
     last={X,next:{d:det(m),c:C?clone({...content(),rel:C.rel||rel}):null,k}};
     draw(W.map(([c,t])=>`<div class="gn-${c}">${t}</div>`).join('')+card(X)); }
