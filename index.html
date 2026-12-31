@@ -1521,6 +1521,9 @@ body.mob .hbtn{width:36px}
 .dlg-warn{background:#fdf1e6;border-left:3px solid #c77c00;border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:12.5px}.dlg-warn ul{margin:4px 0 0;padding-left:18px}
 .dlg-ok{color:#1e7a43;font-weight:600}
 .lnk{border:0;background:transparent;padding:0;color:var(--maroon);font-weight:600;cursor:pointer;font:inherit;text-decoration:underline}
+.loc-go{color:inherit;text-align:left;text-underline-offset:3px}#drawer .loc-go{color:var(--maroon)}#urg .ug-l .loc-go{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-weight:700}body.mob #urg .ug-l .loc-go{padding:9px 12px 9px 0;margin:-9px 0}#urg .ug-l .loc-go:focus-visible{outline:2px solid #fff;outline-offset:2px}body.mob .loc-go{padding:9px 10px 9px 0;margin:-7px 0}
+.sp-l{display:flex;flex-direction:column}.sp-l button{display:flex;gap:9px;align-items:center;border:0;border-top:1px solid #eee4d6;background:none;padding:7px 0;min-height:44px;text-align:left;font:inherit;color:inherit;cursor:pointer}.sp-l button:hover{background:#faf3ea}.sp-l b,.sp-l small{display:block}.sp-l small{color:var(--muted,#6b625a)}
+#findRes [data-kind=place] .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stb{display:inline-block;color:#fff;font-weight:700;font-size:11px;letter-spacing:.03em;padding:2px 9px;border-radius:999px;vertical-align:1px;white-space:nowrap}
 .stb.sm{font-size:10px;padding:1px 7px}
 .st-sec h3{margin-bottom:6px}
@@ -1915,7 +1918,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   <div class="sidehead"><span>Plan &amp; layers</span><button id="sideClose" title="Close" aria-label="Close">×</button></div>
   <button id="brSide">▶ Start a briefing</button>
   <div id="findBox">
-    <div class="fq"><input class="search" id="search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search posts, routes and areas…" aria-label="Search posts, routes and areas" aria-controls="findRes"><button id="findX" type="button" title="Clear search" aria-label="Clear search" hidden>×</button></div>
+    <div class="fq"><input class="search" id="search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search posts, gates, car parks…" aria-label="Search posts, gates, car parks, routes and areas" aria-controls="findRes"><button id="findX" type="button" title="Clear search" aria-label="Clear search" hidden>×</button></div>
     <div id="findRes" role="region" aria-label="Search results" hidden></div>
   </div>
   <div id="sideTabs"><div class="stt" role="tablist" aria-label="Side panel"></div><button id="sideSt" style="display:none"></button></div>
@@ -3185,21 +3188,46 @@ const findNorm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').
 function findWords(q){ return findNorm(q).split(/[\s,;·/]+/).filter(w=>/[\p{L}\p{N}]/u.test(w)); }
 function findHit(W,parts){ const t=findNorm(parts.filter(Boolean).join(' ')); return W.every(w=>{ for(let i=t.indexOf(w);i>=0;i=t.indexOf(w,i+1)) if(!(/^\d/.test(w)&&/\d/.test(t[i-1]||''))&&!(/\d$/.test(w)&&/\d/.test(t[i+w.length]||''))) return true; return false; }); }
 const itemParts=o=>{ const t=TYPES[typeKey(o)]; return [o.name,o.role,o.zone,t.label,t.plural]; };
+/* vaste plekken van het stadion (31 dec): poorten, verzamelpunten en parkeerplaatsen. Staan niet in het plan, wel in het zoekveld en als locatie van een melding. */
+const placesOf=(()=>{ const memo={}; return vid=>memo[vid]||(memo[vid]=[
+  ...(vid==='danie'?DC_SAFETY.map(x=>({t:x.t,n:x.n,ll:dcLL(x.x,x.z)})).concat(DC_ASSEMBLY.map(a=>({t:'ap',n:a.n,d:a.d,ll:a.ll}))):(SITE_SAFETY[vid]||[]).map(x=>({t:x.t,n:x.n,ll:dhlLL(x.x,x.z,vid,x.w)}))).filter(x=>x.t==='acc'||x.t==='ap')
+    .map((x,i)=>{ const T=SAFETY_TYPES[x.t], nm=x.d?x.n:x.n.split(/: |\. |\.$| with queue| behind the/)[0]; return {id:'gate:'+i,layer:'safety',name:nm,txt:x.d||x.n.slice(nm.length).replace(/^[:.\s]+/,''),at:x.ll,polys:null,g:T.g,c:T.color,k:x.t==='acc'?'gate entrance exit access point':'emergency assembly point'}; }),
+  ...parksOf(vid).map(x=>({id:'park:'+x.id,park:x.id,layer:'parking',name:x.nm,txt:x.txt,at:x.at,polys:x.polys,g:'P',c:'#1559b7',k:'car park parking'}))]); })();
+const upFirst=t=>t?t[0].toUpperCase()+t.slice(1):t, placeSub=p=>[p.park&&parkSt(p.park)?PARK_ST[parkSt(p.park)].l:'',p.park&&parkNote(p.park)||upFirst(p.txt.replace(/^Car park \S+: /,''))].filter(Boolean).join(' · ');
+const placeL=L.layerGroup().addTo(map); map.on('click',()=>placeL.clearLayers());
+function goPlace(id){ const p=placesOf(curVenue().id).find(x=>x.id===id); if(!p) return; if(opsOpen) opsClose(); if(selected) closeDrawer(); if(isMob()) document.body.classList.remove('side'); placeL.clearLayers();
+  if(visible[p.layer]===false){ visible[p.layer]=true; applyVisibility(); renderLayers(); refresh3D(); toast('Map layer turned on: '+(p.park?'Car parks':'Gates and safety points')); } else if(view==='3d') toast(p.name);
+  if(view==='3d'){ if(window.Stadium3D) window.Stadium3D.look(p.polys?p.polys.flat():[p.at],25); return; }
+  const o={color:'#cf9d42',weight:5,fill:false,interactive:false}, sub=placeSub(p); if(p.polys) p.polys.forEach(Q=>L.polygon(Q,o).addTo(placeL)); else L.circleMarker(p.at,{...o,radius:22}).addTo(placeL);
+  const B=p.polys&&L.latLngBounds(p.polys.flat()); L.marker(B?[B.getNorth(),B.getCenter().lng]:p.at,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0]})}).bindTooltip(`<b>${esc(p.name)}</b>${sub?'<br>'+esc(sub.length>160?sub.slice(0,160)+'…':sub):''}`,{permanent:true,direction:'top',offset:[0,B?-6:-24],className:'lbl pg-tip'}).addTo(placeL);
+  map.invalidateSize({pan:false}); if(B) map.flyToBounds(B,{paddingTopLeft:[40,120],paddingBottomRight:[40,50],maxZoom:19,duration:.6}); else map.flyTo(p.at,Math.max(map.getZoom(),18),{duration:.6}); }
+/* een locatie in een melding is aantikbaar als er precies één post, gebied, route of vaste plek zo heet */
+function locFind(t){ const n=x=>findNorm(String(x||'').slice(0,120)).trim(), q=n(t); if(!q) return null;
+  const H=[...state.items.filter(o=>n(itemTitle(o))===q).map(o=>['item',o.id]),...state.zones.filter(o=>n(o.name)===q).map(o=>['zone',o.id]),...state.routes.filter(o=>n(o.name)===q).map(o=>['route',o.id]),...placesOf(curVenue().id).filter(p=>n(p.name)===q).map(p=>['place',p.id])]; return H.length===1?H[0]:null; }
+const locHtml=(t,here=true)=>'📍 '+(here&&!BR.on&&locFind(t)?`<button type="button" class="lnk loc-go" data-loc="${esc(t)}" title="Show on the map">${esc(t)}</button>`:esc(t));
+const goTo=(kind,id)=>{ if($('#ops').classList.contains('open')) opsClose(); if(isMob()) document.body.classList.remove('side'); kind==='place'?goPlace(id):select(kind,id,true); };
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-loc],[data-post]'); if(!b) return; if(b.dataset.post){ goTo('item',b.dataset.post); return; }
+  if(!$('#menu').classList.contains('hide')) openPlan(currentId); const h=locFind(b.dataset.loc); if(h) goTo(...h); });
+// supervisor en zijn posten: over en weer doortikken
+const supLink=o=>{ const s=supOf(o); return s?`<button type="button" class="lnk loc-go" data-post="${esc(s.id)}" title="Show this supervisor">${esc(supName(s))}</button>`:''; };
+const supPosts=o=>{ const P=isSup(o)?state.items.filter(x=>supOf(x)===o).sort((a,b)=>itemTitle(a).localeCompare(itemTitle(b),'en',{numeric:true})):[]; return P.length?`<div class="dsec"><h4>Posts of this supervisor · ${P.length}</h4><div class="sp-l">${P.map(x=>{ const t=TYPES[typeKey(x)]; return `<button type="button" data-post="${esc(x.id)}"><span class="dot" style="background:${t.color}">${t.g}</span><span><b>${esc(itemTitle(x))}</b><small>${esc([x.role||t.label,x.zone].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')}</div></div>`:''; };
 function findAll(q){ const W=findWords(q), out=[]; if(!W.length) return out;
   const add=(kind,label,list,parts,view)=>{ const H=list.filter(o=>findHit(W,parts(o))).map(o=>({kind,o,n:findHit(W,[o.name])?0:1,...view(o)})).sort((a,b)=>a.n-b.n||a.t.localeCompare(b.t,'en',{numeric:true})); if(H.length) out.push({label,H}); };
   add('item','Posts',state.items,o=>[...itemParts(o),supName(supOf(o))],o=>{ const t=TYPES[typeKey(o)]; return {t:itemTitle(o),s:[o.role||t.label,o.zone].filter(Boolean).join(' · '),ic:`<span class="dot" style="background:${t.color}">${t.g}</span>`}; });
+  { const V=placesOf(curVenue().id), pv=p=>({t:p.name,s:placeSub(p),ic:`<span class="dot" style="background:${p.c}">${p.g}</span>`}), pp=p=>[p.name,p.txt,p.k,placeSub(p)];
+    add('place','Gates and assembly points',V.filter(p=>!p.park),pp,pv); add('place','Car parks',V.filter(p=>p.park),pp,pv); }
   add('route','Routes',state.routes,o=>[o.name,rtOf(o).label,'route'],o=>{ const t=rtOf(o); return {t:o.name||t.label+' (empty)',s:t.label+' · '+fmt(lineLen(o.pts))+' m',ic:`<span class="lineswatch ${t.dash?'dash':''}" style="border-color:${t.color}"></span>`}; });
   add('zone','Areas',state.zones,o=>[o.name,ztOf(o).label,'zone area'],o=>{ const t=ztOf(o); return {t:o.name||t.label+' (empty)',s:t.label+' · '+fmt(polyArea(o.pts))+' m²',ic:`<span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>`}; });
   return out; }
 function findRender(){ const i=$('#search'), q=i.value, on=findWords(q).length>0, R=$('#findRes'); $('aside').classList.toggle('finding',on); $('#findX').hidden=!q; R.hidden=!on; if(!on){ R.innerHTML=''; return; }
   const G=findAll(q), f=R.contains(document.activeElement)?document.activeElement.dataset.id:null;
-  R.innerHTML=G.map(g=>`<div class="grouplabel">${g.label} · ${g.H.length}</div>`+g.H.map(x=>`<button type="button" class="li${phaseOn(x.kind,x.o)?'':' offph'}${selected&&selected.id===x.o.id?' on':''}" data-kind="${x.kind}" data-id="${esc(x.o.id)}">${x.ic}<div><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div></div></button>`).join('')).join('')||'<div class="hint">Nothing found.</div>';
+  R.innerHTML=G.map(g=>`<div class="grouplabel">${g.label} · ${g.H.length}</div>`+g.H.map(x=>`<button type="button" class="li${x.kind==='place'||phaseOn(x.kind,x.o)?'':' offph'}${selected&&selected.id===x.o.id?' on':''}" data-kind="${x.kind}" data-id="${esc(x.o.id)}">${x.ic}<div><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div></div></button>`).join('')).join('')||'<div class="hint">Nothing found.</div>';
   if(f){ const b=[...R.querySelectorAll('.li')].find(b=>b.dataset.id===f); if(b) b.focus({preventScroll:true}); } }
 function findClear(){ if($('#search').value){ $('#search').value=''; findRender(); } }
 $('#search').oninput=()=>{ findRender(); $('aside').scrollTop=0; };
 $('#search').onkeydown=e=>{ if(e.key==='Escape'&&$('#search').value){ e.stopPropagation(); e.preventDefault(); findClear(); } else if(e.key==='Enter'){ const b=$('#findRes .li'); if(b){ e.preventDefault(); $('#search').blur(); b.click(); } } };
 $('#findX').onclick=()=>{ findClear(); $('#search').focus(); };
-$('#findRes').onclick=e=>{ const b=e.target.closest('.li'); if(!b) return; const {kind,id}=b.dataset; if(isMob()) setTimeout(findClear,350); if($('#ops').classList.contains('open')) opsClose(); select(kind,id,true); $('#findRes').querySelectorAll('.li').forEach(x=>x.classList.toggle('on',x.dataset.id===id)); };
+$('#findRes').onclick=e=>{ const b=e.target.closest('.li'); if(!b) return; const {kind,id}=b.dataset; if(isMob()) setTimeout(findClear,350); goTo(kind,id); $('#findRes').querySelectorAll('.li').forEach(x=>x.classList.toggle('on',x.dataset.id===id)); };
 
 function renderEvent(){
   const e=state.event, m=matchById(currentId), ro=document.body.classList.contains('ro');
@@ -3252,7 +3280,7 @@ function renderDeploy(){ const el=$('#deploy'); if(el&&!BR.on) el.innerHTML=depl
 const supOf=(o,items)=>o&&o.supId&&isSecPost(o)?(items||state.items).find(x=>x.id===o.supId&&x.id!==o.id&&isSup(x))||null:null;
 const supName=x=>x?[x.name,x.role].filter(Boolean).join(' · ')||(TYPES[typeKey(x)]||{}).label||'Supervisor':'';
 const supOpts=o=>{ const S=state.items.filter(x=>x.id!==o.id&&isSup(x)).sort((a,b)=>supName(a).localeCompare(supName(b),'en',{numeric:true})), c=supOf(o); return `<option value="">${S.length?'No supervisor':'No supervisors in this plan yet'}</option>`+S.map(x=>`<option value="${esc(x.id)}" ${c&&c.id===x.id?'selected':''}>${esc(supName(x))}</option>`).join(''); };
-function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id); shape=null;
+function select(kind,id,fly){ if(BR.on) return BR.pick(kind,id); shape=null; placeL.clearLayers();
   if(selected){ if(selected.id===id) drawerCommit(); else drawerLeave(); }
   const half=isMob()&&!editMode&&!!(fly||(selected&&selected.half&&$('#drawer').classList.contains('open'))); // telefoon: half venster, zodat de kaart erboven zichtbaar blijft
   selected={kind,id,half}; const o=find(kind,id); if(!o) return;
@@ -3332,13 +3360,13 @@ function openDrawer(){
       </div>`;
     } else {
       if(!canWriteCur()){ // lezers (beveiliger, kijker): eerst wat je moet doen, lege regels blijven weg (Jurre 30 dec)
-        const ko0=koOldHtml(state,matchById(currentId),{items:[o]}); const kr=[['Shift',o.shift],['Radio',o.radio],['Supervisor',isSecPost(o)?supName(supOf(o)):''],['Function / role',o.role],['Zone / section',o.zone],['Number of staff',isOne(o)?'':o.staff],['Contact',o.contact]].filter(x=>String(x[1]??'').trim());
+        const ko0=koOldHtml(state,matchById(currentId),{items:[o]}); const kr=[['Shift',o.shift],['Radio',o.radio],['Supervisor',isSecPost(o)?supName(supOf(o)):'',1],['Function / role',o.role],['Zone / section',o.zone],['Number of staff',isOne(o)?'':o.staff],['Contact',o.contact]].filter(x=>String(x[1]??'').trim());
         const ls=(t,x)=>String(x||'').trim()?`<div class="dsec"><h4>${t}</h4>${bullets(x)}</div>`:'';
-        body=`<div class="rd">${ls('Tasks',o.tasks)}${noteView('item',o)}${ls('Responsibilities',o.responsibilities)}${ko0}${kr.length?`<dl class="kv">${kr.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</div>`;
-      } else body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio)}<dt>Shift</dt>${val(o.shift)}${isSecPost(o)?'<dt>Supervisor</dt>'+val(supName(supOf(o))):''}${isOne(o)?'':'<dt>Number of staff</dt>'+val(o.staff)}<dt>Contact</dt>${val(o.contact)}</dl>
+        body=`<div class="rd">${ls('Tasks',o.tasks)}${noteView('item',o)}${ls('Responsibilities',o.responsibilities)}${ko0}${kr.length?`<dl class="kv">${kr.map(([l,v,s])=>`<dt>${l}</dt><dd>${s?supLink(o):esc(v)}</dd>`).join('')}</dl>`:''}${supPosts(o)}</div>`;
+      } else body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio)}<dt>Shift</dt>${val(o.shift)}${isSecPost(o)?'<dt>Supervisor</dt>'+(supOf(o)?`<dd>${supLink(o)}</dd>`:val('')):''}${isOne(o)?'':'<dt>Number of staff</dt>'+val(o.staff)}<dt>Contact</dt>${val(o.contact)}</dl>
         <div class="dsec"><h4>Tasks</h4>${bullets(o.tasks)}</div>
         <div class="dsec"><h4>Responsibilities</h4>${bullets(o.responsibilities)}</div>
-        ${noteView('item',o)}`;
+        ${noteView('item',o)}${supPosts(o)}`;
     }
   } else if(selected.kind==='route'){
     const t=rtOf(o); color=t.color; typeLabel=t.label; title=o.name;
@@ -3450,7 +3478,7 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
   let el=null, key='', ids=[], sel=new Set(), q='', ty='', miss=false, bf='radio';
   const on=()=>!!el&&el.classList.contains('show'), get=id=>state.items.find(o=>o.id===id), val=(o,k)=>k==='type'?typeKey(o):k==='supId'?(supOf(o)||{}).id||'':String(o[k]??'').replace(/\r\n?/g,'\n'), lacks=(o,k)=>k in NEED&&isSecType(o)&&!POST_CHECK[NEED[k]][1](o,state.items);
   const put=(o,k,v)=>{ if(k==='type') setTypeKey(o,v); else o[k]=v; };
-  function pick(){ const T=Object.keys(TYPES), s=q.trim().toLowerCase(); ids=state.items.filter(o=>(!ty||typeKey(o)===ty)&&(!miss||Object.keys(NEED).some(k=>lacks(o,k)))&&(!s||[o.name,o.role,o.zone,o.radio,TYPES[typeKey(o)].label,supName(supOf(o))].join(' ').toLowerCase().includes(s))).sort((a,b)=>T.indexOf(typeKey(a))-T.indexOf(typeKey(b))).map(o=>o.id); }
+  function pick(){ const T=Object.keys(TYPES), W=findWords(q); ids=state.items.filter(o=>(!ty||typeKey(o)===ty)&&(!miss||Object.keys(NEED).some(k=>lacks(o,k)))&&findHit(W,[...itemParts(o),o.radio,supName(supOf(o))])).sort((a,b)=>T.indexOf(typeKey(a))-T.indexOf(typeKey(b))).map(o=>o.id); }
   function cell(o,k){ const v=val(o,k), a=`data-c="${k}" aria-label="${esc(COL.find(c=>c[0]===k)[1]+', '+itemTitle(o))}"`;
     if(k==='type') return `<select ${a}>${Object.entries(TYPES).map(([t,x])=>`<option value="${t}" ${t===v?'selected':''}>${x.label}</option>`).join('')}</select>`;
     if(k==='supId') return isSecPost(o)?`<select ${a}>${supOpts(o)}</select>`:'';
@@ -3819,7 +3847,7 @@ function showMenu(){ opsClose(); $('#mdd').classList.remove('show'); setEdit(fal
 function openPlan(id, keepView){
   if(state&&currentId){ try{ toolStop(); drawerLeave(true); }catch(e){} } // vorige plan: niets kwijtraken
   currentId=id;
-  const m=matchById(id); state=getPlan(m?planKey(m):'base'); state.config.center=[...curVenue().center]; const venueChanged = shownVenue!==curVenue().id; shownVenue=curVenue().id;
+  const m=matchById(id); state=getPlan(m?planKey(m):'base'); state.config.center=[...curVenue().center]; const venueChanged = shownVenue!==curVenue().id; shownVenue=curVenue().id; if(!keepView||venueChanged) placeL.clearLayers();
   if(m && !state.event.match){ state.event.match=m.tpl?m.opp:'Stellenbosch FC – '+m.opp; state.event.date=m.date; state.event.time=m.time; save(); }
   // oude plannen met een eigen (afwijkende) aftrap gelijkzetten met het wedstrijdschema (Jurre 13 dec)
   if(m && canWriteCur() && tmStamp(state,{...m,time:state.event.time||m.time})) save();
@@ -4552,7 +4580,7 @@ function opsForm(){ const w=opsWrite(), f=$('#opsForm'); if(!f) return;
   f.style.display = (opsTab==='log' && (w||opsIsStw())) ? '' : 'none';
   { const sw=$('#opsStw'); if(sw) sw.closest('label').style.display = opsIsStw() ? 'none' : ''; const tm=$('#opsTime'); if(tm) tm.style.display = opsIsStw() ? 'none' : ''; const cs=$('#opsCat'); if(cs && opsIsStw() && !cs.querySelector('[value=""]')){ cs.insertAdjacentHTML('afterbegin','<option value="">Choose type…</option>'); cs.insertBefore(cs.querySelector('[value=info]'),cs.children[1]); cs.insertBefore(cs.querySelector('[value=question]'),cs.children[1]); cs.value=''; } /* beveiligers kiezen zelf: vraag, mededeling of melding */ const ab=$('#opsAdd'); if(ab) ab.textContent = opsIsStw() ? 'Send' : 'Log'; }
   opsQuick(); { const lo=$('#opsLoc'); if(opsIsStw() && !lo.dataset.u){ const p=Mine&&Mine.post(); lo.value=p?itemTitle(p).slice(0,120):''; } } // eigen post staat vast ingevuld, aanpasbaar
-  const dl=$('#opsLocs'); if(dl){ const names=[...new Set([...(state.items||[]).map(o=>o.name),...(state.zones||[]).map(o=>o.name)].map(x=>String(x||'').trim()).filter(Boolean))].slice(0,300);
+  const dl=$('#opsLocs'); if(dl){ const names=[...new Set([...(state.items||[]).map(o=>o.name),...(state.zones||[]).map(o=>o.name),...placesOf(curVenue().id).map(p=>p.name)].map(x=>String(x||'').trim()).filter(Boolean))].slice(0,300);
     dl.innerHTML=names.map(n=>'<option value="'+esc(n)+'">').join(''); } }
 /* beveiligers (steward-link) voegen een logregel toe via de database-functie sfc_steward_log: alleen toevoegen, voor iedereen zichtbaar (Jurre 14 dec) */
 /* --- grote knoppen (telefoon en steward-link, Jurre 30 dec) ---
@@ -4655,7 +4683,7 @@ function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role(
       <div class="ops-h"><b class="ops-time">${esc(opsT(e.t))}</b>${e.rt?`<span class="ops-ph">received ${esc((opsD(e.rt)===day?'':opsD(e.rt)+' ')+opsT(e.rt))}</span>`:''}<span class="ops-cat" style="background:${C.c}">${esc(C.l)}</span>${e.pri!=='low'?`<span class="ops-pri" style="color:${P.c}">● ${esc(P.l)}</span>`:''}${PHASES[e.ph]?`<span class="ops-ph" style="color:${PHASES[e.ph].color}">${esc(PHASES[e.ph].label)}</span>`:''}${e.src==='steward'?'<span class="ops-sw" title="Sent from a steward link; everyone sees it">From stewards</span>':e.stw&&!opsIsStw()?'<span class="ops-sw" title="Steward links for this match see this entry">Stewards</span>':''}
         <span class="ops-st ${inA?'a':cl?'c':'o'}">${inA?'Archived':cl?'Closed':e.cat==='question'?(hasAnswer(e)?'Answered · open':'Unanswered'):'Open'}</span></div>
       <div class="ops-tx">${esc(e.text)}</div>
-      ${e.loc?`<div class="ops-loc">📍 ${esc(e.loc)}</div>`:''}
+      ${e.loc?`<div class="ops-loc">${locHtml(e.loc)}</div>`:''}
       ${upd.map(u=>`<div class="ops-u"><b>${esc(opsT(u.t))}</b> ${esc(u.text)}${u.by?` <i>· ${esc(u.by)}</i>`:''}</div>`).join('')}
       <div class="ops-meta">${e.by?'Logged by '+esc(e.by):''}${cl&&e.ct?' · closed '+esc(opsT(e.ct))+(e.cb?' by '+esc(e.cb):''):''}</div>
       ${inA?`<div class="ops-ar"><b>Archived${e.arch.by?' by '+esc(e.arch.by):''} · ${esc(opsD(e.arch.at)+' '+opsT(e.arch.at))}</b><br>Reason: ${esc(e.arch.why)}</div>`:w?`<div class="ops-act">${opsDel===e.id&&isAdm?`<input class="ops-uin" maxlength="300" placeholder="Reason for archiving…" aria-label="Reason for archiving"><button class="btn pri ops-asave">Archive</button><button class="btn ops-ucancel">Cancel</button>`:opsUpd===e.id?`<input class="ops-uin" maxlength="1000" placeholder="${isOpenQ(e)?'Your answer…':'Update, e.g. medic on scene / resolved…'}">${isOpenQ(e)?'<button class="btn pri ops-usave" data-close="1">Answer and close</button><button class="btn ops-usave">Answer, keep open</button>':'<button class="btn pri ops-usave">Add</button>'}<button class="btn ops-ucancel">Cancel</button>`
@@ -4701,7 +4729,7 @@ var Urg=(()=>{
     if(cur){ const {e,k,m}=cur, stw=opsIsStw(), C=LOG_CATS[e.cat]||LOG_CATS.info, U=ups(e), n=L.length>1?`<span>1 of ${L.length}</span>`:'';
       const when=opsT(e.t)+(opsD(e.t)!==opsD(new Date().toISOString())?' · '+opsD(e.t):'');
       h=k==='ans'?`<div class="ug-m"><div class="ug-h"><b>${e.cat==='question'?(U.length?'Your question was answered':'Your question was closed'):'Update on your message'}</b>${n}</div><div class="ug-l">${esc(e.text)}</div>${U.slice(Math.floor(rd(ASK_KEY,{})[e.id]||0)).map(u=>`<div class="ug-t">${esc(u.text)}</div>`).join('')}</div>`
-        :`<div class="ug-m"><div class="ug-h"><b>${stw?'Urgent':'Urgent from stewards'} · ${esc(C.l)}</b><span>${esc(when)}</span>${n}</div><div class="ug-t">${esc(e.text)}</div>${U.map(u=>`<div class="ug-u">${esc(opsT(u.t))} ${esc(u.text)}</div>`).join('')}<div class="ug-l">${[e.loc?'📍 '+esc(e.loc):'',e.by?esc(e.by):'',m&&m.id!==currentId?esc((m.home?'vs ':'at ')+m.opp):''].filter(Boolean).join(' · ')}</div></div>`;
+        :`<div class="ug-m"><div class="ug-h"><b>${stw?'Urgent':'Urgent from stewards'} · ${esc(C.l)}</b><span>${esc(when)}</span>${n}</div><div class="ug-t">${esc(e.text)}</div>${U.map(u=>`<div class="ug-u">${esc(opsT(u.t))} ${esc(u.text)}</div>`).join('')}<div class="ug-l">${[e.loc?locHtml(e.loc,!m||m.id===currentId):'',e.by?esc(e.by):'',m&&m.id!==currentId?esc((m.home?'vs ':'at ')+m.opp):''].filter(Boolean).join(' · ')}</div></div>`;
       h+=`<div class="ug-b">${!stw&&!BR.on?'<button class="gh" data-u="log">Open log</button>':''}<button data-u="ok">Got it</button></div>`; }
     if(h!==was){ was=h; el.innerHTML=h; el.className=h?'show '+cur.k:''; el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ const c=cur; ack(); if(b.dataset.u==='log') openLog(c); });
       const id=cur&&cur.k==='urg'?cur.e.id+':'+ups(cur.e).length:''; if(id&&!told.has(id)){ told.add(id); try{ navigator.vibrate&&(navigator.userActivation||{hasBeenActive:true}).hasBeenActive&&navigator.vibrate([400,150,400]); }catch(e){} } }
@@ -9773,11 +9801,12 @@ window.Stadium3D={
   // open postvenster bedekt een deel van 3D: [w,h] = deel dat vrij blijft; _aim schuift het punt waar de camera naar kijkt naar het midden daarvan
   _free(){ const d=document.querySelector('#drawer.open'), T=container.getBoundingClientRect(); if(!d||!T.width) return [1,1]; const w=(T.right-d.offsetLeft-d.offsetParent.getBoundingClientRect().left)/T.width, h=(T.bottom-d.offsetTop-d.offsetParent.getBoundingClientRect().top)/T.height; return w<.8?[1-w,1]:h<.8?[1,1-h]:[1,1]; },
   _aim([w,h]){ const d=camera.position.distanceTo(controls.target), a=d*Math.tan(camera.fov*Math.PI/360), v=new THREE.Vector3((1-w)*camera.aspect*a,-(1-h)*a,0).applyQuaternion(camera.quaternion); camera.position.add(v); controls.target.add(v); controls.update(); },
+  look(pts,min=12){ // route, gebied of vaste plek: van schuin boven, helemaal in beeld
+      const V=pts.map(ll=>llToWorld(ll)), c=new THREE.Box3().setFromPoints(V).getCenter(new THREE.Vector3()), R=Math.max(min,...V.map(v=>v.distanceTo(c))), F=this._free(), a=Math.tan(camera.fov*Math.PI/360)*Math.min(F[1],camera.aspect*F[0]), D=R*1.25/a, b=c.clone().setY(0); if(b.lengthSq()<1) b.set(0,0,1); b.normalize();
+      walk=false; controls.enabled=true; camera.position.set(c.x+b.x*D*.45,c.y+D*.9,c.z+b.z*D*.45); controls.target.copy(c); controls.update(); this._aim(F); container.querySelectorAll('.v3bar button').forEach(b=>b.classList.remove('on')); },
   focus(id){
     highlightId=id; this._sig=''; buildMarkers(); const it=curState.items.find(i=>i.id===id);
-    if(!it){ const o=[...curState.routes,...curState.zones].find(x=>x.id===id); if(!o||!o.pts.length) return; // route of zone: van schuin boven, helemaal in beeld
-      const V=o.pts.map(ll=>llToWorld(ll)), c=new THREE.Box3().setFromPoints(V).getCenter(new THREE.Vector3()), R=Math.max(12,...V.map(v=>v.distanceTo(c))), F=this._free(), a=Math.tan(camera.fov*Math.PI/360)*Math.min(F[1],camera.aspect*F[0]), D=R*1.25/a, b=c.clone().setY(0); if(b.lengthSq()<1) b.set(0,0,1); b.normalize();
-      walk=false; controls.enabled=true; camera.position.set(c.x+b.x*D*.45,c.y+D*.9,c.z+b.z*D*.45); controls.target.copy(c); controls.update(); this._aim(F); container.querySelectorAll('.v3bar button').forEach(b=>b.classList.remove('on')); return; }
+    if(!it){ const o=[...curState.routes,...curState.zones].find(x=>x.id===id); if(o&&o.pts.length) this.look(o.pts); return; }
     const p=llToWorld((window.__SFC_POS||(i=>i.ll))(it)); const back=p.clone().setY(0).normalize().multiplyScalar(28); if(back.lengthSq()===0) back.set(0,0,28);
     walk=false; controls.enabled=true; camera.position.set(p.x+back.x, 22, p.z+back.z); controls.target.set(p.x,3,p.z); controls.update();
     { window.__SFC_INK3.see((window.__SFC_POS||(i=>i.ll))(it)); // vrij zicht zoeken, en op de telefoon boven het postvenster houden
