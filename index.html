@@ -831,6 +831,7 @@ aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto
 .stat.m{border-left-color:var(--maroon);background:#f6e9ee}
 .stat .v{font-family:"Barlow Condensed";font-size:26px;font-weight:700;line-height:1;color:var(--maroon-d)}
 .stat .l{font-size:11.5px;color:var(--muted);margin-top:3px}
+#drawer .two>[hidden]{display:none}#drawer .two>[hidden]+div{grid-column:1/-1}
 #deploy{font-size:13px;margin-bottom:8px}
 .stats.t3{grid-template-columns:1fr 1fr}.stats.t3 .stat:last-child{grid-column:1/-1}
 /* inzet van beveiliging: zijpaneel en Security Briefing (maten in em, groeit mee op een groot scherm) */
@@ -3230,8 +3231,10 @@ const isSup=o=>/supervis/i.test([o.role,o.name,(TYPES[typeKey(o)]||{}).label].ma
 const isSecType=o=>['security','steward','other'].includes(typeKey(o))||!BASE_TYPES.includes(typeKey(o));
 const isSecPost=o=>isSecType(o)&&!isSup(o), isSecSup=o=>isSecType(o)&&isSup(o);
 /* Inzet van beveiliging (Jurre 30 dec): posten en mensen zijn twee verschillende getallen. Mensen = veld 'Number of staff'; niet ingevuld telt nooit als 1 maar als ontbrekend.
+   Uitzondering (Jurre 31 dec): een Security officer (ook als supervisor) is altijd 1 persoon en heeft dat veld niet; een oud getal in het plan telt dan niet mee.
    Supervisors staan apart en zitten niet in het totaal. Hele wedstrijd: iemand kan per moment op een andere post staan, dus nooit de momenten optellen maar het drukste moment nemen (de tabel toont ze alle drie). */
-const staffOf=o=>{ const n=Math.floor(+o.staff); return n>0&&n<1e6?n:0; };
+const isOne=o=>typeKey(o)==='security';
+const staffOf=o=>{ if(isOne(o)) return 1; const n=Math.floor(+o.staff); return n>0&&n<1e6?n:0; };
 function deployOf(items,all){ // all = groep van een ander soort post (medisch, politie, ...): dan gaan de cijfers over die posten zelf
   const isP=all?o=>true:isSecPost, isS=o=>!all&&isSecSup(o), sum=A=>A.reduce((n,o)=>n+staffOf(o),0);
   const calc=A=>{ const P=A.filter(isP), S=A.filter(isS); return {posts:P.length, staff:sum(P), miss:P.filter(o=>!staffOf(o)&&!['gate','cctv','assembly'].includes(typeKey(o))).length, sup:S.length, supStaff:sum(S), other:sum(A.filter(o=>!isP(o)&&!isS(o)))}; };
@@ -3287,13 +3290,14 @@ function drawerLeave(quiet){ drawerCommit(); const e=dEd; dEd=null; if(!e||e.key
   const S=k=>String(k??''), ks=Object.keys(e.was).filter(k=>S(e.was[k])!==S(o[k])); if(!ks.length) return false;
   const now=JSON.parse(JSON.stringify(o)), was={...now}; for(const k of ks){ if(e.was[k]===undefined) delete was[k]; else was[k]=e.was[k]; }
   if(!quiet) renderAll(); undoToast(supLost(e.set==='items'&&isSup(was)&&!isSup(o)?state.items.filter(x=>x.supId===o.id&&isSecPost(x)).length:0,'Saved'),()=>undoApply(e.key,[e.set],{[e.set]:[was]},{[e.set]:[now]})); return true; }
-$('#drawer').addEventListener('change',e=>{ if(e.target.matches('[data-f]')) drawerCommit(); }); // geen kaart hertekenen: de klik die het veld verliet moet nog aankomen
+const stfShow=()=>{ const b=$('#drawer [data-stf]'), t=$('#drawer [data-f="type"]'); if(b&&t) b.hidden=t.value==='security'; }; // Security officer = 1 persoon: geen aantal
+$('#drawer').addEventListener('change',e=>{ if(e.target.matches('[data-f]')) drawerCommit(); if(e.target.matches('[data-f="type"]')) stfShow(); }); // geen kaart hertekenen: de klik die het veld verliet moet nog aankomen
 addEventListener('pagehide',()=>drawerCommit()); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') drawerCommit(); });
 function drawerRedraw(){ const keep=drawerFields().filter(f=>f.value!==f.init).map(f=>[f.dataset.f,f.value]); openDrawer(); drawerFields().forEach(f=>{ const k=keep.find(x=>x[0]===f.dataset.f); if(k) f.value=k[1]; }); }
 function drawerRefresh(){ // online wijziging binnengekomen terwijl het paneel open staat
   const o=selected&&find(selected.kind,selected.id); if(!o||!$('#drawer').classList.contains('open')) return; const F=drawerFields(); if(!F.length){ openDrawer(); return; }
   { const f=F.find(x=>x.dataset.f==='supId'); if(f){ const v=f.value; f.innerHTML=supOpts(o); f.value=v; if(f.selectedIndex<0) f.value=''; } } // lijst met supervisors bijwerken, keuze laten staan
-  F.forEach(f=>{ const v=drawerVal(o,f.dataset.f); const n=v==null?'':String(v).replace(/\r\n?/g,'\n'); if(n===f.init) return; if(f.value===f.init) f.value=n; f.init=n; });
+  F.forEach(f=>{ const v=drawerVal(o,f.dataset.f); const n=v==null?'':String(v).replace(/\r\n?/g,'\n'); if(n===f.init) return; if(f.value===f.init) f.value=n; f.init=n; }); stfShow();
   const ph=phasesOf(selected.kind,o); $('#drawer').querySelectorAll('[data-ph]').forEach(c=>c.checked=ph.includes(c.dataset.ph)); }
 const val = v => v ? `<dd>${esc(v)}</dd>` : '<dd class="e">to be filled in</dd>';
 const bullets = (txt) => { const l=String(txt||'').split('\n').map(s=>s.trim()).filter(Boolean); return l.length?'<ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<div class="none">Not filled in yet</div>'; };
@@ -3320,7 +3324,7 @@ function openDrawer(){
         <div class="two"><div><label>Radio channel</label><input data-f="radio" value="${esc(o.radio)}" placeholder="e.g. Channel 2"></div>
         <div><label>Shift (times)</label><input data-f="shift" value="${esc(o.shift)}" placeholder="e.g. 15:00 – 21:00"></div></div>
         ${isSecPost(o)?`<label>Supervisor</label><select data-f="supId">${supOpts(o)}</select>`:''}
-        <div class="two"><div><label>Number of staff</label><input data-f="staff" type="number" min="0" step="1" value="${esc(o.staff)}" placeholder="e.g. 4"></div>
+        <div class="two"><div data-stf ${isOne(o)?'hidden':''}><label>Number of staff</label><input data-f="staff" type="number" min="0" step="1" value="${esc(o.staff)}" placeholder="e.g. 4"></div>
         <div><label>Contact</label><input data-f="contact" value="${esc(o.contact)}" placeholder="Phone or call sign"></div></div>
         <label>Tasks <small>(one per line)</small></label><textarea data-f="tasks" placeholder="e.g. Bag check at North entrance">${esc(o.tasks)}</textarea>
         <label>Responsibilities <small>(one per line)</small></label><textarea data-f="responsibilities" placeholder="e.g. Report incidents to the command post">${esc(o.responsibilities)}</textarea>
@@ -3328,10 +3332,10 @@ function openDrawer(){
       </div>`;
     } else {
       if(!canWriteCur()){ // lezers (beveiliger, kijker): eerst wat je moet doen, lege regels blijven weg (Jurre 30 dec)
-        const ko0=koOldHtml(state,matchById(currentId),{items:[o]}); const kr=[['Shift',o.shift],['Radio',o.radio],['Supervisor',isSecPost(o)?supName(supOf(o)):''],['Function / role',o.role],['Zone / section',o.zone],['Number of staff',o.staff],['Contact',o.contact]].filter(x=>String(x[1]??'').trim());
+        const ko0=koOldHtml(state,matchById(currentId),{items:[o]}); const kr=[['Shift',o.shift],['Radio',o.radio],['Supervisor',isSecPost(o)?supName(supOf(o)):''],['Function / role',o.role],['Zone / section',o.zone],['Number of staff',isOne(o)?'':o.staff],['Contact',o.contact]].filter(x=>String(x[1]??'').trim());
         const ls=(t,x)=>String(x||'').trim()?`<div class="dsec"><h4>${t}</h4>${bullets(x)}</div>`:'';
         body=`<div class="rd">${ls('Tasks',o.tasks)}${noteView('item',o)}${ls('Responsibilities',o.responsibilities)}${ko0}${kr.length?`<dl class="kv">${kr.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</div>`;
-      } else body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio)}<dt>Shift</dt>${val(o.shift)}${isSecPost(o)?'<dt>Supervisor</dt>'+val(supName(supOf(o))):''}<dt>Number of staff</dt>${val(o.staff)}<dt>Contact</dt>${val(o.contact)}</dl>
+      } else body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio)}<dt>Shift</dt>${val(o.shift)}${isSecPost(o)?'<dt>Supervisor</dt>'+val(supName(supOf(o))):''}${isOne(o)?'':'<dt>Number of staff</dt>'+val(o.staff)}<dt>Contact</dt>${val(o.contact)}</dl>
         <div class="dsec"><h4>Tasks</h4>${bullets(o.tasks)}</div>
         <div class="dsec"><h4>Responsibilities</h4>${bullets(o.responsibilities)}</div>
         ${noteView('item',o)}`;
@@ -3450,6 +3454,7 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
   function cell(o,k){ const v=val(o,k), a=`data-c="${k}" aria-label="${esc(COL.find(c=>c[0]===k)[1]+', '+itemTitle(o))}"`;
     if(k==='type') return `<select ${a}>${Object.entries(TYPES).map(([t,x])=>`<option value="${t}" ${t===v?'selected':''}>${x.label}</option>`).join('')}</select>`;
     if(k==='supId') return isSecPost(o)?`<select ${a}>${supOpts(o)}</select>`:'';
+    if(k==='staff'&&isOne(o)) return '';
     if(LONG.includes(k)) return `<textarea ${a} rows="1">${esc(v)}</textarea>`;
     const i=`<input ${a} value="${esc(v)}" ${k==='staff'?'type="number" min="0" step="1"':k==='name'?`placeholder="${esc(TYPES[typeKey(o)].label)}"`:''}>`; return k==='name'?`<span class="nm"><span class="dot" style="background:${TYPES[typeKey(o)].color}">${TYPES[typeKey(o)].g}</span>${i}</span>`:i; }
   function body(){ const L=ids.map(get).filter(Boolean); ids=L.map(o=>o.id); sel=new Set(ids.filter(i=>sel.has(i))); const w=el.querySelector('.pt-w'), x=w.scrollLeft, y=w.scrollTop;
@@ -3463,10 +3468,10 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
     b.innerHTML=`<b>${sel.size} selected</b><label>Set <select id="ptF">${BULK.map(([k,l])=>`<option value="${k}" ${k===bf?'selected':''}>${l}</option>`).join('')}</select></label>${bf==='supId'?`<select id="ptV" data-k="supId" aria-label="Supervisor">${supOpts({id:''})}</select>`:LONG.includes(bf)?`<textarea id="ptV" data-k="${bf}" aria-label="New text" placeholder="One per line"></textarea>`:`<input id="ptV" data-k="${bf}" aria-label="New value" ${bf==='staff'?'type="number" min="0" step="1" style="width:90px"':''} placeholder="${{radio:'e.g. Channel 2',shift:'e.g. 15:00 – 21:00'}[bf]||''}">`}<label><input type="checkbox" id="ptE" ${only?'checked':''}> Only where it is empty</label><button class="btn pri" id="ptGo">Apply</button><button class="btn" id="ptNo">Clear selection</button>`;
     const V=b.querySelector('#ptV'); V.value=keep; if(V.selectedIndex<0) V.value=''; b.querySelector('#ptF').onchange=e=>{ bf=e.target.value; bulk(); b.querySelector('#ptV').focus(); }; b.querySelector('#ptNo').onclick=()=>{ sel.clear(); body(); }; b.querySelector('#ptGo').onclick=apply; V.onkeydown=e=>{ if(e.key==='Enter'&&V.tagName==='INPUT'){ e.preventDefault(); apply(); } }; }
   function change(list,msg){ // list = [[id,veld,waarde]]; alleen wat echt anders is
-    if(!canWriteCur()){ toast('Your account can only view this plan'); return 0; } const L=list.map(([id,k,v])=>[get(id),k,k==='shift'?shiftTidy(v)||v:v]).filter(([o,k,v])=>o&&val(o,k)!==v&&(k!=='supId'||isSecPost(o))); if(!L.length) return 0;
+    if(!canWriteCur()){ toast('Your account can only view this plan'); return 0; } const nt=new Map(list.filter(x=>x[1]==='type').map(x=>[x[0],x[2]])); const L=list.map(([id,k,v])=>[get(id),k,k==='shift'?shiftTidy(v)||v:v]).filter(([o,k,v])=>o&&val(o,k)!==v&&(k!=='supId'||isSecPost(o))&&(k!=='staff'||(nt.get(o.id)||typeKey(o))!=='security')); if(!L.length) return 0;
     const own=new Set(L.filter(x=>x[1]==='supId').map(x=>x[0].id)), had=state.items.filter(o=>!own.has(o.id)&&supOf(o)), U=undoMark(['items']); L.forEach(([o,k,v])=>put(o,k,v)); save(); refresh(); const n=new Set(L.map(x=>x[0].id)).size; U(supLost(had.filter(o=>isSecPost(o)&&!supOf(o)).length,typeof msg==='function'?msg(n):msg)); return n; }
   function apply(){ const v=el.querySelector('#ptV').value.trim(), only=el.querySelector('#ptE').checked, lab=BULK.find(b=>b[0]===bf)[1]; if(!v&&only){ toast('Fill in a value first'); return; }
-    const n=change([...sel].filter(id=>{ const o=get(id); return o&&(!only||(bf==='staff'?!staffOf(o):!val(o,bf).trim())); }).map(id=>[id,bf,v]),n=>`${lab} ${v?'set for':'cleared for'} ${plural(n,'post')}`); if(!n) toast(only?'Nothing changed: these posts already have a value':'Nothing changed'); }
+    const n=change([...sel].filter(id=>{ const o=get(id); return o&&(!only||(bf==='staff'?!staffOf(o):!val(o,bf).trim())); }).map(id=>[id,bf,v]),n=>`${lab} ${v?'set for':'cleared for'} ${plural(n,'post')}`); if(!n) toast(bf==='staff'&&[...sel].every(id=>isOne(get(id)||{}))?'A Security officer always counts as 1 person':only?'Nothing changed: these posts already have a value':'Nothing changed'); }
   function commit(f){ if(!f||!f.isConnected||f.value===f.init) return; if(f.dataset.c==='shift') f.value=shiftTidy(f.value)||f.value; const tr=f.closest('tr'), v=f.value; if(v===f.init) return; f.init=v; change([[tr.dataset.id,f.dataset.c,v]],'Saved'); }
   // een collega verwijderde de post waarin je typt: zeggen wat er weg is, met je tekst erbij. De cursor gaat niet naar een andere post, anders typ je daar verder
   function gone(tr,f){ const n=(tr.querySelector('[data-c="name"]')||{}).init, t=f.matches('[data-c]')&&f.tagName!=='SELECT'&&f.value!==f.init?f.value.trim():''; toast(`${n?`“${n}”`:'This post'} was deleted by someone else.`+(t?` Your text was not saved: ${t}`:''),t?12000:5000); const w=el.querySelector('.pt-w'); w.tabIndex=-1; w.focus({preventScroll:true}); }
@@ -3474,7 +3479,7 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
   function refresh(){ if(!on()) return; if(key!==currentKey()||!canWriteCur()){ close(true); return; }
     const T=el.querySelector('#ptT'), h=typeOpts(); if(T._h!==h){ T._h=h; T.innerHTML=h; T.value=ty; if(T.selectedIndex<0){ ty=''; T.value=''; } }
     el.querySelectorAll('tbody tr').forEach(tr=>{ const o=get(tr.dataset.id); if(!o){ sel.delete(tr.dataset.id); const f=document.activeElement; if(tr.contains(f)) gone(tr,f); tr.remove(); return; }
-      COL.forEach(([k,,c],i)=>{ const td=tr.children[i+1]; let f=td.querySelector('[data-c]'); const ok=k!=='supId'||isSecPost(o), cl=(c.includes('n ')?'n ':'')+(lacks(o,k)?'m':ok?'':'off'); if(td.className!==cl) td.className=cl;
+      COL.forEach(([k,,c],i)=>{ const td=tr.children[i+1]; let f=td.querySelector('[data-c]'); const ok=k==='supId'?isSecPost(o):k!=='staff'||!isOne(o), cl=(c.includes('n ')?'n ':'')+(lacks(o,k)?'m':ok?'':'off'); if(td.className!==cl) td.className=cl;
         if(!ok){ if(f) td.innerHTML=''; return; } if(!f){ td.innerHTML=cell(o,k); f=td.querySelector('[data-c]'); f.init=f.value; return; }
         if(k==='supId'||k==='type'){ const O=k==='supId'?supOpts(o):0; if(O&&f._h!==O){ f._h=O; const v=f.value; f.innerHTML=O; if(document.activeElement===f){ f.value=v; if(f.selectedIndex<0) f.value=''; } } }
         if(k==='name'){ const d=td.querySelector('.dot'), t=TYPES[typeKey(o)]; d.style.background=t.color; d.textContent=t.g; f.placeholder=t.label; }
@@ -3484,8 +3489,8 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
   function paste(e){ const f=e.target; if(!f.matches||!f.matches('[data-c]')) return; const t=(e.clipboardData||{getData:()=>''}).getData('text/plain').replace(/\r\n?/g,'\n').replace(/\n$/,''); if(!t.includes('\t')&&(!t.includes('\n')||LONG.includes(f.dataset.c))) return; e.preventDefault(); commit(f);
     const G=[[]]; { let c='', Q=false; for(let i=0;i<t.length;i++){ const x=t[i]; if(Q){ if(x==='"'){ if(t[i+1]==='"'){ c+='"'; i++; } else Q=false; } else c+=x; } else if(x==='"'&&c==='') Q=true; else if(x==='\t'){ G.at(-1).push(c); c=''; } else if(x==='\n'){ G.at(-1).push(c); G.push([]); c=''; } else c+=x; } G.at(-1).push(c); } // Excel zet cellen met regels tussen aanhalingstekens
     const r0=ids.indexOf(f.closest('tr').dataset.id), c0=COL.findIndex(c=>c[0]===f.dataset.c), low=x=>x.trim().toLowerCase(), L=[]; let bad=0;
-    G.forEach((R,i)=>{ const id=ids[r0+i]; if(!id){ bad+=R.filter(x=>x.trim()).length; return; } R.forEach((x,j)=>{ const C=COL[c0+j]; x=x.trim(); if(!C){ if(x) bad++; return; } const k=C[0], o=get(id); let v=x;
-      if(k==='type'){ v=(Object.entries(TYPES).find(([,t])=>low(t.label)===low(x))||[])[0]; } else if(k==='supId'&&x){ v=isSecPost(o)?(state.items.find(s=>isSup(s)&&s.id!==id&&[s.name||'',supName(s)].some(n=>low(n)===low(x)))||{}).id:undefined; } else if(k==='staff'&&x&&!/^\d+$/.test(x)) v=undefined;
+    G.forEach((R,i)=>{ const id=ids[r0+i]; if(!id){ bad+=R.filter(x=>x.trim()).length; return; } let one=isOne(get(id)); R.forEach((x,j)=>{ const C=COL[c0+j]; x=x.trim(); if(!C){ if(x) bad++; return; } const k=C[0], o=get(id); let v=x;
+      if(k==='type'){ v=(Object.entries(TYPES).find(([,t])=>low(t.label)===low(x))||[])[0]; if(v) one=v==='security'; } else if(k==='staff'&&one){ if(x&&x!=='1') bad++; return; } else if(k==='supId'&&x){ v=isSecPost(o)?(state.items.find(s=>isSup(s)&&s.id!==id&&[s.name||'',supName(s)].some(n=>low(n)===low(x)))||{}).id:undefined; } else if(k==='staff'&&x&&!/^\d+$/.test(x)) v=undefined;
       if(v===undefined){ if(x) bad++; return; } L.push([id,k,v]); }); });
     const n=change(L,n=>`Pasted into ${plural(n,'post')}`+(bad?` · ${plural(bad,'cell')} did not fit`:'')); if(!n) toast(bad?`${plural(bad,'cell')} did not fit, nothing pasted`:'Nothing changed'); }
   function open(m){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; } if(isMob()) document.body.classList.remove('side'); if(tool||drawing) toolStop(); closeDrawer(); if(opsOpen) opsClose();
@@ -4988,7 +4993,7 @@ function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c
     chkN:C.length, chkDone:C.filter(c=>c.done).length, prepOpen:C.filter(c=>chkG(c.g)==='prep'&&!c.done).length, tl:S.length, pr, pk:new Set([...parkFacts(p),...parkNotes(p)].map(x=>x[0])).size}; }
 /* controle op volledigheid (Jurre 29 dec): wat missen de beveiligingsposten en hun supervisors (isSecType)? Waarschuwt alleen, houdt goedkeuren nooit tegen */
 const has=x=>!!String(x??'').trim();
-const POST_CHECK=[['Tasks',o=>has(o.tasks)],['Responsibilities',o=>has(o.responsibilities)],['Number of staff',o=>+o.staff>0],['Shift times',o=>shiftOk(o.shift)],['Supervisor',(o,I)=>isSup(o)||!!supOf(o,I)],['Radio channel',o=>has(o.radio)]];
+const POST_CHECK=[['Tasks',o=>has(o.tasks)],['Responsibilities',o=>has(o.responsibilities)],['Number of staff',o=>staffOf(o)>0],['Shift times',o=>shiftOk(o.shift)],['Supervisor',(o,I)=>isSup(o)||!!supOf(o,I)],['Radio channel',o=>has(o.radio)]];
 function postGaps(p){ const I=(p&&p.items)||[], G=I.filter(isSecType), bad=new Set();
   const L=POST_CHECK.map(([l,ok])=>({l,items:G.filter(o=>!ok(o,I))})).filter(x=>x.items.length); L.forEach(x=>x.items.forEach(o=>bad.add(o.id))); const c=f=>G.filter(f).length; return {n:bad.size, np:c(o=>bad.has(o.id)&&!isSup(o)), of:c(o=>!isSup(o)), ns:c(o=>bad.has(o.id)&&isSup(o)), ofs:c(isSup), L}; }
 // "30 security posts and 2 supervisors"; all = met het totaal erbij
@@ -5741,7 +5746,7 @@ menuTick(); setInterval(menuTick,1000);
     const F=BR.full, m=BR.m; let c='#6e0c2c', sm='', h='', b='', f='', fit=false; const T=phaseTimes();
     if(panel==='sel'){ const o=selected&&find2(selected); if(!o){ panel=null; selected=null; return side(); }
       if(selected.kind==='item'){ const t=TYPES[typeKey(o)], A=order(), i=A.findIndex(x=>x.id===o.id), S=supOf(o,BR.full.items); c=t.color; sm=t.label+(i>=0?` · ${i+1} of ${A.length}`:''); h=o.name||o.role||t.label;
-        const kv=[['Function',o.role],['Location',o.zone],['Shift',o.shift],['Staff',o.staff],['Supervisor',S&&[S.name,S.role].filter(Boolean).join(', ')],['Radio channel',o.radio],...(priv()?[['Contact',o.contact]]:[])];
+        const kv=[['Function',o.role],['Location',o.zone],['Shift',o.shift],['Staff',isOne(o)?'':o.staff],['Supervisor',S&&[S.name,S.role].filter(Boolean).join(', ')],['Radio channel',o.radio],...(priv()?[['Contact',o.contact]]:[])];
         b=`<dl>${kv.filter(([k,v])=>v||!['Supervisor','Contact','Staff'].includes(k)).map(([k,v])=>`<dt>${k}</dt><dd>${esc(mask(v)||'–')}</dd>`).join('')}</dl>${koOldHtml(F,m,{items:[o]},BR.ver==='app')}<h4>Tasks</h4>${rows(o.tasks)}<h4>Responsibilities</h4>${rows(o.responsibilities)}${nts('item',o)}`;
         f=`<button data-a="prev">← Previous post</button><button data-a="next">Next post →</button><button data-a="s3d" class="${view==='3d'?'pri':''}">Show in 3D</button><button data-a="smap" class="${view==='map'?'pri':''}">Show on map</button><button class="w" data-a="over">Back to overview</button>`; }
       else { const R=selected.kind==='route', t=R?rtOf(o):ztOf(o); c=t.color; sm=t.label; h=o.name||sm; b=`<dl>${R?`<dt>Length</dt><dd>${fmt(lineLen(o.pts))} m</dd>`:`<dt>Area</dt><dd>${fmt(polyArea(o.pts))} m²</dd>${ztKey(o)==='restricted'?'':`<dt>Capacity</dt><dd>${o.capacity?fmt(o.capacity):fmt(polyArea(o.pts)*(+o.norm||2))}</dd>`}`}</dl>${nts(R?'route':'zone',o)}`; f='<button class="w" data-a="over">Back to overview</button>'; fit=true; } }
@@ -5856,7 +5861,7 @@ const PR=(()=>{
     const rows=t=>x(t).split('\n').map(s=>s.trim()).filter(Boolean).join('<br>'), fld=(l,t)=>sees(t)?`<p><b>${l}:</b> ${rows(t)}</p>`:'', nts=(k,o)=>fld('Instructions',o[NF[k][0]])+(opt.int?fld('Internal notes',o[NF[k][1]]):'');
     const mv=o=>ph||!o.pos?'':PHASE_KEYS.filter(k=>o.pos[k]&&dist(o.ll,o.pos[k])>=5).map(k=>PHASES[k].label.toLowerCase()).join(', '), act=(k,o)=>{ const A=phasesOf(k,o); return ph||A.length>2?'':A.map(p=>PHASES[p]?PHASES[p].label:'').filter(Boolean).join(', '); };
     const post=o=>{ const t=TYPES[typeKey(o)], sub=[o.name?o.role:'',t.label].map(sees).filter(Boolean), body=fld('Tasks',o.tasks)+fld('Responsibilities',o.responsibilities)+nts('item',o)+(opt.con?fld('Contact',o.contact):'')+(act('item',o)?`<p><b>Active:</b> ${act('item',o)} the match</p>`:'')+(mv(o)?`<p><b>Stands somewhere else ${mv(o)} the match.</b></p>`:'');
-      return `<tbody><tr><td class="n"><i style="background:${t.color}">${no.get(o.id)}</i></td><td><b>${x(sees(o.name)||sees(o.role)||t.label)}</b><br><small>${x(sub.join(' · '))}</small></td><td>${x(o.zone)||'–'}</td><td>${x(o.shift)||'–'}</td><td>${x(o.staff)||'–'}</td><td>${x(o.radio)||'–'}</td></tr>${body?`<tr><td></td><td colspan="5" class="d">${body}</td></tr>`:''}</tbody>`; };
+      return `<tbody><tr><td class="n"><i style="background:${t.color}">${no.get(o.id)}</i></td><td><b>${x(sees(o.name)||sees(o.role)||t.label)}</b><br><small>${x(sub.join(' · '))}</small></td><td>${x(o.zone)||'–'}</td><td>${x(o.shift)||'–'}</td><td>${isOne(o)?1:x(o.staff)||'–'}</td><td>${x(o.radio)||'–'}</td></tr>${body?`<tr><td></td><td colspan="5" class="d">${body}</td></tr>`:''}</tbody>`; };
     const posts=G.length?`<h2>Posts</h2>`+G.map(([l,A])=>`<table class="t"><thead><tr><th colspan="6" class="g">${x(l)} <span>${plural(A.length,'post')}</span></th></tr><tr><th></th><th style="width:36%">Post</th><th>Location</th><th style="width:15%">Shift</th><th style="width:7%">Staff</th><th style="width:9%">Radio</th></tr></thead>${A.map(post).join('')}</table>`).join(''):'';
     const TL=tlSorted(tlRows(F,m)).filter(r=>sees(r.r.label)), tl=TL.length?`<h2>Timeline</h2><table class="t">${TL.map(r=>`<tbody><tr><td class="tm">${r.a.t!=null?hm(r.a.t)+(r.b.t!=null?'–'+hm(r.b.t):''):r.a.tbc?'TBC':'–'}</td><td><b>${x(r.r.label)}</b>${nts('sched',r.r)}</td></tr></tbody>`).join('')}</table>`:'';
     const pr=(ph?[ph]:PHASE_KEYS).map(k=>{ const li=(w,l)=>{ const A=phLines(F.phaseText,k,w); return A.length?`<div><b>${l}</b><ul>${A.map(s=>'<li>'+x(s)+'</li>').join('')}</ul></div>`:''; }, h=li('pri','Priorities')+li('risk','Risks'); return h?`<section class="k"><h3>${PHASES[k].long}</h3><div class="two">${h}</div></section>`:''; }).join('');
