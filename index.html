@@ -723,8 +723,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #pr .k{break-inside:avoid;margin-bottom:3mm}#pr .two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}#pr ul{margin:.5mm 0 0;padding-left:4.5mm}
   #pr .t{margin-bottom:4mm}#pr .t>tbody{break-inside:avoid;border-top:.25mm solid #cfc9c4}#pr .t td,#pr .t th{padding:1.2mm 2mm 1.2mm 0}#pr .t th{font-size:8pt;font-weight:600;color:#555}#pr .t th.g{font-size:10.5pt;font-weight:700;color:#1d1a19;background:#f1ece7;padding:1.4mm 2mm}#pr .t th.g span{font-weight:400;color:#555}#pr .t td.d{padding-top:0;font-size:8.8pt}#pr .t small{font-size:8.3pt;color:#555}
   #pr .n{width:10mm}#pr .n i{display:inline-block;min-width:6mm;height:6mm;padding:0 1mm;box-sizing:border-box;border-radius:3mm;color:#fff;font:700 8pt/6mm Arial,sans-serif;text-align:center}#pr .n i.q{border-radius:.8mm}#pr .tm{width:27mm;font-weight:700}
+  #pr .sh+.sh{break-before:page}#pr.sup .t{margin-top:3mm}#pr .own{margin:0 0 4mm;padding:2mm 3mm;background:#f7f3ef;break-inside:avoid}#pr .tw{break-inside:avoid}#pr .tl2{columns:2;column-gap:8mm;font-size:8.8pt}#pr .tl2 p{break-inside:avoid;padding:.5mm 0}
 }
-#prP{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}body.mob #prP{font-size:16px}
+#prP,#prS{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}body.mob :is(#prP,#prS){font-size:16px}
 #fxeStay{margin:8px 0 0;padding:9px 11px;border-radius:8px;background:#fff4e0;border:1px solid #e6b45c;color:#4a3000;font-size:12.5px;line-height:1.45}#fxeStay[hidden]{display:none}
 </style>
 <script>/* Leaflet 1.9.4 (BSD-2-Clause, (c) Volodymyr Agafonkin, CloudMade) - built into this page so the map never depends on an external CDN */
@@ -1492,6 +1493,7 @@ body.mob .hbtn{width:36px}
 .tl-er input{min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px}.tl-er .tl-n{grid-column:1/4;font-size:12px;color:var(--muted)}
 .tl-b .tl-int{color:#6b5a45}.tl-b .tl-int b{display:inline;font-size:10px;letter-spacing:.05em;text-transform:uppercase;margin-right:3px}
 .ko-old{margin:8px 0;padding:7px 10px;border-radius:7px;background:#fff0d6;color:#4a3000;font-weight:600;font-size:12.5px;line-height:1.4}b.ko-old{display:inline-block;margin:5px 0 0}#bpPanel .ko-old{font-size:.85em}#drawer input.unread{border-color:#c77700;background:#fdeedd}
+.tl-err{grid-column:1/-1;margin:0;color:#b3261e;font-size:12px;line-height:1.35;overflow-wrap:anywhere}.tl-err:empty{display:none}
 .tl-er input.bad{border-color:#e0362c;background:#fdecea}
 .tl-x{border:0;background:transparent;color:var(--muted);font-size:12px;padding:0}.tl-x.sure{color:#b3261e;font-size:10px}
 .tl-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#tlReset.sure{border-color:#b3261e;color:#b3261e}
@@ -3756,16 +3758,22 @@ function editFx(id){
 function fxeClose(){ $('#fxEdit').classList.remove('show'); fxeId=null; }
 $('#fxeCancel').onclick=fxeClose;
 $('#fxEdit').onclick=e=>{ if(e.target.id==='fxEdit') fxeClose(); };
-document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#fxEdit').classList.contains('show')) fxeClose(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#fxEdit').classList.contains('show') && !($('#dlg')&&$('#dlg').classList.contains('show'))) fxeClose(); });
 function fxeRiskSave(m){ const box=$('#fxeRisk'); if(m.home && box.style.display!=='none'){ const k=planKey(m), v=box.dataset.v||'', cur=(db.plans[k]||{}).risk||'';
       if(v!==cur){ const pl=getPlan(k); if(v) pl.risk=v; else delete pl.risk; save(); renderMenu(); if(currentKey()===k){ try{ renderStatus(); }catch(e){} } toast(v?'Match risk: '+RISK[v].l:'Match risk cleared'); } } }
-$('#fxeSave').onclick=()=>{
+// staat er op die dag al een wedstrijd, of staat deze tegenstander nog als uitgesteld in de lijst: eerst vragen
+const fxWho=x=>(x.home?'vs '+x.opp:'at '+x.opp)+' · '+(x.postponed?'postponed':fxLong(x.date,x.time))+(x.home?' · '+venueOf(x).name:'');
+function fxTwin(o){ const n=t=>String(t||'').toLowerCase().replace(/\b(fc|afc|football club)\b/g,'').replace(/[^a-z0-9]/g,''), a=n(o.opp), same=x=>{ const b=n(x.opp); return a===b||Math.min(a.length,b.length)>3&&(a.includes(b)||b.includes(a)); };
+  const L=db.matches.filter(x=>x.id!==o.id&&!x.tpl), pp=o.id?null:L.find(x=>x.postponed&&!!x.home===o.home&&same(x)); return pp?{x:pp,pp:true}:(d=>d&&{x:d})(L.find(x=>!x.postponed&&x.date===o.date)); }
+$('#fxeSave').onclick=()=>fxeSave();
+function fxeSave(sure){
   const m=matchById(fxeId), adm=Auth.role()==='admin'; if(!m){ fxeClose(); return; }
   if(!adm){ if(fxeRiskOk(m)) fxeRiskSave(m); else toast('Your account can only view this plan'); fxeClose(); return; }
   const date=$('#fxeDate').value, time=$('#fxeTime').value;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('Choose a date'); return; }
   if(!/^\d{2}:\d{2}$/.test(time)){ toast('Choose a kick-off time'); return; }
   const pp=$('#fxePP').checked;
+  if(!sure&&!pp&&(date!==m.date||m.postponed)){ const T=fxTwin({id:m.id,opp:m.opp,home:m.home,date}); if(T){ dlg({title:'Two matches on one day',ok:'Save anyway',body:`<p>There is already a match on this date:</p><p class="who">${esc(fxWho(T.x))}</p>`,onOk:()=>{ dlgClose(); if(fxeId===m.id) fxeSave(true); return false; }}); return; } }
   { const vs=$('#fxeVenue'), v=vs.value; if($('#fxeVenueBox').style.display!=='none' && STADIUMS[v] && v!==vs.dataset.was && v!==m.venue){ // elk stadion heeft een eigen plan voor deze wedstrijd; het plan van het oude stadion blijft bewaard
       m.venue=v; save(); if(currentId===m.id){ openPlan(m.id,true); showMenu(); } else renderMenu(); toast('Stadium changed to '+STADIUMS[v].name); } }
   fxeRiskSave(m);
@@ -3784,20 +3792,24 @@ $('#fxeSave').onclick=()=>{
   toast('Moved to '+fxLong(date,time)+(m.home&&planStatus(db.plans[planKey(m)],m).k==='changed'?' · the plan needs approval again':''));
   fxStewardLinks(m);
   if(m.home&&m.time!==old.time) tmAsk(planKey(m));
-};
+}
 // steward-links die vóór de nieuwe wedstrijddag zouden verlopen: geldig maken t/m 23:59 van de nieuwe dag (zelfde link en wachtwoord)
 async function fxStewardLinks(m){
   const until=new Date(m.date+'T23:59:00+02:00');
   try{ const n=await Auth.rpc('sfc_links_extend',{mid:m.id,until:until.toISOString()}); if(n) toast(plural(n,'steward link')+' now valid until '+fxLong(m.date)+' 23:59'); }
   catch(e){ toast('Could not extend the steward links: check Steward links'); }
 }
-$('#fSave').onclick=()=>{
+$('#fSave').onclick=()=>fxAdd();
+function fxAdd(sure){
   const opp=$('#fOpp').value.trim(), date=$('#fDate').value;
   if(!opp||!date){ toast('Enter opponent and date'); return; }
-  const home=$('#fHome').value==='1';
+  const home=$('#fHome').value==='1', T=sure?null:fxTwin({opp,home,date});
+  if(T){ const again=()=>{ dlgClose(); fxAdd(true); return false; }; dlg(T.pp?{title:'Match already in the list',ok:'Change its date',body:`<p>This match is in the list as postponed:</p><p class="who">${esc(fxWho(T.x))}</p><p>Change its date to keep its plan and links.</p><p><button type="button" class="lnk" id="fxNew">Add a new match instead</button></p>`,
+        onRender:b=>b.querySelector('#fxNew').onclick=again,onOk:()=>{ dlgClose(); editFx(T.x.id); $('#fxeDate').value=date; if($('#fTime').value) $('#fxeTime').value=$('#fTime').value; $('#fxePP').checked=false; return false; }}
+      :{title:'Match already in the list',ok:'Add anyway',body:`<p>There is already a match on this date:</p><p class="who">${esc(fxWho(T.x))}</p>`,onOk:again}); return; }
   db.matches.push({id:'m'+date.replace(/-/g,'')+(home?'h':'a')+uid().slice(0,3), date, time:$('#fTime').value||'15:30', opp, home, venue:$('#fVenue').value, comp:$('#fComp').value||'Betway Premiership'});
   save(); $('#addFx').classList.remove('show'); $('#fOpp').value=''; renderMenu(); toast('Match added');
-};
+}
 $('#toMenu').onclick=showMenu; $('#homeBtn').onclick=()=>{ sidePanel(false); showMenu(); };
 /* ---- telefoon: zijbalk als schuiflade, kaart volgt de grootte van het vlak ---- */
 function sidePanel(on){ document.body.classList.toggle('side',!!on && isMob()); }
@@ -4841,14 +4853,28 @@ const tlStdRows = v => (tlOwn(v)||tlBuiltIn(v)).map(r=>({id:r.id,label:r.label,f
 const tlMeta = v => ({v, src:tlOwn(v)?'own':v, h:tlStdHash(v)});
 function tlSetStd(pl,v){ pl.sched=tlStdRows(v); pl.schedStd=tlMeta(v); }
 let tlEdit=false;
+// een tijd die niet te lezen is wordt niet opgeslagen: de tekst blijft rood in het veld staan met de reden erbij
+const TL_HOW='Use KO-2:00, KO+1:30, 17:30 or TBC.', tlBad={k:'',m:new Map()}, tlBads=()=>{ const k=currentKey(); if(tlBad.k!==k){ tlBad.k=k; tlBad.m.clear(); } return tlBad.m; };
+function tlErr(x){ const B=tlBads(), q=f=>B.get(x.r.id+'|'+f), n=[q('from'),q('to')].filter(Boolean); if(n.length) return `${n.map(t=>`“${t}”`).join(' and ')} ${n.length>1?'are not times and were':'is not a time and was'} not saved. ${TL_HOW}`;
+  const o=[x.a.bad&&x.r.from,x.b.bad&&x.r.to].filter(Boolean); return o.length?`${o.map(t=>`“${t}”`).join(' and ')} cannot be read as a time. ${TL_HOW}`:x.rev?'“Until” is earlier than “From”.':''; }
 function tlKO(pl,m){ const e=(pl&&pl.event)||{}; return toMin(m&&m.time) ?? toMin(e.time) ?? 15*60+30; } // aftrap uit het wedstrijdschema (Jurre 13 dec)
 function tlParse(v,ko){ v=String(v||'').trim(); if(!v) return {t:null}; if(/^tbc$/i.test(v)) return {t:null,tbc:true};
   let x=/^KO\s*(?:([+-])\s*(\d{1,2})(?::(\d{2}))?)?$/i.exec(v); if(x && (+(x[2]||0))<=12 && (+(x[3]||0))<60){ const off=x[1]?(x[1]==='-'?-1:1)*((+x[2])*60+(+(x[3]||0))):0; return {t:ko+off, rel:true}; }
   x=/^(\d{1,2})[:.h](\d{2})$/.exec(v); if(x && +x[1]<24 && +x[2]<60) return {t:(+x[1])*60+(+x[2])}; return {t:null,bad:true}; }
-function tlRows(pl,m){ const ko=tlKO(pl,m); return ((pl&&Array.isArray(pl.sched))?pl.sched:[]).filter(r=>r&&r.id).map((r,i)=>{ const a=tlParse(r.from,ko), b=tlParse(r.to,ko); return {r,i,a,b}; }); }
+// getypte tijd netjes maken (1730, 5.30pm, 17h, ko - 2, KO-30 min); null = niet te lezen
+function tlTidy(v){ const s=String(v||'').trim().replace(/[–—−]/g,'-').replace(/\s+/g,' '), p2=n=>String(n).padStart(2,'0'); let x; if(!s) return ''; if(/^tbc$/i.test(s)) return 'TBC'; if(/^ko$/i.test(s)) return 'KO';
+  if(x=/^ko ?([+-]) ?(\d{1,2})(?:[:.h](\d{2})| ?(?:h|hrs?|hours?))?$/i.exec(s)) return +x[2]<=12&&+(x[3]||0)<60?`KO${x[1]}${+x[2]}:${x[3]||'00'}`:null;
+  if(x=/^ko ?([+-]) ?(\d{1,3}) ?m(?:in(?:utes?)?)?$/i.exec(s)) return +x[2]<=720?`KO${x[1]}${Math.floor(x[2]/60)}:${p2(x[2]%60)}`:null;
+  let h, m; if(x=/^(\d{1,2})(?:[:.](\d{2}))? ?([ap])\.?m\.?$/i.exec(s)){ if(+x[1]<1||+x[1]>12) return null; h=+x[1]%12+(/p/i.test(x[3])?12:0); m=+(x[2]||0); }
+  else if((x=/^(\d{1,2})[:.h](\d{2})$/i.exec(s))||(x=/^(\d{1,2})(\d{2})$/.exec(s))||(x=/^(\d{1,2}) ?h$/i.exec(s))){ h=+x[1]; m=+(x[2]||0); if(h===24&&!m) h=0; } else return null;
+  return h<24&&m<60?p2(h)+':'+p2(m):null; }
+function tlRows(pl,m){ const ko=tlKO(pl,m); return ((pl&&Array.isArray(pl.sched))?pl.sched:[]).filter(r=>r&&r.id).map((r,i)=>{ const a=tlParse(r.from,ko), b=tlParse(r.to,ko);
+  // een vaste tijd voor 04:00, ruim voor de aftrap, is de nacht na de wedstrijd: achteraan. Een eindtijd na middernacht hoort bij de volgende dag; staat hij gewoon voor de begintijd, dan is het een vergissing (rev)
+  for(const x of [a,b]) if(x.t!=null&&!x.rel&&x.t<240&&ko-x.t>480) x.t+=1440;
+  let rev=false; if(a.t!=null&&b.t!=null&&b.t<a.t){ if(!b.rel&&a.t-b.t>=720) b.t+=1440; else rev=true; } return {r,i,a,b,rev}; }); }
 function tlSorted(rows){ return rows.slice().sort((x,y)=>{ const tx=x.a.t, ty=y.a.t; if(tx==null&&ty==null) return x.i-y.i; if(tx==null) return 1; if(ty==null) return -1; return tx-ty || x.i-y.i; }); }
-function tlToday(pl,m){ const d=(m&&m.date)||(pl&&pl.event&&pl.event.date)||''; const now=new Date(); const today=now.toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'});
-  return d===today ? toMin(now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'})) : null; }
+function tlToday(pl,m){ const d=(m&&m.date)||(pl&&pl.event&&pl.event.date)||''; const now=sastNow(), n=now.min; // tot 04:00 loopt de wedstrijddag door
+  return d===now.date ? n : n<240&&d===sastNow(new Date(Date.now()-864e5)).date ? n+1440 : null; }
 function tlNextLine(nh){ const pl=db.plans[planKey(nh)]; const rows=tlSorted(tlRows(pl,nh)).filter(x=>x.a.t!=null); if(!rows.length) return '';
   const n=tlToday(pl,nh); let x;
   if(n!=null){ x=rows.find(o=>o.a.t>=n); if(!x) return ''; return `<div class="nextmeta tlnext">⏱ Next: <b>${esc(x.r.label)}</b> ${hm(x.a.t)}</div>`; }
@@ -4860,8 +4886,8 @@ function tlRender(){ const w=opsWrite(), m=matchById(currentId), pl=state, ko=tl
   // herkomst eerlijk vermelden (DHL gebruikt de Athlone-lijst) en melden als de standaard sindsdien is aangepast
   const SS=pl.schedStd; /* waarschuwing 'Athlone-sjabloon' weggehaald (Jurre 14 dec); de herkomst staat nog bij 'Add standard timeline' */
   if(w){ const D=tlDiff(pl,v); if(D.length && (!SS || SS.h!==tlStdHash(v))) h+=`<p class="tl-info">${SS&&SS.h!==tlStdHash(v)?'The standard timeline has been updated since this list was made. ':''}${plural(D.length,'line')} differ${D.length===1?'s':''} from the current standard. <button class="lnk" id="tlCmp">Compare and update…</button></p>`; }
-  if(tlEdit){ h+=`<p class="tl-help">Time: <b>KO-2:00</b> / <b>KO+1:30</b> (moves with the kick-off), <b>17:30</b> (fixed), <b>TBC</b>, or empty for a text line.</p>`;
-    for(const x of rows) h+=`<div class="tl-er" data-id="${esc(x.r.id)}"><input class="tl-l" data-f="label" value="${esc(x.r.label)}" placeholder="What" maxlength="120"><input class="tl-t ${x.a.bad?'bad':''}" data-f="from" value="${esc(x.r.from||'')}" placeholder="From" maxlength="12"><input class="tl-t ${x.b.bad?'bad':''}" data-f="to" value="${esc(x.r.to||'')}" placeholder="Until" maxlength="12"><button class="tl-x ${opsDel===x.r.id?'sure':''}" title="Remove">${opsDel===x.r.id?'Remove?':'✕'}</button><input class="tl-n" data-f="note" value="${esc(x.r.note||'')}" placeholder="Instructions (optional)" maxlength="300"><input class="tl-n f-int" data-f="intn" value="${esc(x.r.intn||'')}" placeholder="Internal note (optional)" maxlength="300"></div>`;
+  if(tlEdit){ const B=tlBads(), fv=(x,f)=>esc(B.get(x.r.id+'|'+f)||x.r[f]||''), fb=(x,f,p)=>p.bad||B.has(x.r.id+'|'+f)?'bad" aria-invalid="true':''; h+=`<p class="tl-help">Time: <b>KO-2:00</b> / <b>KO+1:30</b> (moves with the kick-off), <b>17:30</b> (fixed), <b>TBC</b>, or empty for a text line.</p>`;
+    for(const x of rows) h+=`<div class="tl-er" data-id="${esc(x.r.id)}"><input class="tl-l" data-f="label" value="${esc(x.r.label)}" placeholder="What" maxlength="120"><input class="tl-t ${fb(x,'from',x.a)}" data-f="from" value="${fv(x,'from')}" placeholder="From" maxlength="12"><input class="tl-t ${fb(x,'to',x.b)}" data-f="to" value="${fv(x,'to')}" placeholder="Until" maxlength="12"><button class="tl-x ${opsDel===x.r.id?'sure':''}" title="Remove">${opsDel===x.r.id?'Remove?':'✕'}</button><p class="tl-err" role="alert">${esc(tlErr(x))}</p><input class="tl-n" data-f="note" value="${esc(x.r.note||'')}" placeholder="Instructions (optional)" maxlength="300"><input class="tl-n f-int" data-f="intn" value="${esc(x.r.intn||'')}" placeholder="Internal note (optional)" maxlength="300"></div>`;
     h+=`<div class="tl-foot"><button class="btn" id="tlAdd">+ Add line</button>${tlStdRows(v).length?`<button class="btn ${opsDel==='tlReset'?'sure':''}" id="tlReset" title="Replaces all lines with the standard timeline for ${esc(curVenue().name)}">${opsDel==='tlReset'?'Click again: replace all lines':'↺ Standard timeline ('+esc(curVenue().name)+')'}</button>`:''}${Auth.canWrite('plan:'+tlKey(v))?'<button class="btn" id="tlSetup">Change the standard…</button>':''}</div>`; return h; }
   const n=tlToday(pl,m); const S=tlSorted(rows); const nextId=n!=null ? (S.find(x=>x.a.t!=null && x.a.t>=n)||{r:{}}).r.id : null;
   for(const x of S){ const has=x.a.t!=null, past=n!=null&&has&&(x.b.t!=null?x.b.t:x.a.t)<n, now=n!=null&&has&&x.b.t!=null&&x.a.t<=n&&n<=x.b.t;
@@ -4874,13 +4900,15 @@ function tlBind(){ const body=$('#opsBody');
     if(t.id==='tlSetup'){ stdTlAsk(curVenue().id); }
     else if(t.id==='tlStd'){ tlSetStd(state,curVenue().id); save(); opsRender(); }
     else if(t.id==='tlCmp'){ tlUpdateAsk(); }
-    else if(t.id==='tlReset'){ if(opsDel!=='tlReset'){ opsDel='tlReset'; opsRender(); return; } tlSetStd(state,curVenue().id); opsDel=null; save(); opsRender(); toast('Standard timeline for '+curVenue().name+' loaded'); }
-    else if(t.id==='tlEd'){ tlEdit=!tlEdit; opsDel=null; opsRender(); }
+    else if(t.id==='tlReset'){ if(opsDel!=='tlReset'){ opsDel='tlReset'; opsRender(); return; } tlSetStd(state,curVenue().id); tlBads().clear(); opsDel=null; save(); opsRender(); toast('Standard timeline for '+curVenue().name+' loaded'); }
+    else if(t.id==='tlEd'){ if(tlEdit&&tlBads().size){ const f=body.querySelector('.tl-t.bad'); if(f) f.focus(); toast('Correct or clear the red time first'); return; } tlEdit=!tlEdit; opsDel=null; opsRender(); }
     else if(t.id==='tlAdd'){ if(!Array.isArray(state.sched)) state.sched=[]; state.sched.push({id:'s'+uid()+uid(),label:'',from:'',to:'',note:''}); tlEdit=true; save(); opsRender(); const ls=body.querySelectorAll('.tl-l'); ls.length&&ls[ls.length-1].focus(); }
-    else if(t.classList.contains('tl-x')){ const id=t.closest('.tl-er').dataset.id; if(opsDel!==id){ opsDel=id; opsRender(); return; } state.sched=state.sched.filter(r=>r.id!==id); opsDel=null; save(); opsRender(); } });
+    else if(t.classList.contains('tl-x')){ const id=t.closest('.tl-er').dataset.id; if(opsDel!==id){ opsDel=id; opsRender(); return; } state.sched=state.sched.filter(r=>r.id!==id); tlBads().delete(id+'|from'); tlBads().delete(id+'|to'); opsDel=null; save(); opsRender(); } });
   body.addEventListener('change',ev=>{ const t=ev.target; if(!t.closest('.tl-er')||!opsWrite()) return; const r=(state.sched||[]).find(x=>x.id===t.closest('.tl-er').dataset.id); if(!r) return;
-    const f=t.dataset.f; if(!['label','from','to','note','intn'].includes(f)) return; r[f]=t.value.trim(); if(f==='intn'&&!r.intn) delete r.intn; save();
-    if(f==='from'||f==='to'){ const ok=!tlParse(r[f],0).bad; t.classList.toggle('bad',!ok); } });
+    const f=t.dataset.f; if(!['label','from','to','note','intn'].includes(f)) return; const time=f==='from'||f==='to', B=tlBads(), k=r.id+'|'+f; let v=t.value.trim();
+    if(time){ const n=tlTidy(v); if(n===null) B.set(k,v); else { B.delete(k); t.value=v=n; } }
+    if(!(time&&B.has(k))&&String(r[f]||'')!==v){ r[f]=v; if(f==='intn'&&!r.intn) delete r.intn; save(); }
+    if(time){ const x=tlRows(state,matchById(currentId)).find(x=>x.r.id===r.id), w=t.closest('.tl-er'); if(x&&w){ w.querySelector('.tl-err').textContent=tlErr(x); for(const [g,q] of [['from',x.a],['to',x.b]]){ const e=w.querySelector(`[data-f="${g}"]`), bad=!!q.bad||B.has(r.id+'|'+g); e.classList.toggle('bad',bad); e.toggleAttribute('aria-invalid',bad); } } } });
   setInterval(()=>{ if(opsOpen && opsTab==='tl' && !tlEdit) opsRender(); },30000);
 }
 tlBind();
@@ -5528,16 +5556,17 @@ function stdTlAsk(v,after){ const key=tlKey(v), ven=STADIUMS[v]; if(!ven) return
       <div class="tl-foot"><button class="btn" id="stlAdd">+ Add line</button>${cur.length?`<button class="btn" id="stlCur">Use the timeline of this plan (${cur.length})</button>`:''}${TL_DEFAULTS[v]?'<button class="btn" id="stlOrg">↺ Original list</button>':''}</div><p class="dlg-sum" id="stlErr"></p>`,
     onRender:box=>{ const el=box.querySelector('#stl');
       const draw=()=>{ el.innerHTML=L.length?L.map((r,i)=>`<div class="tl-er" data-i="${i}"><input class="tl-l" data-f="label" value="${esc(r.label)}" placeholder="What" maxlength="120"><input class="tl-t" data-f="from" value="${esc(r.from)}" placeholder="From" maxlength="12"><input class="tl-t" data-f="to" value="${esc(r.to)}" placeholder="Until" maxlength="12"><button class="tl-x" title="Remove" aria-label="Remove">✕</button><input class="tl-n" data-f="note" value="${esc(r.note)}" placeholder="Instructions (optional)" maxlength="300"><input class="tl-n f-int" data-f="intn" value="${esc(r.intn)}" placeholder="Internal note (optional)" maxlength="300"></div>`).join(''):'<p class="ops-empty">No standard timeline for this stadium yet.</p>'; chk(); };
-      const chk=()=>{ let bad=0, no=0; el.querySelectorAll('.tl-t').forEach(t=>{ const b=!!tlParse(t.value,0).bad; t.classList.toggle('bad',b); if(b) bad++; }); L.forEach(r=>{ if(!has(r.label)&&(has(r.from)||has(r.to)||has(r.note)||has(r.intn))) no++; });
-        box.querySelector('#stlErr').textContent=bad?plural(bad,'time')+' cannot be read. Use KO-2:00, 17:30 or TBC.':no?plural(no,'line')+' without a name.':''; $('#dlgOk').disabled=!!(bad||no); };
+      const chk=()=>{ let bad=0, no=0; el.querySelectorAll('.tl-t').forEach(t=>{ const b=tlTidy(t.value)===null; t.classList.toggle('bad',b); if(b) bad++; }); L.forEach(r=>{ if(!has(r.label)&&(has(r.from)||has(r.to)||has(r.note)||has(r.intn))) no++; });
+        box.querySelector('#stlErr').textContent=bad?plural(bad,'time')+' cannot be read. '+TL_HOW:no?plural(no,'line')+' without a name.':''; $('#dlgOk').disabled=!!(bad||no); };
       el.oninput=e=>{ const t=e.target, w=t.closest('.tl-er'); if(!w||!F.includes(t.dataset.f)) return; L[+w.dataset.i][t.dataset.f]=t.value; reset=false; chk(); };
+      el.onchange=e=>{ const t=e.target; if(!t.classList.contains('tl-t')) return; const n=tlTidy(t.value); if(n!==null&&n!==t.value){ t.value=n; L[+t.closest('.tl-er').dataset.i][t.dataset.f]=n; reset=false; } chk(); };
       el.onclick=e=>{ if(!e.target.classList.contains('tl-x')) return; L.splice(+e.target.closest('.tl-er').dataset.i,1); reset=false; draw(); };
       const use=(R,o)=>{ L=R; reset=!!o; draw(); };
       box.querySelector('#stlAdd').onclick=()=>{ L.push({id:'s'+uid()+uid(),label:'',from:'',to:'',note:''}); reset=false; draw(); const x=el.querySelectorAll('.tl-l'); x[x.length-1].focus(); };
       { const b=box.querySelector('#stlCur'); if(b) b.onclick=()=>use(cur.map(r=>({id:r.id,label:r.label,from:r.from||'',to:r.to||'',note:r.note||'',intn:r.intn||''}))); }
       { const b=box.querySelector('#stlOrg'); if(b) b.onclick=()=>use(tlBuiltIn(v),true); }
       draw(); },
-    onOk:()=>{ const rows=L.filter(r=>has(r.label)).map(r=>{ const o={id:r.id}; for(const f of F){ const x=String(r[f]||'').trim(); if(x||f!=='intn') o[f]=x; } return o; });
+    onOk:()=>{ const rows=L.filter(r=>has(r.label)).map(r=>{ const o={id:r.id}; for(const f of F){ const x=f==='from'||f==='to'?tlTidy(r[f])||'':String(r[f]||'').trim(); if(x||f!=='intn') o[f]=x; } return o; });
       const d=db.plans[key]||(db.plans[key]={items:[],routes:[],zones:[]}); // zelfde vorm als elk ander plan
       if(reset){ d.own=false; d.sched=[]; } else { d.own=true; d.sched=rows; }
       save(); toast('Standard timeline for '+ven.name+' saved'); if(opsOpen) opsRender(); menuTpl(); if(after) after(); } }); }
@@ -5826,9 +5855,9 @@ const PR=(()=>{
   const px=(ll,z)=>L.CRS.EPSG3857.latLngToPoint(L.latLng(ll),z), W=1500;
   const img=(u,ms)=>new Promise(r=>{ const i=new Image(); let t=setTimeout(()=>r(null),ms); i.crossOrigin='anonymous'; i.onload=()=>{ clearTimeout(t); r(i); }; i.onerror=()=>{ clearTimeout(t); r(null); }; i.src=u; });
   const AIR=[(z,x,y)=>ESRI+`World_Imagery/MapServer/tile/${z}/${y}/${x}`,'Aerial photo © Esri, Maxar, Earthstar Geographics'], OSM=[(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,'© OpenStreetMap contributors'];
-  async function drawMap(pts,D){ if(!pts.length) return null;
+  async function drawMap(pts,D,rat){ if(!pts.length) return null;
     const A=pts.map(p=>px(p,20)), x0=Math.min(...A.map(p=>p.x)), x1=Math.max(...A.map(p=>p.x)), y0=Math.min(...A.map(p=>p.y)), y1=Math.max(...A.map(p=>p.y)), mpp=40075016.7*Math.cos(pts[0][0]*Math.PI/180)/(256*2**20);
-    const min=160/mpp, w=Math.max(x1-x0,min), h=Math.max(y1-y0,min), pad=75, H=Math.round(Math.max(W*.62,Math.min(W*1.07,(W-2*pad)*h/w+2*pad))), k=Math.min((W-2*pad)/w,(H-2*pad)/h), z=20+Math.log2(k), O=[(x0+x1)/2*k-W/2,(y0+y1)/2*k-H/2];
+    const min=160/mpp, w=Math.max(x1-x0,min), h=Math.max(y1-y0,min), pad=75, H=rat?Math.round(W*rat):Math.round(Math.max(W*.62,Math.min(W*1.07,(W-2*pad)*h/w+2*pad))), k=Math.min((W-2*pad)/w,(H-2*pad)/h), z=20+Math.log2(k), O=[(x0+x1)/2*k-W/2,(y0+y1)/2*k-H/2];
     const at=ll=>{ const q=px(ll,20); return [q.x*k-O[0],q.y*k-O[1]]; }, c=document.createElement('canvas'), g=c.getContext('2d'); c.width=W; c.height=H; g.fillStyle='#e9e6e1'; g.fillRect(0,0,W,H);
     const tiles=async src=>{ const tz=Math.max(1,Math.min(19,Math.ceil(z))), s=256*2**(z-tz), J=[]; for(let x=Math.floor(O[0]/s);x*s<O[0]+W;x++) for(let y=Math.floor(O[1]/s);y*s<O[1]+H;y++) J.push(img(src[0](tz,x,y),9000).then(i=>i&&[i,x*s-O[0],y*s-O[1],s]));
       const R=(await Promise.all(J)).filter(Boolean); if(R.length<J.length*.6) return false; for(const [i,x,y,q] of R) g.drawImage(i,x,y,q+.6,q+.6); return true; };
@@ -5854,18 +5883,19 @@ const PR=(()=>{
   /* ---- inhoud ---- */
   async function build(opt){ const m=matchById(currentId), v=BR.versions(), a=v.a, F=BR.build(opt.ver), app=opt.ver==='app', ph=opt.ph, kinds={item:'items',route:'routes',zone:'zones'};
     const x=t=>esc(opt.con?String(t||''):BR.scrub(t)), sees=t=>String(t==null?'':t).trim(), on=(k,o)=>!ph||phasesOf(k,o).includes(ph);
-    for(const k in kinds) F[kinds[k]]=F[kinds[k]].filter(o=>on(k,o)); const {items:I,routes:Rt,zones:Zn}=F;
+    const SG=opt.sup?BR.groups('sup',F.items):[], every=F.items; for(const k in kinds) F[kinds[k]]=F[kinds[k]].filter(o=>on(k,o)); const {items:I,routes:Rt,zones:Zn}=F;
     const G=[], used=new Set(), put=(l,A)=>{ A=A.filter(o=>!used.has(o.id)); A.forEach(o=>used.add(o.id)); if(A.length) G.push([l,A]); };
     for(const s of BR.groups('sup',I)){ const A=I.filter(o=>s.ids.has(o.id)), S=A.find(o=>o.id===s.k); put(s.k==='-'?'Security posts without a supervisor':'Supervisor: '+s.l,S?[S,...A.filter(o=>o!==S)]:A); }
     for(const t of Object.keys(TYPES)) put(TYPES[t].plural,I.filter(o=>typeKey(o)===t));
     const no=new Map(); let n=0; G.forEach(([,A])=>A.forEach(o=>no.set(o.id,++n))); Rt.forEach((o,i)=>no.set(o.id,'R'+(i+1))); Zn.forEach((o,i)=>no.set(o.id,'Z'+(i+1)));
-    const pos=o=>ph&&o.pos&&o.pos[ph]||o.ll, seen=G.flatMap(g=>g[1]), all=[...seen.map(pos),...Rt.flatMap(r=>r.pts),...Zn.flatMap(z=>z.pts)], c=curVenue().center, near=all.filter(p=>dist(c,p)<450), far=all.length>near.length, D={items:seen,routes:Rt,zones:Zn,no,pos};
-    const inr=near.length?{...D,items:seen.filter(o=>dist(c,pos(o))<450)}:D, maps=!opt.map||!all.length?[]:(await Promise.all([drawMap(near.length?near:all,inr),...(far&&near.length?[drawMap(all,D)]:[])])).filter(Boolean);
+    const mapsOf=async(I,Rt,Zn)=>{ const all=[...I.map(pos),...Rt.flatMap(r=>r.pts),...Zn.flatMap(z=>z.pts)], c=curVenue().center, near=all.filter(p=>dist(c,p)<450), far=all.length>near.length, D={items:I,routes:Rt,zones:Zn,no,pos}; if(!opt.map||!all.length) return [];
+      return (await Promise.all([drawMap(near.length?near:all,near.length?{...D,items:I.filter(o=>dist(c,pos(o))<450)}:D,opt.sup?.43:0),...(far&&near.length?[drawMap(all,D,opt.sup?.43:0)]:[])])).filter(Boolean); };
+    const pos=o=>ph&&o.pos&&o.pos[ph]||o.ll, seen=G.flatMap(g=>g[1]), all=[...seen.map(pos),...Rt.flatMap(r=>r.pts),...Zn.flatMap(z=>z.pts)], maps=opt.sup?[]:await mapsOf(seen,Rt,Zn);
     const rows=t=>x(t).split('\n').map(s=>s.trim()).filter(Boolean).join('<br>'), fld=(l,t)=>sees(t)?`<p><b>${l}:</b> ${rows(t)}</p>`:'', nts=(k,o)=>fld('Instructions',o[NF[k][0]])+(opt.int?fld('Internal notes',o[NF[k][1]]):'');
     const mv=o=>ph||!o.pos?'':PHASE_KEYS.filter(k=>o.pos[k]&&dist(o.ll,o.pos[k])>=5).map(k=>PHASES[k].label.toLowerCase()).join(', '), act=(k,o)=>{ const A=phasesOf(k,o); return ph||A.length>2?'':A.map(p=>PHASES[p]?PHASES[p].label:'').filter(Boolean).join(', '); };
     const post=o=>{ const t=TYPES[typeKey(o)], sub=[o.name?o.role:'',t.label].map(sees).filter(Boolean), body=fld('Tasks',o.tasks)+fld('Responsibilities',o.responsibilities)+nts('item',o)+(opt.con?fld('Contact',o.contact):'')+(act('item',o)?`<p><b>Active:</b> ${act('item',o)} the match</p>`:'')+(mv(o)?`<p><b>Stands somewhere else ${mv(o)} the match.</b></p>`:'');
       return `<tbody><tr><td class="n"><i style="background:${t.color}">${no.get(o.id)}</i></td><td><b>${x(sees(o.name)||sees(o.role)||t.label)}</b><br><small>${x(sub.join(' · '))}</small></td><td>${x(o.zone)||'–'}</td><td>${x(o.shift)||'–'}</td><td>${isOne(o)?1:x(o.staff)||'–'}</td><td>${x(o.radio)||'–'}</td></tr>${body?`<tr><td></td><td colspan="5" class="d">${body}</td></tr>`:''}</tbody>`; };
-    const posts=G.length?`<h2>Posts</h2>`+G.map(([l,A])=>`<table class="t"><thead><tr><th colspan="6" class="g">${x(l)} <span>${plural(A.length,'post')}</span></th></tr><tr><th></th><th style="width:36%">Post</th><th>Location</th><th style="width:15%">Shift</th><th style="width:7%">Staff</th><th style="width:9%">Radio</th></tr></thead>${A.map(post).join('')}</table>`).join(''):'';
+    const table=([l,A])=>`<table class="t"><thead><tr><th colspan="6" class="g">${x(l)} <span>${plural(A.length,'post')}</span></th></tr><tr><th></th><th style="width:36%">Post</th><th>Location</th><th style="width:15%">Shift</th><th style="width:7%">Staff</th><th style="width:9%">Radio</th></tr></thead>${A.map(post).join('')}</table>`, posts=G.length?'<h2>Posts</h2>'+G.map(table).join(''):'';
     const TL=tlSorted(tlRows(F,m)).filter(r=>sees(r.r.label)), tl=TL.length?`<h2>Timeline</h2><table class="t">${TL.map(r=>`<tbody><tr><td class="tm">${r.a.t!=null?hm(r.a.t)+(r.b.t!=null?'–'+hm(r.b.t):''):r.a.tbc?'TBC':'–'}</td><td><b>${x(r.r.label)}</b>${nts('sched',r.r)}</td></tr></tbody>`).join('')}</table>`:'';
     const pr=(ph?[ph]:PHASE_KEYS).map(k=>{ const li=(w,l)=>{ const A=phLines(F.phaseText,k,w); return A.length?`<div><b>${l}</b><ul>${A.map(s=>'<li>'+x(s)+'</li>').join('')}</ul></div>`:''; }, h=li('pri','Priorities')+li('risk','Risks'); return h?`<section class="k"><h3>${PHASES[k].long}</h3><div class="two">${h}</div></section>`:''; }).join('');
     const geo=[...Rt.map(o=>['route',o,rtOf(o),fmt(lineLen(o.pts))+' m']),...Zn.map(o=>['zone',o,ztOf(o),o.capacity&&ztKey(o)!=='restricted'?'Capacity '+fmt(o.capacity):fmt(polyArea(o.pts))+' m²'])], rz=geo.length?`<h2>Routes and zones</h2><table class="t">${geo.map(([k,o,t,s])=>`<tbody><tr><td class="n"><i class="q" style="background:${t.color}">${no.get(o.id)}</i></td><td><b>${x(o.name)||esc(t.label)}</b><br><small>${esc(t.label)} · ${esc(s)}${act(k,o)?' · '+act(k,o)+' the match':''}</small>${nts(k,o)}</td></tr></tbody>`).join('')}</table>`:'';
@@ -5873,11 +5903,19 @@ const PR=(()=>{
     const who=opsWho(), now=new Date().toISOString(), S=v.S, ko=app&&a.ko&&(a.ko.date!==m.date||a.ko.time!==m.time), st=app?`Approved ${when(a.at)}`:S.k==='ok'?`Approved ${when(a.at)}`:S.k==='changed'?'NOT APPROVED: changed after the approval':'NOT APPROVED: this plan can still change', bad=!app&&S.k!=='ok', oldT=app&&tmList(F).length?koOld(F,m,true):'', ttl=(m.home?'Stellenbosch FC vs '+m.opp:m.opp+' vs Stellenbosch FC'), rk=RISK[F.risk], e=F.event||{}, dep=deployOf(I);
     const facts=[['Kick-off',m.postponed?'Postponed':m.time],['Gates open',(TL.find(r=>/^gates?\s+open/i.test(r.r.label.trim())&&r.a.t!=null)||{a:{}}).a.t!=null?hm(TL.find(r=>/^gates?\s+open/i.test(r.r.label.trim())&&r.a.t!=null).a.t):e.gates],['Stadium',curVenue().name],['Expected visitors',e.visitors&&+e.visitors?fmt(+e.visitors):e.visitors],['Match risk',rk&&rk.l],['Security posts',dep.posts||''],['Security staff',dep.staff||''],['Moment',ph?PHASES[ph].long:'Whole match']].filter(f=>sees(f[1]));
     wipe(); const el=document.createElement('div'); el.id='pr'; el.lang='en';
-    el.innerHTML=`<table class="pg"><thead><tr><td><div class="hd"><b>${esc(ttl)}</b><span>${esc(m.postponed?'Postponed':fxLong(m.date,m.time))} · ${esc(curVenue().name)}</span></div><div class="st ${bad?'no':ko?'ko':'ok'}">${esc(st)}${ko?` · <b>The date or kick-off changed after this approval (was ${esc(fxLong(a.ko.date,a.ko.time))})${oldT?'. '+esc(koOldTxt(oldT)):''}</b>`:''}<span>Printed ${when(now)}${who?' by '+esc(who):''}</span></div></td></tr></thead><tbody><tr><td>
-      <h1>Security plan</h1><dl>${facts.map(([k,t])=>`<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>
-      ${maps.map((M,i)=>`<figure class="${i?'pb':''}"><img alt="Map" src="${M.src}"><figcaption>${maps.length>1?(i?'Overview including everything outside the stadium':'Stadium')+' · ':''}Numbers match the list of posts${M.cr?' · '+M.cr:''}</figcaption></figure>`).join('')}${pr?'<h2>Priorities and risks</h2>'+pr:''}${tl}${posts}${rz}${cars}${!all.length&&!TL.length&&!pr&&!cars?'<p>There is nothing in this plan yet.</p>':''}</td></tr></tbody></table>`;
+    const page=(body,sub)=>`<div class="sh"><table class="pg"><thead><tr><td><div class="hd"><b>${esc(ttl)}${sub?' · '+sub:''}</b><span>${esc(m.postponed?'Postponed':fxLong(m.date,m.time))} · ${esc(curVenue().name)}</span></div><div class="st ${bad?'no':ko?'ko':'ok'}">${esc(st)}${ko?` · <b>The date or kick-off changed after this approval (was ${esc(fxLong(a.ko.date,a.ko.time))})${oldT?'. '+esc(koOldTxt(oldT)):''}</b>`:''}<span>Printed ${when(now)}${who?' by '+esc(who):''}</span></div></td></tr></thead><tbody><tr><td>${body}</td></tr></tbody></table></div>`;
+    const DL=f=>`<dl>${f.map(([k,t])=>`<div><dt>${k}</dt><dd>${t}</dd></div>`).join('')}</dl>`, figs=M=>M.map((q,i)=>`<figure class="${i?'pb':''}"><img alt="Map" src="${q.src}"><figcaption>${M.length>1?(i?'Overview including everything outside the stadium':'Stadium')+' · ':''}Numbers match the list of posts${q.cr?' · '+q.cr:''}</figcaption></figure>`).join('');
+    let MM=maps, one='';
+    if(opt.sup){ // één blad per supervisor: eigen taken, eigen posten op de kaart en de tijden. Nummers zijn gelijk aan die in het hele plan
+      const P=[], TT=TL.filter(r=>r.a.t!=null), tt=TT.length?`<div class="tw"><h2>Timeline</h2><div class="tl2">${TT.map(r=>`<p><b>${hm(r.a.t)}${r.b.t!=null?'–'+hm(r.b.t):''}</b> ${x(r.r.label)}</p>`).join('')}</div></div>`:''; MM=[];
+      for(const g of SG){ if(opt.sup!=='*'&&g.k!==opt.sup) continue; const S=every.find(o=>o.id===g.k), A=I.filter(o=>g.ids.has(o.id)&&o!==S); if(!A.length&&(opt.sup==='*'||!S)) continue;
+        const M=await mapsOf([...(S&&no.has(S.id)?[S]:[]),...A],[],[]), nm=S?x(sees(S.name)||sees(S.role)||TYPES[typeKey(S)].label):'', d=deployOf(A), own=S?fld('Tasks',S.tasks)+fld('Responsibilities',S.responsibilities)+nts('item',S)+(opt.con?fld('Contact',S.contact):''):''; MM.push(...M); if(S&&opt.sup!=='*') one=nm;
+        const f=[...(S?[['Function',x(S.role)],['Shift',x(S.shift)],['Radio',x(S.radio)],['Location',x(S.zone)]]:[]),['Kick-off',esc(m.postponed?'Postponed':m.time)],['Gates open',esc((facts.find(q=>q[0]==='Gates open')||[])[1]||'')],['Posts',A.length],['Staff',d.staff||''],['Moment',ph?PHASES[ph].long:'']].filter(q=>sees(q[1]));
+        P.push(page(`<h1>${S?(no.has(S.id)?no.get(S.id)+'. ':'')+nm:'Security posts without a supervisor'}</h1>${DL(f)}${own?`<div class="own">${own}</div>`:''}${figs(M)}${A.length?table(['Posts',A]):''}${tt}`,S?'Supervisor '+nm:'')); }
+      el.className='sup'; el.innerHTML=P.join('')||page('<p>There are no posts for this supervisor in this moment.</p>'); }
+    else el.innerHTML=page(`<h1>Security plan</h1>${DL(facts.map(([k,t])=>[k,esc(t)]))}${figs(maps)}${pr?'<h2>Priorities and risks</h2>'+pr:''}${tl}${posts}${rz}${cars}${!all.length&&!TL.length&&!pr&&!cars?'<p>There is nothing in this plan yet.</p>':''}`);
     document.body.appendChild(el); await Promise.all([...el.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
-    return {name:['Security plan',m.opp,m.date,ph?PHASES[ph].label:'',bad?'NOT APPROVED':''].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,' '),photo:!maps.length||maps.every(M=>M.cr===AIR[1])}; }
+    const plain=document.createElement('i'); plain.innerHTML=one; return {name:[opt.sup?'Supervisor'+(one?' '+plain.textContent:'s'):'Security plan',m.opp,m.date,ph?PHASES[ph].label:'',bad?'NOT APPROVED':''].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,' '),photo:!MM.length||MM.every(M=>M.cr===AIR[1])}; }
   function print(name){ const old=document.title; document.title=name; let done=false; const back=()=>{ if(done) return; done=true; document.title=old; removeEventListener('afterprint',back); };
     addEventListener('afterprint',back); setTimeout(()=>{ try{ window.print(); }catch(e){ toast('Printing is not possible here. Open the dashboard in a browser and try again'); } // op een iPhone gaat de pagina meteen verder: de afdruk blijft staan tot de volgende tik
       setTimeout(()=>{ const f=()=>{ removeEventListener('pointerdown',f,true); removeEventListener('keydown',f,true); back(); wipe(); }; addEventListener('pointerdown',f,true); addEventListener('keydown',f,true); },600); },50); }
@@ -5886,8 +5924,12 @@ const PR=(()=>{
     const ok2=S.k==='ok', oldK=v.app?koOld(BR.build('app'),matchById(currentId),true):'';
     dlg({title:'Print / PDF',ok:'Print / PDF',keep:()=>busy,body:`<p class="dlg-h">Version</p>${v.app?o('prV','Approved version',when(v.a.at)+(oldK?`<br><b class="ko-old">${esc(koOldTxt(oldK))} The working version has the new times.</b>`:''),true,'radio','app'):''}${ok2?'':o('prV','Working version','“Not approved” is printed on every page',!v.app,'radio','work')}
       <p class="dlg-h">Moment</p><select id="prP" aria-label="Moment"><option value="">Whole match</option>${PHASE_KEYS.map(k=>`<option value="${k}">${PHASES[k].long}</option>`).join('')}</select>
+      <p class="dlg-h">Pages</p><select id="prS" aria-label="Pages"></select>
       <p class="dlg-h">Include</p>${o('prM','Map','',true)}${o('prI','Internal notes','',false)}${o('prC','Contact details','Contacts, phone numbers and email addresses',false)}`,
-      onOk:box=>{ if(busy) return false; const q=n=>box.querySelector(`[name=${n}]`).checked, opt={ver:(box.querySelector('[name=prV]:checked')||{}).value||'app',ph:box.querySelector('#prP').value,map:q('prM'),int:q('prI'),con:q('prC')}, b=box.querySelector('#dlgOk'); busy=true; b.disabled=true; b.textContent='Preparing…';
+      onRender:box=>{ const sl=box.querySelector('#prS'), draw=()=>{ const I=BR.build((box.querySelector('[name=prV]:checked')||{}).value||'app').items, G=BR.groups('sup',I).filter(g=>g.k!=='-'), n=G.filter(g=>g.ids.size>1).length, was=sl.value;
+          sl.innerHTML=`<option value="">Whole plan</option><option value="*" ${n?'':'disabled'}>Separate pages per supervisor (${n?plural(n,'supervisor'):'no posts have a supervisor yet'})</option>${G.length?`<optgroup label="One supervisor">${G.map(g=>`<option value="${esc(g.k)}">${esc(g.l)} (${plural(g.ids.size-1,'post')})</option>`).join('')}</optgroup>`:''}`; sl.value=was; if(sl.selectedIndex<0) sl.value=''; };
+        draw(); box.querySelectorAll('[name=prV]').forEach(r=>r.onchange=draw); },
+      onOk:box=>{ if(busy) return false; const q=n=>box.querySelector(`[name=${n}]`).checked, opt={ver:(box.querySelector('[name=prV]:checked')||{}).value||'app',ph:box.querySelector('#prP').value,sup:box.querySelector('#prS').value,map:q('prM'),int:q('prI'),con:q('prC')}, b=box.querySelector('#dlgOk'); busy=true; b.disabled=true; b.textContent='Preparing…';
         build(opt).then(r=>{ busy=false; if(!box.isConnected||currentKey()!==key||!can()){ wipe(); return; } dlgClose(); if(!r.photo) toast('The aerial photo could not be loaded, the map is printed without it'); print(r.name); },e=>{ console.error(e); busy=false; wipe(); if(box.isConnected){ b.disabled=false; b.textContent='Print / PDF'; } toast('Preparing the print failed, please try again'); }); return false; }}); }
   const btn=()=>{ $('#printBtn').style.display=can()?'':'none'; }; $('#printBtn').onclick=ask;
   return {ask,build,btn,wipe}; })();
