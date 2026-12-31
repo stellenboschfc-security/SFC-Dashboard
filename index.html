@@ -1539,10 +1539,14 @@ body.mob .hbtn{width:36px}
 #myBtn{display:none;align-items:center;gap:6px;background:var(--gold);border-color:var(--gold);color:var(--maroon-d);white-space:nowrap}
 #myBtn .pushpin,#myFab .pushpin{font-size:16px}
 body[data-role=steward] #myBtn{display:inline-flex}
-#myFab{display:none;position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:998;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;background:var(--gold);color:var(--maroon-d);font-weight:700;box-shadow:var(--shadow);cursor:pointer}
-body.hdcol[data-role=steward] #myFab{display:flex}
-body.hdcol[data-role=steward]:not(.mob) #drawer.open~#myFab{left:calc((100% - 370px)/2)}
-body.mob.hdcol #drawer.open~#myFab,body.hdcol #ops.open~#myFab{display:none!important}
+body[data-role=steward] #figSec{display:none} /* planningscijfers zijn voor de planner */
+#fabs{display:none;position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:998;gap:10px}
+#fabs button{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:var(--gold);color:var(--maroon-d);font-weight:700;white-space:nowrap;box-shadow:var(--shadow);cursor:pointer}
+#fabs #repFab{background:#fff}
+body.hdcol[data-role=steward] #fabs{display:flex}
+body.hdcol[data-role=steward]:not(.mob) #drawer.open~#fabs{left:calc((100% - 370px)/2)}
+body.mob.hdcol #drawer.open~#fabs,body.hdcol #ops.open~#fabs{display:none!important}
+body[data-role=steward] #opsBtn:not(.on){background:#fff;border-color:#fff;color:var(--maroon-d)}
 body.mob #myBtn{order:3;padding:6px 10px;font-size:12.5px}
 .pin.mine{transform:rotate(-45deg) scale(1.2);box-shadow:0 0 0 4px var(--gold),0 0 0 6px var(--maroon-d),0 4px 10px rgba(0,0,0,.4)}
 .mypin{position:absolute;right:-15px;top:-15px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--maroon-d);color:var(--maroon-d);display:grid;place-items:center;font-size:14px;font-style:normal}
@@ -1918,7 +1922,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   <div class="sec" id="priSec" data-g="plan" style="display:none"></div>
   <div class="sec ph-sec" id="phaseSec" data-g="plan"></div>
 
-  <div class="sec" data-g="plan">
+  <div class="sec" id="figSec" data-g="plan">
     <div id="deploy"></div>
     <div class="stats t3" id="stats"></div>
   </div>
@@ -2006,7 +2010,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
     <div class="ops-ro" id="opsRo" style="display:none">View only: your account can read this log and checklist.</div>
     <div class="ops-body" id="opsBody"></div>
   </div>
-  <button id="myFab"></button>
+  <div id="fabs"><button id="repFab">📣 Report</button><button id="myFab"></button></div>
   <div id="flowTag" role="note">Crowd flow: simulation, not live</div>
   <svg id="bpInk"></svg><div id="bpLaser"></div><div id="bpPanel"></div><div id="bpNote" role="status"></div>
 </div>
@@ -2354,7 +2358,7 @@ function renderPhase(){ renderDeploy(); renderPri();
   $('#phaseSec').innerHTML=`<h3>Match moment <span class="cnt">${now&&now.ph?'now: <b>'+PHASES[now.ph].label+'</b>':''}</span></h3>
     <div class="ph-head"><b style="color:${P.color}">${P.long}</b><span>${isTpl()?'':hm(win[0])+'–'+hm(win[1])+'<br>'}${esc(P.sub)}</span></div>
     ${isTpl()?'':`<div class="ph-tl">${segs}${ticks}${nowMk}</div>`}
-    <div class="ph-focus">${planCount(state)?`In focus now: <b>${fi}</b> of ${state.items.length} posts, <b>${fr}</b> of ${state.routes.length} routes, <b>${fz}</b> of ${state.zones.length} zones. The rest is shown faded.`:'No posts, routes or zones in this plan yet.'}</div>
+    <div class="ph-focus">${opsIsStw()?'What is not active in this moment is shown faded.':planCount(state)?`In focus now: <b>${fi}</b> of ${state.items.length} posts, <b>${fr}</b> of ${state.routes.length} routes, <b>${fz}</b> of ${state.zones.length} zones. The rest is shown faded.`:'No posts, routes or zones in this plan yet.'}</div>
     <div class="fl-box"><label class="ph-opt"><input type="checkbox" id="flOn" ${flowOn?'checked':''}> Crowd flow simulation</label>
       <div class="fl-leg"><span><i style="background:#2fb36b"></i>flowing</span><span><i style="background:#f0a020"></i>busy</span><span><i style="background:#e0362c"></i>crowded / queue</span></div>
       ${flowNote()}
@@ -4280,7 +4284,7 @@ const Gate = (()=>{
 function applyRoleUI(){
   const r=Auth.role(), i=Auth.info()||{}; const b=document.body;
   b.classList.toggle('ro', r==='viewer'||r==='steward');
-  { const ob=$('#opsBtn'); if(ob && ob.firstChild && ob.firstChild.nodeType===3){ ob.firstChild.nodeValue = r==='steward' ? '📋 Timeline' : '📋 Log'; ob.title = r==='steward' ? 'Match timeline and messages for stewards' : 'Live log and checklist for this match'; } }
+  { const ob=$('#opsBtn'); if(ob && ob.firstChild && ob.firstChild.nodeType===3){ ob.firstChild.nodeValue = r==='steward' ? '📣 Report' : '📋 Log'; ob.title = r==='steward' ? 'Report something to the control room, and read messages and the timeline' : 'Live log and checklist for this match'; } }
   b.classList.toggle('nomatch', r!=='admin');
   b.classList.toggle('noimport', r!=='admin');
   b.dataset.role=r||'';
@@ -4515,7 +4519,7 @@ function chkAddStd(pl){ if(!Array.isArray(pl.check)) pl.check=[]; const miss=chk
   // nieuwe punten op hun plek in de groep (na het laatste bestaande punt van die groep)
   for(const [g,x] of miss){ const it={id:stdId('c',g+'|'+x.toLowerCase()), g, text:x, done:false}; /* vaste id: twee keer tegelijk toevoegen geeft geen dubbele punten (Jurre 13 dec) */ let at=-1; pl.check.forEach((c,i)=>{ if(c&&chkG(c.g)===g) at=i; }); if(at<0) pl.check.push(it); else pl.check.splice(at+1,0,it); }
   return miss.length; }
-let opsOpen=false, opsTab=(SFC_MODE==='steward'?'tl':'log'), opsFilter='all', opsSeen=null, opsDel=null, opsUpd=null;
+let opsOpen=false, opsTab='log', opsFilter='all', opsSeen=null, opsDel=null, opsUpd=null;
 const opsWrite = ()=>{ try{ return Auth.canWrite('plan:'+currentKey()); }catch(e){ return false; } };
 const opsWho = ()=>{ try{ const i=Auth.info(); return (i&&i.label)||''; }catch(e){ return ''; } };
 const opsT = iso => { const d=new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Johannesburg'}); };
@@ -4535,7 +4539,7 @@ function opsPhaseAt(iso){ const T=phaseTimes(); const d=new Date(iso); const day
   return n<T.ko?'pre': n<T.ft?'live':'post'; }
 function opsBadge(){ const b=$('#opsBtn'); if(!b) return; const open=opsIsStw()?Urg.unread():opsLog().filter(e=>e.st!=='closed').length; /* beveiligers: ongelezen, want zij kunnen niets sluiten (30 dec) */ const n=b.querySelector('.n'); n.textContent=open||''; n.style.display=open?'':'none'; }
 function opsClose(){ opsOpen=false; const p=$('#ops'); if(p) p.classList.remove('open'); const b=$('#opsBtn'); if(b) b.classList.remove('on'); }
-function opsToggle(){ if(opsOpen){ opsClose(); return; } if(document.body.classList.contains('mob')) document.body.classList.remove('side'); if(selected) closeDrawer(); if(opsIsStw()&&Urg.unread()) opsTab='log'; opsOpen=true; $('#ops').classList.add('open'); $('#opsBtn').classList.add('on'); opsRender(true); }
+function opsToggle(){ if(opsOpen && !(opsIsStw()&&opsTab!=='log')){ opsClose(); return; } /* Report: altijd eerst het meldscherm (Jurre 31 dec) */ if(document.body.classList.contains('mob')) document.body.classList.remove('side'); if(selected) closeDrawer(); if(opsIsStw()) opsTab='log'; opsOpen=true; $('#ops').classList.add('open'); $('#opsBtn').classList.add('on'); opsRender(true); if(opsIsStw()) $('#ops').scrollTop=0; }
 function opsForm(){ const w=opsWrite(), f=$('#opsForm'); if(!f) return;
   f.style.display = (opsTab==='log' && (w||opsIsStw())) ? '' : 'none';
   { const sw=$('#opsStw'); if(sw) sw.closest('label').style.display = opsIsStw() ? 'none' : ''; const tm=$('#opsTime'); if(tm) tm.style.display = opsIsStw() ? 'none' : ''; const cs=$('#opsCat'); if(cs && opsIsStw() && !cs.querySelector('[value=""]')){ cs.insertAdjacentHTML('afterbegin','<option value="">Choose type…</option>'); cs.insertBefore(cs.querySelector('[value=info]'),cs.children[1]); cs.insertBefore(cs.querySelector('[value=question]'),cs.children[1]); cs.value=''; } /* beveiligers kiezen zelf: vraag, mededeling of melding */ const ab=$('#opsAdd'); if(ab) ab.textContent = opsIsStw() ? 'Send' : 'Log'; }
@@ -4716,10 +4720,10 @@ function opsRender(force){ if([...urgLocs()].sort().join('|')!==grpUrg) groupPin
   if(!opsOpen){ L.forEach(e=>opsSeen.add(e.id)); return; }
   const m=matchById(currentId); $('#opsSub').textContent = m&&m.tpl ? m.opp+' · '+venueOf(m).name : m ? (m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC')+' · '+mDay(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : 'Default set-up';
   const C=opsChk(); const nOpen=L.filter(e=>e.st!=='closed').length;
-  if(opsIsStw() && (opsTab==='chk'||opsTab==='ev')) opsTab='tl';
+  if(opsIsStw() && (opsTab==='chk'||opsTab==='ev')) opsTab='log';
   const tp=isTpl(); if(tp) renderStatus(); if(tp && (opsTab==='log'||opsTab==='ev')) opsTab='chk'; // een template heeft geen logboek of evaluatie
-  $('#ops .ops-head b').textContent=tp?'Template':'Match log';
-  $('#opsTabs').innerHTML= opsIsStw() ? `<button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="log" class="${opsTab==='log'?'on':''}">Messages <span>${L.length||''}</span></button>` : `<button data-t="log" class="${opsTab==='log'?'on':''}">Live log <span>${L.length}${nOpen?' · '+nOpen+' open':''}</span></button><button data-t="chk" class="${opsTab==='chk'?'on':''}">Checklist <span>${C.length?(tp?'':C.filter(c=>c.done).length+'/')+C.length:''}</span></button><button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="ev" class="${opsTab==='ev'?'on':''}">Evaluation</button>`;
+  $('#ops .ops-head b').textContent=tp?'Template':opsIsStw()?'Report & messages':'Match log';
+  $('#opsTabs').innerHTML= opsIsStw() ? `<button data-t="log" class="${opsTab==='log'?'on':''}">Report &amp; messages <span>${L.length||''}</span></button><button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button>` : `<button data-t="log" class="${opsTab==='log'?'on':''}">Live log <span>${L.length}${nOpen?' · '+nOpen+' open':''}</span></button><button data-t="chk" class="${opsTab==='chk'?'on':''}">Checklist <span>${C.length?(tp?'':C.filter(c=>c.done).length+'/')+C.length:''}</span></button><button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="ev" class="${opsTab==='ev'?'on':''}">Evaluation</button>`;
   if(tp) $('#opsTabs').querySelectorAll('[data-t=log],[data-t=ev]').forEach(b=>b.remove());
   $('#opsTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ opsTab=b.dataset.t; opsDel=null; opsRender(); });
   opsForm(); const ro=!opsWrite(); $('#opsRo').style.display = ro&&!opsIsStw() ? '' : 'none';
@@ -4751,7 +4755,7 @@ function opsBind(){ const body=$('#opsBody');
     else if(t.classList.contains('ops-asave')){ if(!isAdmin()) return; const i=card.querySelector('.ops-uin'), v=i.value.trim(); if(!v){ i.focus(); toast('Give a reason first'); return; } archive(e,v); opsDel=null; save(); opsRender(); toast('Entry archived'); } });
   $('#opsAdd').onclick=opsAdd; opsQuickBind();
   $('#opsText').addEventListener('keydown',ev=>{ if(ev.key==='Enter' && (ev.ctrlKey||ev.metaKey)){ ev.preventDefault(); opsAdd(); } });
-  $('#opsBtn').onclick=opsToggle; $('#opsClose').onclick=opsClose;
+  $('#opsBtn').onclick=$('#repFab').onclick=opsToggle; $('#opsClose').onclick=opsClose;
 }
 /* checklist van de eerstvolgende thuiswedstrijd op het startscherm (Jurre 9 dec) */
 let menuChkAll=false;
@@ -5151,6 +5155,7 @@ function statusAsk(st){ const f=planFacts(state), g=[...matchGaps(state),...plan
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
     onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>{ missBind(box,dlgClose); gapBind(box,dlgClose); } }); }
 function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; sideSt(); const m=matchById(currentId);
+  if(opsIsStw()){ const k=m&&RISK[state.risk], n=m&&PHASE_KEYS.some(x=>phLines(state.phaseText,x,'pri').length||phLines(state.phaseText,x,'risk').length); el.style.display=m&&(k||!n)?'':'none'; el.innerHTML=k?`<div class="rk-row" style="margin:0"><span>Match risk</span>${riskBadge(state)}</div>`:n?'':'<p class="hint" style="margin:0">Your own tasks are under My post.</p>'; updateBanner(); return; } // beveiligers: geen planstatus, tellingen of goedkeuring (Jurre 31 dec)
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
   const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=[...(w?matchGaps(state):[]),...planGaps(f,w)], M=w?postGaps(state):{n:0}, N=w&&S.k!=='ok'?nameGaps(state):{n:0};
   const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
@@ -5450,6 +5455,9 @@ var Mine=(()=>{
     L.polyline([a,b],{color:'#e07b00',weight:4,dashArray:'6 8',interactive:false}).addTo(mvL); map.fitBounds(L.latLngBounds([a,b]).pad(.6),{maxZoom:19}); }
 
   /* --- eigen post --- */
+  // al een eigen post: eerst vragen, anders gaan meldingen ongemerkt over de verkeerde post
+  function pinAsk(i){ const o=find('item',i), p=post(); if(!o) return; if(!id()||id()===i){ pin(i); return; }
+    dlg({title:'Change your post?',ok:'Change my post',body:`<p>${p?`Your post is now <b>${esc(itemTitle(p))}</b>.`:'You already have a post.'} Change it to <b>${esc(itemTitle(o))}</b>?</p><p>Updates and the location in your reports will then be about ${esc(itemTitle(o))}.</p>`,onOk:()=>pin(i)}); }
   function pin(i){ const o=find('item',i); if(!o||!on()) return; const P=rd(PIN_KEY); P[key()]=i; wr(PIN_KEY,P); const S=rd(SEEN_KEY), C=S.c&&S.c[key()]; if(C){ C.post=clone(core(o)); delete C.gone; wr(SEEN_KEY,S); } redo(); toast('Pinned as your post'); }
   function unpin(){ const P=rd(PIN_KEY); delete P[key()]; wr(PIN_KEY,P); const S=rd(SEEN_KEY), C=S.c&&S.c[key()]; if(C){ C.post=null; wr(SEEN_KEY,S); } redo(); toast('Post unpinned'); }
   function redo(){ mvL.clearLayers(); renderMap(); refresh3D(); if(selected) openDrawer(); check(); }
@@ -5473,8 +5481,8 @@ var Mine=(()=>{
   // bovenaan het postvenster van de eigen post
   function box(o){ if(!on()||o.id!==id()) return ''; const ph=phasesOf('item',o), n=phNow();
     return `<div class="my-box"><span class="my-tag">${PINSVG} My post</span>${n&&!ph.includes(n)?`<div class="my-off"><b>Not active ${PHASES[n].long.toLowerCase()}.</b> Active: ${ph.map(k=>PHASES[k].label).join(', ')}.</div>`:''}${o.pos&&Object.keys(o.pos).length?`<div class="my-sp">Location: ${PHASE_KEYS.filter(k=>ph.includes(k)).map(k=>`<button data-mp="${k}" class="${momentOn&&curPhase===k?'on':''}">${PHASES[k].label}</button>`).join('')}</div>`:''}</div>`; }
-  const btn=o=>!on()?'':o.id===id()?`<button class="btn" id="dPin">${PINSVG} Unpin my post</button>`:`<button class="btn pri" id="dPin">${PINSVG} Pin as my post</button>`;
-  function bind(o){ const b=$('#dPin'); if(b) b.onclick=()=>o.id===id()?unpin():pin(o.id); $('#drawer').querySelectorAll('[data-mp]').forEach(x=>x.onclick=()=>toPhase(x.dataset.mp)); }
+  const btn=o=>!on()?'':o.id===id()?`<button class="btn" id="dPin">${PINSVG} Unpin my post</button>`:`<button class="btn${id()?'':' pri'}" id="dPin">${PINSVG} ${id()?'Make this my post':'Pin as my post'}</button>`;
+  function bind(o){ const b=$('#dPin'); if(b) b.onclick=()=>o.id===id()?unpin():pinAsk(o.id); $('#drawer').querySelectorAll('[data-mp]').forEach(x=>x.onclick=()=>toPhase(x.dataset.mp)); }
   { const b=$('#myBtn'), f=$('#myFab'); b.innerHTML=f.innerHTML=PINSVG+'<span>My post</span>'; b.onclick=()=>go(); f.onclick=()=>go(); }
   if(window.ResizeObserver) new ResizeObserver(size).observe($('#gn'));
   setInterval(()=>{ const p=on()&&selected&&post(), e=$('#drawer.open .my-box'); if(!p||!e||selected.id!==p.id) return; const t=document.createElement('div'); t.innerHTML=box(p); if(t.innerHTML!==e.outerHTML){ e.outerHTML=t.innerHTML; bind(p); } },30000); // 'niet actief' volgt de klok
