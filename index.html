@@ -1523,6 +1523,7 @@ body.mob .hbtn{width:36px}
 .st-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.st-row small{color:var(--muted);font-size:11.5px}.st-row+.st-row{margin:5px 0}
 .st-facts{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;color:var(--muted);margin:8px 0 4px}.st-facts b{color:var(--ink)}
 .st-gaps{margin:4px 0 6px;padding-left:18px;font-size:12px;color:#8a5a00}
+.st-back{border-left:4px solid #b35c00;background:rgba(179,92,0,.1);border-radius:6px;padding:8px 10px;margin:8px 0} .st-back p{margin:4px 0 0;white-space:pre-line;overflow-wrap:anywhere} .sb-l{display:block;font-weight:600;margin:10px 0 4px} #sbWhy{width:100%;box-sizing:border-box;font-size:16px;padding:8px;resize:vertical} #sbWhy.bad{outline:2px solid #b3261e}
 .st-note{font-size:12px;color:#b3261e;margin:4px 0}
 .st-seen{font-size:12px;color:var(--muted);margin:4px 0}.st-df{margin-top:8px;font-size:12.5px}.st-df summary{cursor:pointer;font-weight:600}
 .df-c-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.df-c{background:var(--c);color:#fff;font-weight:700;font-size:11.5px;padding:2px 9px;border-radius:999px}
@@ -5084,19 +5085,27 @@ function koMoves(p,d){ const A=tlRows(p,{time:d.was.time}), B=tlRows(p,{time:d.n
 function koBox(p,d){ const M=koMoves(p,d), same=d.was.time===d.now.time;
   return `<div class="st-ko"><b>${same?'Match date':'Kick-off'} changed</b><div>${esc(same?fxLong(d.was.date):d.was.date===d.now.date?d.was.time||'—':fxLong(d.was.date,d.was.time))} → <b>${esc(same?fxLong(d.now.date):d.was.date===d.now.date?d.now.time||'—':fxLong(d.now.date,d.now.time))}</b></div>`+
     (M.length?`<details open><summary>${plural(M.length,'timeline line')} moved</summary><table>${M.map(x=>`<tr><td>${esc(x.l)}</td><td>${esc(x.o||'—')}</td><td>→ <b>${esc(x.n||'—')}</b></td></tr>`).join('')}</table></details>`:'')+'</div>'; }
-function setApproval(st){ const w=canWriteCur(); if(!w){ toast('Your account can only view this plan'); return; }
+function setApproval(st,why){ const w=canWriteCur(); if(!w){ toast('Your account can only view this plan'); return; }
   if(!isAdmin() && (st==='approved' || (state.approval||{}).st==='approved')){ toast(st==='approved'?'Only an admin can approve a plan':'Only an admin can change the approval'); return; }
   const a=Object.assign({},state.approval||{}), t=new Date().toISOString(), by=opsWho();
-  const hist=apprHist(a,{st:st||'prog', by, at:t}); delete a.req;
+  const hist=apprHist(a,{st:st||(why?'back':'prog'), by, at:t}); delete a.req; if(why) a.back={why,by,at:t}; else if(st==='approved') delete a.back;
   if(st){ a.st=st; a.by=by; a.at=t; ['sig','sx','v','chk','ko','snap'].forEach(k=>delete a[k]);
     if(st==='approved'){ a.v=2; a.sig=planSig(state,true); a.sx=sha256(planCore(state,true)); a.chk=chkSnap(state); a.ko=koOf(state,matchById(currentId)); a.snap=planSnap(state); } }
   else { ['st','sig','sx','v','chk','ko','snap'].forEach(k=>delete a[k]); a.by=by; a.at=t; }
   a.hist=hist; state.approval=a; save(); renderStatus(); }
 // gewijzigd na goedkeuring: opnieuw ter beoordeling aanbieden (of terugnemen), de goedkeuring blijft staan
-function askReview(on){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
+function askReview(on,why){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; }
   const a=Object.assign({},state.approval||{}), at=new Date().toISOString(), by=opsWho(); if(a.st!=='approved') return;
-  if(on) a.req={by,at,for:a.at}; else delete a.req;
-  a.hist=apprHist(a,{st:on?'review':'unreview',by,at}); state.approval=a; save(); renderStatus(); }
+  if(on) a.req={by,at,for:a.at}; else delete a.req; if(!on&&why) a.back={why,by,at};
+  a.hist=apprHist(a,{st:on?'review':why?'back':'unreview',by,at}); state.approval=a; save(); renderStatus(); }
+/* terugsturen met een reden (Jurre 31 dec): approval.back {why,by,at} blijft staan tot het plan is goedgekeurd. Alleen admins en 'Can edit plans' krijgen de reden, de database haalt hem weg voor kijkers en stewards (stap 15) */
+const backOf=a=>a&&a.back&&typeof a.back.why==='string'&&a.back.why.trim()?a.back:null;
+function sendBack(){ const rv=(state.approval||{}).st==='approved', k=currentKey();
+  dlg({title:'Send this plan back', ok:'Send back', body:`<p class="who">${esc(state.event.match||'This plan')}</p><label class="sb-l" for="sbWhy">What needs to change?</label><textarea id="sbWhy" rows="4" maxlength="500"></textarea><p class="hint">Admins and accounts that can edit plans see this until the plan is approved. Stewards and view-only accounts do not.</p>`,
+    onRender:box=>{ const t=box.querySelector('#sbWhy'); t.oninput=()=>t.classList.remove('bad'); t.focus(); },
+    onOk:box=>{ const t=box.querySelector('#sbWhy'), why=t.value.trim(), a=state.approval||{}; if(!why){ t.classList.add('bad'); t.focus(); toast('Write what needs to change'); return false; }
+      if(currentKey()!==k||!(rv?a.st==='approved'&&a.req&&a.req.for===a.at:a.st==='review')){ toast('This plan is no longer waiting for approval'); return; }
+      if(rv) askReview(false,why); else setApproval(null,why); toast('Plan sent back'); } }); }
 function statusAsk(st){ const f=planFacts(state), g=planGaps(f,true), M=postGaps(state), D=planStatus(state,matchById(currentId)).d, X=curDiff();
   const what = st==='approved' ? 'Approve this plan' : 'Mark this plan ready for review';
   dlg({title:what, ok: st==='approved'?(M.n?'Approve anyway':'Approve'):'Mark ready for review', okCls:'pri',
@@ -5112,6 +5121,7 @@ function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; 
     : `<div class="rk-row"><span>Match risk</span>${rk&&RISK[rk]?riskBadge(state):'<i class="rk-none">not set'+(w?' · set it in ✎ Edit':'')+'</i>'}</div>`;
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
+  { const B=w&&S.k!=='ok'?backOf(a):null; if(B) h+=`<div class="st-back"><b>${S.k==='review'||S.rv?'Sent back earlier':'Sent back'}</b> <small>${esc(opsD(B.at)+' '+opsT(B.at))}${B.by?' · '+esc(B.by):''}</small><p>${esc(B.why)}</p></div>`; }
   if(w) h+=tmBox(state,true);
   if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+(/^No priorities/.test(x)?`<button class="lnk" id="stPri">${esc(x)}</button>`:esc(x))+'</li>').join('')}</ul>`;
   h+=missHtml(M)+(M.n&&canWriteCur()?'<button class="btn" id="stTab" style="margin:0 0 8px">Fill in as a table</button>':'');
@@ -5121,14 +5131,16 @@ function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; 
   if(X) h+=`<div class="df-c-row">${diffChips(X)}</div><div class="st-act"><button class="btn" id="dfMap">${diffOn?'Hide on the map':'Show on the map'}</button></div><details class="st-df" ${diffOpen?'open':''}><summary>What changed since the approval</summary>${diffHtml(X)}</details>`;
   if(w){ h+='<div class="st-act">';
     if(S.k==='none'||S.k==='prog'||(S.k==='changed'&&!S.rv&&!adm)) h+=`<button class="btn" id="stReview">Mark ready for review</button>`;
-    if(S.k==='review') h+=`<button class="btn" id="stBack">Back to in progress</button>`;
-    if(S.rv) h+=`<button class="btn" id="stUnrev">Undo ready for review</button>`;
+    const own=x=>!adm||!x||x.by===opsWho(); // zelf aangeboden: gewoon terugnemen, van een ander: terugsturen met een reden
+    if(S.k==='review'&&!own(a)||S.rv&&!own(a.req)) h+=`<button class="btn" id="stSend">Send back</button>`;
+    else if(S.k==='review') h+=`<button class="btn" id="stBack">Back to in progress</button>`;
+    else if(S.rv) h+=`<button class="btn" id="stUnrev">Undo ready for review</button>`;
     if(adm && S.k!=='ok' && S.k!=='none') h+=`<button class="btn pri" id="stApprove">${S.k==='changed'?'Approve again':'Approve'}</button>`;
     if(adm && (S.k==='ok'||S.k==='changed')) h+=`<button class="btn" id="stWithdraw">Withdraw approval</button>`;
     if(!adm && S.k!=='none' && S.k!=='prog' && S.k!=='review') h+=`<span class="hint">Only an admin can approve.</span>`;
     h+='</div>'; }
   const H=(Array.isArray(state.hist)?state.hist:[]).filter(x=>x&&x.t).slice(-12).reverse(), AH=(Array.isArray(a.hist)?a.hist:[]).slice(-6).reverse();
-  if(H.length||AH.length) h+=`<details class="st-hist"><summary>Change history</summary>${AH.map(x=>`<div><b>${esc(opsD(x.at)+' '+opsT(x.at))}</b> ${esc(x.st==='unreview'?'Ready for review undone':(ST_META[x.st==='approved'?'ok':x.st]||ST_META.prog).l)}${x.by?' · '+esc(x.by):''}</div>`).join('')}${H.map(x=>`<div><b>${esc(opsD(x.t)+' '+opsT(x.t))}</b> ${esc((x.s||[]).map(s=>SECS[s]||s).join(', '))}${x.by?' · '+esc(x.by):''}</div>`).join('')}</details>`;
+  if(H.length||AH.length) h+=`<details class="st-hist"><summary>Change history</summary>${AH.map(x=>`<div><b>${esc(opsD(x.at)+' '+opsT(x.at))}</b> ${esc(x.st==='unreview'?'Ready for review undone':x.st==='back'?'Sent back':(ST_META[x.st==='approved'?'ok':x.st]||ST_META.prog).l)}${x.by?' · '+esc(x.by):''}</div>`).join('')}${H.map(x=>`<div><b>${esc(opsD(x.t)+' '+opsT(x.t))}</b> ${esc((x.s||[]).map(s=>SECS[s]||s).join(', '))}${x.by?' · '+esc(x.by):''}</div>`).join('')}</details>`;
   const mo=[...el.querySelectorAll('.st-miss details')].map(d=>d.open?d.querySelector('summary').textContent.split(' missing')[0]:''); // opengeklapte regels open laten
   el.innerHTML=h; updateBanner(); el.querySelectorAll('.st-miss details').forEach(d=>{ d.open=mo.includes(d.querySelector('summary').textContent.split(' missing')[0]); }); missBind(el); { const b=$('#stTab'); if(b) b.onclick=()=>PT.open(true); }
   const on=(id,fn)=>{ const b=$('#'+id); if(b) b.onclick=fn; };
@@ -5136,7 +5148,7 @@ function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; 
   { const d=el.querySelector('.st-df'); if(d) d.ontoggle=()=>{ diffOpen=d.open; }; el.querySelectorAll('[data-df]').forEach(b=>{ b.onclick=()=>diffGo(X.map[+b.dataset.df]); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); b.click(); } }; }); }
   el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
   on('stPri',priGo); on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
-  on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
+  on('stSend',sendBack); on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later. Until then, stewards and view-only accounts see the plan as it is now, marked as not approved.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
 
@@ -5510,6 +5522,7 @@ function waitList(){ let r=null; try{ r=Auth.role(); }catch(e){} if(r!=='admin'&
     if(!dayOver(m,td)){ const S=planStatus(p,m), q=openQText(log), a=S.a||{};
       if(q) L.push({m,go:'log',c:'#ff8a7a',t:q[0].toUpperCase()+q.slice(1),s:vs(m)});
       if(adm&&(S.k==='review'||S.rv)) L.push({m,go:'plan',c:'#e8be5a',t:'Approve the plan',s:vs(m)+(at(S.rv?a.req:a)?' · marked '+at(S.rv?a.req:a):'')});
+      else if(!adm&&!S.rv&&S.k!=='ok'&&S.k!=='review'&&backOf(a)) L.push({m,go:'plan',c:'#e8be5a',t:'Plan sent back: see what needs to change',s:vs(m)+' · '+at(a.back)});
       else if(S.k==='changed'&&!S.rv) L.push({m,go:'plan',c:'#e8be5a',t:adm?'Changed after approval: approve again':'Changed after approval: mark ready for review',s:vs(m)});
     } else if(m.date>=from){ const o=log.filter(e=>e.st!=='closed').length, E=evOf(p), used=log.length||opsArchOf(p)||(p.approval||{}).st==='approved', ev=used&&!E.good.trim()&&!E.improve.trim()&&!E.actions.length;
       if(o||ev) L.push({m,go:o?'log':'ev',c:'#8fc7ff',t:'Finish this match',s:vs(m)+' · '+[o?plural(o,'log entry','log entries')+' still open':'',ev?'evaluation not filled in':''].filter(Boolean).join(', ')+(log.length&&logKeepOf(m)?'. Log is kept until '+logKeepOf(m):'')}); } }
