@@ -1068,6 +1068,10 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 .kv dd,#drawer h2,#drawer h3,#drawer .dsec,.tl-b,.ops-c .t{overflow-wrap:anywhere;min-width:0}
 .kv dd.e{color:var(--muted);font-weight:400}.kv dd.e.m,.dsec .none.m{color:#a64b00;font-weight:600;font-style:normal}
 .dsec{margin:14px 0}
+.mt-h{margin:8px 0 3px;padding-left:7px;border-left:4px solid var(--c);font-weight:700;font-size:.92em}
+.form details.mt{margin:6px 0 4px;border:1px solid var(--line);border-radius:8px;padding:0 9px}.form details.mt[open]{padding-bottom:9px}.form details.mt summary{cursor:pointer;padding:8px 0;font-size:12.5px;font-weight:600;color:var(--maroon)}
+.form details.mt>div{border-left:4px solid var(--c);padding-left:8px;margin-bottom:8px}.form details.mt label{margin:0 0 3px;color:inherit}.form details.mt textarea{min-height:52px}body.mob .form details.mt summary{padding:13px 0}
+.bp-p em u{text-decoration:none;font-weight:700;padding-left:5px;border-left:4px solid var(--c)}
 .dsec h4{margin:0 0 6px;font-family:"Barlow Condensed";letter-spacing:.1em;text-transform:uppercase;color:var(--maroon);font-size:14px}
 .dsec ul{margin:0;padding-left:18px;line-height:1.55}
 .dsec .none{color:var(--muted);font-size:13px;font-style:italic}
@@ -2293,6 +2297,15 @@ function autoPhases(kind,o){ return ['pre','live','post']; } /* standaard alle m
 const phasesOf = (kind,o) => (Array.isArray(o.phases) && o.phases.length) ? o.phases : autoPhases(kind,o);
 const phaseOn = (kind,o) => !(BR.on&&kind==='item'&&selected&&selected.kind==='item'&&selected.id!==o.id) && (!momentOn || phasesOf(kind,o).includes(curPhase));
 window.__SFC_PHASEON = phaseOn;
+/* TAKEN PER MOMENT (Jurre 31 dec): tasks en responsibilities gelden voor de hele wedstrijd; tasks_pre / tasks_live / tasks_post (en responsibilities_…) zijn een extra tekst voor dat moment.
+   Een tekst bij een moment waarop de post niet wordt gebruikt blijft bewaard, maar wordt nergens getoond. */
+const MT_L=[['tasks','Tasks'],['responsibilities','Responsibilities']], MT_X=MT_L.flatMap(([f,l])=>PHASE_KEYS.map(k=>[f+'_'+k,l+' · '+PHASES[k].label,f,k])), MT_ALL=MT_L.flatMap(([f,l])=>[[f,l],...MT_X.filter(x=>x[2]===f)]), mtOf=f=>MT_X.find(x=>x[0]===f);
+// [moment ('' = hele wedstrijd), tekst]; ph = alleen de algemene tekst en die van dit moment
+const mtTexts=(o,f,ph)=>{ const P=phasesOf('item',o); return [['',o[f]],...PHASE_KEYS.filter(k=>P.includes(k)&&(!ph||!P.includes(ph)||k===ph)).map(k=>[k,o[f+'_'+k]])].filter(x=>has(x[1])); };
+const mtAny=(o,f)=>mtTexts(o,f).length>0, mtFull=(o,f)=>has(o[f])||phasesOf('item',o).every(k=>has(o[f+'_'+k])); // volledig: een algemene tekst, of een tekst bij elk moment van de post
+// lijst voor een paneel: L maakt van een tekst een lijst, E = wat er staat als er niets is ingevuld
+const mtHtml=(o,f,ph,L,E,gap)=>{ const A=mtTexts(o,f,ph), h=k=>`<div class="mt-h" style="--c:${PHASES[k].color}">${PHASES[k].long}</div>`; if(!A.length) return E;
+  const miss=gap&&!has(o[f])?PHASE_KEYS.filter(k=>phasesOf('item',o).includes(k)&&(!ph||k===ph)&&!has(o[f+'_'+k])):[]; return PHASE_KEYS.reduce((t,k)=>{ const a=A.find(x=>x[0]===k); return t+(a?h(k)+L(a[1]):miss.includes(k)?h(k)+E:''); },A[0][0]===''?L(A[0][1]):''); };
 /* eigen plek per moment (item.pos[pre|live|post]); zonder eigen plek de standaardplek item.ll */
 const posOf = it => (momentOn && it.pos && it.pos[curPhase]) || it.ll;
 window.__SFC_POS = posOf;
@@ -2315,7 +2328,7 @@ function phaseTimes(){
   const ko=toMin(m&&m.time) ?? toMin(e.time) ?? 15*60+30; // één aftraptijd: die uit het wedstrijdschema (Jurre 13 dec)
   // poorten open: uit de regel 'Gates open' van het tijdschema (Jurre 14 dec: geen apart veld meer)
   let gates=null, gSrc='timeline'; { const g=tlRows(state,m).find(x=>/^gates?\s+open/i.test(String(x.r.label||'').trim()) && x.a.t!=null); if(g) gates=g.a.t; }
-  if(gates==null){ for(const it of (BR.on?BR.full:state).items){ const x=/gates open (\d{1,2}:\d{2})/i.exec(it.tasks||''); if(x){ gates=toMin(x[1]); gSrc='plan'; break; } } }
+  if(gates==null){ for(const it of (BR.on?BR.full:state).items){ const x=/gates open (\d{1,2}:\d{2})/i.exec([it.tasks,it.tasks_pre].filter(Boolean).join('\n')); if(x){ gates=toMin(x[1]); gSrc='plan'; break; } } }
   if(gates==null || gates>=ko){ gates=ko-120; gSrc='est'; }
   const ft=ko+115, clear=ft+60, start=gates-60; // eindsignaal = aftrap + 1:55
   return {ko,gates,gSrc,ft,clear,start,date:(m&&m.date)||e.date||''};
@@ -3336,7 +3349,8 @@ function drawerRefresh(){ // online wijziging binnengekomen terwijl het paneel o
   const o=selected&&find(selected.kind,selected.id); if(!o||!$('#drawer').classList.contains('open')) return; const F=drawerFields(); if(!F.length){ openDrawer(); return; }
   { const f=F.find(x=>x.dataset.f==='supId'); if(f){ const v=f.value; f.innerHTML=supOpts(o); f.value=v; if(f.selectedIndex<0) f.value=''; } } // lijst met supervisors bijwerken, keuze laten staan
   F.forEach(f=>{ const v=drawerVal(o,f.dataset.f); const n=v==null?'':String(v).replace(/\r\n?/g,'\n'); if(n===f.init) return; if(f.value===f.init) f.value=n; f.init=n; }); stfShow();
-  const ph=phasesOf(selected.kind,o); $('#drawer').querySelectorAll('[data-ph]').forEach(c=>c.checked=ph.includes(c.dataset.ph)); }
+  const ph=phasesOf(selected.kind,o); $('#drawer').querySelectorAll('[data-ph]').forEach(c=>c.checked=ph.includes(c.dataset.ph));
+  $('#drawer').querySelectorAll('[data-mt]').forEach(d=>{ const [f,k]=d.dataset.mt.split('_'), t=d.querySelector('textarea'); d.hidden=!mtShow(o,f,k)&&!t.value; d.querySelector('small').textContent=mtOff(o,k); if(has(o[d.dataset.mt])) d.closest('details').open=true; }); }
 const val = (v,m) => v ? `<dd>${esc(v)}</dd>` : `<dd class="e${m?' m':''}">to be filled in</dd>`; // m = verplicht bij een beveiligingspost: oranje
 const bullets = (txt,m) => { const l=String(txt||'').split('\n').map(s=>s.trim()).filter(Boolean); return l.length?'<ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':`<div class="none${m?' m':''}">Not filled in yet</div>`; };
 
@@ -3348,6 +3362,10 @@ const noteForm=(kind,o)=>{ const [a,b]=NF[kind]; return `<label>Instructions</la
         <label>Internal notes <small>(admins and editors only)</small></label><textarea data-f="${b}" class="f-int" style="min-height:56px">${esc(o[b])}</textarea>`; };
 const noteView=(kind,o,always)=>{ const [a,b]=NF[kind], t=x=>`<div style="white-space:pre-wrap">${esc(x)}</div>`;
   return (o[a]||always?`<div class="dsec"><h4>Instructions</h4>${o[a]?t(o[a]):'<div class="none">Not filled in yet</div>'}</div>`:'')+(o[b]&&seeInt()?`<div class="dsec d-int"><h4>Internal notes</h4>${t(o[b])}</div>`:''); };
+// uitklapbaar blok onder Tasks en Responsibilities; open zodra er iets in staat
+const mtOpen=new Set(), mtShow=(o,f,k)=>phasesOf('item',o).includes(k)||has(o[f+'_'+k]), mtOff=(o,k)=>phasesOf('item',o).includes(k)?'':' (this post is not used then)';
+const mtForm=(o,f)=>`<details class="mt" data-mtf="${f}" ${mtOpen.has(o.id+f)||PHASE_KEYS.some(k=>has(o[f+'_'+k]))?'open':''}><summary>Extra per match moment</summary>${PHASE_KEYS.map(k=>`<div data-mt="${f}_${k}" style="--c:${PHASES[k].color}" ${mtShow(o,f,k)?'':'hidden'}><label>${PHASES[k].label}<small>${mtOff(o,k)}</small></label><textarea data-f="${f}_${k}" aria-label="${mtOf(f+'_'+k)[1]}" placeholder="Only ${PHASES[k].long.toLowerCase()}">${esc(o[f+'_'+k])}</textarea></div>`).join('')}</details>`;
+$('#drawer').addEventListener('toggle',e=>{ const d=e.target, f=d.dataset&&d.dataset.mtf; if(f) mtOpen[d.open?'add':'delete']($('#drawer').dataset.o+f); },true);
 function openDrawer(){
   if(!selected) return; if(opsOpen) opsClose(); const o=find(selected.kind,selected.id); if(!o){closeDrawer();return;}
   const d=$('#drawer'); let color, typeLabel, glyph='', title, body='', foot='';
@@ -3364,18 +3382,18 @@ function openDrawer(){
         ${isSecPost(o)?`<label>Supervisor</label><select data-f="supId">${supOpts(o)}</select>`:''}
         <div class="two"><div data-stf ${isOne(o)?'hidden':''}><label>Number of staff</label><input data-f="staff" type="number" min="0" step="1" value="${esc(o.staff)}" placeholder="e.g. 4"></div>
         <div><label>Contact</label><input data-f="contact" value="${esc(o.contact)}" placeholder="Phone or call sign"></div></div>
-        <label>Tasks <small>(one per line)</small></label><textarea data-f="tasks" placeholder="e.g. Bag check at North entrance">${esc(o.tasks)}</textarea>
-        <label>Responsibilities <small>(one per line)</small></label><textarea data-f="responsibilities" placeholder="e.g. Report incidents to the command post">${esc(o.responsibilities)}</textarea>
+        <label>Tasks <small>(whole match, one per line)</small></label><textarea data-f="tasks" placeholder="e.g. Bag check at North entrance">${esc(o.tasks)}</textarea>${mtForm(o,'tasks')}
+        <label>Responsibilities <small>(whole match, one per line)</small></label><textarea data-f="responsibilities" placeholder="e.g. Report incidents to the command post">${esc(o.responsibilities)}</textarea>${mtForm(o,'responsibilities')}
         ${noteForm('item',o)}
       </div>`;
     } else {
       if(!canWriteCur()){ // lezers (beveiliger, kijker): eerst wat je moet doen, lege regels blijven weg (Jurre 30 dec)
         const ko0=koOldHtml(state,matchById(currentId),{items:[o]}); const kr=[['Shift',o.shift],['Radio',o.radio],['Supervisor',isSecPost(o)?supName(supOf(o)):'',1],['Function / role',o.role],['Zone / section',o.zone],['Number of staff',isOne(o)?'':o.staff],['Contact',o.contact]].filter(x=>String(x[1]??'').trim());
-        const ls=(t,x)=>String(x||'').trim()?`<div class="dsec"><h4>${t}</h4>${bullets(x)}</div>`:'';
-        body=`<div class="rd">${ls('Tasks',o.tasks)}${noteView('item',o)}${ls('Responsibilities',o.responsibilities)}${ko0}${kr.length?`<dl class="kv">${kr.map(([l,v,s])=>`<dt>${l}</dt><dd>${s?supLink(o):esc(v)}</dd>`).join('')}</dl>`:''}${supPosts(o)}</div>`;
+        const ls=(t,f)=>mtAny(o,f)?`<div class="dsec"><h4>${t}</h4>${mtHtml(o,f,momentOn?curPhase:'',bullets,'<div class="none">Nothing for this moment</div>')}</div>`:'';
+        body=`<div class="rd">${ls('Tasks','tasks')}${noteView('item',o)}${ls('Responsibilities','responsibilities')}${ko0}${kr.length?`<dl class="kv">${kr.map(([l,v,s])=>`<dt>${l}</dt><dd>${s?supLink(o):esc(v)}</dd>`).join('')}</dl>`:''}${supPosts(o)}</div>`;
       } else { const q=l=>isSecType(o)&&!POST_CHECK.find(c=>c[0]===l)[1](o,state.items); body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio,q('Radio channel'))}<dt>Shift</dt>${val(o.shift,q('Shift times'))}${isSecPost(o)?'<dt>Supervisor</dt>'+(supOf(o)?`<dd>${supLink(o)}</dd>`:val('',q('Supervisor'))):''}${isOne(o)?'':'<dt>Number of staff</dt>'+val(o.staff,q('Number of staff'))}<dt>Contact</dt>${val(o.contact)}</dl>
-        <div class="dsec"><h4>Tasks</h4>${bullets(o.tasks,q('Tasks'))}</div>
-        <div class="dsec"><h4>Responsibilities</h4>${bullets(o.responsibilities,q('Responsibilities'))}</div>
+        <div class="dsec"><h4>Tasks</h4>${mtHtml(o,'tasks',momentOn?curPhase:'',bullets,bullets('',q('Tasks')),1)}</div>
+        <div class="dsec"><h4>Responsibilities</h4>${mtHtml(o,'responsibilities',momentOn?curPhase:'',bullets,bullets('',q('Responsibilities')),1)}</div>
         ${noteView('item',o)}${supPosts(o)}`; }
     }
   } else if(selected.kind==='route'){
@@ -3483,16 +3501,17 @@ function updateToolMsg(){
 }
 /* ALLE POSTEN IN EEN TABEL (Jurre 30 dec, punt 17): elke cel slaat vanzelf op en heeft Undo; aangevinkte posten krijgen in een keer dezelfde waarde; plakken vanuit Excel vult naar rechts en naar beneden.
    Er wordt per cel alleen dat ene veld gewijzigd, zodat werk van een collega in dezelfde post blijft staan. Alleen voor wie het plan mag wijzigen. */
-const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','Function / role','w2'],['zone','Zone / section','w2'],['radio','Radio channel','w3'],['shift','Shift','w3'],['supId','Supervisor','w2'],['staff','Staff','w4'],['contact','Contact','w3'],['tasks','Tasks','w5'],['responsibilities','Responsibilities','w5'],['instr','Instructions','w5']];
-  const BULK=[['radio','Radio channel'],['shift','Shift'],['supId','Supervisor'],['staff','Number of staff'],['role','Function / role'],['zone','Zone / section'],['tasks','Tasks'],['responsibilities','Responsibilities'],['instr','Instructions']], LONG=['tasks','responsibilities','instr'], NEED={tasks:0,responsibilities:1,staff:2,shift:3,supId:4,radio:5};
+const PT=(()=>{ const COL0=[['name','Name','n w1'],['type','Type','w2'],['role','Function / role','w2'],['zone','Zone / section','w2'],['radio','Radio channel','w3'],['shift','Shift','w3'],['supId','Supervisor','w2'],['staff','Staff','w4'],['contact','Contact','w3'],['tasks','Tasks','w5'],['responsibilities','Responsibilities','w5'],['instr','Instructions','w5']]; let COL=COL0, mom=null; // mom = ook de kolommen per moment
+  const cols=()=>{ COL=mom?COL0.flatMap(c=>[c,...MT_X.filter(x=>x[2]===c[0]).map(x=>[x[0],x[1],'w5'])]):COL0; }, okC=(o,k)=>{ const x=mtOf(k); return x?phasesOf('item',o).includes(x[3])||has(o[k]):k==='supId'?isSecPost(o):k!=='staff'||!isOne(o); };
+  const BULK=[['radio','Radio channel'],['shift','Shift'],['supId','Supervisor'],['staff','Number of staff'],['role','Function / role'],['zone','Zone / section'],...MT_ALL,['instr','Instructions']], LONG=[...MT_ALL.map(x=>x[0]),'instr'], NEED={tasks:0,responsibilities:1,staff:2,shift:3,supId:4,radio:5};
   let el=null, key='', ids=[], sel=new Set(), q='', ty='', miss=false, bf='radio';
   const on=()=>!!el&&el.classList.contains('show'), get=id=>state.items.find(o=>o.id===id), val=(o,k)=>k==='type'?typeKey(o):k==='supId'?(supOf(o)||{}).id||'':String(o[k]??'').replace(/\r\n?/g,'\n'), lacks=(o,k)=>k in NEED&&isSecType(o)&&!POST_CHECK[NEED[k]][1](o,state.items);
   const put=(o,k,v)=>{ if(k==='type') setTypeKey(o,v); else o[k]=v; };
   function pick(){ const T=Object.keys(TYPES), W=findWords(q); ids=state.items.filter(o=>(!ty||typeKey(o)===ty)&&(!miss||Object.keys(NEED).some(k=>lacks(o,k)))&&findHit(W,[...itemParts(o),o.radio,supName(supOf(o))])).sort((a,b)=>T.indexOf(typeKey(a))-T.indexOf(typeKey(b))).map(o=>o.id); }
   function cell(o,k){ const v=val(o,k), a=`data-c="${k}" aria-label="${esc(COL.find(c=>c[0]===k)[1]+', '+itemTitle(o))}"`;
     if(k==='type') return `<select ${a}>${Object.entries(TYPES).map(([t,x])=>`<option value="${t}" ${t===v?'selected':''}>${x.label}</option>`).join('')}</select>`;
-    if(k==='supId') return isSecPost(o)?`<select ${a}>${supOpts(o)}</select>`:'';
-    if(k==='staff'&&isOne(o)) return '';
+    if(!okC(o,k)) return '';
+    if(k==='supId') return `<select ${a}>${supOpts(o)}</select>`;
     if(LONG.includes(k)) return `<textarea ${a} rows="1">${esc(v)}</textarea>`;
     const i=`<input ${a} value="${esc(v)}" ${k==='staff'?'type="number" min="0" step="1"':k==='name'?`placeholder="${esc(TYPES[typeKey(o)].label)}"`:''}>`; return k==='name'?`<span class="nm"><span class="dot" style="${bgC(TYPES[typeKey(o)].color)}">${TYPES[typeKey(o)].g}</span>${i}</span>`:i; }
   function body(){ const L=ids.map(get).filter(Boolean); ids=L.map(o=>o.id); sel=new Set(ids.filter(i=>sel.has(i))); const w=el.querySelector('.pt-w'), x=w.scrollLeft, y=w.scrollTop;
@@ -3506,7 +3525,7 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
     b.innerHTML=`<b>${sel.size} selected</b><label>Set <select id="ptF">${BULK.map(([k,l])=>`<option value="${k}" ${k===bf?'selected':''}>${l}</option>`).join('')}</select></label>${bf==='supId'?`<select id="ptV" data-k="supId" aria-label="Supervisor">${supOpts({id:''})}</select>`:LONG.includes(bf)?`<textarea id="ptV" data-k="${bf}" aria-label="New text" placeholder="One per line"></textarea>`:`<input id="ptV" data-k="${bf}" aria-label="New value" ${bf==='staff'?'type="number" min="0" step="1" style="width:90px"':''} placeholder="${{radio:'e.g. Channel 2',shift:'e.g. 15:00 – 21:00'}[bf]||''}">`}<label><input type="checkbox" id="ptE" ${only?'checked':''}> Only where it is empty</label><button class="btn pri" id="ptGo">Apply</button><button class="btn" id="ptNo">Clear selection</button>`;
     const V=b.querySelector('#ptV'); V.value=keep; if(V.selectedIndex<0) V.value=''; b.querySelector('#ptF').onchange=e=>{ bf=e.target.value; bulk(); b.querySelector('#ptV').focus(); }; b.querySelector('#ptNo').onclick=()=>{ sel.clear(); body(); }; b.querySelector('#ptGo').onclick=apply; V.onkeydown=e=>{ if(e.key==='Enter'&&V.tagName==='INPUT'){ e.preventDefault(); apply(); } }; }
   function change(list,msg){ // list = [[id,veld,waarde]]; alleen wat echt anders is
-    if(!canWriteCur()){ toast('Your account can only view this plan'); return 0; } const nt=new Map(list.filter(x=>x[1]==='type').map(x=>[x[0],x[2]])); const L=list.map(([id,k,v])=>[get(id),k,k==='shift'?shiftTidy(v)||v:v]).filter(([o,k,v])=>o&&val(o,k)!==v&&(k!=='supId'||isSecPost(o))&&(k!=='staff'||(nt.get(o.id)||typeKey(o))!=='security')); if(!L.length) return 0;
+    if(!canWriteCur()){ toast('Your account can only view this plan'); return 0; } const nt=new Map(list.filter(x=>x[1]==='type').map(x=>[x[0],x[2]])); const L=list.map(([id,k,v])=>[get(id),k,k==='shift'?shiftTidy(v)||v:v]).filter(([o,k,v])=>o&&val(o,k)!==v&&(k!=='supId'||isSecPost(o))&&(!mtOf(k)||okC(o,k))&&(k!=='staff'||(nt.get(o.id)||typeKey(o))!=='security')); if(!L.length) return 0;
     const own=new Set(L.filter(x=>x[1]==='supId').map(x=>x[0].id)), had=state.items.filter(o=>!own.has(o.id)&&supOf(o)), U=undoMark(['items']); L.forEach(([o,k,v])=>put(o,k,v)); save(); refresh(); const n=new Set(L.map(x=>x[0].id)).size; U(supLost(had.filter(o=>isSecPost(o)&&!supOf(o)).length,typeof msg==='function'?msg(n):msg)); return n; }
   function apply(){ const v=el.querySelector('#ptV').value.trim(), only=el.querySelector('#ptE').checked, lab=BULK.find(b=>b[0]===bf)[1]; if(!v&&only){ toast('Fill in a value first'); return; }
     const n=change([...sel].filter(id=>{ const o=get(id); return o&&(!only||(bf==='staff'?!staffOf(o):!val(o,bf).trim())); }).map(id=>[id,bf,v]),n=>`${lab} ${v?'set for':'cleared for'} ${plural(n,'post')}`); if(!n) toast(bf==='staff'&&[...sel].every(id=>isOne(get(id)||{}))?'A Security officer always counts as 1 person':only?'Nothing changed: these posts already have a value':'Nothing changed'); }
@@ -3517,7 +3536,7 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
   function refresh(){ if(!on()) return; if(key!==currentKey()||!canWriteCur()){ close(true); return; }
     const T=el.querySelector('#ptT'), h=typeOpts(); if(T._h!==h){ T._h=h; T.innerHTML=h; T.value=ty; if(T.selectedIndex<0){ ty=''; T.value=''; } }
     el.querySelectorAll('tbody tr').forEach(tr=>{ const o=get(tr.dataset.id); if(!o){ sel.delete(tr.dataset.id); const f=document.activeElement; if(tr.contains(f)) gone(tr,f); tr.remove(); return; }
-      COL.forEach(([k,,c],i)=>{ const td=tr.children[i+1]; let f=td.querySelector('[data-c]'); const ok=k==='supId'?isSecPost(o):k!=='staff'||!isOne(o), cl=(c.includes('n ')?'n ':'')+(lacks(o,k)?'m':ok?'':'off'); if(td.className!==cl) td.className=cl;
+      COL.forEach(([k,,c],i)=>{ const td=tr.children[i+1]; let f=td.querySelector('[data-c]'); const ok=okC(o,k), cl=(c.includes('n ')?'n ':'')+(lacks(o,k)?'m':ok?'':'off'); if(td.className!==cl) td.className=cl;
         if(!ok){ if(f) td.innerHTML=''; return; } if(!f){ td.innerHTML=cell(o,k); f=td.querySelector('[data-c]'); f.init=f.value; return; }
         if(k==='supId'||k==='type'){ const O=k==='supId'?supOpts(o):0; if(O&&f._h!==O){ f._h=O; const v=f.value; f.innerHTML=O; if(document.activeElement===f){ f.value=v; if(f.selectedIndex<0) f.value=''; } } }
         if(k==='name'){ const d=td.querySelector('.dot'), t=TYPES[typeKey(o)]; d.style.cssText=bgC(t.color); d.textContent=t.g; f.placeholder=t.label; }
@@ -3528,18 +3547,18 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
     const G=[[]]; { let c='', Q=false; for(let i=0;i<t.length;i++){ const x=t[i]; if(Q){ if(x==='"'){ if(t[i+1]==='"'){ c+='"'; i++; } else Q=false; } else c+=x; } else if(x==='"'&&c==='') Q=true; else if(x==='\t'){ G.at(-1).push(c); c=''; } else if(x==='\n'){ G.at(-1).push(c); G.push([]); c=''; } else c+=x; } G.at(-1).push(c); } // Excel zet cellen met regels tussen aanhalingstekens
     const r0=ids.indexOf(f.closest('tr').dataset.id), c0=COL.findIndex(c=>c[0]===f.dataset.c), low=x=>x.trim().toLowerCase(), L=[]; let bad=0;
     G.forEach((R,i)=>{ const id=ids[r0+i]; if(!id){ bad+=R.filter(x=>x.trim()).length; return; } let one=isOne(get(id)); R.forEach((x,j)=>{ const C=COL[c0+j]; x=x.trim(); if(!C){ if(x) bad++; return; } const k=C[0], o=get(id); let v=x;
-      if(k==='type'){ v=(Object.entries(TYPES).find(([,t])=>low(t.label)===low(x))||[])[0]; if(v) one=v==='security'; } else if(k==='staff'&&one){ if(x&&x!=='1') bad++; return; } else if(k==='supId'&&x){ v=isSecPost(o)?(state.items.find(s=>isSup(s)&&s.id!==id&&[s.name||'',supName(s)].some(n=>low(n)===low(x)))||{}).id:undefined; } else if(k==='staff'&&x&&!/^\d+$/.test(x)) v=undefined;
+      if(mtOf(k)&&!okC(o,k)) v=undefined; else if(k==='type'){ v=(Object.entries(TYPES).find(([,t])=>low(t.label)===low(x))||[])[0]; if(v) one=v==='security'; } else if(k==='staff'&&one){ if(x&&x!=='1') bad++; return; } else if(k==='supId'&&x){ v=isSecPost(o)?(state.items.find(s=>isSup(s)&&s.id!==id&&[s.name||'',supName(s)].some(n=>low(n)===low(x)))||{}).id:undefined; } else if(k==='staff'&&x&&!/^\d+$/.test(x)) v=undefined;
       if(v===undefined){ if(x) bad++; return; } L.push([id,k,v]); }); });
     const n=change(L,n=>`Pasted into ${plural(n,'post')}`+(bad?` · ${plural(bad,'cell')} did not fit`:'')); if(!n) toast(bad?`${plural(bad,'cell')} did not fit, nothing pasted`:'Nothing changed'); }
   function open(m){ if(!canWriteCur()){ toast('Your account can only view this plan'); return; } if(isMob()) document.body.classList.remove('side'); if(tool||drawing) toolStop(); closeDrawer(); if(opsOpen) opsClose();
-    key=currentKey(); sel=new Set(); q=''; ty=''; miss=!!m;
+    key=currentKey(); sel=new Set(); q=''; ty=''; miss=!!m; if(mom===null&&state.items.some(o=>MT_X.some(x=>has(o[x[0]])))) mom=true; cols();
     if(!el){ el=document.createElement('div'); el.id='ptab'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','All posts'); document.body.appendChild(el);
       el.addEventListener('change',e=>{ const f=e.target; if(f.matches('[data-c]')) commit(f); else if(f.matches('td.c input')){ const r=f.closest('tr'); f.checked?sel.add(r.dataset.id):sel.delete(r.dataset.id); r.classList.toggle('sel',f.checked); bulk(); } });
       el.addEventListener('paste',paste);
       el.addEventListener('keydown',e=>{ const f=e.target; if(e.key==='Escape'){ e.stopPropagation(); if(f.matches('[data-c]')&&f.value!==f.init){ f.value=f.init; return; } close(); return; }
         if(!f.matches('input[data-c]')) return; const d=e.key==='Enter'?(e.shiftKey?-1:1):f.type!=='number'&&e.key==='ArrowDown'?1:f.type!=='number'&&e.key==='ArrowUp'?-1:0; if(!d) return; e.preventDefault(); const id=ids[ids.indexOf(f.closest('tr').dataset.id)+d], k=f.dataset.c; commit(f); if(!id) return; const n=[...el.querySelectorAll('tbody tr')].find(r=>r.dataset.id===id), c=n&&n.querySelector(`[data-c="${k}"]`); if(c){ c.focus(); if(c.select) c.select(); } }); }
-    el.innerHTML=`<div class="pt-h"><b>All posts</b><small>${esc(planName(key))}</small><button class="btn gold" id="ptX">Done</button></div><div class="pt-f"><input id="ptQ" type="search" placeholder="Search posts…" aria-label="Search posts"><select id="ptT" aria-label="Type">${typeOpts()}</select><label><input type="checkbox" id="ptM" ${miss?'checked':''}> Only missing information</label><span id="ptCnt"></span></div><div class="pt-f pt-b"></div><div class="pt-w"></div>`;
-    el.querySelector('#ptX').onclick=()=>close(); el.querySelector('#ptQ').oninput=e=>{ q=e.target.value; pick(); body(); }; el.querySelector('#ptT').onchange=e=>{ ty=e.target.value; pick(); body(); }; el.querySelector('#ptM').onchange=e=>{ miss=e.target.checked; pick(); body(); };
+    el.innerHTML=`<div class="pt-h"><b>All posts</b><small>${esc(planName(key))}</small><button class="btn gold" id="ptX">Done</button></div><div class="pt-f"><input id="ptQ" type="search" placeholder="Search posts…" aria-label="Search posts"><select id="ptT" aria-label="Type">${typeOpts()}</select><label><input type="checkbox" id="ptM" ${miss?'checked':''}> Only missing information</label><label><input type="checkbox" id="ptP" ${mom?'checked':''}> Tasks per match moment</label><span id="ptCnt"></span></div><div class="pt-f pt-b"></div><div class="pt-w"></div>`;
+    el.querySelector('#ptX').onclick=()=>close(); el.querySelector('#ptQ').oninput=e=>{ q=e.target.value; pick(); body(); }; el.querySelector('#ptT').onchange=e=>{ ty=e.target.value; pick(); body(); }; el.querySelector('#ptM').onchange=e=>{ miss=e.target.checked; pick(); body(); }; el.querySelector('#ptP').onchange=e=>{ mom=e.target.checked; cols(); body(); };
     el.classList.add('show'); pick(); body(); el.querySelector('#ptX').focus(); }
   function close(lost){ if(!on()) return; if(!lost) commit(el.querySelector('[data-c]:focus')); el.classList.remove('show'); el.innerHTML=''; if(!lost) renderAll(); }
   addEventListener('pagehide',()=>{ if(on()) commit(el.querySelector('[data-c]:focus')); });
@@ -5004,7 +5023,7 @@ function planSnap(p){ const e=p.event||{}, pk={}; for(const [k,on] of parkFacts(
     event:{...(e.gates?{gates:e.gates}:{}),...(e.visitors?{visitors:e.visitors}:{})},...(p.risk?{risk:p.risk}:{}),check:(p.check||[]).filter(c=>c&&c.id).map(c=>({id:c.id,g:c.g,text:c.text||''}))}))); }
 // wat is er veranderd sinds de goedkeuring? map = posten/routes/zones {kind,st:add|chg|del,o,n,f,mv}, rest = regels per onderdeel
 const DF={add:{l:'Added',c:'#1e8a4c'},chg:{l:'Changed',c:'#e07b00'},del:{l:'Removed',c:'#d32f2f'}};
-const DF_F={name:'Name',type:'Type',role:'Role',zone:'Section',radio:'Radio',shift:'Shift',supId:'Supervisor',staff:'Number of staff',contact:'Contact',tasks:'Tasks',responsibilities:'Responsibilities',instr:'Instructions',notes:'Internal notes',intn:'Internal notes',capacity:'Capacity',norm:'Norm',label:'Text',from:'From',to:'To',note:'Instructions'};
+const DF_F={name:'Name',type:'Type',role:'Role',zone:'Section',radio:'Radio',shift:'Shift',supId:'Supervisor',staff:'Number of staff',contact:'Contact',...Object.fromEntries(MT_ALL),instr:'Instructions',notes:'Internal notes',intn:'Internal notes',capacity:'Capacity',norm:'Norm',label:'Text',from:'From',to:'To',note:'Instructions'};
 const dfLabel=(k,kind)=>k==='notes'&&kind==='route'?'Instructions':DF_F[k];
 function planDiff(p){ const a=(p&&p.approval)||{}, s=a.snap; if(a.st!=='approved'||!s||typeof s!=='object') return null; p=cleanData(p);
   const D={map:[],rest:[]}, eq=(x,y)=>stJ(x)===stJ(y), blank=x=>x==null||x==='';
@@ -5057,12 +5076,12 @@ function diffGo(c){ if(!c) return; diffOn=true; if(view!=='map') setView('map');
   if(pts.length>1) map.flyToBounds(L.latLngBounds(pts).pad(.4),{duration:.6,maxZoom:19}); else map.flyTo(pts[0],Math.max(map.getZoom(),18),{duration:.6}); }
 function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c&&c.id), S=(p.sched||[]).filter(r=>r&&r.id&&String(r.label||'').trim());
   const pt=p.phaseText||{}; let pr=0; for(const k in pt) for(const w of ['pri','risk']) pr+=(Array.isArray((pt[k]||{})[w])?pt[k][w]:[]).filter(x=>String(x).trim()).length;
-  return {posts:I.length, sec:I.filter(isSecPost).length, tasked:I.filter(i=>String(i.tasks||'').trim()||String(i.role||'').trim()||String(i.responsibilities||'').trim()).length, routes:(p.routes||[]).length, zones:(p.zones||[]).length,
-    bare:I.filter(i=>!isSecType(i)&&!has(i.tasks)&&!has(i.role)&&!has(i.responsibilities)).length,
+  return {posts:I.length, sec:I.filter(isSecPost).length, tasked:I.filter(i=>mtAny(i,'tasks')||has(i.role)||mtAny(i,'responsibilities')).length, routes:(p.routes||[]).length, zones:(p.zones||[]).length,
+    bare:I.filter(i=>!isSecType(i)&&!mtAny(i,'tasks')&&!has(i.role)&&!mtAny(i,'responsibilities')).length,
     chkN:C.length, chkDone:C.filter(c=>c.done).length, prepOpen:C.filter(c=>chkG(c.g)==='prep'&&!c.done).length, tl:S.length, pr, pk:new Set([...parkFacts(p),...parkNotes(p)].map(x=>x[0])).size}; }
 /* controle op volledigheid (Jurre 29 dec): wat missen de beveiligingsposten en hun supervisors (isSecType)? Waarschuwt alleen, houdt goedkeuren nooit tegen */
 const has=x=>!!String(x??'').trim();
-const POST_CHECK=[['Tasks',o=>has(o.tasks)],['Responsibilities',o=>has(o.responsibilities)],['Number of staff',o=>staffOf(o)>0],['Shift times',o=>shiftOk(o.shift)],['Supervisor',(o,I)=>isSup(o)||!!supOf(o,I)],['Radio channel',o=>has(o.radio)]];
+const POST_CHECK=[['Tasks',o=>mtFull(o,'tasks')],['Responsibilities',o=>mtFull(o,'responsibilities')],['Number of staff',o=>staffOf(o)>0],['Shift times',o=>shiftOk(o.shift)],['Supervisor',(o,I)=>isSup(o)||!!supOf(o,I)],['Radio channel',o=>has(o.radio)]];
 function postGaps(p){ const I=(p&&p.items)||[], G=I.filter(isSecType), bad=new Set();
   const L=POST_CHECK.map(([l,ok])=>({l,items:G.filter(o=>!ok(o,I))})).filter(x=>x.items.length); L.forEach(x=>x.items.forEach(o=>bad.add(o.id))); const c=f=>G.filter(f).length; return {bad, n:bad.size, np:c(o=>bad.has(o.id)&&!isSup(o)), of:c(o=>!isSup(o)), ns:c(o=>bad.has(o.id)&&isSup(o)), ofs:c(isSup), L}; }
 // "30 security posts and 2 supervisors"; all = met het totaal erbij
@@ -5139,7 +5158,7 @@ function tmShift(s,d,free){ let n=0; s=String(s??''); if(!free&&(s.match(TIME_RE
 function tmList(p){ const L=[], T=planTypes(p), add=(part,k,lab,sub,o,f,free)=>{ const seen=new Set(); String(o[f]??'').split('\n').forEach(v=>{ if(!tmShift(v,0,free).n||seen.has(v)) return; seen.add(v);
       L.push({part,k,lab,sub,v,free,set:(a,b)=>{ o[f]=String(o[f]??'').split('\n').map(x=>x===a?b:x).join('\n'); }}); }); };
   for(const o of (p.items||[])){ const nm=o.name||(T.find(t=>t.id===o.ct)||{}).label||(TYPES[o.type]||{}).label||'Post'; add('map','i:'+o.id+':shift',nm,'Shift',o,'shift');
-    for(const [f,l] of [['tasks','Tasks'],['responsibilities','Responsibilities'],['instr','Instructions'],['notes','Internal notes']]) add('map','i:'+o.id+':'+f,nm,l,o,f,true); }
+    for(const [f,l] of [...MT_ALL,['instr','Instructions'],['notes','Internal notes']]) add('map','i:'+o.id+':'+f,nm,l,o,f,true); }
   for(const [w,A,F] of [['Route',p.routes,[['notes','Instructions'],['intn','Internal notes']]],['Zone',p.zones,[['instr','Instructions'],['notes','Internal notes']]]]) for(const o of (A||[])) for(const [f,l] of F) add('map',w[0].toLowerCase()+':'+o.id+':'+f,o.name||w,l,o,f,true);
   for(const r of (p.sched||[])) if(r&&r.id){ const nm=r.label||'Line'; for(const [f,l] of [['from','Timeline'],['to','Timeline, until']]){ const x=tlParse(r[f],0); if(x.t!=null&&!x.rel) add('tl','s:'+r.id+':'+f,nm,l,r,f); }
     for(const [f,l] of [['label','Timeline'],['note','Timeline, instructions'],['intn','Timeline, internal notes']]) add('tl','s:'+r.id+':'+f,nm,l,r,f,true); }
@@ -5456,8 +5475,8 @@ var Mine=(()=>{
   const lines=s=>String(s??'').split('\n').map(x=>x.trim()).filter(Boolean), nl=x=>x.replace(/^[-•*]\s*/,'').replace(/\s+/g,' ').replace(/[.;,]+$/,'').toLowerCase().trim();
   const norm=s=>lines(s).map(nl).filter(Boolean).sort().join('\n'); // hoofdletters, spaties, punten en volgorde tellen niet
   const det=m=>({date:m.date||'',time:m.time||'',venue:m.venue||'danie',pp:!!m.postponed});
-  const TXT=[['role','Function / role','role'],['zone','Zone / section','section'],['tasks','Tasks','tasks',1],['responsibilities','Responsibilities','responsibilities',1],['instr','Instructions','instructions',1],['shift','Shift','shift times',1],['sup','Supervisor','supervisor'],['radio','Radio','radio channel']];
-  const core=o=>({id:o.id,nm:itemTitle(o),ll:o.ll,pos:o.pos||{},ph:PHASE_KEYS.filter(k=>phasesOf('item',o).includes(k)),sup:supName(supOf(o)),...Object.fromEntries(['role','zone','tasks','responsibilities','instr','shift','radio'].map(k=>[k,String(o[k]??'')]))});
+  const TXT=[['role','Function / role','role'],['zone','Zone / section','section'],...MT_ALL.map(([f,l,g])=>[f,l,g||f,1]),['instr','Instructions','instructions',1],['shift','Shift','shift times',1],['sup','Supervisor','supervisor'],['radio','Radio','radio channel']];
+  const core=o=>({id:o.id,nm:itemTitle(o),ll:o.ll,pos:o.pos||{},ph:PHASE_KEYS.filter(k=>phasesOf('item',o).includes(k)),sup:supName(supOf(o)),...Object.fromEntries(['role','zone','tasks','responsibilities','instr','shift','radio'].map(k=>[k,String(o[k]??'')])),...Object.fromEntries(MT_X.filter(x=>phasesOf('item',o).includes(x[3])).map(([f])=>[f,String(o[f]??'')]))});
   const sched=()=>(state.sched||[]).filter(r=>r&&r.id&&String(r.label||'').trim()).map(r=>({id:r.id,label:r.label,from:r.from||'',to:r.to||''}));
   const content=()=>{ const p=post(); return clone({rel:isRel(),sched:sched(),post:p?core(p):null}); };
   function where(a,b){ const d=toEN(b,a), m=Math.hypot(d.e,d.n), w=['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(((Math.atan2(d.e,d.n)*180/Math.PI+360)%360)/45)%8]; return fmt(m)+' m to the '+w; }
@@ -5537,7 +5556,7 @@ var Mine=(()=>{
   function toPhase(k){ phaseAuto=false; if(!momentOn){ curPhase=k; db.phase=k; setMoment(true); } else setPhase(k); }
   function go(first){ const p=post(); if(!p){ if(first) return; if(id()) toast('Your post is not in the plan right now'); else choose(); return; }
     if(isMob()) document.body.classList.remove('side'); $('#mdd').classList.remove('show'); mvL.clearLayers();
-    const T=phaseNow(); if(p.pos&&!momentOn&&T&&T.ph){ curPhase=T.ph; db.phase=T.ph; phaseAuto=true; setMoment(true); } // eigen plek per moment: op de wedstrijddag meteen de plek van nu
+    const T=phaseNow(); if((p.pos||MT_X.some(x=>has(p[x[0]])))&&!momentOn&&T&&T.ph){ curPhase=T.ph; db.phase=T.ph; phaseAuto=true; setMoment(true); } // eigen plek per moment: op de wedstrijddag meteen de plek van nu
     if(visible[typeKey(p)]===false){ visible[typeKey(p)]=true; renderLayers(); }
     lastPos=JSON.stringify(posOf(p)); select('item',p.id); if(view==='3d') window.Stadium3D&&window.Stadium3D.focus(p.id); else fly(p,first); }
   // zo centreren dat de post naast (computer) of boven (telefoon) het postvenster staat
@@ -5553,7 +5572,7 @@ var Mine=(()=>{
           l.querySelectorAll('button').forEach(x=>x.onclick=()=>{ dlgClose(); pin(x.dataset.id); go(); }); }; q.oninput=f; f(); if(!isMob()) q.focus(); }}); }
   // bovenaan het postvenster van de eigen post
   function box(o){ if(!on()||o.id!==id()) return ''; const ph=phasesOf('item',o), n=phNow();
-    return `<div class="my-box"><span class="my-tag">${PINSVG} My post</span>${n&&!ph.includes(n)?`<div class="my-off"><b>Not active ${PHASES[n].long.toLowerCase()}.</b> Active: ${ph.map(k=>PHASES[k].label).join(', ')}.</div>`:''}${o.pos&&Object.keys(o.pos).length?`<div class="my-sp">Location: ${PHASE_KEYS.filter(k=>ph.includes(k)).map(k=>`<button data-mp="${k}" class="${momentOn&&curPhase===k?'on':''}">${PHASES[k].label}</button>`).join('')}</div>`:''}</div>`; }
+    return `<div class="my-box"><span class="my-tag">${PINSVG} My post</span>${n&&!ph.includes(n)?`<div class="my-off"><b>Not active ${PHASES[n].long.toLowerCase()}.</b> Active: ${ph.map(k=>PHASES[k].label).join(', ')}.</div>`:''}${o.pos&&Object.keys(o.pos).length||MT_X.some(x=>ph.includes(x[3])&&has(o[x[0]]))?`<div class="my-sp">Match moment: ${PHASE_KEYS.filter(k=>ph.includes(k)).map(k=>`<button data-mp="${k}" class="${momentOn&&curPhase===k?'on':''}">${PHASES[k].label}</button>`).join('')}</div>`:''}</div>`; }
   const btn=o=>!on()?'':o.id===id()?`<button class="btn" id="dPin">${PINSVG} Unpin my post</button>`:`<button class="btn${id()?'':' pri'}" id="dPin">${PINSVG} ${id()?'Make this my post':'Pin as my post'}</button>`;
   function bind(o){ const b=$('#dPin'); if(b) b.onclick=()=>o.id===id()?unpin():pinAsk(o.id); $('#drawer').querySelectorAll('[data-mp]').forEach(x=>x.onclick=()=>toPhase(x.dataset.mp)); }
   { const b=$('#myBtn'), f=$('#myFab'); b.innerHTML=f.innerHTML=PINSVG+'<span>My post</span>'; b.onclick=()=>go(); f.onclick=()=>go(); }
@@ -5820,7 +5839,7 @@ menuTick(); setInterval(menuTick,1000);
     if(panel==='sel'){ const o=selected&&find2(selected); if(!o){ panel=null; selected=null; return side(); }
       if(selected.kind==='item'){ const t=TYPES[typeKey(o)], A=order(), i=A.findIndex(x=>x.id===o.id), S=supOf(o,BR.full.items); c=t.color; sm=t.label+(i>=0?` · ${i+1} of ${A.length}`:''); h=o.name||o.role||t.label;
         const kv=[['Function',o.role],['Location',o.zone],['Shift',o.shift],['Staff',isOne(o)?'':o.staff],['Supervisor',S&&[S.name,S.role].filter(Boolean).join(', ')],['Radio channel',o.radio],...(priv()?[['Contact',o.contact]]:[])];
-        b=`<dl>${kv.filter(([k,v])=>v||!['Supervisor','Contact','Staff'].includes(k)).map(([k,v])=>`<dt>${k}</dt><dd>${esc(mask(v)||'–')}</dd>`).join('')}</dl>${koOldHtml(F,m,{items:[o]},BR.ver==='app')}<h4>Tasks</h4>${rows(o.tasks)}<h4>Responsibilities</h4>${rows(o.responsibilities)}${nts('item',o)}`;
+        b=`<dl>${kv.filter(([k,v])=>v||!['Supervisor','Contact','Staff'].includes(k)).map(([k,v])=>`<dt>${k}</dt><dd>${esc(mask(v)||'–')}</dd>`).join('')}</dl>${koOldHtml(F,m,{items:[o]},BR.ver==='app')}${MT_L.map(([f,l])=>`<h4>${l}</h4>${mtHtml(o,f,momentOn?curPhase:'',rows,rows(''))}`).join('')}${nts('item',o)}`;
         f=`<button data-a="prev">← Previous post</button><button data-a="next">Next post →</button><button data-a="s3d" class="${view==='3d'?'pri':''}">Show in 3D</button><button data-a="smap" class="${view==='map'?'pri':''}">Show on map</button><button class="w" data-a="over">Back to overview</button>`; }
       else { const R=selected.kind==='route', t=R?rtOf(o):ztOf(o); c=t.color; sm=t.label; h=o.name||sm; b=`<dl>${R?`<dt>Length</dt><dd>${fmt(lineLen(o.pts))} m</dd>`:`<dt>Area</dt><dd>${fmt(polyArea(o.pts))} m²</dd>${ztKey(o)==='restricted'?'':`<dt>Capacity</dt><dd>${o.capacity?fmt(o.capacity):fmt(polyArea(o.pts)*(+o.norm||2))}</dd>`}`}</dl>${nts(R?'route':'zone',o)}`; f='<button class="w" data-a="over">Back to overview</button>'; fit=true; } }
     else if(panel==='tl'){ h='Match timeline'; const R=tlSorted(tlRows(F,m)), W={pre:[T.start,T.ko],live:[T.ko,T.ft],post:[T.ft,1e9]}, of=x=>x.a.t==null?'':x.a.t<T.ko?'pre':x.a.t<T.ft?'live':'post';
@@ -5830,7 +5849,7 @@ menuTick(); setInterval(menuTick,1000);
       b=(momentOn?[curPhase]:PHASE_KEYS).map(k=>phB(k)+(li(k,'pri','Priorities')+li(k,'risk','Risks')||'<p>No priorities or risks in the plan for this moment.</p>')).join(''); }
     else if(panel==='la'){ h='Map layers'; b=`<div class="bp-q"><button data-a="l:all">Show all</button><button data-a="l:none">Hide all</button></div>`+LAY.map(([k,l,col,d])=>{ const n=cnt(k,d); return `<label class="bp-l ${n===0?'z':''}"><input type="checkbox" data-l="${k}" ${L0[k]?'checked':''}><i style="--c:${col}"></i><span>${esc(l)}</span><em>${n==null?'':n}</em></label>`; }).join('')+(BR.mode==='plan'||seeInt()?'<h4>Privacy</h4>':'')+(BR.mode==='plan'?`<label class="bp-l"><input type="checkbox" data-l="_p" ${showPriv?'checked':''}><span>Show contact details</span></label>`:'')+(seeInt()?`<label class="bp-l"><input type="checkbox" data-l="_n" ${showInt?'checked':''}><span>Show internal notes</span></label>`:''); }
     else if(panel==='gr'){ const by=grp?grp.by:'all', GL=grp?groups(grp.by,F.items):[], G=curG(), A=G?order():[], E=G?state.items.filter(o=>EMERG(o)&&!G.ids.has(o.id)):[]; h=G?G.l:'Staff & groups'; sm=G?GRP[by].replace('By ','')+' · '+plural(A.length,'post'):'';
-      const pst=(o,long)=>`<button class="bp-p" data-post="${esc(o.id)}" style="--c:${TYPES[typeKey(o)].color}"><i>${TYPES[typeKey(o)].g}</i><span><b>${esc(mask(pname(o)))}</b>${[o.name?o.role:'',o.zone,o.shift,o.radio].filter(Boolean).length?`<small>${esc(mask([o.name?o.role:'',o.zone,o.shift,o.radio].filter(Boolean).join(' · ')))}</small>`:''}${long?[o.tasks,o.instr].filter(has).map(t=>`<em>${esc(mask(t))}</em>`).join(''):''}</span></button>`;
+      const pst=(o,long)=>`<button class="bp-p" data-post="${esc(o.id)}" style="--c:${TYPES[typeKey(o)].color}"><i>${TYPES[typeKey(o)].g}</i><span><b>${esc(mask(pname(o)))}</b>${[o.name?o.role:'',o.zone,o.shift,o.radio].filter(Boolean).length?`<small>${esc(mask([o.name?o.role:'',o.zone,o.shift,o.radio].filter(Boolean).join(' · ')))}</small>`:''}${long?[...mtTexts(o,'tasks',momentOn?curPhase:''),['',o.instr]].filter(x=>has(x[1])).map(([k,t])=>`<em>${k?`<u style="--c:${PHASES[k].color}">${PHASES[k].label}</u> `:''}${esc(mask(t))}</em>`).join(''):''}</span></button>`;
       const er=state.routes.filter(r=>['evacuation','emergency'].includes(r.type)&&inPh('route',r));
       b=`<div class="bp-by">${Object.entries(GRP).map(([k,l])=>`<button data-g="${k}" class="${k===by?'on':''}" aria-pressed="${k===by}">${l}</button>`).join('')}</div>`+(grp?`<select class="bp-sg" data-l="_g" aria-label="Group">${GL.map(g=>`<option value="${esc(g.k)}" ${g.k===grp.k?'selected':''}>${esc(mask(g.l))} (${F.items.filter(o=>g.ids.has(o.id)&&inPh('item',o)).length})</option>`).join('')}</select>`:'')+deployHtml(G?F.items.filter(o=>G.ids.has(o.id)):F.items,!!G&&by==='type'&&!['security','steward','other'].includes(grp.k.slice(2))&&BASE_TYPES.includes(grp.k.slice(2)))+
         (G?(A.length?A.map(o=>pst(o,true)).join(''):'<p>No posts in this group at this moment.</p>')+(E.length||er.length?`<h4>Emergency facilities and routes</h4>${E.map(o=>pst(o)).join('')}${er.map(r=>`<button class="bp-p" data-route="${esc(r.id)}" style="--c:${rtOf(r).color}"><i>→</i><span><b>${esc(mask(r.name||rtOf(r).label))}</b>${r.name?`<small>${rtOf(r).label}</small>`:''}</span></button>`).join('')}`:''):''); }
@@ -5932,9 +5951,9 @@ const PR=(()=>{
     const mapsOf=async(I,Rt,Zn)=>{ const all=[...I.map(pos),...Rt.flatMap(r=>r.pts),...Zn.flatMap(z=>z.pts)], c=curVenue().center, near=all.filter(p=>dist(c,p)<450), far=all.length>near.length, D={items:I,routes:Rt,zones:Zn,no,pos}; if(!opt.map||!all.length) return [];
       return (await Promise.all([drawMap(near.length?near:all,near.length?{...D,items:I.filter(o=>dist(c,pos(o))<450)}:D,opt.sup?.43:0),...(far&&near.length?[drawMap(all,D,opt.sup?.43:0)]:[])])).filter(Boolean); };
     const pos=o=>ph&&o.pos&&o.pos[ph]||o.ll, seen=G.flatMap(g=>g[1]), all=[...seen.map(pos),...Rt.flatMap(r=>r.pts),...Zn.flatMap(z=>z.pts)], maps=opt.sup?[]:await mapsOf(seen,Rt,Zn);
-    const rows=t=>x(t).split('\n').map(s=>s.trim()).filter(Boolean).join('<br>'), fld=(l,t)=>sees(t)?`<p><b>${l}:</b> ${rows(t)}</p>`:'', nts=(k,o)=>fld('Instructions',o[NF[k][0]])+(opt.int?fld('Internal notes',o[NF[k][1]]):'');
+    const rows=t=>x(t).split('\n').map(s=>s.trim()).filter(Boolean).join('<br>'), fld=(l,t)=>sees(t)?`<p><b>${l}:</b> ${rows(t)}</p>`:'', mts=o=>MT_L.map(([f,l])=>mtTexts(o,f,ph).map(([k,t])=>fld(k?l+' '+PHASES[k].long.toLowerCase():l,t)).join('')).join(''), nts=(k,o)=>fld('Instructions',o[NF[k][0]])+(opt.int?fld('Internal notes',o[NF[k][1]]):'');
     const mv=o=>ph||!o.pos?'':PHASE_KEYS.filter(k=>o.pos[k]&&dist(o.ll,o.pos[k])>=5).map(k=>PHASES[k].label.toLowerCase()).join(', '), act=(k,o)=>{ const A=phasesOf(k,o); return ph||A.length>2?'':A.map(p=>PHASES[p]?PHASES[p].label:'').filter(Boolean).join(', '); };
-    const post=o=>{ const t=TYPES[typeKey(o)], sub=[o.name?o.role:'',t.label].map(sees).filter(Boolean), body=fld('Tasks',o.tasks)+fld('Responsibilities',o.responsibilities)+nts('item',o)+(opt.con?fld('Contact',o.contact):'')+(act('item',o)?`<p><b>Active:</b> ${act('item',o)} the match</p>`:'')+(mv(o)?`<p><b>Stands somewhere else ${mv(o)} the match.</b></p>`:'');
+    const post=o=>{ const t=TYPES[typeKey(o)], sub=[o.name?o.role:'',t.label].map(sees).filter(Boolean), body=mts(o)+nts('item',o)+(opt.con?fld('Contact',o.contact):'')+(act('item',o)?`<p><b>Active:</b> ${act('item',o)} the match</p>`:'')+(mv(o)?`<p><b>Stands somewhere else ${mv(o)} the match.</b></p>`:'');
       return `<tbody><tr><td class="n"><i style="background:${t.color};color:${inkC(t.color)}">${no.get(o.id)}</i></td><td><b>${x(sees(o.name)||sees(o.role)||t.label)}</b><br><small>${x(sub.join(' · '))}</small></td><td>${x(o.zone)||'–'}</td><td>${x(o.shift)||'–'}</td><td>${isOne(o)?1:x(o.staff)||'–'}</td><td>${x(o.radio)||'–'}</td></tr>${body?`<tr><td></td><td colspan="5" class="d">${body}</td></tr>`:''}</tbody>`; };
     const table=([l,A])=>`<table class="t"><thead><tr><th colspan="6" class="g">${x(l)} <span>${plural(A.length,'post')}</span></th></tr><tr><th></th><th style="width:36%">Post</th><th>Location</th><th style="width:15%">Shift</th><th style="width:7%">Staff</th><th style="width:9%">Radio</th></tr></thead>${A.map(post).join('')}</table>`, posts=G.length?'<h2>Posts</h2>'+G.map(table).join(''):'';
     const TL=tlSorted(tlRows(F,m)).filter(r=>sees(r.r.label)), tl=TL.length?`<h2>Timeline</h2><table class="t">${TL.map(r=>`<tbody><tr><td class="tm">${r.a.t!=null?hm(r.a.t)+(r.b.t!=null?'–'+hm(r.b.t):''):r.a.tbc?'TBC':'–'}</td><td><b>${x(r.r.label)}</b>${nts('sched',r.r)}</td></tr></tbody>`).join('')}</table>`:'';
@@ -5950,7 +5969,7 @@ const PR=(()=>{
     if(opt.sup){ // één blad per supervisor: eigen taken, eigen posten op de kaart en de tijden. Nummers zijn gelijk aan die in het hele plan
       const P=[], TT=TL.filter(r=>r.a.t!=null), tt=TT.length?`<div class="tw"><h2>Timeline</h2><div class="tl2">${TT.map(r=>`<p><b>${hm(r.a.t)}${r.b.t!=null?'–'+hm(r.b.t):''}</b> ${x(r.r.label)}</p>`).join('')}</div></div>`:''; MM=[];
       for(const g of SG){ if(opt.sup!=='*'&&g.k!==opt.sup) continue; const S=every.find(o=>o.id===g.k), A=I.filter(o=>g.ids.has(o.id)&&o!==S); if(!A.length&&(opt.sup==='*'||!S)) continue;
-        const M=await mapsOf([...(S&&no.has(S.id)?[S]:[]),...A],[],[]), nm=S?x(sees(S.name)||sees(S.role)||TYPES[typeKey(S)].label):'', d=deployOf(A), own=S?fld('Tasks',S.tasks)+fld('Responsibilities',S.responsibilities)+nts('item',S)+(opt.con?fld('Contact',S.contact):''):''; MM.push(...M); if(S&&opt.sup!=='*') one=nm;
+        const M=await mapsOf([...(S&&no.has(S.id)?[S]:[]),...A],[],[]), nm=S?x(sees(S.name)||sees(S.role)||TYPES[typeKey(S)].label):'', d=deployOf(A), own=S?mts(S)+nts('item',S)+(opt.con?fld('Contact',S.contact):''):''; MM.push(...M); if(S&&opt.sup!=='*') one=nm;
         const f=[...(S?[['Function',x(S.role)],['Shift',x(S.shift)],['Radio',x(S.radio)],['Location',x(S.zone)]]:[]),['Kick-off',esc(m.postponed?'Postponed':m.time)],['Gates open',esc((facts.find(q=>q[0]==='Gates open')||[])[1]||'')],['Posts',A.length],['Staff',d.staff||''],['Moment',ph?PHASES[ph].long:'']].filter(q=>sees(q[1]));
         P.push(page(`<h1>${S?(no.has(S.id)?no.get(S.id)+'. ':'')+nm:'Security posts without a supervisor'}</h1>${DL(f)}${own?`<div class="own">${own}</div>`:''}${figs(M)}${A.length?table(['Posts',A]):''}${tt}`,S?'Supervisor '+nm:'')); }
       el.className='sup'; el.innerHTML=P.join('')||page('<p>There are no posts for this supervisor in this moment.</p>'); }
