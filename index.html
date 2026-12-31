@@ -716,7 +716,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #pr{display:block;color:#1d1a19;font:9.5pt/1.38 Inter,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #pr table{width:100%;border-collapse:collapse}#pr td,#pr th{text-align:left;vertical-align:top;padding:0;overflow-wrap:anywhere}#pr p{margin:0}
   #pr .pg>thead>tr>td{padding-bottom:4mm}#pr .hd{display:flex;justify-content:space-between;gap:6mm;align-items:baseline;padding-bottom:1.2mm}#pr .hd b{font-size:12pt}#pr .hd span{text-align:right}
-  #pr .st{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6mm;padding:1.3mm 2.5mm;font-size:8.5pt;font-weight:700;border-radius:1mm}#pr .st span{font-weight:400}#pr .st.ok{background:#e3f1e8;color:#14532d}#pr .st.ko{background:#ffe2b8;color:#4a3000}#pr .st.no{background:#b3261e;color:#fff;font-size:9.5pt}
+  #pr .st{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6mm;padding:1.3mm 2.5mm;font-size:8.5pt;font-weight:700;border-radius:1mm}#pr .st span{font-weight:400}#pr .st.ok{background:#e3f1e8;color:#14532d}#pr .st.ko{background:#ffe2b8;color:#4a3000}#pr .st.no{background:#8a4300;color:#fff;font-size:9.5pt}
   #pr h1{font:700 20pt/1.1 "Barlow Condensed",Arial,sans-serif;margin:0 0 3mm;color:#6e0c2c}#pr h2{font:700 14pt/1.1 "Barlow Condensed",Arial,sans-serif;margin:6mm 0 2mm;color:#6e0c2c;break-after:avoid}#pr h3{font-size:10pt;margin:0 0 1mm;break-after:avoid}
   #pr dl{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 4mm;margin:0 0 4mm}#pr dt{font-size:8pt;color:#555}#pr dd{margin:0;font-weight:700}
   #pr figure{margin:0;break-inside:avoid}#pr figure.pb{margin-top:5mm}#pr figure img{display:block;width:100%;max-height:205mm;object-fit:contain;object-position:left top}#pr figcaption{font-size:7.5pt;color:#555;margin-top:1mm}
@@ -741,7 +741,7 @@ const OSM_OFFLINE={"cats":["water","wood","grass","resid","comm","indus","inst",
 :root{
   --maroon:#6e0c2c; --maroon-d:#4b0720; --maroon-l:#8d1f45;
   --gold:#cf9d42; --gold-l:#e7c27a; --gold-pale:#f7ecd6;
-  --bg:#f5f1ea; --panel:#ffffff; --ink:#22161b; --muted:#76686d; --line:#e7dfd3;
+  --bg:#f5f1ea; --panel:#ffffff; --ink:#22161b; --muted:#6b5d62; --line:#e7dfd3;
   --radius:12px; --shadow:0 6px 24px rgba(40,10,20,.12);
 }
 *{box-sizing:border-box}
@@ -854,10 +854,11 @@ aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto
 .ty-c{display:flex;flex-wrap:wrap;gap:8px}.ty-c button{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.ty-c button.on{box-shadow:0 0 0 3px var(--ink)}
 body.mob .ty-add{padding:12px 10px}body.mob #layers .ty-ed{padding:9px 10px;font-size:16px}
 .layer .n{margin-left:auto;font-size:12px;color:var(--muted)}
-.dot{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:10px;font-weight:700;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.dot{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;color:var(--gi,#fff);font-size:10px;font-weight:700;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .lineswatch{width:20px;height:0;border-top:4px solid;flex:none;border-radius:2px}
 .lineswatch.dash{border-top-style:dashed}
 .z-rs{display:block;color:#b3261e;font-size:11px;font-weight:600}
+.li-m{flex:none;align-self:center;margin-left:auto;width:9px;height:9px;border-radius:50%;background:#d97400}
 .st-miss{margin:8px 0;padding:8px 10px;border-left:3px solid #e07b00;background:#fff6e8;border-radius:6px;font-size:12.5px;line-height:1.45}.st-miss>b{display:block;margin-bottom:2px}
 .st-miss summary{cursor:pointer;padding:2px 0}.st-miss details>div{display:flex;flex-wrap:wrap;gap:2px 10px;padding:2px 0 6px 14px;max-height:180px;overflow:auto}.st-miss .lnk{text-align:left}
 .d-int{border-left:3px solid #c9b8a4;padding-left:9px}.f-int{background:#fbf7f1}
@@ -968,7 +969,7 @@ body.brief #flowTag{font-size:calc(var(--u)*.95)}
 
 /* pins */
 .pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);display:grid;place-items:center}
-.pin span{transform:rotate(45deg);color:#fff;font-weight:700;font-size:11px;font-family:Inter;letter-spacing:-.02em}
+.pin span{transform:rotate(45deg);color:var(--gi,#fff);font-weight:700;font-size:11px;font-family:Inter;letter-spacing:-.02em}
 .pin.sel{outline:3px solid var(--gold);outline-offset:2px}
 .pgrp{width:36px;height:36px;border-radius:50%;background:var(--maroon);border:2.5px solid #fff;box-shadow:0 0 0 3px rgba(122,20,48,.35),0 3px 8px rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font:700 14px Inter,sans-serif}
 .lbl.pg-tip{white-space:normal;width:max-content;max-width:260px}
@@ -1064,11 +1065,11 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;font-weight:500}
 .kv dd,#drawer h2,#drawer h3,#drawer .dsec,.tl-b,.ops-c .t{overflow-wrap:anywhere;min-width:0}
-.kv dd.e{color:#b5a9ad;font-weight:400}
+.kv dd.e{color:var(--muted);font-weight:400}.kv dd.e.m,.dsec .none.m{color:#a64b00;font-weight:600;font-style:normal}
 .dsec{margin:14px 0}
 .dsec h4{margin:0 0 6px;font-family:"Barlow Condensed";letter-spacing:.1em;text-transform:uppercase;color:var(--maroon);font-size:14px}
 .dsec ul{margin:0;padding-left:18px;line-height:1.55}
-.dsec .none{color:#b5a9ad;font-size:13px;font-style:italic}
+.dsec .none{color:var(--muted);font-size:13px;font-style:italic}
 .dfoot{border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap}
 .form label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px;font-weight:600}
 .form input,.form textarea,.form select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fcfaf7}
@@ -1156,7 +1157,7 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 .fx:hover .edt{display:block}
 .chdt{margin-top:10px;border:1px solid rgba(74,8,32,.45);background:rgba(255,255,255,.25);color:var(--maroon-d);border-radius:7px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
 .chdt:hover{background:rgba(255,255,255,.45)}
-.moved.pp{background:#b3261e;color:#fff}
+.moved.pp{background:#8a4300;color:#fff}
 #matchPill .ms .pp{margin:0 4px 0 0}#matchPill .pp i{font-style:normal}#matchPill .pp i+i,body.mob #matchPill .pp i{display:none}body.mob #matchPill .pp i+i{display:inline}
 .moved{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--gold);color:var(--maroon-d);font-size:10.5px;font-weight:700;letter-spacing:.03em;vertical-align:middle}
 #fxEdit{position:fixed;inset:0;background:rgba(30,8,16,.5);z-index:2000;display:none;place-items:center}
@@ -1514,7 +1515,7 @@ body.mob .hbtn{width:36px}
 .dlg-opt small,.dlg-src small{color:var(--muted);font-size:11.5px}.dlg-opt small{display:block}
 .dlg-opt.dis{opacity:.55;cursor:default}
 .dlg-list{max-height:34vh;overflow:auto;margin-bottom:8px}
-.dlg-src i.fut{color:#b3261e;font-style:normal;font-weight:700}
+.dlg-src i.fut{color:var(--maroon);font-style:normal;font-weight:700}
 .dlg-h{font-weight:700;margin:10px 0 6px!important}
 .dlg-sum{background:#f7ecd6;border-radius:8px;padding:7px 9px;font-size:12.5px}
 .dlg-sum:empty{display:none}
@@ -1522,13 +1523,14 @@ body.mob .hbtn{width:36px}
 .dlg-ok{color:#1e7a43;font-weight:600}
 .lnk{border:0;background:transparent;padding:0;color:var(--maroon);font-weight:600;cursor:pointer;font:inherit;text-decoration:underline}
 .stb{display:inline-block;color:#fff;font-weight:700;font-size:11px;letter-spacing:.03em;padding:2px 9px;border-radius:999px;vertical-align:1px;white-space:nowrap}
+.stb.s-prog,.tag.st-prog{background:#fff!important;color:#5a4a50!important;box-shadow:inset 0 0 0 1px #a89a90}.stb.s-changed,.tag.st-changed{background:#fff0d6!important;color:#8a4300!important;box-shadow:inset 0 0 0 1px #e0a04a}
 .stb.sm{font-size:10px;padding:1px 7px}
 .st-sec h3{margin-bottom:6px}
 .st-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.st-row small{color:var(--muted);font-size:11.5px}.st-row+.st-row{margin:5px 0}
 .st-facts{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;color:var(--muted);margin:8px 0 4px}.st-facts b{color:var(--ink)}
 .st-gaps{margin:4px 0 6px;padding-left:18px;font-size:12px;color:#8a5a00}
 .st-back{border-left:4px solid #b35c00;background:rgba(179,92,0,.1);border-radius:6px;padding:8px 10px;margin:8px 0} .st-back p{margin:4px 0 0;white-space:pre-line;overflow-wrap:anywhere} .sb-l{display:block;font-weight:600;margin:10px 0 4px} #sbWhy{width:100%;box-sizing:border-box;font-size:16px;padding:8px;resize:vertical} #sbWhy.bad{outline:2px solid #b3261e}
-.st-note{font-size:12px;color:#b3261e;margin:4px 0}
+.st-note{font-size:12px;color:#8a4300;margin:4px 0}
 .st-seen{font-size:12px;color:var(--muted);margin:4px 0}.st-df{margin-top:8px;font-size:12.5px}.st-df summary{cursor:pointer;font-weight:600}
 .df-c-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.df-c{background:var(--c);color:#fff;font-weight:700;font-size:11.5px;padding:2px 9px;border-radius:999px}
 .df-l{max-height:340px;overflow:auto}.df-l h5{margin:9px 0 3px;font-size:11.5px;color:var(--muted)}.df-i{border-left:4px solid var(--c);background:#f7f5f6;border-radius:5px;padding:5px 8px;margin:4px 0;font-size:12px;line-height:1.4;overflow-wrap:anywhere}.df-i[data-df]{cursor:pointer}.df-i[data-df]:hover{background:#efeaec}
@@ -1567,7 +1569,7 @@ body.mob #drawer.mine .dhead{padding:10px 54px 10px 14px}
 #gn{position:absolute;top:0;left:0;right:0;z-index:1003;display:none;font-size:13.5px;line-height:1.35;box-shadow:0 2px 8px rgba(40,10,20,.25)}
 #gn.show{display:block}
 #gn>div{padding:7px 16px;color:#fff}
-#gn .gn-b{background:#a51d17}
+#gn .gn-b{background:#8a4300}
 #gn .gn-u{background:#fff8ea;color:var(--ink);border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:6px 14px}
 #gn .gn-u>div{min-width:0;overflow-wrap:anywhere}
 #gn .gn-u b{display:block;color:var(--maroon-d);font-size:14.5px}
@@ -1598,8 +1600,8 @@ body.brief .main{padding-top:0}body.brief #gn{display:none}
 .rk-b{border:1.5px solid var(--c);background:#fff;color:var(--c);font-weight:700;font-size:11.5px;padding:3px 10px;border-radius:999px;cursor:pointer}
 .rk-b.on{background:var(--c);color:#fff}
 .tag.st{margin-top:4px;color:#fff}
-.tag.st-none{background:#7d878d}.tag.st-prog{background:#946200}.tag.st-review{background:#2f7fb8}.tag.st-ok{background:#1e8a4c}.tag.st-changed{background:#b3261e}
-#mdd .mi .n.st-none{background:#eceff0;color:#55606a}#mdd .mi .n.st-prog{background:#fbefd9;color:#8a5a00}#mdd .mi .n.st-review{background:#e1eef8;color:#1f5f8f}#mdd .mi .n.st-ok{background:#e3f3e8;color:#1e7a43}#mdd .mi .n.st-changed{background:#fbe3e1;color:#a3221b}
+.tag.st-none{background:#66707a}.tag.st-review{background:#256a9c}.tag.st-ok{background:#1e8a4c}
+#mdd .mi .n.st-none{background:#eceff0;color:#55606a}#mdd .mi .n.st-prog{background:#fbefd9;color:#8a5a00}#mdd .mi .n.st-review{background:#e1eef8;color:#1f5f8f}#mdd .mi .n.st-ok{background:#e3f3e8;color:#1e7a43}#mdd .mi .n.st-changed{background:#fff0d6;color:#8a4300}
 #syncNote{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:2050;max-width:min(560px,94vw);background:#fff8e6;color:var(--ink);border:1px solid #e7c27a;border-left:4px solid #c77c00;border-radius:10px;box-shadow:var(--shadow);padding:9px 34px 9px 12px;font-size:13px;line-height:1.45;display:none}
 #verNote{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2060;display:flex;align-items:center;gap:10px;width:max-content;max-width:94vw;background:#fff;color:var(--ink);border:1px solid var(--gold);border-left:4px solid var(--maroon);border-radius:10px;box-shadow:var(--shadow);padding:9px 10px 9px 14px;font-size:14px}#verNote span{flex:1}#verNote .x{border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--muted);min-width:32px;min-height:32px}
 #syncNote.show{display:block}#syncNote button{position:absolute;right:6px;top:4px;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--muted)}
@@ -1657,7 +1659,7 @@ body.brief #bpTop{display:block;font-size:var(--u);color:#fff;background:linear-
 .bp-x{border:0;background:var(--gold-l);color:var(--maroon-d);font-weight:800;font-size:.95em;border-radius:.55em;padding:.6em 1em;white-space:nowrap}
 .bp-i{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:.55em;width:2.6em;height:2.5em;font-size:.95em;display:grid;place-items:center;padding:0}.bp-i svg{width:1.3em;height:1.3em}
 .bp-draft{background:repeating-linear-gradient(135deg,#ffb300 0 1.4em,#ffc53d 1.4em 2.8em);color:#2b1500;font-weight:800;text-align:center;padding:.34em 1em;font-size:1em;letter-spacing:.02em}
-.bp-draft.no{background:#b3261e;color:#fff}
+.bp-draft.no{background:#8a4300;color:#fff}
 body.brief #bpDock{display:flex;font-size:var(--u);flex-wrap:wrap;justify-content:center;align-items:center;gap:.45em .8em;padding:.5em .8em calc(.5em + env(safe-area-inset-bottom));background:var(--maroon-d);border-top:1px solid rgba(231,194,122,.45);position:relative;z-index:1100}
 .bp-g{display:flex;gap:.2em;background:rgba(255,255,255,.1);border-radius:.65em;padding:.22em}
 .bp-g button{border:0;background:transparent;color:#fff;font-weight:600;font-size:.95em;padding:.55em .8em;border-radius:.5em;white-space:nowrap;display:flex;align-items:center;gap:.4em}
@@ -1748,10 +1750,10 @@ body.brief.bp-sel .leaflet-safety-pane{opacity:.3}
 @keyframes opsnew{0%,40%{background:#fff3cf}100%{background:#fff}}
 .ops-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px}
 .ops-time{font-family:"Barlow Condensed";font-size:17px}
-.ops-cat{color:#fff;border-radius:999px;padding:1px 8px;font-weight:600}
+.ops-cat{color:var(--gi,#fff);border-radius:999px;padding:1px 8px;font-weight:600}
 .ops-pri,.ops-ph{font-weight:700}
 .ops-e.oq{background:#e8f6f8}.ops-e.oq .ops-act{flex-wrap:wrap}.ops-e.oq .ops-uin{flex:1 1 100%}.ops-day.ops-qh{color:#0b7285;font-weight:700}.tm-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px;font-weight:700}.tm-h input{width:auto;min-width:96px}.tm-g{margin:0 0 6px}.tm-g .dlg-opt{margin:0}.dlg-opt .tm-x{flex:1;min-width:0;overflow-wrap:anywhere}.tm-x b+small{display:inline;margin-left:6px}.tm-v{display:block;margin-top:2px}.tm-v s{color:var(--muted);text-decoration:none}.dlg-opt input:checked~.tm-x s{text-decoration:line-through}.tm-v s+b:before{content:'→';font-weight:400;margin:0 5px}.tm-g details{margin:2px 0 0 30px;font-size:12.5px}.tm-g summary{cursor:pointer;padding:5px 0}.tm-g details label{display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer}.st-ko .btn{margin-top:6px}.st-ko{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff4e0;font-size:12.5px;line-height:1.45}.st-ko summary{cursor:pointer;font-weight:600;margin-top:5px}.st-ko table{width:100%;border-collapse:collapse}.st-ko td{padding:2px 6px 2px 0;vertical-align:top}.st-ko td+td{white-space:nowrap}.st-ko ul{margin:4px 0 0;padding-left:18px}
-.ops-st{margin-left:auto;border-radius:999px;padding:1px 8px;font-weight:700}.ops-st.o{background:#fde7e5;color:#b3261e}.ops-st.c{background:#e6f2ea;color:#1e6b3c}.ops-st.a{background:#ece8e3;color:#5f5a57}
+.ops-st{margin-left:auto;border-radius:999px;padding:1px 8px;font-weight:700}.ops-st.o{background:#fff0d6;color:#8a4300}.ops-st.c{background:#e6f2ea;color:#1e6b3c}.ops-st.a{background:#ece8e3;color:#5f5a57}
 .ops-e.ar{background:#f6f4f1;border-style:dashed;border-left-style:solid}.ops-ar{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.45;word-break:break-word}
 .dlg-why{width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit}
 .ops-tx{margin:5px 0 2px;font-size:13.5px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
@@ -1799,11 +1801,12 @@ body.mob .rq,.ops-form.stw .rq{display:grid;grid-template-columns:repeat(3,minma
 .rq button{min-height:46px;border:1px solid #cdbfae;border-radius:10px;background:#fff;color:var(--ink);font-weight:600;font-size:13.5px;line-height:1.15;padding:4px 5px}
 .rp button{flex:1;min-height:44px;border:0;border-left:1px solid #e0d5c6;background:#fff;color:var(--ink);font-weight:600;font-size:13.5px;padding:0 4px}
 .rq button.on,.rp button.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
-.rq button.on[style*="#cf9d42"]{color:#2a1018}.rq [data-more]{color:var(--maroon);background:#faf6f0}
+.rq button.on[style*="#cf9d42"],.rq button.on[style*="#e8600f"]{color:#2a1018}.rq [data-more]{color:var(--maroon);background:#faf6f0}
 body.mob .rp,.ops-form.stw .rp{display:flex;flex:1;border:1px solid #cdbfae;border-radius:10px;overflow:hidden}.rp button:first-child{border-left:0}
 body.mob #opsCat,body.mob #opsPri,.ops-form.stw #opsCat,.ops-form.stw #opsPri{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
 body.mob #opsForm,.ops-form.stw{gap:8px;flex:none;position:relative}
 body.mob #opsForm:not(.stw) #opsText{order:-1}
+body:not(.mob) #opsNew{display:none!important}#opsNew{flex:none;margin:10px 12px;min-height:48px;font-size:15px}body.mob #ops.nw #opsNew{background:#fff;color:var(--maroon);border:1px solid var(--line);margin-bottom:0}body.mob #ops:not(.nw) #opsForm:not(.stw){display:none!important}
 .ops-form.stw #opsText{order:1}.ops-form.stw #opsLoc{order:2}.ops-form.stw #opsSel{order:3}.ops-form.stw #opsGo{order:4}
 body.mob #opsForm #opsTime{flex:0 0 116px;height:46px}
 body.mob #opsLoc,.ops-form.stw #opsLoc{height:44px}
@@ -1999,6 +2002,7 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
   <div id="drawer"></div>
   <div id="ops"><div class="ops-head"><div><b>Match log</b><small id="opsSub"></small></div><button class="x" id="opsClose" title="Close" aria-label="Close">×</button></div>
     <div class="ops-tabs" id="opsTabs"></div>
+    <button class="btn pri" id="opsNew" aria-controls="opsForm" aria-expanded="false" style="display:none">+ New entry</button>
     <div class="ops-form" id="opsForm">
       <div class="rq" id="opsQk" role="group" aria-label="Type"></div>
       <div class="ops-row" id="opsSel"><select id="opsCat" title="Category"><option value="incident">Incident</option><option value="medical">Medical</option><option value="crowd">Crowd</option><option value="security">Security</option><option value="fire">Fire / safety</option><option value="police">Police / arrest</option><option value="ejection">Ejection</option><option value="lost">Lost / found</option><option value="weather">Weather</option><option value="question">Question</option><option value="info" selected>Info / message</option></select>
@@ -2068,6 +2072,10 @@ const TYPES = {
 /* Eigen soorten posten (Jurre 23 dec): per plan in state.types=[{id,label,color,g}], door syncTypes() aan TYPES toegevoegd.
    Een post van een eigen soort is opgeslagen als type:'other' met ct:<id>, zodat hij zonder die soort (verwijderd, oudere versie van de pagina) gewoon 'Other' is. */
 const BASE_TYPES = Object.keys(TYPES);
+// letters op een lichte soortkleur (goud, oranje) zijn donker: wit is daar niet te lezen (Jurre 31 dec)
+const lightC=c=>{ const n=parseInt(String(c).slice(1),16), L=[n>>16,(n>>8)&255,n&255].map(v=>{ v/=255; return v<=.03928?v/12.92:((v+.055)/1.055)**2.4; }); return 1.05/(.2126*L[0]+.7152*L[1]+.0722*L[2]+.05)<3.5; };
+const inkC=c=>lightC(c)?'#22161b':'#fff', bgC=c=>`background:${c};--gi:${inkC(c)}`;
+window.__SFC_INK=inkC;
 const typeKey = it => it.ct && Object.hasOwn(TYPES,it.ct) ? it.ct : Object.hasOwn(TYPES,it.type) ? it.type : 'other';
 const setTypeKey = (it,k) => { if(BASE_TYPES.includes(k)){ it.type=k; delete it.ct; } else { it.type='other'; it.ct=k; } return it; };
 const ROUTE_TYPES = {
@@ -2438,7 +2446,7 @@ const markers={};
 
 function pinIcon(type, sel, mine){
   const t=TYPES[type];
-  return L.divIcon({className:'', html:`<div class="pin${sel?' sel':''}${mine?' mine':''}" style="--c:${t.color}"><span>${t.g}</span></div>${mine?`<i class="mypin">${Mine.PINSVG}</i>`:''}`, iconSize:[30,30], iconAnchor:[15,34], tooltipAnchor:[0,-30]});
+  return L.divIcon({className:'', html:`<div class="pin${sel?' sel':''}${mine?' mine':''}" style="--c:${t.color};--gi:${inkC(t.color)}"><span>${t.g}</span></div>${mine?`<i class="mypin">${Mine.PINSVG}</i>`:''}`, iconSize:[30,30], iconAnchor:[15,34], tooltipAnchor:[0,-30]});
 }
 function itemTitle(it){ return String(it.name || TYPES[typeKey(it)].label + ' (empty)'); } // altijd tekst: uit een zelfgemaakt importbestand kan een getal komen
 // eigen soorten van het open plan in TYPES zetten (en die van het vorige plan eruit); tekst en kleur worden hier veilig gemaakt voor gebruik in HTML
@@ -3130,7 +3138,7 @@ function renderLayers(){
   const w=editMode&&canWriteCur(); let h=''; // eigen soorten toevoegen/wijzigen: alleen in Edit, voor admin en Can edit plans (Jurre 24 dec)
   for(const [k,t] of Object.entries(TYPES)){
     const n=state.items.filter(i=>typeKey(i)===k).length;
-    h+=`<label class="layer"><input type="checkbox" data-k="${k}" ${visible[k]?'checked':''}><span class="dot" style="background:${t.color}">${t.g}</span><span class="ln">${t.plural}</span>${t.own&&w?`<button class="ty-ed" data-ty="${k}" title="Change or delete this type" aria-label="Change ${t.label}">✎</button>`:''}<span class="n">${n}</span></label>`;
+    h+=`<label class="layer"><input type="checkbox" data-k="${k}" ${visible[k]?'checked':''}><span class="dot" style="${bgC(t.color)}">${t.g}</span><span class="ln">${t.plural}</span>${t.own&&w?`<button class="ty-ed" data-ty="${k}" title="Change or delete this type" aria-label="Change ${t.label}">✎</button>`:''}<span class="n">${n}</span></label>`;
   }
   for(const [k,t] of Object.entries(ROUTE_TYPES)){
     const n=state.routes.filter(r=>rtKey(r)==='r_'+k).length;
@@ -3147,13 +3155,13 @@ function renderLayers(){
 }
 function renderList(){
   findRender();
-  let h='', total=0;
+  let h='', total=0; const bad=canWriteCur()?postGaps(state).bad:new Set();
   for(const [k,t] of Object.entries(TYPES)){
     const its=state.items.filter(i=>typeKey(i)===k);
     if(!its.length) continue;
     h+=`<div class="grouplabel">${t.plural}</div>`;
     its.forEach((i,idx)=>{ total++;
-      h+=`<div class="li${phaseOn('item',i)?'':' offph'}" data-id="${i.id}"><span class="dot" style="background:${t.color}">${t.g}</span><div><div class="t">${i.name?esc(i.name):`<span class="empty">${t.label} ${idx+1} – not filled in yet</span>`}</div>${(i.role||i.zone)?`<div class="s">${esc([i.role,i.zone].filter(Boolean).join(' · '))}</div>`:''}</div></div>`;
+      h+=`<div class="li${phaseOn('item',i)?'':' offph'}" data-id="${i.id}"><span class="dot" style="${bgC(t.color)}">${t.g}</span><div><div class="t">${i.name?esc(i.name):`<span class="empty">${t.label} ${idx+1} – not filled in yet</span>`}</div>${(i.role||i.zone)?`<div class="s">${esc([i.role,i.zone].filter(Boolean).join(' · '))}</div>`:''}</div>${bad.has(i.id)?'<i class="li-m" role="img" title="Missing information" aria-label="Missing information"></i>':''}</div>`;
     });
   }
   $('#itemList').innerHTML = h || '<div class="hint">No posts yet.</div>';
@@ -3187,7 +3195,7 @@ function findHit(W,parts){ const t=findNorm(parts.filter(Boolean).join(' ')); re
 const itemParts=o=>{ const t=TYPES[typeKey(o)]; return [o.name,o.role,o.zone,t.label,t.plural]; };
 function findAll(q){ const W=findWords(q), out=[]; if(!W.length) return out;
   const add=(kind,label,list,parts,view)=>{ const H=list.filter(o=>findHit(W,parts(o))).map(o=>({kind,o,n:findHit(W,[o.name])?0:1,...view(o)})).sort((a,b)=>a.n-b.n||a.t.localeCompare(b.t,'en',{numeric:true})); if(H.length) out.push({label,H}); };
-  add('item','Posts',state.items,o=>[...itemParts(o),supName(supOf(o))],o=>{ const t=TYPES[typeKey(o)]; return {t:itemTitle(o),s:[o.role||t.label,o.zone].filter(Boolean).join(' · '),ic:`<span class="dot" style="background:${t.color}">${t.g}</span>`}; });
+  add('item','Posts',state.items,o=>[...itemParts(o),supName(supOf(o))],o=>{ const t=TYPES[typeKey(o)]; return {t:itemTitle(o),s:[o.role||t.label,o.zone].filter(Boolean).join(' · '),ic:`<span class="dot" style="${bgC(t.color)}">${t.g}</span>`}; });
   add('route','Routes',state.routes,o=>[o.name,rtOf(o).label,'route'],o=>{ const t=rtOf(o); return {t:o.name||t.label+' (empty)',s:t.label+' · '+fmt(lineLen(o.pts))+' m',ic:`<span class="lineswatch ${t.dash?'dash':''}" style="border-color:${t.color}"></span>`}; });
   add('zone','Areas',state.zones,o=>[o.name,ztOf(o).label,'zone area'],o=>{ const t=ztOf(o); return {t:o.name||t.label+' (empty)',s:t.label+' · '+fmt(polyArea(o.pts))+' m²',ic:`<span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>`}; });
   return out; }
@@ -3299,8 +3307,8 @@ function drawerRefresh(){ // online wijziging binnengekomen terwijl het paneel o
   { const f=F.find(x=>x.dataset.f==='supId'); if(f){ const v=f.value; f.innerHTML=supOpts(o); f.value=v; if(f.selectedIndex<0) f.value=''; } } // lijst met supervisors bijwerken, keuze laten staan
   F.forEach(f=>{ const v=drawerVal(o,f.dataset.f); const n=v==null?'':String(v).replace(/\r\n?/g,'\n'); if(n===f.init) return; if(f.value===f.init) f.value=n; f.init=n; }); stfShow();
   const ph=phasesOf(selected.kind,o); $('#drawer').querySelectorAll('[data-ph]').forEach(c=>c.checked=ph.includes(c.dataset.ph)); }
-const val = v => v ? `<dd>${esc(v)}</dd>` : '<dd class="e">to be filled in</dd>';
-const bullets = (txt) => { const l=String(txt||'').split('\n').map(s=>s.trim()).filter(Boolean); return l.length?'<ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<div class="none">Not filled in yet</div>'; };
+const val = (v,m) => v ? `<dd>${esc(v)}</dd>` : `<dd class="e${m?' m':''}">to be filled in</dd>`; // m = verplicht bij een beveiligingspost: oranje
+const bullets = (txt,m) => { const l=String(txt||'').split('\n').map(s=>s.trim()).filter(Boolean); return l.length?'<ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':`<div class="none${m?' m':''}">Not filled in yet</div>`; };
 
 /* Instructions = voor iedereen die het plan ziet; Internal notes = alleen admin en 'Can edit plans' (Jurre 29 dec), de database stuurt ze niet naar kijkers en steward-links (stap 12).
    Velden: post en gebied: instr / notes · route: notes / intn · tijdlijn: note / intn (bestaande teksten staan dus meteen in het goede vak). */
@@ -3314,7 +3322,7 @@ function openDrawer(){
   if(!selected) return; if(opsOpen) opsClose(); const o=find(selected.kind,selected.id); if(!o){closeDrawer();return;}
   const d=$('#drawer'); let color, typeLabel, glyph='', title, body='', foot='';
   if(selected.kind==='item'){
-    const t=TYPES[typeKey(o)]; color=t.color; typeLabel=t.label; glyph=`<span class="dot" style="background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.6)">${t.g}</span>`; title=o.name;
+    const t=TYPES[typeKey(o)]; color=lightC(t.color)?shade(t.color):t.color; typeLabel=t.label; glyph=`<span class="dot" style="background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.6)">${t.g}</span>`; title=o.name;
     if(editMode){
       body=`<div class="form">
         <label>Name</label><input data-f="name" value="${esc(o.name)}" placeholder="Name of the person or post">
@@ -3335,10 +3343,10 @@ function openDrawer(){
         const ko0=koOldHtml(state,matchById(currentId),{items:[o]}); const kr=[['Shift',o.shift],['Radio',o.radio],['Supervisor',isSecPost(o)?supName(supOf(o)):''],['Function / role',o.role],['Zone / section',o.zone],['Number of staff',isOne(o)?'':o.staff],['Contact',o.contact]].filter(x=>String(x[1]??'').trim());
         const ls=(t,x)=>String(x||'').trim()?`<div class="dsec"><h4>${t}</h4>${bullets(x)}</div>`:'';
         body=`<div class="rd">${ls('Tasks',o.tasks)}${noteView('item',o)}${ls('Responsibilities',o.responsibilities)}${ko0}${kr.length?`<dl class="kv">${kr.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</div>`;
-      } else body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio)}<dt>Shift</dt>${val(o.shift)}${isSecPost(o)?'<dt>Supervisor</dt>'+val(supName(supOf(o))):''}${isOne(o)?'':'<dt>Number of staff</dt>'+val(o.staff)}<dt>Contact</dt>${val(o.contact)}</dl>
-        <div class="dsec"><h4>Tasks</h4>${bullets(o.tasks)}</div>
-        <div class="dsec"><h4>Responsibilities</h4>${bullets(o.responsibilities)}</div>
-        ${noteView('item',o)}`;
+      } else { const q=l=>isSecType(o)&&!POST_CHECK.find(c=>c[0]===l)[1](o,state.items); body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio,q('Radio channel'))}<dt>Shift</dt>${val(o.shift,q('Shift times'))}${isSecPost(o)?'<dt>Supervisor</dt>'+val(supName(supOf(o)),q('Supervisor')):''}${isOne(o)?'':'<dt>Number of staff</dt>'+val(o.staff,q('Number of staff'))}<dt>Contact</dt>${val(o.contact)}</dl>
+        <div class="dsec"><h4>Tasks</h4>${bullets(o.tasks,q('Tasks'))}</div>
+        <div class="dsec"><h4>Responsibilities</h4>${bullets(o.responsibilities,q('Responsibilities'))}</div>
+        ${noteView('item',o)}`; }
     }
   } else if(selected.kind==='route'){
     const t=rtOf(o); color=t.color; typeLabel=t.label; title=o.name;
@@ -3423,7 +3431,7 @@ function renderLib(){
   $('#libTabs').innerHTML=LIB_G.map(([k,l])=>`<button data-g="${k}" class="${k===g?'on':''}" aria-pressed="${k===g}">${l}</button>`).join('');
   $('#libTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=b.dataset.g, was=!!tool; if(tool) toolStop(); T.classList.toggle('open',was||k!==g||!T.classList.contains('open')); libG=k; renderLib(); });
   let h='';
-  if(g==='item'){ for(const [k,t] of Object.entries(TYPES)) h+=`<button data-tool="item:${k}" ${on('item:'+k)}><span class="dot" style="background:${t.color}">${t.g}</span>${t.label}</button>`;
+  if(g==='item'){ for(const [k,t] of Object.entries(TYPES)) h+=`<button data-tool="item:${k}" ${on('item:'+k)}><span class="dot" style="${bgC(t.color)}">${t.g}</span>${t.label}</button>`;
     h+='<button class="ty-new" data-tyadd><span class="dot">+</span>Own type</button>'; }
   else if(g==='route') for(const [k,t] of Object.entries(ROUTE_TYPES)) h+=`<button data-tool="route:${k}" ${on('route:'+k)}><span class="lineswatch ${t.dash?'dash':''}" style="border-color:${t.color}"></span>${t.label}</button>`;
   else for(const [k,t] of Object.entries(ZONE_TYPES)){ const q=k==='zone'?'zone':'zone:'+k; h+=`<button data-tool="${q}" ${on(q)}><span class="zoneswatch" style="border-color:${t.color};background:${t.color}26"></span>${t.label}</button>`; }
@@ -3456,7 +3464,7 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
     if(k==='supId') return isSecPost(o)?`<select ${a}>${supOpts(o)}</select>`:'';
     if(k==='staff'&&isOne(o)) return '';
     if(LONG.includes(k)) return `<textarea ${a} rows="1">${esc(v)}</textarea>`;
-    const i=`<input ${a} value="${esc(v)}" ${k==='staff'?'type="number" min="0" step="1"':k==='name'?`placeholder="${esc(TYPES[typeKey(o)].label)}"`:''}>`; return k==='name'?`<span class="nm"><span class="dot" style="background:${TYPES[typeKey(o)].color}">${TYPES[typeKey(o)].g}</span>${i}</span>`:i; }
+    const i=`<input ${a} value="${esc(v)}" ${k==='staff'?'type="number" min="0" step="1"':k==='name'?`placeholder="${esc(TYPES[typeKey(o)].label)}"`:''}>`; return k==='name'?`<span class="nm"><span class="dot" style="${bgC(TYPES[typeKey(o)].color)}">${TYPES[typeKey(o)].g}</span>${i}</span>`:i; }
   function body(){ const L=ids.map(get).filter(Boolean); ids=L.map(o=>o.id); sel=new Set(ids.filter(i=>sel.has(i))); const w=el.querySelector('.pt-w'), x=w.scrollLeft, y=w.scrollTop;
     w.innerHTML=L.length?`<table><thead><tr><th class="c"><input type="checkbox" id="ptAll" aria-label="Select all posts shown"></th>${COL.map(c=>`<th class="${c[2]}" scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map(o=>`<tr data-id="${esc(o.id)}" class="${sel.has(o.id)?'sel':''}"><td class="c"><label><input type="checkbox" ${sel.has(o.id)?'checked':''} aria-label="${esc('Select '+itemTitle(o))}"></label></td>${COL.map(([k,,c])=>{ const h=cell(o,k); return `<td class="${c.includes('n ')?'n ':''}${lacks(o,k)?'m':h?'':'off'}">${h}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`:'<div class="pt-none">No posts match this filter.</div>';
     w.querySelectorAll('[data-c]').forEach(f=>f.init=f.value); w.scrollLeft=x; w.scrollTop=y;
@@ -3482,7 +3490,7 @@ const PT=(()=>{ const COL=[['name','Name','n w1'],['type','Type','w2'],['role','
       COL.forEach(([k,,c],i)=>{ const td=tr.children[i+1]; let f=td.querySelector('[data-c]'); const ok=k==='supId'?isSecPost(o):k!=='staff'||!isOne(o), cl=(c.includes('n ')?'n ':'')+(lacks(o,k)?'m':ok?'':'off'); if(td.className!==cl) td.className=cl;
         if(!ok){ if(f) td.innerHTML=''; return; } if(!f){ td.innerHTML=cell(o,k); f=td.querySelector('[data-c]'); f.init=f.value; return; }
         if(k==='supId'||k==='type'){ const O=k==='supId'?supOpts(o):0; if(O&&f._h!==O){ f._h=O; const v=f.value; f.innerHTML=O; if(document.activeElement===f){ f.value=v; if(f.selectedIndex<0) f.value=''; } } }
-        if(k==='name'){ const d=td.querySelector('.dot'), t=TYPES[typeKey(o)]; d.style.background=t.color; d.textContent=t.g; f.placeholder=t.label; }
+        if(k==='name'){ const d=td.querySelector('.dot'), t=TYPES[typeKey(o)]; d.style.cssText=bgC(t.color); d.textContent=t.g; f.placeholder=t.label; }
         const v=val(o,k); if(v===f.init&&f.value===v) return; if(f.value===f.init||document.activeElement!==f) f.value=v; f.init=v; }); });
     ids=ids.filter(get); if(!ids.length) body(); else count(); }
   const typeOpts=()=>'<option value="">All types</option>'+Object.entries(TYPES).filter(([k])=>state.items.some(o=>typeKey(o)===k)).map(([k,t])=>`<option value="${k}">${t.label}</option>`).join('');
@@ -4551,6 +4559,7 @@ function opsToggle(){ if(opsOpen && !(opsIsStw()&&opsTab!=='log')){ opsClose(); 
 function opsForm(){ const w=opsWrite(), f=$('#opsForm'); if(!f) return;
   f.style.display = (opsTab==='log' && (w||opsIsStw())) ? '' : 'none';
   { const sw=$('#opsStw'); if(sw) sw.closest('label').style.display = opsIsStw() ? 'none' : ''; const tm=$('#opsTime'); if(tm) tm.style.display = opsIsStw() ? 'none' : ''; const cs=$('#opsCat'); if(cs && opsIsStw() && !cs.querySelector('[value=""]')){ cs.insertAdjacentHTML('afterbegin','<option value="">Choose type…</option>'); cs.insertBefore(cs.querySelector('[value=info]'),cs.children[1]); cs.insertBefore(cs.querySelector('[value=question]'),cs.children[1]); cs.value=''; } /* beveiligers kiezen zelf: vraag, mededeling of melding */ const ab=$('#opsAdd'); if(ab) ab.textContent = opsIsStw() ? 'Send' : 'Log'; }
+  { const b=$('#opsNew'), on=$('#ops').classList.contains('nw'); b.style.display=opsTab==='log'&&w&&!opsIsStw()?'':'none'; b.textContent=on?'Close the form':'+ New entry'; b.setAttribute('aria-expanded',on); } // telefoon: eerst de meldingen, het formulier na een tik
   opsQuick(); { const lo=$('#opsLoc'); if(opsIsStw() && !lo.dataset.u){ const p=Mine&&Mine.post(); lo.value=p?itemTitle(p).slice(0,120):''; } } // eigen post staat vast ingevuld, aanpasbaar
   const dl=$('#opsLocs'); if(dl){ const names=[...new Set([...(state.items||[]).map(o=>o.name),...(state.zones||[]).map(o=>o.name)].map(x=>String(x||'').trim()).filter(Boolean))].slice(0,300);
     dl.innerHTML=names.map(n=>'<option value="'+esc(n)+'">').join(''); } }
@@ -4573,6 +4582,7 @@ function opsQuick(){ const c=$('#opsCat'), p=$('#opsPri'), g=$('#opsQk'), q=$('#
   const PC={low:'#4d6b57',med:'#a85400',high:'#c62828'}, h2=[...p.options].map(o=>B(p.value===o.value,o.value,o.textContent,PC[o.value],'data-p')).join(''); if(q.dataset.h!==h2){ q.dataset.h=h2; q.innerHTML=h2; }
   if(st){ const x=RQ.find(r=>r[0]===opsQk); $('#opsText').placeholder=x&&x[4]?'Details (optional)':'What happened? e.g. Gate 3 queue 15 min'; } }
 function opsQuickBind(){ $('#opsForm').classList.toggle('stw',opsIsStw());
+  $('#opsNew').onclick=()=>{ const on=$('#ops').classList.toggle('nw'); opsForm(); if(on){ $('#ops').scrollTop=0; $('#opsText').focus({preventScroll:true}); } };
   $('#opsQk').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if('more' in b.dataset){ opsMore=!opsMore; opsQuick(); return; }
     if(b.dataset.q){ const x=RQ.find(r=>r[0]===b.dataset.q); opsPick(x[2],x[3],x[0]); } else opsPick(b.dataset.c,RQ_PRI[b.dataset.c]||'low'); };
   $('#opsPq').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const p=$('#opsPri'); p.value=b.dataset.p; p.dataset.u=1; opsFire(); };
@@ -4602,7 +4612,7 @@ const Out=(()=>{ let busy=false, mem=null, old=false, wait=0;
     show(); if(done) try{ Cloud.sync(); }catch(x){} }
   const show=()=>{ if(opsOpen&&opsTab==='log') opsRender(); };
   const html=()=>mine().map(x=>{ const C=LOG_CATS[x.cat]||LOG_CATS.info, P=LOG_PRI[x.pri]||LOG_PRI.low;
-    return `<div class="ops-e un" data-id="${esc(x.id)}"><div class="ops-h"><b class="ops-time">${esc(opsT(x.t))}</b><span class="ops-cat" style="background:${C.c}">${esc(C.l)}</span>${x.pri!=='low'?`<span class="ops-pri" style="color:${P.c}">● ${esc(P.l)}</span>`:''}<span class="ops-st u">${busy?'Sending…':'Not sent yet'}</span></div><div class="ops-tx">${esc(x.text)}</div>${x.loc?`<div class="ops-loc">📍 ${esc(x.loc)}</div>`:''}${busy?'':'<div class="ops-act"><button class="lnk ops-upd" data-out="go">Try now</button><button class="lnk ops-del" data-out="x">Delete</button></div>'}</div>`; }).join('');
+    return `<div class="ops-e un" data-id="${esc(x.id)}"><div class="ops-h"><b class="ops-time">${esc(opsT(x.t))}</b><span class="ops-cat" style="${bgC(C.c)}">${esc(C.l)}</span>${x.pri!=='low'?`<span class="ops-pri" style="color:${P.c}">● ${esc(P.l)}</span>`:''}<span class="ops-st u">${busy?'Sending…':'Not sent yet'}</span></div><div class="ops-tx">${esc(x.text)}</div>${x.loc?`<div class="ops-loc">📍 ${esc(x.loc)}</div>`:''}${busy?'':'<div class="ops-act"><button class="lnk ops-upd" data-out="go">Try now</button><button class="lnk ops-del" data-out="x">Delete</button></div>'}</div>`; }).join('');
   function drop(id,b){ if(b.textContent!=='Delete?'){ b.textContent='Delete?'; b.classList.add('sure'); return; } del(id); opsRender(); }
   function add(x){ wr([...rd(),x]); wait=0; flush(true); }
   if(SFC_MODE==='steward'){ setInterval(()=>flush(),15e3); setTimeout(()=>flush(),4e3); addEventListener('online',()=>{ wait=0; setTimeout(()=>flush(),500); }); }
@@ -4623,7 +4633,7 @@ function opsAdd(){ if(opsIsStw()){ opsAddStw(); return; } if(!opsWrite()){ toast
   if($('#opsStw').checked) e.stw=true;
   if(e.cat==='info' && e.pri==='low') e.st='closed'; // gewone melding: hoeft niet afgesloten te worden
   if(!Array.isArray(state.log)) state.log=[]; state.log.push(e); opsSeen && opsSeen.add(e.id);
-  tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; delete $('#opsPri').dataset.u; opsFire(); save(); opsRender(); if(e.stw&&e.pri==='high') toast('Sent to all guards: stays on their screen until they tap Got it'); if(!isMob()) tx.focus(); }
+  tx.value=''; $('#opsLoc').value=''; $('#opsTime').value=''; $('#opsCat').value='info'; $('#opsPri').value='low'; $('#opsStw').checked=false; delete $('#opsPri').dataset.u; $('#ops').classList.remove('nw'); opsFire(); save(); opsRender(); if(e.stw&&e.pri==='high') toast('Sent to all guards: stays on their screen until they tap Got it'); if(!isMob()) tx.focus(); }
 function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
   // een cel die met = + - @ begint, opent Excel als formule: ' ervoor. Ook na een ; of nieuwe regel, want Excel deelt daar soms een cel op
   const q=v=>'"'+String(v??'').replace(/(^|[;\t\r\n])(\s*)(?=[=+\-@＝＋－＠])/g,"$1$2'").replace(/"/g,'""')+'"';
@@ -4652,7 +4662,7 @@ function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role(
     const upd=(Array.isArray(e.upd)?e.upd:[]).filter(u=>u&&u.text);
     const fresh=!inA && opsSeen && !opsSeen.has(e.id);
     h+=`<div class="ops-e ${inA?'ar':isOpenQ(e)?'oq':''} ${cl?'cl':''} ${fresh?'new':''}" data-id="${esc(e.id)}" style="border-left-color:${C.c}">
-      <div class="ops-h"><b class="ops-time">${esc(opsT(e.t))}</b>${e.rt?`<span class="ops-ph">received ${esc((opsD(e.rt)===day?'':opsD(e.rt)+' ')+opsT(e.rt))}</span>`:''}<span class="ops-cat" style="background:${C.c}">${esc(C.l)}</span>${e.pri!=='low'?`<span class="ops-pri" style="color:${P.c}">● ${esc(P.l)}</span>`:''}${PHASES[e.ph]?`<span class="ops-ph" style="color:${PHASES[e.ph].color}">${esc(PHASES[e.ph].label)}</span>`:''}${e.src==='steward'?'<span class="ops-sw" title="Sent from a steward link; everyone sees it">From stewards</span>':e.stw&&!opsIsStw()?'<span class="ops-sw" title="Steward links for this match see this entry">Stewards</span>':''}
+      <div class="ops-h"><b class="ops-time">${esc(opsT(e.t))}</b>${e.rt?`<span class="ops-ph">received ${esc((opsD(e.rt)===day?'':opsD(e.rt)+' ')+opsT(e.rt))}</span>`:''}<span class="ops-cat" style="${bgC(C.c)}">${esc(C.l)}</span>${e.pri!=='low'?`<span class="ops-pri" style="color:${P.c}">● ${esc(P.l)}</span>`:''}${PHASES[e.ph]?`<span class="ops-ph" style="color:${PHASES[e.ph].color}">${esc(PHASES[e.ph].label)}</span>`:''}${e.src==='steward'?'<span class="ops-sw" title="Sent from a steward link; everyone sees it">From stewards</span>':e.stw&&!opsIsStw()?'<span class="ops-sw" title="Steward links for this match see this entry">Stewards</span>':''}
         <span class="ops-st ${inA?'a':cl?'c':'o'}">${inA?'Archived':cl?'Closed':e.cat==='question'?(hasAnswer(e)?'Answered · open':'Unanswered'):'Open'}</span></div>
       <div class="ops-tx">${esc(e.text)}</div>
       ${e.loc?`<div class="ops-loc">📍 ${esc(e.loc)}</div>`:''}
@@ -4918,7 +4928,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#dlg') && $('
    Approved zet alleen een admin. Verandert de inhoud na goedkeuring, dan staat er 'Changed after approval'.
    De database (trigger sfc_docs_approval) bewaakt dit ook: een partner kan alleen Ready for review zetten of terugnemen,
    de goedkeuring zelf blijft staan zoals de admin die gaf. Na een wijziging kan een partner opnieuw aanbieden: approval.req {by, at, for: tijd van die goedkeuring}. */
-const ST_META={none:{l:'Not started',c:'#7d878d'},prog:{l:'In progress',c:'#946200'},review:{l:'Ready for review',c:'#2f7fb8'},ok:{l:'Approved',c:'#1e8a4c'},changed:{l:'Changed after approval',c:'#b3261e'}};
+const ST_META={none:{l:'Not started',c:'#66707a'},prog:{l:'In progress',c:'#946200'},review:{l:'Ready for review',c:'#256a9c'},ok:{l:'Approved',c:'#1e8a4c'},changed:{l:'Changed after approval',c:'#8a4300'}};
 const parkFacts=p=>Object.entries((p&&p.park)||{}).filter(([,o])=>o&&PARK_ST[o.st]).map(([k,o])=>[k,o.st==='off'?0:1]).sort((a,b)=>a[0]<b[0]?-1:1); // in gebruik of niet hoort bij het plan; 'vol' is de stand van dat moment en verandert de goedkeuring niet
 const typesUsed=p=>{ const u=new Set(((p&&p.items)||[]).map(i=>i.ct).filter(Boolean)); return planTypes(p).filter(t=>u.has(t.id)); }; // een eigen soort die nergens staat, verandert de goedkeuring niet
 // checklist zoals die meetelt voor de goedkeuring (groep + tekst, geen vinkjes). Staat sinds 24 dec los van planSig: beveiligers krijgen de checklist niet,
@@ -4998,7 +5008,7 @@ function planFacts(p){ p=p||{}; const I=p.items||[], C=(p.check||[]).filter(c=>c
 const has=x=>!!String(x??'').trim();
 const POST_CHECK=[['Tasks',o=>has(o.tasks)],['Responsibilities',o=>has(o.responsibilities)],['Number of staff',o=>staffOf(o)>0],['Shift times',o=>shiftOk(o.shift)],['Supervisor',(o,I)=>isSup(o)||!!supOf(o,I)],['Radio channel',o=>has(o.radio)]];
 function postGaps(p){ const I=(p&&p.items)||[], G=I.filter(isSecType), bad=new Set();
-  const L=POST_CHECK.map(([l,ok])=>({l,items:G.filter(o=>!ok(o,I))})).filter(x=>x.items.length); L.forEach(x=>x.items.forEach(o=>bad.add(o.id))); const c=f=>G.filter(f).length; return {n:bad.size, np:c(o=>bad.has(o.id)&&!isSup(o)), of:c(o=>!isSup(o)), ns:c(o=>bad.has(o.id)&&isSup(o)), ofs:c(isSup), L}; }
+  const L=POST_CHECK.map(([l,ok])=>({l,items:G.filter(o=>!ok(o,I))})).filter(x=>x.items.length); L.forEach(x=>x.items.forEach(o=>bad.add(o.id))); const c=f=>G.filter(f).length; return {bad, n:bad.size, np:c(o=>bad.has(o.id)&&!isSup(o)), of:c(o=>!isSup(o)), ns:c(o=>bad.has(o.id)&&isSup(o)), ofs:c(isSup), L}; }
 // "30 security posts and 2 supervisors"; all = met het totaal erbij
 const gapTxt=(M,all)=>[[M.np,M.of,'security post'],[M.ns,M.ofs,'supervisor']].filter(x=>x[0]).map(([n,t,w])=>all?`${n} of ${plural(t,w)}`:plural(n,w)).join(' and ');
 const missHtml=(M,open)=>M.n?`<div class="st-miss"><b>⚠ ${gapTxt(M,true)} ${M.n===1?'has':'have'} missing information</b>${M.L.map(x=>`<details ${open?'open':''}><summary>${esc(x.l)} missing · ${plural(x.items.length,'post')}</summary><div>${x.items.map(o=>`<button class="lnk" data-post="${esc(o.id)}">${esc(itemTitle(o))}</button>`).join('')}</div></details>`).join('')}</div>`:'';
@@ -5034,7 +5044,7 @@ const RISK={low:{l:'Low risk',c:'#28794c'},med:{l:'Medium risk',c:'#b35c00'},hig
 const riskBadge=(p,cls)=>{ const r=p&&RISK[p.risk]; return r?`<span class="stb rk ${cls||''}" style="background:${r.c}">${esc(r.l)}</span>`:''; };
 const stLbl=S=>S.rv?'Changed · for review':ST_META[S.k].l; // kort, voor de lijsten
 const apprHist=(a,e)=>{ const h=[...(Array.isArray(a.hist)?a.hist:[]),e]; return h.filter((x,i)=>x&&(x.st==='approved'||i>=h.length-20)); }; // goedkeuringen blijven altijd in de geschiedenis (zelfde regel als in de database)
-const stBadge=(k,cls)=>`<span class="stb ${cls||''}" style="background:${ST_META[k].c}">${esc(ST_META[k].l)}</span>`;
+const stBadge=(k,cls)=>`<span class="stb s-${k} ${cls||''}" style="background:${ST_META[k].c}">${esc(ST_META[k].l)}</span>`;
 function factLine(f){ return [plural(f.posts,'post'), SFC_MODE==='steward'?'':f.chkN?'checklist '+f.chkDone+'/'+f.chkN:'no checklist', f.tl?'timeline '+plural(f.tl,'line'):'no timeline'].filter(Boolean).join(' · '); }
 // wat er nog ontbreekt (alleen ter informatie; goedkeuren blijft een eigen afweging)
 function planGaps(f,own){ const g=[], bare=own?f.bare:f.posts-f.tasked; // own: de beveiligingsposten staan al in postGaps
@@ -5278,7 +5288,7 @@ function typeAsk(id){ if(!canWriteCur()){ toast('Your account can only view this
   if(!cur) for(const p of Object.values(db.plans)) for(const t of planTypes(p)) if(!have.has(low(t.label))&&!mine.some(m=>m.id===t.id)&&!before.has(low(t.label))) before.set(low(t.label),t); // al eens gemaakt in een andere wedstrijd: met één klik opnieuw gebruiken
   let color=cur?cur.color:TYPE_COLORS.find(c=>!mine.some(t=>t.color===c))||TYPE_COLORS[0], own=!!cur&&cur.g!==typeLetter(cur.label);
   dlg({title:cur?'Change post type':'Add your own post type', ok:cur?'Save':'Add and place on the map',
-    body:`${before.size?`<p class="dlg-h">Used in another match</p><div class="ty-pre">${[...before.values()].map(t=>`<button data-re="${t.id}"><span class="dot" style="background:${t.color}">${t.g}</span>${t.label}</button>`).join('')}</div><p class="dlg-h">Or make a new one</p>`:''}
+    body:`${before.size?`<p class="dlg-h">Used in another match</p><div class="ty-pre">${[...before.values()].map(t=>`<button data-re="${t.id}"><span class="dot" style="${bgC(t.color)}">${t.g}</span>${t.label}</button>`).join('')}</div><p class="dlg-h">Or make a new one</p>`:''}
       <div class="ty-form"><label for="tyName">Name</label><input id="tyName" maxlength="40" autocomplete="off" value="${esc(cur?cur.label:'')}" placeholder="e.g. Water point">
       <label for="tyG">Letters on the marker</label><div class="ty-g"><input id="tyG" maxlength="4" autocomplete="off" value="${esc(cur?cur.g:'')}"><span class="dot" id="tyDot"></span></div>
       <label>Colour</label><div class="ty-c">${[...new Set([...TYPE_COLORS,color])].map((c,i)=>`<button data-c="${c}" style="background:${c}" aria-label="Colour ${i+1}"></button>`).join('')}</div></div>
@@ -5458,7 +5468,7 @@ var Mine=(()=>{
   const mvL=L.layerGroup().addTo(map);
   function showMove(r){ const p=post(); if(!p) return; if(isMob()) document.body.classList.remove('side'); closeDrawer(); if(view!=='map') setView('map'); if(r.k&&(!momentOn||curPhase!==r.k)) toPhase(r.k);
     const t=TYPES[typeKey(p)], [a,b]=r.mv; mvL.clearLayers();
-    L.marker(a,{interactive:false,icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,34],html:`<div class="pin df-ghost chg" style="--c:${t.color}"><span>${t.g}</span></div>`})}).bindTooltip('Previous spot',{permanent:true,direction:'top',offset:[0,-32],className:'lbl'}).addTo(mvL);
+    L.marker(a,{interactive:false,icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,34],html:`<div class="pin df-ghost chg" style="--c:${t.color};--gi:${inkC(t.color)}"><span>${t.g}</span></div>`})}).bindTooltip('Previous spot',{permanent:true,direction:'top',offset:[0,-32],className:'lbl'}).addTo(mvL);
     L.polyline([a,b],{color:'#e07b00',weight:4,dashArray:'6 8',interactive:false}).addTo(mvL); map.fitBounds(L.latLngBounds([a,b]).pad(.6),{maxZoom:19}); }
 
   /* --- eigen post --- */
@@ -5483,7 +5493,7 @@ var Mine=(()=>{
   function choose(){ const G=state.items.map(o=>[o,isSecType(o)?0:1]).sort((a,b)=>a[1]-b[1]||itemTitle(a[0]).localeCompare(itemTitle(b[0]),'en',{numeric:true})).map(x=>x[0]);
     dlg({title:'Choose your post',body:G.length?'<input id="pkQ" type="search" placeholder="Search by name, role or zone…" aria-label="Search posts"><div class="pk-list"></div>':'<p>There are no posts in this plan yet.</p>',
       onRender:b=>{ const q=b.querySelector('#pkQ'), l=b.querySelector('.pk-list'); if(!q) return; const f=()=>{ const W=findWords(q.value), H=G.filter(o=>findHit(W,itemParts(o)));
-          l.innerHTML=H.map(o=>{ const t=TYPES[typeKey(o)]; return `<button data-id="${esc(o.id)}"><span class="dot" style="background:${t.color}">${t.g}</span><span><b>${esc(itemTitle(o))}</b><small>${esc([o.role||t.label,o.zone].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')||'<p class="hint">Nothing found.</p>';
+          l.innerHTML=H.map(o=>{ const t=TYPES[typeKey(o)]; return `<button data-id="${esc(o.id)}"><span class="dot" style="${bgC(t.color)}">${t.g}</span><span><b>${esc(itemTitle(o))}</b><small>${esc([o.role||t.label,o.zone].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')||'<p class="hint">Nothing found.</p>';
           l.querySelectorAll('button').forEach(x=>x.onclick=()=>{ dlgClose(); pin(x.dataset.id); go(); }); }; q.oninput=f; f(); if(!isMob()) q.focus(); }}); }
   // bovenaan het postvenster van de eigen post
   function box(o){ if(!on()||o.id!==id()) return ''; const ph=phasesOf('item',o), n=phNow();
@@ -5564,14 +5574,17 @@ function evBind(){ const body=$('#opsBody');
     state.evalu.actions=evOf(state).actions.filter(a=>a.id!==id); opsDel=null; save(); opsRender(); }); }
 evBind();
 /* wat wacht er op jou (Jurre 30 dec): plan goedkeuren, open vragen, en na een wedstrijd afronden (tot het klaar is of het log na een maand is gewist). Niets te doen = geen kaart */
+const NO_PLAN_DAYS=14; // zoveel dagen vooraf meldt het startscherm een thuiswedstrijd zonder plan
 function waitList(){ let r=null; try{ r=Auth.role(); }catch(e){} if(r!=='admin'&&r!=='partner') return []; const td=sastNow().date, L=[], adm=r==='admin';
   const at=a=>a&&a.at?`${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}`:'';
   const vs=m=>{ const d=mDay(m); return `vs ${esc(m.opp)} · ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`; };
   const H=db.matches.filter(m=>m.home).sort((a,b)=>kickoff(a)-kickoff(b)), lim=new Date(Date.parse(td+'T12:00Z')); lim.setUTCMonth(lim.getUTCMonth()-1); const from=lim.toISOString().slice(0,10);
-  for(const m of H){ const k=planKey(m), p=db.plans[k]; if(!p||!Auth.canWrite('plan:'+k)) continue; const log=logLive(p);
-    if(m.postponed){ const q=openQText(log); if(q) L.push({m,go:'log',c:'#ff8a7a',t:q[0].toUpperCase()+q.slice(1),s:vs(m)+' · postponed'}); continue; } // vragen blijven staan, goedkeuren en afronden wacht op de nieuwe datum
+  for(const m of H){ const k=planKey(m), p=db.plans[k]; if(!Auth.canWrite('plan:'+k)) continue;
+    if(!m.postponed&&!dayOver(m,td)){ const n=Math.round((Date.parse(m.date+'T12:00Z')-Date.parse(td+'T12:00Z'))/864e5); if(n<=NO_PLAN_DAYS&&planStatus(p,m).k==='none') L.push({m,go:'plan',c:'#ffb648',t:'No plan yet',s:vs(m)+' · '+(n<=0?'today':n===1?'tomorrow':'in '+n+' days')}); }
+    if(!p) continue; const log=logLive(p);
+    if(m.postponed){ const q=openQText(log); if(q) L.push({m,go:'log',c:'#ffb648',t:q[0].toUpperCase()+q.slice(1),s:vs(m)+' · postponed'}); continue; } // vragen blijven staan, goedkeuren en afronden wacht op de nieuwe datum
     if(!dayOver(m,td)){ const S=planStatus(p,m), q=openQText(log), a=S.a||{};
-      if(q) L.push({m,go:'log',c:'#ff8a7a',t:q[0].toUpperCase()+q.slice(1),s:vs(m)});
+      if(q) L.push({m,go:'log',c:'#ffb648',t:q[0].toUpperCase()+q.slice(1),s:vs(m)});
       if(adm&&(S.k==='review'||S.rv)) L.push({m,go:'plan',c:'#e8be5a',t:'Approve the plan',s:vs(m)+(at(S.rv?a.req:a)?' · marked '+at(S.rv?a.req:a):'')});
       else if(!adm&&!S.rv&&S.k!=='ok'&&S.k!=='review'&&backOf(a)) L.push({m,go:'plan',c:'#e8be5a',t:'Plan sent back: see what needs to change',s:vs(m)+' · '+at(a.back)});
       else if(S.k==='changed'&&!S.rv) L.push({m,go:'plan',c:'#e8be5a',t:adm?'Changed after approval: approve again':'Changed after approval: mark ready for review',s:vs(m)});
@@ -5846,7 +5859,7 @@ const PR=(()=>{
     for(let n=0;n<240;n++){ let hit=false; for(let i=0;i<N.length;i++) for(let j=i+1;j<N.length;j++){ const a=N[i].q, b=N[j].q; let dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy); if(d>=2*r+3) continue; hit=true; if(d<.5){ dx=Math.cos(i*2.4+j); dy=Math.sin(i*2.4+j); d=1; } const m=(2*r+3.5-Math.min(d,2*r+3))/2; a[0]-=dx/d*m; a[1]-=dy/d*m; b[0]+=dx/d*m; b[1]+=dy/d*m; } for(const {q} of N) for(const [x,y] of T){ const dx=q[0]-x, dy=q[1]-y; if(Math.abs(dx)<44&&Math.abs(dy)<37){ hit=true; if(37-Math.abs(dy)<44-Math.abs(dx)) q[1]+=dy<0?-3:3; else q[0]+=dx<0?-3:3; } } if(!hit) break; }
     for(const n of N){ n.q[0]=Math.max(r+3,Math.min(W-r-3,n.q[0])); n.q[1]=Math.max(r+3,Math.min(H-r-3,n.q[1])); }
     for(const {p,q} of N) if(Math.hypot(p[0]-q[0],p[1]-q[1])>7){ path([p,q]); g.strokeStyle='#000'; g.lineWidth=5; g.stroke(); g.strokeStyle='#fff'; g.lineWidth=2.5; g.stroke(); g.beginPath(); g.arc(p[0],p[1],5,0,7); g.fillStyle='#fff'; g.strokeStyle='#000'; g.lineWidth=2; g.fill(); g.stroke(); }
-    for(const {o,q} of N){ g.beginPath(); g.arc(q[0],q[1],r,0,7); g.fillStyle=TYPES[typeKey(o)].color; g.strokeStyle='#fff'; g.lineWidth=3; g.fill(); g.stroke(); const t=String(D.no.get(o.id)); g.fillStyle='#fff'; g.font=`700 ${t.length>2?18:22}px Inter,Arial,sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,q[0],q[1]+1); }
+    for(const {o,q} of N){ g.beginPath(); g.arc(q[0],q[1],r,0,7); g.fillStyle=TYPES[typeKey(o)].color; g.strokeStyle='#fff'; g.lineWidth=3; g.fill(); g.stroke(); const t=String(D.no.get(o.id)); g.fillStyle=inkC(TYPES[typeKey(o)].color); g.font=`700 ${t.length>2?18:22}px Inter,Arial,sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,q[0],q[1]+1); }
     // noordpijl en schaal
     const M=mpp/k, sm=[500,200,100,50,20,10].find(m=>m/M<W*.22)||10; g.fillStyle='rgba(255,255,255,.9)'; g.fillRect(16,16,46,66); g.fillStyle='#222'; path([[39,20],[52,50],[39,43],[26,50]],true); g.fill(); g.font='700 24px Inter,Arial,sans-serif'; g.textAlign='center'; g.fillText('N',39,67);
     g.fillStyle='rgba(255,255,255,.9)'; g.fillRect(16,H-52,sm/M+24,38); g.fillStyle='#222'; g.fillRect(28,H-26,sm/M,5); g.font='700 19px Inter,Arial,sans-serif'; g.fillText(sm+' m',28+sm/M/2,H-38);
@@ -5864,7 +5877,7 @@ const PR=(()=>{
     const rows=t=>x(t).split('\n').map(s=>s.trim()).filter(Boolean).join('<br>'), fld=(l,t)=>sees(t)?`<p><b>${l}:</b> ${rows(t)}</p>`:'', nts=(k,o)=>fld('Instructions',o[NF[k][0]])+(opt.int?fld('Internal notes',o[NF[k][1]]):'');
     const mv=o=>ph||!o.pos?'':PHASE_KEYS.filter(k=>o.pos[k]&&dist(o.ll,o.pos[k])>=5).map(k=>PHASES[k].label.toLowerCase()).join(', '), act=(k,o)=>{ const A=phasesOf(k,o); return ph||A.length>2?'':A.map(p=>PHASES[p]?PHASES[p].label:'').filter(Boolean).join(', '); };
     const post=o=>{ const t=TYPES[typeKey(o)], sub=[o.name?o.role:'',t.label].map(sees).filter(Boolean), body=fld('Tasks',o.tasks)+fld('Responsibilities',o.responsibilities)+nts('item',o)+(opt.con?fld('Contact',o.contact):'')+(act('item',o)?`<p><b>Active:</b> ${act('item',o)} the match</p>`:'')+(mv(o)?`<p><b>Stands somewhere else ${mv(o)} the match.</b></p>`:'');
-      return `<tbody><tr><td class="n"><i style="background:${t.color}">${no.get(o.id)}</i></td><td><b>${x(sees(o.name)||sees(o.role)||t.label)}</b><br><small>${x(sub.join(' · '))}</small></td><td>${x(o.zone)||'–'}</td><td>${x(o.shift)||'–'}</td><td>${isOne(o)?1:x(o.staff)||'–'}</td><td>${x(o.radio)||'–'}</td></tr>${body?`<tr><td></td><td colspan="5" class="d">${body}</td></tr>`:''}</tbody>`; };
+      return `<tbody><tr><td class="n"><i style="background:${t.color};color:${inkC(t.color)}">${no.get(o.id)}</i></td><td><b>${x(sees(o.name)||sees(o.role)||t.label)}</b><br><small>${x(sub.join(' · '))}</small></td><td>${x(o.zone)||'–'}</td><td>${x(o.shift)||'–'}</td><td>${isOne(o)?1:x(o.staff)||'–'}</td><td>${x(o.radio)||'–'}</td></tr>${body?`<tr><td></td><td colspan="5" class="d">${body}</td></tr>`:''}</tbody>`; };
     const posts=G.length?`<h2>Posts</h2>`+G.map(([l,A])=>`<table class="t"><thead><tr><th colspan="6" class="g">${x(l)} <span>${plural(A.length,'post')}</span></th></tr><tr><th></th><th style="width:36%">Post</th><th>Location</th><th style="width:15%">Shift</th><th style="width:7%">Staff</th><th style="width:9%">Radio</th></tr></thead>${A.map(post).join('')}</table>`).join(''):'';
     const TL=tlSorted(tlRows(F,m)).filter(r=>sees(r.r.label)), tl=TL.length?`<h2>Timeline</h2><table class="t">${TL.map(r=>`<tbody><tr><td class="tm">${r.a.t!=null?hm(r.a.t)+(r.b.t!=null?'–'+hm(r.b.t):''):r.a.tbc?'TBC':'–'}</td><td><b>${x(r.r.label)}</b>${nts('sched',r.r)}</td></tr></tbody>`).join('')}</table>`:'';
     const pr=(ph?[ph]:PHASE_KEYS).map(k=>{ const li=(w,l)=>{ const A=phLines(F.phaseText,k,w); return A.length?`<div><b>${l}</b><ul>${A.map(s=>'<li>'+x(s)+'</li>').join('')}</ul></div>`:''; }, h=li('pri','Priorities')+li('risk','Risks'); return h?`<section class="k"><h3>${PHASES[k].long}</h3><div class="two">${h}</div></section>`:''; }).join('');
@@ -9365,7 +9378,7 @@ function buildMarkers(){ redraw3D();
     if(!on){ stick.material.transparent=true; stick.material.opacity=.3; }
     head.position.y=4.6; head.userData.id=it.id; head.castShadow=true; g.add(head); pickables.push(head);
     const ring=new THREE.Mesh(new THREE.RingGeometry(1.2,1.8,28),new THREE.MeshBasicMaterial({color:sel?GOLD:col,transparent:true,opacity:.75,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.y=0.12; if(!on) ring.material.opacity=.2; g.add(ring);
-    const lbl=labelSprite((it.name||TYPES[tk].label), sel?'#cf9d42':TYPES[tk].color, sel?'#4b0720':'#fff', .8); lbl.position.y=6.2; lbl.material.sizeAttenuation=false; { const k=0.036/lbl.scale.y; lbl.scale.multiplyScalar(k); } lbl.center.set(0.5,0); g.add(lbl); g.userData.lbl=lbl; g.userData.sel=sel||it.id===MY;
+    const lbl=labelSprite((it.name||TYPES[tk].label), sel?'#cf9d42':TYPES[tk].color, sel?'#4b0720':window.__SFC_INK(TYPES[tk].color), .8); lbl.position.y=6.2; lbl.material.sizeAttenuation=false; { const k=0.036/lbl.scale.y; lbl.scale.multiplyScalar(k); } lbl.center.set(0.5,0); g.add(lbl); g.userData.lbl=lbl; g.userData.sel=sel||it.id===MY;
     if(it.id===MY){ const gm=new THREE.MeshStandardMaterial({color:GOLD,emissive:GOLD,emissiveIntensity:.45,roughness:.4}); // eigen post: gouden band om de kop en een gouden ring op de grond, kleur en vorm van de soort blijven
       for(const [r0,t0,y0] of [[sel?2.3:1.85,.24,4.6],[3.1,.2,.2]]){ const q=new THREE.Mesh(new THREE.TorusGeometry(r0,t0,10,40),gm); q.rotation.x=Math.PI/2; q.position.y=y0; g.add(q); }
       const cn=new THREE.Mesh(new THREE.ConeGeometry(.9,1.8,20),gm); cn.rotation.x=Math.PI; cn.position.y=4.6+(sel?1.6:1.15)+1.3; g.add(cn); lbl.position.y=9; }
