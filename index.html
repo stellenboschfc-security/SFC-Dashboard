@@ -969,6 +969,8 @@ body.brief #flowTag{font-size:calc(var(--u)*.95)}
 .pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);display:grid;place-items:center}
 .pin span{transform:rotate(45deg);color:#fff;font-weight:700;font-size:11px;font-family:Inter;letter-spacing:-.02em}
 .pin.sel{outline:3px solid var(--gold);outline-offset:2px}
+.pgrp{width:36px;height:36px;border-radius:50%;background:var(--maroon);border:2.5px solid #fff;box-shadow:0 0 0 3px rgba(122,20,48,.35),0 3px 8px rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font:700 14px Inter,sans-serif}
+.lbl.pg-tip{white-space:normal;width:max-content;max-width:260px}
 .centerpin{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--maroon);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .centerpin i{width:8px;height:8px;border-radius:50%;background:var(--gold);display:block}
 .leaflet-tooltip.lbl{background:var(--maroon-d);color:#fff;border:0;border-radius:6px;font-weight:600;font-size:12px;padding:3px 8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
@@ -2738,6 +2740,7 @@ function drawPitch(){ drawBase(); outlineLayer.clearLayers(); drawSafety(); }
 // (warning about a missing aerial photo: see MapNet near the top of the map code)
 
 function renderMap(){ drawDiff();
+  grpHid=[]; // de oude spelden verdwijnen hieronder, dus niet meer terugzetten
   Object.keys(TYPES).forEach(k=>groups[k].clearLayers());
   Object.keys(ROUTE_TYPES).forEach(k=>groups['r_'+k].clearLayers());
   for(const z of Object.values(ZONE_TYPES)) groups[z.k].clearLayers();
@@ -2780,7 +2783,26 @@ function applyVisibility(){
   { const on=visible.safety!==false; if(on && !map.hasLayer(safetyLayer)) safetyLayer.addTo(map); if(!on && map.hasLayer(safetyLayer)) map.removeLayer(safetyLayer); }
   drawBlocks(); drawParking();
   for(const k in groups){ const on=visible[k]!==false; if(on && !map.hasLayer(groups[k])) groups[k].addTo(map); if(!on && map.hasLayer(groups[k])) map.removeLayer(groups[k]); }
+  groupPins();
 }
+/* Spelden die over elkaar vallen worden bij uitzoomen één cirkel met het aantal (Jurre 31 dec). Altijd los: de eigen post, de gekozen post, een post met een open
+   dringende melding en een post met een verschil-ring. Bij Edit, in de presentatie en vanaf zoom GRP_Z staat elke speld los, dus elke post blijft bereikbaar. */
+const GRP_R=26, GRP_Z=20, grpLayer=L.layerGroup().addTo(map); let grpHid=[], grpUrg='';
+const urgLocs=()=>new Set(logLive(state).filter(e=>e.pri==='high'&&e.st!=='closed'&&e.loc).map(e=>String(e.loc).trim().toLowerCase()));
+const grpLoose=()=>{ const U=urgLocs(), S=new Set(state.items.filter(it=>U.has(itemTitle(it).slice(0,120).trim().toLowerCase())).map(it=>it.id)); if(Mine&&Mine.id()) S.add(Mine.id()); if(selected) S.add(selected.id);
+  const D=diffOn?curDiff():null; if(D) D.map.forEach(c=>{ if(c.kind==='item'&&c.n) S.add(c.n.id); }); return S; };
+function groupPins(){ grpLayer.clearLayers(); for(const [m,g] of grpHid) if(g.hasLayer&&!g.hasLayer(m)) g.addLayer(m); grpHid=[]; grpUrg=[...urgLocs()].sort().join('|');
+  const z=map.getZoom(); if(editMode||BR.on||z>=GRP_Z) return; const loose=grpLoose();
+  let C=[]; for(const it of state.items){ const k=typeKey(it), m=markers[it.id]; if(!m||visible[k]===false||loose.has(it.id)||!groups[k].hasLayer(m)) continue; const p=map.project(posOf(it),z); C.push({x:p.x,y:p.y,on:phaseOn('item',it),a:[it]}); }
+  // steeds de twee dichtstbijzijnde samen, tot geen enkel paar nog over elkaar ligt; posten buiten het gekozen moment (vervaagd) apart
+  for(;;){ let b=null, d=GRP_R; for(let i=0;i<C.length;i++) for(let j=i+1;j<C.length;j++) if(C[i].on===C[j].on){ const q=Math.hypot(C[i].x-C[j].x,C[i].y-C[j].y); if(q<d){ d=q; b=[i,j]; } }
+    if(!b) break; const [p,q]=[C[b[0]],C[b[1]]], n=p.a.length, m=q.a.length; C.splice(b[1],1); C[b[0]]={x:(p.x*n+q.x*m)/(n+m),y:(p.y*n+q.y*m)/(n+m),on:p.on,a:[...p.a,...q.a]}; }
+  for(const c of C){ const n=c.a.length; if(n<2) continue; for(const it of c.a){ const g=groups[typeKey(it)], m=markers[it.id]; g.removeLayer(m); grpHid.push([m,g]); }
+    const t=n+' posts', m=L.marker(map.unproject([c.x,c.y],z),{icon:L.divIcon({className:'',html:`<div class="pgrp">${n}</div>`,iconSize:[36,36],iconAnchor:[18,37],tooltipAnchor:[0,-34]}),riseOnHover:true,opacity:c.on?1:.45,zIndexOffset:c.on?-100:-600});
+    if(!isMob()) m.bindTooltip(`<b>${t}</b><br>${c.a.slice(0,8).map(it=>esc(itemTitle(it))).join('<br>')}${n>8?`<br>and ${n-8} more`:''}`,{className:'lbl pg-tip',direction:'top'});
+    m.on('click',e=>{ if(drawing) return; L.DomEvent.stop(e); const B=L.latLngBounds(c.a.map(posOf)); map.flyTo(B.getCenter(),Math.min(GRP_Z,Math.max(map.getZoom()+1,Math.floor(map.getBoundsZoom(B,false,[60,80])))),{duration:.5}); });
+    m.addTo(grpLayer); const el=m.getElement(); if(el) el.setAttribute('aria-label',t+', zoom in'); } }
+map.on('zoomend',groupPins);
 
 
 /* ============ CROWD FLOW (animation, indicative) ============ */
@@ -4684,7 +4706,7 @@ var Urg=(()=>{
   document.addEventListener('visibilitychange',()=>{ if(opsIsStw()&&opsOpen&&opsTab==='log'&&document.visibilityState==='visible') opsRender(); });
   return { check, unread, read, sent, lab, shows:e=>list().some(x=>x.e.id===e.id) };
 })();
-function opsRender(force){ opsBadge(); Urg.check(); Urg.lab(); const p=$('#ops'); if(!p) return;
+function opsRender(force){ if([...urgLocs()].sort().join('|')!==grpUrg) groupPins(); opsBadge(); Urg.check(); Urg.lab(); const p=$('#ops'); if(!p) return;
   const L=opsLog(); if(!opsSeen || force) opsSeen=new Set(L.map(e=>e.id));
   const fresh=L.filter(e=>!opsSeen.has(e.id));
   { const F=opsOpen&&opsTab==='log'?[]:fresh.filter(e=>!Urg.shows(e)); if(F.length){ const e=F[F.length-1], x=String(e.text||''); toast((opsIsStw()?'New message: ':'New in the log: ')+(LOG_CATS[e.cat]||LOG_CATS.info).l+' · '+(x.length>60?x.slice(0,59).trim()+'…':x)); } }
