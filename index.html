@@ -1168,7 +1168,7 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 #fxEdit .g{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
 #fxEdit label{font-size:11.5px;color:var(--muted);display:block;margin:6px 0 2px}
 #fxEdit input,#fxEdit select{width:100%;background:#fff;color:var(--ink);padding:8px 9px;border:1px solid var(--line);border-radius:7px;font:inherit}
-#fxEdit .ppchk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin:10px 0 0}#fxEdit .ppchk input{width:auto}#fxEdit .fxe-rk{margin:12px 0 4px}#fxEdit .fxe-rk .rk-b{width:auto;padding:3px 12px}
+#fxEdit.rko :is(.g,.ppchk,#fxeVenueBox){display:none!important}#fxEdit .ppchk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin:10px 0 0}#fxEdit .ppchk input{width:auto}#fxEdit .fxe-rk{margin:12px 0 4px}#fxEdit .fxe-rk .rk-b{width:auto;padding:3px 12px}
 #fxEdit .hint{font-size:12px;color:var(--muted);margin:10px 0 4px;line-height:1.45}
 #fxEdit .foot{padding:8px 16px 14px;display:flex;gap:8px;justify-content:flex-end}
 .addfx{margin-top:12px;display:none;background:#fff;color:var(--ink);border-radius:12px;padding:14px}
@@ -3732,9 +3732,11 @@ function fxeStay(m,to){ const pl=v=>db.plans[planKey({...m,venue:v})], sum=p=>{ 
   const was=venueOf(m), nw=STADIUMS[to], a=sum(pl(was.id)), b=sum(pl(to)); if(!a||!nw) return '';
   return `<b>The plan and the log do not move along.</b> They stay saved with ${esc(was.name)}: ${esc(a)}. ${b?`${esc(nw.name)} already has its own plan for this match: ${esc(b)}.`:`${esc(nw.name)} has no plan for this match yet.`} Guards and view-only accounts will see the plan of ${esc(nw.name)}.`; }
 function fxLong(date,time){ if(!date) return ''; const d=new Date(date+'T12:00'); return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+(time?' · '+time:''); }
+// een partner die het plan mag wijzigen krijgt hetzelfde venster met alleen het risico (Jurre 31 dec); datum, aftrap en stadion blijven bij de admin
+const fxeRiskOk=m=>!!m&&m.home&&!m.tpl&&Auth.canWrite('plan:'+planKey(m));
 function editFx(id){
-  if(Auth.role()!=='admin'){ toast('Only an admin can change the date or time'); return; }
-  const m=matchById(id); if(!m) return; fxeId=id;
+  const m=matchById(id), adm=Auth.role()==='admin'; if(!adm&&!fxeRiskOk(m)){ toast('Only an admin can change the date or time'); return; }
+  if(!m) return; fxeId=id; $('#fxEdit').classList.toggle('rko',!adm); $('#fxEdit header').textContent=adm?'Change date / kick-off / stadium / risk':'Change match risk';
   $('#fxeWho').textContent=m.home?'Stellenbosch FC – '+m.opp:m.opp+' – Stellenbosch FC';
   $('#fxeWas').textContent='Now: '+fxLong(m.date,m.time)+(m.orig&&(m.orig.date!==m.date||m.orig.time!==m.time)?'  (originally '+fxLong(m.orig.date,m.orig.time)+')':'');
   $('#fxeDate').value=m.date||''; $('#fxeTime').value=m.time||''; $('#fxePP').checked=!!m.postponed;
@@ -3755,17 +3757,18 @@ function fxeClose(){ $('#fxEdit').classList.remove('show'); fxeId=null; }
 $('#fxeCancel').onclick=fxeClose;
 $('#fxEdit').onclick=e=>{ if(e.target.id==='fxEdit') fxeClose(); };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#fxEdit').classList.contains('show')) fxeClose(); });
+function fxeRiskSave(m){ const box=$('#fxeRisk'); if(m.home && box.style.display!=='none'){ const k=planKey(m), v=box.dataset.v||'', cur=(db.plans[k]||{}).risk||'';
+      if(v!==cur){ const pl=getPlan(k); if(v) pl.risk=v; else delete pl.risk; save(); renderMenu(); if(currentKey()===k){ try{ renderStatus(); }catch(e){} } toast(v?'Match risk: '+RISK[v].l:'Match risk cleared'); } } }
 $('#fxeSave').onclick=()=>{
-  if(Auth.role()!=='admin'){ toast('Only an admin can change the date or time'); return; }
-  const m=matchById(fxeId); if(!m){ fxeClose(); return; }
+  const m=matchById(fxeId), adm=Auth.role()==='admin'; if(!m){ fxeClose(); return; }
+  if(!adm){ if(fxeRiskOk(m)) fxeRiskSave(m); else toast('Your account can only view this plan'); fxeClose(); return; }
   const date=$('#fxeDate').value, time=$('#fxeTime').value;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('Choose a date'); return; }
   if(!/^\d{2}:\d{2}$/.test(time)){ toast('Choose a kick-off time'); return; }
   const pp=$('#fxePP').checked;
   { const vs=$('#fxeVenue'), v=vs.value; if($('#fxeVenueBox').style.display!=='none' && STADIUMS[v] && v!==vs.dataset.was && v!==m.venue){ // elk stadion heeft een eigen plan voor deze wedstrijd; het plan van het oude stadion blijft bewaard
       m.venue=v; save(); if(currentId===m.id){ openPlan(m.id,true); showMenu(); } else renderMenu(); toast('Stadium changed to '+STADIUMS[v].name); } }
-  { const box=$('#fxeRisk'); if(m.home && box.style.display!=='none'){ const k=planKey(m), v=box.dataset.v||'', cur=(db.plans[k]||{}).risk||'';
-      if(v!==cur){ const pl=getPlan(k); if(v) pl.risk=v; else delete pl.risk; save(); renderMenu(); if(currentKey()===k){ try{ renderStatus(); }catch(e){} } toast(v?'Match risk: '+RISK[v].l:'Match risk cleared'); } } }
+  fxeRiskSave(m);
   if(date===m.date && time===m.time && pp===!!m.postponed){ fxeClose(); return; }
   if(pp){ m.postponed=true; save(); fxeClose(); renderMenu(); if(currentId===m.id) updatePill(); toast('Marked as postponed'); return; }
   const wasPP=!!m.postponed; delete m.postponed;
@@ -5006,7 +5009,7 @@ function nameGaps(p){ const G=new Map(), nm=o=>String(o.name||'').trim().replace
   return {n:dup.length+copy.length, L:[{l:'Same name',items:dup},{l:'Name still ends in “(copy)”',items:copy}].filter(x=>x.items.length)}; }
 const nameHtml=N=>N.n?`<div class="st-miss"><b>⚠ Check the name of ${plural(N.n,'post')}</b>${N.L.map(x=>`<details><summary>${esc(x.l)} · ${plural(x.items.length,'post')}</summary><div>${x.items.map(o=>`<button class="lnk" data-post="${esc(o.id)}">${esc([itemTitle(o),String(o.zone||'').trim()].filter(Boolean).join(' · '))}</button>`).join('')}</div></details>`).join('')}</div>`:'';
 const RISK_GAP='Match risk not set', VIS_GAP='Expected visitors not filled in', matchGaps=p=>[...(RISK[(p||{}).risk]?[]:[RISK_GAP]),...(+((p||{}).event||{}).visitors>0?[]:[VIS_GAP])];
-const gapLi=x=>`<li>${(x===RISK_GAP&&isAdmin())||x===VIS_GAP?`<button class="lnk" data-gap="${x===RISK_GAP?'risk':'vis'}">${esc(x)}</button>`:/^No priorities/.test(x)?`<button class="lnk" data-gap="pri">${esc(x)}</button>`:esc(x)}</li>`;
+const gapLi=x=>`<li>${x===RISK_GAP||x===VIS_GAP?`<button class="lnk" data-gap="${x===RISK_GAP?'risk':'vis'}">${esc(x)}</button>`:/^No priorities/.test(x)?`<button class="lnk" data-gap="pri">${esc(x)}</button>`:esc(x)}</li>`;
 function gapGo(k){ if(k==='pri'){ priGo(); return; } if(k==='risk'){ editFx(currentId); const b=$('#fxeRisk .rk-b.on')||$('#fxeRisk .rk-b'); if(b) b.focus(); return; } if(isMob()) document.body.classList.add('side'); sideTab('plan'); if(!editMode) setEdit(true); const e=$('#stVis'); if(e){ e.scrollIntoView({block:'center'}); e.focus({preventScroll:true}); } }
 const gapBind=(el,fn)=>el.querySelectorAll('[data-gap]').forEach(b=>b.onclick=()=>{ if(fn) fn(); gapGo(b.dataset.gap); });
 const missBind=(el,fn)=>el.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>{ if(fn) fn(); if(isMob()) document.body.classList.remove('side'); select('item',b.dataset.post,true); });
@@ -5163,8 +5166,8 @@ function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; 
   if(opsIsStw()){ const k=m&&RISK[state.risk], n=m&&PHASE_KEYS.some(x=>phLines(state.phaseText,x,'pri').length||phLines(state.phaseText,x,'risk').length); el.style.display=m&&(k||!n)?'':'none'; el.innerHTML=k?`<div class="rk-row" style="margin:0"><span>Match risk</span>${riskBadge(state)}</div>`:n?'':'<p class="hint" style="margin:0">Your own tasks are under My post.</p>'; updateBanner(); return; } // beveiligers: geen planstatus, tellingen of goedkeuring (Jurre 31 dec)
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
   const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=[...(w?matchGaps(state):[]),...planGaps(f,w)], M=w?postGaps(state):{n:0}, N=w&&S.k!=='ok'?nameGaps(state):{n:0};
-  // het risico wijzig je alleen in het venster Change date / kick-off / stadium / risk (Jurre 31 dec); dat venster is er alleen voor een admin
-  const rkRow=`<div class="rk-row"><span>Match risk</span>${RISK[state.risk]?riskBadge(state):`<i class="rk-none">not set${w&&!adm?' · an admin sets it':''}</i>`}${w&&adm?'<button class="lnk" data-gap="risk">Change</button>':''}</div>`;
+  // het risico wijzig je alleen in het venster Change date / kick-off / stadium / risk (Jurre 31 dec); een partner krijgt daar alleen het risico te zien
+  const rkRow=`<div class="rk-row"><span>Match risk</span>${RISK[state.risk]?riskBadge(state):`<i class="rk-none">not set</i>`}${w?'<button class="lnk" data-gap="risk">Change</button>':''}</div>`;
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.sec?` · <b>${f.sec}</b> security`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
   { const B=w&&S.k!=='ok'?backOf(a):null; if(B) h+=`<div class="st-back"><b>${S.k==='review'||S.rv?'Sent back earlier':'Sent back'}</b> <small>${esc(opsD(B.at)+' '+opsT(B.at))}${B.by?' · '+esc(B.by):''}</small><p>${esc(B.why)}</p></div>`; }
