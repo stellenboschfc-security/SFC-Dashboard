@@ -1430,6 +1430,7 @@ body.mob #acct .frow input,body.mob #acct .frow select{width:100%!important}
 body.mob #acct .mini{padding:7px 11px;font-size:13px;margin:2px 0}
 body.mob #acct .newlink.show{flex-wrap:wrap}
 .toast.long{border-radius:14px;width:max-content;max-width:min(520px,calc(100vw - 24px));max-height:40vh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere;user-select:text}.pt-w:focus{outline:none}
+.dlg-warn .lnk{color:inherit;font:inherit;text-decoration:underline;padding:0;border:0;background:none;cursor:pointer;text-align:left}body.mob .dlg-warn .lnk,body.mob .st-gaps .lnk{padding:6px 0}
 body.mob .toast{bottom:calc(22px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);text-align:center}
 /* 3D */
 body.mob .v3bar{top:34px;left:8px;right:8px;gap:5px}
@@ -3095,7 +3096,7 @@ function renderStats(){
     <div class="stat"><div class="v">${state.routes.filter(r=>r.type==='evacuation').length}</div><div class="l">Evacuation routes</div></div>
     ${editMode&&canWriteCur()?`<div class="stat m"><input class="vis-in" id="stVis" type="number" min="0" step="100" value="${esc(state.event.visitors||'')}" placeholder="${fmt(curVenue().capacity)}" title="Expected visitors for this match (empty = stadium capacity)"><div class="l">Expected visitors</div></div>`
       :`<div class="stat m"><div class="v">${state.event.visitors?fmt(state.event.visitors):fmt(curVenue().capacity)}</div><div class="l">${state.event.visitors?'Expected visitors':'Stadium capacity'}</div></div>`}`;
-  const vi=$('#stVis'); if(vi){ vi.oninput=()=>{ state.event.visitors=vi.value.replace(/[^0-9]/g,'').slice(0,6); save(); }; vi.onchange=()=>{ flowRebuild(); refresh3D(); renderStats(); }; }
+  const vi=$('#stVis'); if(vi){ vi.oninput=()=>{ state.event.visitors=vi.value.replace(/[^0-9]/g,'').slice(0,6); save(); }; vi.onchange=()=>{ flowRebuild(); refresh3D(); renderStats(); renderStatus(); }; }
 }
 function renderLayers(){
   const w=editMode&&canWriteCur(); let h=''; // eigen soorten toevoegen/wijzigen: alleen in Edit, voor admin en Can edit plans (Jurre 24 dec)
@@ -4963,6 +4964,16 @@ const POST_CHECK=[['Tasks',o=>has(o.tasks)],['Responsibilities',o=>has(o.respons
 function postGaps(p){ const I=(p&&p.items)||[], G=I.filter(isGuard), bad=new Set();
   const L=POST_CHECK.map(([l,ok])=>({l,items:G.filter(o=>!ok(o,I))})).filter(x=>x.items.length); L.forEach(x=>x.items.forEach(o=>bad.add(o.id))); return {n:bad.size, of:G.length, sup:G.some(isSup), L}; }
 const missHtml=(M,open)=>M.n?`<div class="st-miss"><b>⚠ ${M.n} of ${plural(M.of,'security post')}${M.sup?' and supervisors':''} ${M.n===1?'has':'have'} missing information</b>${M.L.map(x=>`<details ${open?'open':''}><summary>${esc(x.l)} missing · ${plural(x.items.length,'post')}</summary><div>${x.items.map(o=>`<button class="lnk" data-post="${esc(o.id)}">${esc(itemTitle(o))}</button>`).join('')}</div></details>`).join('')}</div>`:'';
+/* extra controle voor wie het plan maakt (Jurre 31 dec, punt 3): wedstrijdrisico, verwacht aantal bezoekers en postnamen. Waarschuwt alleen.
+   Dubbel = dezelfde naam bij posten die in hetzelfde moment (Before/During/After) staan; twee posten met een eigen moment mogen dezelfde naam hebben. */
+function nameGaps(p){ const G=new Map(), nm=o=>String(o.name||'').trim().replace(/\s+/g,' ').toLowerCase(), I=((p&&p.items)||[]).filter(nm); I.forEach(o=>G.set(nm(o),[...(G.get(nm(o))||[]),o]));
+  const dup=[...G.values()].flatMap(L=>L.filter(o=>L.some(x=>x!==o&&phasesOf('item',x).some(k=>phasesOf('item',o).includes(k))))), copy=I.filter(o=>/\(copy(?: \d+)?\)$/.test(nm(o))&&!dup.includes(o));
+  return {n:dup.length+copy.length, L:[{l:'Same name',items:dup},{l:'Name still ends in “(copy)”',items:copy}].filter(x=>x.items.length)}; }
+const nameHtml=N=>N.n?`<div class="st-miss"><b>⚠ Check the name of ${plural(N.n,'post')}</b>${N.L.map(x=>`<details><summary>${esc(x.l)} · ${plural(x.items.length,'post')}</summary><div>${x.items.map(o=>`<button class="lnk" data-post="${esc(o.id)}">${esc([itemTitle(o),String(o.zone||'').trim()].filter(Boolean).join(' · '))}</button>`).join('')}</div></details>`).join('')}</div>`:'';
+const RISK_GAP='Match risk not set', VIS_GAP='Expected visitors not filled in', matchGaps=p=>[...(RISK[(p||{}).risk]?[]:[RISK_GAP]),...(+((p||{}).event||{}).visitors>0?[]:[VIS_GAP])];
+const gapLi=x=>`<li>${x===RISK_GAP||x===VIS_GAP?`<button class="lnk" data-gap="${x===RISK_GAP?'risk':'vis'}">${esc(x)}</button>`:/^No priorities/.test(x)?`<button class="lnk" data-gap="pri">${esc(x)}</button>`:esc(x)}</li>`;
+function gapGo(k){ if(k==='pri'){ priGo(); return; } if(isMob()) document.body.classList.add('side'); sideTab('plan'); if(!editMode) setEdit(true); const t=()=>k==='risk'?$('.rk-b'):$('#stVis'), e=t(); if(e){ e.scrollIntoView({block:'center'}); e.focus({preventScroll:true}); } }
+const gapBind=(el,fn)=>el.querySelectorAll('[data-gap]').forEach(b=>b.onclick=()=>{ if(fn) fn(); gapGo(b.dataset.gap); });
 const missBind=(el,fn)=>el.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>{ if(fn) fn(); if(isMob()) document.body.classList.remove('side'); select('item',b.dataset.post,true); });
 // aftrap waarmee een plan nu rekent: uit het wedstrijdschema, anders uit het plan zelf
 const koOf=(p,m)=>{ const e=m||(p&&p.event)||{}; return {date:e.date||'', time:e.time||''}; };
@@ -5097,24 +5108,24 @@ function askReview(on){ if(!canWriteCur()){ toast('Your account can only view th
   const a=Object.assign({},state.approval||{}), at=new Date().toISOString(), by=opsWho(); if(a.st!=='approved') return;
   if(on) a.req={by,at,for:a.at}; else delete a.req;
   a.hist=apprHist(a,{st:on?'review':'unreview',by,at}); state.approval=a; save(); renderStatus(); }
-function statusAsk(st){ const f=planFacts(state), g=planGaps(f,true), M=postGaps(state), D=planStatus(state,matchById(currentId)).d, X=curDiff();
+function statusAsk(st){ const f=planFacts(state), g=[...matchGaps(state),...planGaps(f,true)], M=postGaps(state), N=nameGaps(state), D=planStatus(state,matchById(currentId)).d, X=curDiff();
   const what = st==='approved' ? 'Approve this plan' : 'Mark this plan ready for review';
-  dlg({title:what, ok: st==='approved'?(M.n?'Approve anyway':'Approve'):'Mark ready for review', okCls:'pri',
+  dlg({title:what, ok: st==='approved'?(M.n||N.n||g.length?'Approve anyway':'Approve'):'Mark ready for review', okCls:'pri',
     body:`<p class="who">${esc(state.event.match||'This plan')}</p><p>${esc(factLine(f))}${f.routes||f.zones?' · '+plural(f.routes,'route')+' · '+plural(f.zones,'zone'):''}</p>`+
       (st==='approved'&&D&&D.ko?koBox(state,D.ko):'')+(st==='approved'?tmBox(state):'')+(X?`<p class="dlg-h">Changed since the last approval</p><div class="df-c-row">${diffChips(X)}</div>${diffHtml(X)}`:'')+
-      (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:M.n?'':'<p class="dlg-ok">✓ Posts, checklist, timeline and priorities/risks are all filled in.</p>')+missHtml(M)+
+      (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(gapLi).join('')}</ul></div>`:M.n||N.n?'':'<p class="dlg-ok">✓ Posts, checklist, timeline, priorities/risks, match risk and expected visitors are all filled in.</p>')+missHtml(M)+nameHtml(N)+
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
-    onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>missBind(box,dlgClose) }); }
+    onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>{ missBind(box,dlgClose); gapBind(box,dlgClose); } }); }
 function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; sideSt(); const m=matchById(currentId);
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
-  const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=planGaps(f,w), M=w?postGaps(state):{n:0};
+  const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=[...(w?matchGaps(state):[]),...planGaps(f,w)], M=w?postGaps(state):{n:0}, N=w&&S.k!=='ok'?nameGaps(state):{n:0};
   const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
     : `<div class="rk-row"><span>Match risk</span>${rk&&RISK[rk]?riskBadge(state):'<i class="rk-none">not set'+(w?' · set it in ✎ Edit':'')+'</i>'}</div>`;
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.posts?` (${f.tasked} with role/tasks)`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
   if(w) h+=tmBox(state,true);
-  if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(x=>'<li>'+(/^No priorities/.test(x)?`<button class="lnk" id="stPri">${esc(x)}</button>`:esc(x))+'</li>').join('')}</ul>`;
-  h+=missHtml(M)+(M.n&&canWriteCur()?'<button class="btn" id="stTab" style="margin:0 0 8px">Fill in as a table</button>':'');
+  if(g.length && S.k!=='ok') h+=`<ul class="st-gaps">${g.map(gapLi).join('')}</ul>`;
+  h+=missHtml(M)+(M.n&&canWriteCur()?'<button class="btn" id="stTab" style="margin:0 0 8px">Fill in as a table</button>':'')+nameHtml(N);
   if(S.k==='changed') h+=(S.d.ko?koBox(state,S.d.ko):'')+`<p class="st-note">${S.d.plan?'The plan was changed after it was approved.':'The '+(S.d.ko.was.time===S.d.ko.now.time?'date':'kick-off')+' was changed after the plan was approved.'} An admin needs to approve it again.</p>`+(w&&a.snap?`<p class="st-seen">Stewards and view-only accounts still see the version approved ${esc(opsD(a.at)+' '+opsT(a.at))}. Urgent? Post it in the log and tick “Visible to stewards”.</p>`:'');
   if(!w) h+=S.k==='ok'||S.k==='changed'?'<p class="st-seen">You see the approved version of this plan.</p>':readerNote()&&!opsIsStw()?'<p class="st-note">This plan has not been approved yet and can still change.</p>':'';
   const X=S.k==='changed'?curDiff():null;
@@ -5130,12 +5141,12 @@ function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; 
   const H=(Array.isArray(state.hist)?state.hist:[]).filter(x=>x&&x.t).slice(-12).reverse(), AH=(Array.isArray(a.hist)?a.hist:[]).slice(-6).reverse();
   if(H.length||AH.length) h+=`<details class="st-hist"><summary>Change history</summary>${AH.map(x=>`<div><b>${esc(opsD(x.at)+' '+opsT(x.at))}</b> ${esc(x.st==='unreview'?'Ready for review undone':(ST_META[x.st==='approved'?'ok':x.st]||ST_META.prog).l)}${x.by?' · '+esc(x.by):''}</div>`).join('')}${H.map(x=>`<div><b>${esc(opsD(x.t)+' '+opsT(x.t))}</b> ${esc((x.s||[]).map(s=>SECS[s]||s).join(', '))}${x.by?' · '+esc(x.by):''}</div>`).join('')}</details>`;
   const mo=[...el.querySelectorAll('.st-miss details')].map(d=>d.open?d.querySelector('summary').textContent.split(' missing')[0]:''); // opengeklapte regels open laten
-  el.innerHTML=h; updateBanner(); el.querySelectorAll('.st-miss details').forEach(d=>{ d.open=mo.includes(d.querySelector('summary').textContent.split(' missing')[0]); }); missBind(el); { const b=$('#stTab'); if(b) b.onclick=()=>PT.open(true); }
+  el.innerHTML=h; updateBanner(); el.querySelectorAll('.st-miss details').forEach(d=>{ d.open=mo.includes(d.querySelector('summary').textContent.split(' missing')[0]); }); missBind(el); gapBind(el); { const b=$('#stTab'); if(b) b.onclick=()=>PT.open(true); }
   const on=(id,fn)=>{ const b=$('#'+id); if(b) b.onclick=fn; };
   on('dfMap',()=>{ diffOn=!diffOn; if(diffOn&&view!=='map') setView('map'); drawDiff(); renderStatus(); });
   { const d=el.querySelector('.st-df'); if(d) d.ontoggle=()=>{ diffOpen=d.open; }; el.querySelectorAll('[data-df]').forEach(b=>{ b.onclick=()=>diffGo(X.map[+b.dataset.df]); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); b.click(); } }; }); }
   el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
-  on('stPri',priGo); on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
+  on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later. Until then, stewards and view-only accounts see the plan as it is now, marked as not approved.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
