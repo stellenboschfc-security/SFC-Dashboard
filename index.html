@@ -2451,7 +2451,7 @@ function pinIcon(type, sel, mine){
   const t=TYPES[type];
   return L.divIcon({className:'', html:`<div class="pin${sel?' sel':''}${mine?' mine':''}" style="--c:${t.color};--gi:${inkC(t.color)}"><span>${t.g}</span></div>${mine?`<i class="mypin">${Mine.PINSVG}</i>`:''}`, iconSize:[30,30], iconAnchor:[15,34], tooltipAnchor:[0,-30]});
 }
-function itemTitle(it){ return it.name || TYPES[typeKey(it)].label + ' (empty)'; }
+function itemTitle(it){ return String(it.name || TYPES[typeKey(it)].label + ' (empty)'); } // altijd tekst: uit een zelfgemaakt importbestand kan een getal komen
 // eigen soorten van het open plan in TYPES zetten (en die van het vorige plan eruit); tekst en kleur worden hier veilig gemaakt voor gebruik in HTML
 const TYPE_COLORS=['#00838f','#6a1b9a','#ad1457','#283593','#4e6b1f','#795548','#c2410c','#455a64','#0277bd','#9a7b00'];
 const typeTxt=(x,n)=>Array.from(String(x??'').replace(/</g,'\u2039').replace(/>/g,'\u203A').replace(/"/g,'\u201D').replace(/\s+/g,' ').trim()).slice(0,n).join('');
@@ -9212,7 +9212,7 @@ function dispose3D(roots){ const seen=new Set(); for(const r of roots) if(r) r.t
   const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; for(const m of ms){ if(seen.has(m)) continue; seen.add(m); for(const k of MAPK) if(m[k]&&m[k].isTexture&&!seen.has(m[k])){ seen.add(m[k]); m[k].dispose(); } m.dispose(); } }); }
 function venueEnv(V){ const custom = V.id==='dhl' || V.id==='athlone'; if(groundPlane){ groundPlane.position.y=(V.id==='dhl')?-0.3:0; groundPlane.visible=V.id!=='dhl'; /* DHL: eigen rand om de luchtfoto (geen vlak meer onder de foto) */ }
   { const far=custom; scene.fog.near=far?520:350; scene.fog.far=far?1700:900; scene.userData.fog=[scene.fog.near,scene.fog.far]; camera.far=2500; camera.updateProjectionMatrix();
-    scene.traverse(o=>{ if(o.isHemisphereLight) o.intensity=V.id==='dhl'?0.62:0.9; if(o.isDirectionalLight){ o.intensity=V.id==='dhl'?2.2:1.6; const r=V.id==='dhl'?200:(custom?150:125); if(V.id==='dhl') o.position.set(-50,175,-165); else if(V.id==='danie') o.position.set(-90,170,-130); else o.position.set(-120,180,90); /* DHL: zon uit het noorden (zuidelijk halfrond); dakschaduw over de noordhelft van het veld zoals op Jurre's foto 10 dec */ Object.assign(o.shadow.camera,{left:-r,right:r,top:r,bottom:-r,far:r*2+250}); o.shadow.camera.updateProjectionMatrix(); } }); } }
+    scene.traverse(o=>{ if(o.isHemisphereLight) o.intensity=V.id==='dhl'?1.1:1.4; /* licht van hemel en grond: hiermee zijn de schaduwkanten zo licht als op foto's (31 dec); de zon is iets zwakker zodat gras en dak niet verbleken */ if(o.isDirectionalLight){ o.intensity=V.id==='dhl'?1.9:1.35; const r=V.id==='dhl'?200:(custom?150:125); if(V.id==='dhl') o.position.set(-50,175,-165); else if(V.id==='danie') o.position.set(-90,170,-130); else o.position.set(-120,180,-90); /* zon in het noorden, ook bij Athlone (31 dec, zuidtribune ligt op Street View in de schaduw) */ /* DHL: zon uit het noorden (zuidelijk halfrond); dakschaduw over de noordhelft van het veld zoals op Jurre's foto 10 dec */ Object.assign(o.shadow.camera,{left:-r,right:r,top:r,bottom:-r,far:r*2+250}); o.shadow.camera.updateProjectionMatrix(); } }); } }
 function venueFinish(V){ const naR = V.id==='dhl'?192:V.id==='athlone'?215:140, naY = V.id==='dhl'?1.3:1.5; // DHL: noordpijl voorbij het talud en de ringweg, op maaiveld (podium nu 7 m) /* noordpijl: geplaatst na de draaiing van het stadion, zie placeNorth */
   stadium.rotation.y = -V.rot*Math.PI/180; stadium.updateMatrixWorld(true); placeNorth(naR,naY); redraw3D(6); if(renderer) renderer.shadowMap.needsUpdate=true;
   const rs=document.getElementById('rotSlider'); if(rs){ rs.value=V.rot; document.getElementById('rotLbl').textContent=V.rot+'°'; } }
@@ -9501,8 +9501,8 @@ function init(el){
   el.appendChild(renderer.domElement);
   scene=new THREE.Scene(); scene.background=(()=>{ const c=document.createElement('canvas'); c.width=2; c.height=256; const g=c.getContext('2d'), gr=g.createLinearGradient(0,0,0,256); gr.addColorStop(0,'#5d93c9'); gr.addColorStop(.55,'#a9c8e2'); gr.addColorStop(1,'#d6e4ee'); g.fillStyle=gr; g.fillRect(0,0,2,256); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })(); /* 10 dec: blauwe lucht met verloop i.p.v. vlak grijsblauw (foto's) */ scene.fog=new THREE.Fog(0xcfe0ee,350,900);
   camera=new THREE.PerspectiveCamera(55,1,0.12,2500);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x8a8370,0.9));
-  const sun=new THREE.DirectionalLight(0xfff4e0,1.6); sun.position.set(-120,180,90); sun.castShadow=true;
+  scene.add(new THREE.HemisphereLight(0xffffff,0xd0c8b4,1.4));
+  const sun=new THREE.DirectionalLight(0xfff4e0,1.35); sun.position.set(-120,180,-90); sun.castShadow=true;
   sun.shadow.mapSize.set(SMALL3?2048:4096,SMALL3?2048:4096); /* telefoon: kleinere schaduwkaart (geheugen/snelheid). 10 dec: dit stond achter een //-commentaar, waardoor de zon sinds 7 dec helemaal ontbrak (geen zonlicht, geen schaduwen) */ sun.shadow.bias=-0.0003; sun.shadow.normalBias=0.04; Object.assign(sun.shadow.camera,{left:-165,right:165,top:165,bottom:-165,near:40,far:480}); scene.add(sun);
   groundPlane=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshStandardMaterial({color:0x9aa874,roughness:1})); groundPlane.rotation.x=-Math.PI/2; groundPlane.receiveShadow=true; scene.add(groundPlane);
   // Simpele bergen op de achtergrond (Stellenbosch-gevoel)
