@@ -3695,7 +3695,7 @@ function renderMenu(){
       <div class="dt">${m.postponed?'<b>PP</b><span>was '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+'</span>':`<b>${d.getDate()}</b><span>${DAYS[d.getDay()]}${m.time?' · '+esc(m.time):''}</span>`}</div>
       <div><div class="opp">${m.home?'Stellenbosch FC – '+esc(m.opp):esc(m.opp)+' – Stellenbosch FC'}${m.postponed?'<span class="moved pp" title="Postponed; was '+esc(fxLong(m.date,m.time))+'">POSTPONED</span>':m.moved&&!past?'<span class="moved" title="Date or kick-off changed">CHANGED</span>':''}</div><div class="meta">${esc(m.comp)}${m.home&&!awayGround(m)?' · '+esc(venueOf(m).name)+(m.venue!=='danie'?', '+esc(venueOf(m).city):''):''}</div></div>
       <div class="st">${(()=>{const r=result(m); return r?`<span class="res ${r.r}">${r.r} ${m.score}</span> `:''})()}<span class="tag ${m.home?'home':'away'}">${m.home?'HOME':'AWAY'}</span>${m.home?(()=>{ const S=planStatus(db.plans[planKey(m)],m); const P=db.plans[planKey(m)], r=P&&RISK[P.risk]; return `<br>${r?`<span class="tag st" style="background:${r.c}">${esc(r.l)}</span> `:''}<span class="tag st st-${S.k}" title="${esc(factLine(S.f))}">${esc(stLbl(S))}</span>`; })():''}</div>
-      <button class="edt" title="Change date / time / stadium">✎</button><button class="del" title="Delete match">×</button>
+      <button class="edt" title="Change date / kick-off / stadium / risk">✎</button><button class="del" title="Delete match">×</button>
     </div>`;
   }
   $('#fxList').innerHTML=h||'<p class="hint" style="color:#fff">No matches.</p>';
@@ -5001,8 +5001,8 @@ function nameGaps(p){ const G=new Map(), nm=o=>String(o.name||'').trim().replace
   return {n:dup.length+copy.length, L:[{l:'Same name',items:dup},{l:'Name still ends in “(copy)”',items:copy}].filter(x=>x.items.length)}; }
 const nameHtml=N=>N.n?`<div class="st-miss"><b>⚠ Check the name of ${plural(N.n,'post')}</b>${N.L.map(x=>`<details><summary>${esc(x.l)} · ${plural(x.items.length,'post')}</summary><div>${x.items.map(o=>`<button class="lnk" data-post="${esc(o.id)}">${esc([itemTitle(o),String(o.zone||'').trim()].filter(Boolean).join(' · '))}</button>`).join('')}</div></details>`).join('')}</div>`:'';
 const RISK_GAP='Match risk not set', VIS_GAP='Expected visitors not filled in', matchGaps=p=>[...(RISK[(p||{}).risk]?[]:[RISK_GAP]),...(+((p||{}).event||{}).visitors>0?[]:[VIS_GAP])];
-const gapLi=x=>`<li>${x===RISK_GAP||x===VIS_GAP?`<button class="lnk" data-gap="${x===RISK_GAP?'risk':'vis'}">${esc(x)}</button>`:/^No priorities/.test(x)?`<button class="lnk" data-gap="pri">${esc(x)}</button>`:esc(x)}</li>`;
-function gapGo(k){ if(k==='pri'){ priGo(); return; } if(isMob()) document.body.classList.add('side'); sideTab('plan'); if(!editMode) setEdit(true); const t=()=>k==='risk'?$('.rk-b'):$('#stVis'), e=t(); if(e){ e.scrollIntoView({block:'center'}); e.focus({preventScroll:true}); } }
+const gapLi=x=>`<li>${(x===RISK_GAP&&isAdmin())||x===VIS_GAP?`<button class="lnk" data-gap="${x===RISK_GAP?'risk':'vis'}">${esc(x)}</button>`:/^No priorities/.test(x)?`<button class="lnk" data-gap="pri">${esc(x)}</button>`:esc(x)}</li>`;
+function gapGo(k){ if(k==='pri'){ priGo(); return; } if(k==='risk'){ editFx(currentId); const b=$('#fxeRisk .rk-b.on')||$('#fxeRisk .rk-b'); if(b) b.focus(); return; } if(isMob()) document.body.classList.add('side'); sideTab('plan'); if(!editMode) setEdit(true); const e=$('#stVis'); if(e){ e.scrollIntoView({block:'center'}); e.focus({preventScroll:true}); } }
 const gapBind=(el,fn)=>el.querySelectorAll('[data-gap]').forEach(b=>b.onclick=()=>{ if(fn) fn(); gapGo(b.dataset.gap); });
 const missBind=(el,fn)=>el.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>{ if(fn) fn(); if(isMob()) document.body.classList.remove('side'); select('item',b.dataset.post,true); });
 // aftrap waarmee een plan nu rekent: uit het wedstrijdschema, anders uit het plan zelf
@@ -5158,8 +5158,8 @@ function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; 
   if(opsIsStw()){ const k=m&&RISK[state.risk], n=m&&PHASE_KEYS.some(x=>phLines(state.phaseText,x,'pri').length||phLines(state.phaseText,x,'risk').length); el.style.display=m&&(k||!n)?'':'none'; el.innerHTML=k?`<div class="rk-row" style="margin:0"><span>Match risk</span>${riskBadge(state)}</div>`:n?'':'<p class="hint" style="margin:0">Your own tasks are under My post.</p>'; updateBanner(); return; } // beveiligers: geen planstatus, tellingen of goedkeuring (Jurre 31 dec)
   if(!m){ el.style.display='none'; return; } el.style.display=''; if(m.tpl){ tplStatus(el,m); return; }
   const S=planStatus(state,m), f=S.f, a=S.a, w=canWriteCur(), adm=isAdmin(), g=[...(w?matchGaps(state):[]),...planGaps(f,w)], M=w?postGaps(state):{n:0}, N=w&&S.k!=='ok'?nameGaps(state):{n:0};
-  const rk=state.risk, rkRow = (w&&editMode) ? `<div class="rk-row"><span>Match risk</span>${Object.entries(RISK).map(([k,v])=>`<button class="rk-b ${rk===k?'on':''}" data-rk="${k}" style="--c:${v.c}">${esc(v.l.replace(' risk',''))}</button>`).join('')}</div>`
-    : `<div class="rk-row"><span>Match risk</span>${rk&&RISK[rk]?riskBadge(state):'<i class="rk-none">not set'+(w?' · set it in ✎ Edit':'')+'</i>'}</div>`;
+  // het risico wijzig je alleen in het venster Change date / kick-off / stadium / risk (Jurre 31 dec); dat venster is er alleen voor een admin
+  const rkRow=`<div class="rk-row"><span>Match risk</span>${RISK[state.risk]?riskBadge(state):`<i class="rk-none">not set${w&&!adm?' · an admin sets it':''}</i>`}${w&&adm?'<button class="lnk" data-gap="risk">Change</button>':''}</div>`;
   let h=`<h3>Plan status</h3>${rkRow}<div class="st-row">${stBadge(S.k)}${(S.k==='ok'||S.k==='changed'||S.k==='review')&&a.at?`<small>${S.k==='review'?'marked':'approved'} ${esc(opsD(a.at)+' '+opsT(a.at))}${a.by?' · '+esc(a.by):''}</small>`:''}</div>${S.rv?`<div class="st-row">${stBadge('review')}<small>marked ${esc(opsD(a.req.at)+' '+opsT(a.req.at))}${a.req.by?' · '+esc(a.req.by):''}</small></div>`:''}
     <div class="st-facts"><span><b>${f.posts}</b> posts${f.sec?` · <b>${f.sec}</b> security`:''}</span><span><b>${f.routes}</b> routes · <b>${f.zones}</b> zones</span>${opsIsStw()?'':`<span>Checklist <b>${f.chkN?f.chkDone+'/'+f.chkN:'—'}</b></span>`}<span>Timeline <b>${f.tl||'—'}</b>${f.tl?' lines':''}</span><span>Priorities &amp; risks <b>${f.pr||'—'}</b></span></div>`;
   { const B=w&&S.k!=='ok'?backOf(a):null; if(B) h+=`<div class="st-back"><b>${S.k==='review'||S.rv?'Sent back earlier':'Sent back'}</b> <small>${esc(opsD(B.at)+' '+opsT(B.at))}${B.by?' · '+esc(B.by):''}</small><p>${esc(B.why)}</p></div>`; }
@@ -5187,7 +5187,6 @@ function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; 
   const on=(id,fn)=>{ const b=$('#'+id); if(b) b.onclick=fn; };
   on('dfMap',()=>{ diffOn=!diffOn; if(diffOn&&view!=='map') setView('map'); drawDiff(); renderStatus(); });
   { const d=el.querySelector('.st-df'); if(d) d.ontoggle=()=>{ diffOpen=d.open; }; el.querySelectorAll('[data-df]').forEach(b=>{ b.onclick=()=>diffGo(X.map[+b.dataset.df]); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); b.click(); } }; }); }
-  el.querySelectorAll('.rk-b').forEach(b=>b.onclick=()=>{ if(!canWriteCur()) return; state.risk = state.risk===b.dataset.rk ? undefined : b.dataset.rk; if(!state.risk) delete state.risk; save(); renderStatus(); });
   on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stSend',sendBack); on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
