@@ -4440,7 +4440,6 @@ function userMenu(){
 document.addEventListener('click',e=>{ const d=$('#udd'); if(d && d.classList.contains('show') && !e.target.closest('#udd,#userPill,#menuUser')) d.classList.remove('show'); });
 /* ---- Install as app (19 Dec 2026): web app for iPhone/Mac/Windows/Android + free downloadable apps ---- */
 const AppInst = (()=>{
-  const DL={ android:'download/SFC-Security.apk', win:'download/SFC-Security-Windows.exe' };
   let prompt=null;
   addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); prompt=e; if($('#appDlg')&&$('#appDlg').classList.contains('show')) render(); });
   addEventListener('appinstalled',()=>{ prompt=null; toast('Installed. You can now open SFC Security from your apps.'); close(); });
@@ -4466,18 +4465,16 @@ const AppInst = (()=>{
       <div class="alt">SFC Security then sits on your home screen with the club crest, opens full screen without the Safari bars and also works without internet.</div></div>`; }
     if(k==='android')
       return `<div class="dev${me?' me':''}"><h4>Android ${tag}</h4>
-      <a class="btn pri dl" href="${DL.android}" download>⬇ Download Android app (APK)</a>${me?nowBtn():''}
-      <ol><li>Open the downloaded file <b>SFC-Security.apk</b>.</li><li>If Android asks: allow your browser to <b>install unknown apps</b>, go back and tap <b>Install</b>.</li><li>Open <b>SFC Security</b> from your apps.</li></ol>
-      <div class="alt">Free, not via the Play Store. Or in Chrome: menu <kbd>⋮</kbd> → <b>Add to Home screen</b> → <b>Install</b>.</div></div>`;
+      ${me?nowBtn():''}<ol><li>Open this page in <b>Chrome</b>.</li><li>Menu <kbd>⋮</kbd> → <b>Add to Home screen</b> → <b>Install</b>.</li></ol>
+      <div class="alt">SFC Security then sits between your apps with the club crest and opens without the browser bars.</div></div>`;
     if(k==='mac')
       return `<div class="dev${me?' me':''}"><h4>Mac ${tag}</h4>
       ${me&&prompt?nowBtn():''}<ol><li>Open this page in <b>Safari</b>.</li><li>Menu <b>File → Add to Dock</b>, then <b>Add</b>.</li></ol>
       <div class="alt">SFC Security then opens from the Dock in its own window, with the full Safari speed and detail in 3D (macOS Sonoma or newer). In Chrome or Edge: the install icon at the right of the address bar.</div></div>`;
     if(k==='win')
       return `<div class="dev${me?' me':''}"><h4>Windows ${tag}</h4>
-      ${me&&prompt?nowBtn():''}<a class="btn ${me&&prompt?'':'pri '}dl" href="${DL.win}" download>⬇ Download Windows app</a>
-      <ol><li>Open <b>SFC-Security-Windows.exe</b>. You can place it on the desktop or pin it to the taskbar.</li><li>If Windows shows “Windows protected your PC”: click <b>More info</b> → <b>Run anyway</b>. Only the first time.</li></ol>
-      <div class="alt">Or in ${isEdge()?'Edge':'Edge or Chrome'}: menu <kbd>…</kbd> → <b>Apps</b> → <b>Install this site as an app</b>${me&&prompt?' (same as “Install now”)':''}.</div></div>`;
+      ${me&&prompt?nowBtn():''}<ol><li>Open this page in <b>Edge</b> or <b>Chrome</b>.</li><li>Menu <kbd>…</kbd> → <b>Apps</b> → <b>Install this site as an app</b>${me&&prompt?' (same as “Install now”)':''}.</li></ol>
+      <div class="alt">SFC Security then has its own window, a Start menu entry and can be pinned to the taskbar.</div></div>`;
     return `<div class="dev${me?' me':''}"><h4>Other devices ${tag}</h4>${me?nowBtn():''}<div class="alt">Use your browser's menu and choose “Install app” or “Add to Home screen”.</div></div>`;
   }
   function render(){
