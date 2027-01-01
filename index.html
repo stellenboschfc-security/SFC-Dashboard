@@ -4248,7 +4248,8 @@ const Auth = (()=>{
     await checkNewPw(pw); const t=await token(); await aReq('user',{password:pw},{method:'PUT',tok:t}); }
   // steward-link voorbij de einddatum, ook zonder internet: het plan gaat van dit toestel
   const stwOver=()=>{ let i=stw; if(!i) try{ i=JSON.parse(localStorage.getItem('sfc-steward-info')); }catch(e){} return !!(i&&i.expires_at&&new Date(i.expires_at).getTime()<=Date.now()); };
-  function stwShut(){ storeOff=true; try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY+'-seen'); }catch(e){} Cloud.stop && Cloud.stop(); Gate.msg('This steward link has expired. Was the match moved? Connect to the internet and try again.',true); }
+  function stwShut(){ storeOff=true; try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY+'-seen');
+    const S=JSON.parse(localStorage.getItem(SEEN_KEY)||'null'); if(S) localStorage.setItem(SEEN_KEY,JSON.stringify({m:S.m,d:S.d,c:{}})); /* daar staan ook tijdlijn en eigen post in; alleen de datum blijft, voor de melding als de wedstrijd is verplaatst */ }catch(e){ try{ localStorage.removeItem(SEEN_KEY); }catch(_){} } Cloud.stop && Cloud.stop(); Gate.msg('This steward link has expired. Was the match moved? Connect to the internet and try again.',true); }
   // steward-link
   // 'sfc-steward-dev' = sleutel van dit toestel: wie een keer met het goede wachtwoord binnen was, wordt niet geblokkeerd als een ander te vaak fout typt (30 dec)
   async function stewardFetch(pw){ let t='', dev=null; try{ t=localStorage.getItem(STW_KEY)||''; dev=localStorage.getItem('sfc-steward-dev'); if(pw==null) pw=localStorage.getItem('sfc-steward-pw')||''; }catch(e){}
