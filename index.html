@@ -1492,7 +1492,7 @@ body.mob .hbtn{width:36px}
 .tl-t0{flex:none;width:92px;font-family:"Barlow Condensed";font-size:17px;font-weight:600;line-height:1.1}.tl-t0 small{display:block;font-family:Inter,sans-serif;font-size:10.5px;color:var(--muted);font-weight:500}
 .tl-b{flex:1;font-size:13px;line-height:1.35}.tl-b div{font-size:12px;color:var(--muted)}
 .tl-r.txt .tl-t0{color:var(--muted);font-size:14px}
-.tl-r.past{opacity:.45}.tl-r.next{background:#fff3cf}.tl-r.now{background:#e6f2ea}
+.tl-r.past .tl-t0,.tl-r.past .tl-b{color:var(--muted)}.tl-r.past b,.tl-r.past .tl-t0{font-weight:500}.tl-r.next{background:#fff3cf;cursor:default;transform:none;box-shadow:none}.tl-r.now{background:#e6f2ea}
 .tl-tag{margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.06em;background:var(--maroon);color:#fff;border-radius:4px;padding:1px 5px;vertical-align:1px}.tl-r.now .tl-tag{background:#1e8a4c}
 .tl-er{display:grid;grid-template-columns:1fr 74px 74px 24px;gap:4px;padding:6px 0;border-bottom:1px solid var(--line)}
 .tl-er input{min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px}.tl-er .tl-n{grid-column:1/4;font-size:12px;color:var(--muted)}
@@ -1649,7 +1649,7 @@ body.mob #opsForm .hint{display:none}
 .tp-dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle}
 .dlg-src.dis{opacity:.5;cursor:default}
 .mc-t{display:flex;gap:10px;align-items:baseline;padding:5px 4px;font-size:14px;border-radius:7px;flex-wrap:wrap}.mc-t span{flex:none;width:92px;font-variant-numeric:tabular-nums;opacity:.8}.mc-t b{font-weight:500;flex:1}.mc-t i{width:100%;padding-left:102px;font-size:12px;font-style:normal;opacity:.65}
-.mc-t.past{opacity:.4}.mc-t.next{background:rgba(232,190,90,.18)}.mc-t.next b{font-weight:700}
+.mc-t.past b{opacity:.75}.mc-t.next{background:rgba(232,190,90,.18);color:inherit;cursor:default;transform:none;box-shadow:none}.mc-t.next b{font-weight:700}
 .mc-l{display:flex;gap:8px;align-items:baseline;padding:5px 4px;font-size:13px}.mc-l span{flex:none;opacity:.8;font-variant-numeric:tabular-nums}.mc-l i{flex:none;font-style:normal;font-size:11px;padding:1px 6px;border-radius:5px;color:#fff}.mc-l b{font-weight:500}.mc-l.cl{opacity:.5}
 
 /* ===== BRIEFING MODE (presentatie, Jurre 29 dec) ===== --u = basismaat: groeit mee met laptop, projector en tv */
@@ -1840,7 +1840,7 @@ body.mob:not(.brief):has(#ops.open,#drawer.open:not(.mine)) .app>header{display:
 body.mob .rd ul,body.mob .rd .dsec>div{font-size:15px}
 /* telefoon: het hele paneel schuift, zodat formulier en berichten ook op een klein of liggend scherm bereikbaar zijn */
 body.mob #ops{overflow-y:auto;overscroll-behavior:contain}body.mob #ops .ops-body{flex:none;overflow:visible;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-body.mob .ops-head{position:sticky;top:0;z-index:2;flex:none}body.mob .ops-tabs{flex:none}
+body.mob .ops-head{position:sticky;top:0;z-index:2;flex:none}body.mob .ops-tabs{flex:none}body.mob #ops.tl .ops-tabs{position:sticky;top:var(--oh,64px);z-index:2}body:not(.mob) .tl-bar{position:sticky;top:-10px;z-index:2;background:#fff;margin:-10px 0 4px;padding:10px 0 6px}
 @media (max-height:520px){body.mob #opsForm .rq{grid-template-columns:repeat(5,minmax(0,1fr))}body.mob .ops-head{padding:5px 14px;align-items:center}}
 @media (max-width:389px){body.mob .dfoot{gap:6px;padding-left:10px;padding-right:10px}body.mob .dfoot .btn{padding:11px 8px;font-size:12.5px}}
 body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
@@ -4594,7 +4594,7 @@ function chkAddStd(pl){ if(!Array.isArray(pl.check)) pl.check=[]; const miss=chk
   // nieuwe punten op hun plek in de groep (na het laatste bestaande punt van die groep)
   for(const [g,x] of miss){ const it={id:stdId('c',g+'|'+x.toLowerCase()), g, text:x, done:false}; /* vaste id: twee keer tegelijk toevoegen geeft geen dubbele punten (Jurre 13 dec) */ let at=-1; pl.check.forEach((c,i)=>{ if(c&&chkG(c.g)===g) at=i; }); if(at<0) pl.check.push(it); else pl.check.splice(at+1,0,it); }
   return miss.length; }
-let opsOpen=false, opsTab='log', opsFilter='all', opsSeen=null, opsDel=null, opsUpd=null;
+let opsOpen=false, opsShown='', opsTab='log', opsFilter='all', opsSeen=null, opsDel=null, opsUpd=null;
 const opsWrite = ()=>{ try{ return Auth.canWrite('plan:'+currentKey()); }catch(e){ return false; } };
 const opsWho = ()=>{ try{ const i=Auth.info(); return (i&&i.label)||''; }catch(e){ return ''; } };
 const opsT = iso => { const d=new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Johannesburg'}); };
@@ -4613,7 +4613,7 @@ function opsPhaseAt(iso){ const T=phaseTimes(); const d=new Date(iso); const day
   const p=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'}); const n=toMin(p); if(n==null) return '';
   return n<T.ko?'pre': n<T.ft?'live':'post'; }
 function opsBadge(){ const b=$('#opsBtn'); if(!b) return; const open=opsIsStw()?Urg.unread():opsLog().filter(e=>e.st!=='closed').length; /* beveiligers: ongelezen, want zij kunnen niets sluiten (30 dec) */ const n=b.querySelector('.n'); n.textContent=open||''; n.style.display=open?'':'none'; }
-function opsClose(){ opsOpen=false; const p=$('#ops'); if(p) p.classList.remove('open'); const b=$('#opsBtn'); if(b) b.classList.remove('on'); }
+function opsClose(){ opsOpen=false; opsShown=''; const p=$('#ops'); if(p) p.classList.remove('open'); const b=$('#opsBtn'); if(b) b.classList.remove('on'); }
 function opsToggle(){ if(opsOpen && !(opsIsStw()&&opsTab!=='log')){ opsClose(); return; } /* Report: altijd eerst het meldscherm (Jurre 31 dec) */ if(document.body.classList.contains('mob')) document.body.classList.remove('side'); if(selected) closeDrawer(); if(opsIsStw()) opsTab='log'; opsOpen=true; $('#ops').classList.add('open'); $('#opsBtn').classList.add('on'); opsRender(true); if(opsIsStw()) $('#ops').scrollTop=0; }
 function opsForm(){ const w=opsWrite(), f=$('#opsForm'); if(!f) return;
   f.style.display = (opsTab==='log' && (w||opsIsStw())) ? '' : 'none';
@@ -4802,9 +4802,11 @@ function opsRender(force){ if([...urgLocs()].sort().join('|')!==grpUrg) groupPin
   $('#ops .ops-head b').textContent=tp?'Template':opsIsStw()?'Report & messages':'Match log';
   $('#opsTabs').innerHTML= opsIsStw() ? `<button data-t="log" class="${opsTab==='log'?'on':''}">Report &amp; messages <span>${L.length||''}</span></button><button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button>` : `<button data-t="log" class="${opsTab==='log'?'on':''}">Live log <span>${L.length}${nOpen?' · '+nOpen+' open':''}</span></button><button data-t="chk" class="${opsTab==='chk'?'on':''}">Checklist <span>${C.length?(tp?'':C.filter(c=>c.done).length+'/')+C.length:''}</span></button><button data-t="tl" class="${opsTab==='tl'?'on':''}">Timeline</button><button data-t="ev" class="${opsTab==='ev'?'on':''}">Evaluation</button>`;
   if(tp) $('#opsTabs').querySelectorAll('[data-t=log],[data-t=ev]').forEach(b=>b.remove());
-  $('#opsTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ opsTab=b.dataset.t; opsDel=null; opsRender(); });
+  $('#opsTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ opsTab=b.dataset.t; opsDel=null; opsShown=''; opsRender(); });
   opsForm(); const ro=!opsWrite(); $('#opsRo').style.display = ro&&!opsIsStw() ? '' : 'none';
+  p.classList.toggle('tl',opsTab==='tl'); p.style.setProperty('--oh',p.querySelector('.ops-head').offsetHeight+'px');
   const body=$('#opsBody'); const st=body.scrollTop; body.innerHTML = opsTab==='log' ? opsRenderLog() : opsTab==='tl' ? tlRender() : opsTab==='ev' ? evRender() : opsRenderChk(); body.scrollTop=st;
+  const sh=currentId+'|'+opsTab; if(sh!==opsShown){ opsShown=sh; body.scrollTop=p.scrollTop=0; if(opsTab==='tl'&&!tlEdit) tlToNow(); } // net geopend: bovenaan, de tijdlijn bij nu
   if(opsIsStw()&&opsTab==='log'&&document.visibilityState==='visible'){ Urg.read(L); opsBadge(); }
   L.forEach(e=>opsSeen.add(e.id)); }
 // klikken in de lijst (één keer gekoppeld)
@@ -4835,7 +4837,7 @@ function opsBind(){ const body=$('#opsBody');
   $('#opsBtn').onclick=$('#repFab').onclick=opsToggle; $('#opsClose').onclick=opsClose;
 }
 /* checklist van de eerstvolgende thuiswedstrijd op het startscherm (Jurre 9 dec) */
-let menuChkAll=false;
+let menuChkAll=false, menuTlPast=false;
 // Startscherm-kaart (Jurre 10 dec): standaard ingeklapt; open = wisselen tussen Checklist, Timeline en Live log.
 let menuOpsOpen=false, menuOpsTab='chk';
 function menuChk(nh){ const el=$('#menuChk'); if(!el) return; let r=null; try{ r=Auth.role(); }catch(e){}
@@ -4861,9 +4863,11 @@ function menuChk(nh){ const el=$('#menuChk'); if(!el) return; let r=null; try{ r
         if(ordered.length>MAX) h+=`<button class="mc-more" id="mcMore">${menuChkAll?'Show less':'+ '+(ordered.length-MAX)+' more'}</button>`; }
     } else if(menuOpsTab==='tl'){
       if(!T.length) h+=`<p class="mc-empty">No timeline for ${esc(nh.opp)} yet.</p>${w&&(tlStdRows(venueOf(nh).id).length||Auth.canWrite('plan:'+tlKey(venueOf(nh).id)))?`<button class="mc-std" id="mcTlStd">${tlStdRows(venueOf(nh).id).length?'Add standard timeline':'Set the standard timeline for '+esc(venueOf(nh).name)+'…'}</button>`:''}`;
-      else for(const x of T){ const has=x.a.t!=null, past=n!=null&&has&&(x.b.t!=null?x.b.t:x.a.t)<n;
+      else { const isPast=x=>n!=null&&x.a.t!=null&&(x.b.t!=null?x.b.t:x.a.t)<n, nP=T.filter(isPast).length, cut=nP>0&&nP<T.length; // voorbije regels achter een knop
+        if(cut) h+=`<button class="mc-more" id="mcTlPast">${menuTlPast?'Hide earlier':'Show '+nP+' earlier'}</button>`;
+        for(const x of T){ const has=x.a.t!=null, past=isPast(x); if(past&&cut&&!menuTlPast) continue;
         const tm=has?hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):''):(x.a.tbc?'TBC':'');
-        h+=`<div class="mc-t ${past?'past':''} ${nx&&x.r.id===nx.r.id?'next':''}"><span>${esc(tm)}</span><b>${esc(x.r.label)}</b>${x.r.note&&!has?`<i>${esc(x.r.note)}</i>`:''}</div>`; }
+        h+=`<div class="mc-t ${past?'past':''} ${nx&&x.r.id===nx.r.id?'next':''}"><span>${esc(tm)}</span><b>${esc(x.r.label)}</b>${x.r.note&&!has?`<i>${esc(x.r.note)}</i>`:''}</div>`; } }
     } else {
       if(!L.length) h+=`<p class="mc-empty">Nothing in the log yet.</p>`;
       else { const S=L.slice().sort((a,b)=>(isOpenQ(b)-isOpenQ(a))||String(b.t).localeCompare(String(a.t))).slice(0,6);
@@ -4879,6 +4883,7 @@ function menuChk(nh){ const el=$('#menuChk'); if(!el) return; let r=null; try{ r
     c.done=cb.checked; if(c.done){ c.by=opsWho(); c.at=new Date().toISOString(); } else { delete c.by; delete c.at; } save(); const row=cb.closest('.mc-i'); row.classList.toggle('dn',c.done); setTimeout(()=>menuChk(nh),450); });
   const st=$('#mcStd'); if(st) st.onclick=()=>{ const pl=getPlan(key); if(!Array.isArray(pl.check)) pl.check=[]; chkAddStd(pl); save(); menuChk(nh); };
   const ts=$('#mcTlStd'); if(ts) ts.onclick=()=>{ if(!tlStdRows(venueOf(nh).id).length){ stdTlAsk(venueOf(nh).id,()=>menuChk(nh)); return; } const pl=getPlan(key); tlSetStd(pl,venueOf(nh).id); save(); menuChk(nh); };
+  const tp=$('#mcTlPast'); if(tp) tp.onclick=()=>{ menuTlPast=!menuTlPast; menuChk(nh); };
   const mo=$('#mcMore'); if(mo) mo.onclick=()=>{ menuChkAll=!menuChkAll; menuChk(nh); };
   const go=$('#mcGo'); if(go) go.onclick=()=>{ openPlan(nh.id); opsTab=menuOpsTab; if(!opsOpen) opsToggle(); else opsRender(); };
 }
@@ -4939,7 +4944,7 @@ function tlNextLine(nh){ const pl=db.plans[planKey(nh)]; const rows=tlSorted(tlR
 function tlRender(){ const w=opsWrite(), m=matchById(currentId), pl=state, ko=tlKO(pl,m), rows=tlRows(pl,m);
   const v=curVenue().id;
   if(!rows.length){ tlEdit=false; return w ? (tlStdRows(v).length?'<button class="btn pri" id="tlStd">Add standard timeline</button>':'<button class="btn pri" id="tlAdd">+ Add line</button>')+(Auth.canWrite('plan:'+tlKey(v))?` <button class="btn" id="tlSetup">Standard timeline for ${esc(curVenue().name)}…</button>`:'') : '<p class="ops-empty">No timeline yet.</p>'; } /* uitlegtekst weg, alleen de knop (Jurre 14 dec) */
-  let h=`<div class="ops-bar"><span class="tl-ko">${m&&m.tpl?'Times follow the kick-off of the match':`Kick-off <b>${hm(ko)}</b> <small>SAST</small>`}</span>${w?`<button class="btn ${tlEdit?'pri':''}" id="tlEd">${tlEdit?'✓ Done':'✎ Edit timeline'}</button>`:''}</div>`+koOldHtml(pl,m,{sched:pl.sched});
+  let h=`<div class="ops-bar tl-bar"><span class="tl-ko">${m&&m.tpl?'Times follow the kick-off of the match':`Kick-off <b>${hm(ko)}</b> <small>SAST</small>`}</span>${w?`<button class="btn ${tlEdit?'pri':''}" id="tlEd">${tlEdit?'✓ Done':'✎ Edit timeline'}</button>`:''}</div>`+koOldHtml(pl,m,{sched:pl.sched});
   // herkomst eerlijk vermelden (DHL gebruikt de Athlone-lijst) en melden als de standaard sindsdien is aangepast
   const SS=pl.schedStd; /* waarschuwing 'Athlone-sjabloon' weggehaald (Jurre 14 dec); de herkomst staat nog bij 'Add standard timeline' */
   if(w){ const D=tlDiff(pl,v); if(D.length && (!SS || SS.h!==tlStdHash(v))) h+=`<p class="tl-info">${SS&&SS.h!==tlStdHash(v)?'The standard timeline has been updated since this list was made. ':''}${plural(D.length,'line')} differ${D.length===1?'s':''} from the current standard. <button class="lnk" id="tlCmp">Compare and update…</button></p>`; }
@@ -4950,8 +4955,15 @@ function tlRender(){ const w=opsWrite(), m=matchById(currentId), pl=state, ko=tl
   for(const x of S){ const has=x.a.t!=null, past=n!=null&&has&&(x.b.t!=null?x.b.t:x.a.t)<n, now=n!=null&&has&&x.b.t!=null&&x.a.t<=n&&n<=x.b.t;
     const raw=t=>String(t||'').replace(/\s+/g,'').replace('-','−'), tp=m&&m.tpl;
     const tm = tp ? [raw(x.r.from),raw(x.r.to)].filter(Boolean).join(' – ') : has ? hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):'') : (x.a.tbc?'TBC':'');
-    h+=`<div class="tl-r ${past?'past':''} ${now?'now':''} ${x.r.id===nextId&&!now?'next':''} ${has?'':'txt'}"><div class="tl-t0">${esc(tm)}${!tp&&x.a.rel&&x.r.label!=='Kick-off'?`<small>${esc(String(x.r.from).replace(/\s+/g,'').replace('-','−'))}</small>`:''}</div><div class="tl-b"><b>${esc(x.r.label)}</b>${now?'<span class="tl-tag">NOW</span>':x.r.id===nextId?'<span class="tl-tag">NEXT</span>':''}${x.r.note?`<div>${esc(x.r.note)}</div>`:''}${x.r.intn&&seeInt()?`<div class="tl-int"><b>Internal</b> ${esc(x.r.intn)}</div>`:''}</div></div>`; }
+    h+=`<div class="tl-r ${past?'past':''} ${now?'now':''} ${x.r.id===nextId&&!now?'next':''} ${has?'':'txt'}" ${x.r.id===nextId?'data-next':''}><div class="tl-t0">${esc(tm)}${!tp&&x.a.rel&&x.r.label!=='Kick-off'?`<small>${esc(String(x.r.from).replace(/\s+/g,'').replace('-','−'))}</small>`:''}</div><div class="tl-b"><b>${esc(x.r.label)}</b>${now?'<span class="tl-tag">NOW</span>':x.r.id===nextId?'<span class="tl-tag">NEXT</span>':''}${x.r.note?`<div>${esc(x.r.note)}</div>`:''}${x.r.intn&&seeInt()?`<div class="tl-int"><b>Internal</b> ${esc(x.r.intn)}</div>`:''}</div></div>`; }
   return h; }
+// tijdlijn openen bij nu: de eerste NOW-regel bovenin; past NEXT er dan niet onder, dan NEXT in beeld met ruimte erboven. Alles voorbij: onderaan
+function tlToNow(){ const p=$('#ops'), body=$('#opsBody'), q=c=>body.querySelector('.tl-r.'+c), past=[...body.querySelectorAll('.tl-r.past')]; if(!past.length) return;
+  const m=isMob(), sc=m?p:body, H=sc.clientHeight, y=e=>e.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop,
+    top=6+(m?p.querySelector('.ops-head').offsetHeight+$('#opsTabs').offsetHeight:body.querySelector('.tl-bar').offsetHeight); // wat bovenin blijft staan
+  const now=q('now'), next=body.querySelector('.tl-r[data-next]'); let t=now||next||past[past.length-1]; let to=y(t)-top;
+  if(next&&y(next)+next.offsetHeight-to>H-20) to=y(next)-Math.max(top,H*.4);
+  sc.scrollTop=Math.max(0,to); }
 function tlBind(){ const body=$('#opsBody');
   body.addEventListener('click',ev=>{ const t=ev.target; if(!opsWrite()) return;
     if(t.id==='tlSetup'){ stdTlAsk(curVenue().id); }
