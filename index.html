@@ -9547,8 +9547,22 @@ function buildRoute3D(r,rt,on,nr,half){
 let prevPos3={};
 function moveMarkers3D(){ if(!markerGroup) return false; const now=performance.now(); let moving=false;
   for(const g of markerGroup.children){ const m=g.userData.mv; if(!m) continue; const t=Math.min(1,(now-m.t0)/1100), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; g.position.lerpVectors(m.a,m.b,e); if(t>=1) delete g.userData.mv; else moving=true; } return moving; }
+// Poppetje voor een post waar iemand staat (Jurre 1 jan 2027, in plaats van een prikker): 1,8 m hoog, jas en pet in de kleur van de soort. Punten zonder persoon houden de prikker.
+const FIG_NO=new Set(['ambulance','cctv','gate','assembly']), FIG_H=1.84, FIG_MAX=4; let figG=null;
+// G.body = alles behalve jas en pet (kleur per hoekpunt), G.vest = jas en pet, G.rand = zelfde vorm iets dikker (lichte of gouden rand)
+function figGeo(){ if(figG) return figG; const DK=0x3a4048, SK=0xa8754f, ST=0xf1f4d8, mk=(list,inf)=>{ const pos=[],nor=[],col=[],c=new THREE.Color(), m=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler();
+    for(const [f,cl,x,y,z,sx=1,sy=1,sz=1,rz=0] of list){ const g=f(inf).toNonIndexed(); m.compose(new THREE.Vector3(x,y,z),q.setFromEuler(e.set(0,0,rz)),new THREE.Vector3(sx,sy,sz)); g.applyMatrix4(m); c.setHex(cl); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for(let i=0;i<g.attributes.position.count;i++) col.push(c.r,c.g,c.b); }
+    const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); G.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); G.userData.keep=true; return G; };
+  const cy=(a,b,h)=>i=>new THREE.CylinderGeometry(a+i,b+i,h+2*i,10), sp=a=>i=>new THREE.SphereGeometry(a+i,10,8), bx=(w,h,d)=>i=>new THREE.BoxGeometry(w+2*i,h+2*i,d+2*i);
+  const body=[[bx(.12,.08,.27),0x111111,-.1,.04,.03],[bx(.12,.08,.27),0x111111,.1,.04,.03],[cy(.1,.075,.82),DK,-.1,.47,0],[cy(.1,.075,.82),DK,.1,.47,0],
+    [sp(.058),SK,-.315,.84,0],[sp(.058),SK,.315,.84,0],[cy(.06,.07,.12),SK,0,1.5,0],[sp(.13),SK,0,1.64,0,1,1.12,1]];
+  const vest=[[cy(.06,.05,.56),0xffffff,-.28,1.14,0,1,1,1,-.12],[cy(.06,.05,.56),0xffffff,.28,1.14,0,1,1,1,.12],[i=>new THREE.SphereGeometry(.14+i,10,5,0,Math.PI*2,0,Math.PI/2),0xffffff,0,1.68,-.005],[bx(.18,.02,.12),0xffffff,0,1.69,.15],[cy(.23,.19,.56),0xffffff,0,1.13,0,1,1,.66],[sp(.235),0xffffff,0,1.4,0,1,.38,.66]], band=[[cy(.216,.212,.05),ST,0,1.0,0,1,1,.67],[cy(.228,.224,.05),ST,0,1.2,0,1,1,.67]];
+  return figG={body:mk([...body,...band],0),vest:mk(vest,0),rand:mk([...body,...vest],.06),hit:new THREE.CylinderGeometry(.5,.5,1.95,8).translate(0,.95,0)}; }
+// g.userData.fig = {f: poppetje, top: wat erboven zweeft, ring, cap: grootste maat onder een dak, k: extra maat}; dichtbij levensgroot, van veraf groter zodat elke post te vinden blijft
+function sizeFigs(){ if(!markerGroup) return; const z=camera.fov/50; for(const g of markerGroup.children){ const F=g.userData.fig; if(!F) continue; const s=Math.min(F.cap,Math.max(1,Math.min(FIG_MAX,camera.position.distanceTo(g.position)*z/18))*F.k); if(Math.abs(s-F.s)<.004) continue; F.s=s;
+    F.f.scale.setScalar(s); F.top.position.y=s*FIG_H; g.userData.lbl.position.y=s*FIG_H+(F.my?3.4:.5); F.ring.scale.setScalar(Math.max(.45,Math.min(1,s/2.4))); } }
 function buildMarkers(){ redraw3D();
-  if(markerGroup){ scene.remove(markerGroup); markerGroup.traverse(o=>{o.geometry&&o.geometry.dispose();}); }
+  if(markerGroup){ scene.remove(markerGroup); markerGroup.traverse(o=>{ if(o.geometry&&!(figG&&Object.values(figG).includes(o.geometry))) o.geometry.dispose(); }); }
   if(routeGroup){ scene.remove(routeGroup); routeGroup.traverse(o=>{ if(o.geometry && !o.isInstancedMesh) o.geometry.dispose(); }); }
   markerGroup=new THREE.Group(); routeGroup=new THREE.Group(); pickables=[]; if(stadium) stadium.updateMatrixWorld(true); if(scenery) scenery.updateMatrixWorld(true);
   if(window.__SFC_SAFE3D) window.__SFC_SAFE3D.visible=true;
@@ -9562,21 +9576,31 @@ function buildMarkers(){ redraw3D();
     const P_=(window.__SFC_POS||(i=>i.ll))(it); const p=llToWorld(P_); if(Math.hypot(p.x,p.z)>450) continue;
     const col=new THREE.Color(TYPES[tk].color); const sel = it.id===highlightId;
     const g=new THREE.Group(); g.position.copy(p); g.position.y=markerGround(p.x,p.z); const hy=postHead(p.x,p.z), hr=Math.min(sel?1.6:1.15,hy); // op de tribune/omloop/heuvel, niet zwevend of verzonken
-    const stick=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,hy-.6),new THREE.MeshStandardMaterial({color:0x333333})); stick.position.y=(hy-.6)/2; g.add(stick);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(hr,20,16),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:sel?.6:on?.25:0,roughness:.4,transparent:!on,opacity:on?1:.3}));
+    const fig=!FIG_NO.has(tk), beam=sel&&window.__SFC_BEAM&&window.__SFC_BEAM(); let stick=null, head=null, F=null;
+    if(fig){ const G=figGeo(), f=new THREE.Group(), low=hy<4.6, tr=!on||low||beam, o={roughness:.8,transparent:tr,opacity:on?1:.3}, add=(geo,mat,ro)=>{ const m=new THREE.Mesh(geo,mat); m.renderOrder=ro; f.add(m); return m; };
+      f.rotation.y=Math.atan2(p.x,p.z); // gezicht naar het publiek, rug naar het veld
+      if(on&&(low||beam)) add(G.rand,new THREE.MeshBasicMaterial({color:beam?0xffd24a:0xffffff,side:THREE.BackSide,transparent:true,depthWrite:false,depthTest:!beam}),beam?1000:5); // onder een dak een lichte rand; gekozen in de presentatie een gouden rand, ook door muren heen
+      add(G.body,new THREE.MeshStandardMaterial({...o,vertexColors:true}),beam?1001:tr?6:0); add(G.vest,new THREE.MeshStandardMaterial({...o,color:col,emissive:col,emissiveIntensity:sel?.6:on?.25:0}),beam?1001:tr?6:0);
+      const hit=new THREE.Mesh(G.hit); hit.visible=false; hit.userData.id=it.id; hit.userData.g=g; f.add(hit); pickables.push(hit); g.add(f);
+      F=g.userData.fig={f,top:new THREE.Group(),s:0,k:sel?1.25:1,cap:low?Math.max(1,(hy+.95)/FIG_H):9,my:it.id===MY}; g.add(F.top); }
+    else {
+    stick=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,hy-.6),new THREE.MeshStandardMaterial({color:0x333333})); stick.position.y=(hy-.6)/2; g.add(stick);
+    head=new THREE.Mesh(new THREE.SphereGeometry(hr,20,16),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:sel?.6:on?.25:0,roughness:.4,transparent:!on,opacity:on?1:.3}));
     if(!on){ stick.material.transparent=true; stick.material.opacity=.3; }
     head.position.y=hy; head.userData.id=it.id; head.castShadow=true; g.add(head); pickables.push(head);
     if(hy<4.6&&on){ const o=new THREE.Mesh(new THREE.SphereGeometry(hr+.14,20,16),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,transparent:true})); o.position.y=hy; o.renderOrder=5; g.add(o); head.material.transparent=true; head.renderOrder=6; } // onder een dak: lichte rand en na het glas getekend, zodat de post daar opvalt
-    const ring=new THREE.Mesh(new THREE.RingGeometry(1.2,1.8,28),new THREE.MeshBasicMaterial({color:sel?GOLD:col,transparent:true,opacity:.75,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.y=0.12; ring.renderOrder=7; if(!on) ring.material.opacity=.2; g.add(ring);
+    }
+    const ring=new THREE.Mesh(new THREE.RingGeometry(1.2,1.8,28),new THREE.MeshBasicMaterial({color:sel?GOLD:col,transparent:true,opacity:.75,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.y=0.12; ring.renderOrder=7; if(!on) ring.material.opacity=.2; g.add(ring); if(F) F.ring=ring;
     const lbl=labelSprite((it.name||TYPES[tk].label), sel?'#cf9d42':TYPES[tk].color, sel?'#4b0720':window.__SFC_INK(TYPES[tk].color), .8); lbl.position.y=hy+1.6; lbl.material.sizeAttenuation=false; { const k=0.036/lbl.scale.y; lbl.scale.multiplyScalar(k); } lbl.center.set(0.5,0); g.add(lbl); g.userData.lbl=lbl; g.userData.sel=sel||it.id===MY;
-    if(it.id===MY){ const gm=new THREE.MeshStandardMaterial({color:GOLD,emissive:GOLD,emissiveIntensity:.45,roughness:.4}); // eigen post: gouden band om de kop en een gouden ring op de grond, kleur en vorm van de soort blijven
-      for(const [r0,t0,y0] of [[hr+.7,.24,hy],[3.1,.2,.2]]){ const q=new THREE.Mesh(new THREE.TorusGeometry(r0,t0,10,40),gm); q.rotation.x=Math.PI/2; q.position.y=y0; g.add(q); }
-      const cn=new THREE.Mesh(new THREE.ConeGeometry(.9,1.8,20),gm); cn.rotation.x=Math.PI; cn.position.y=hy+hr+1.3; g.add(cn); lbl.position.y=hy+4.4; }
+    if(it.id===MY){ const gm=new THREE.MeshStandardMaterial({color:GOLD,emissive:GOLD,emissiveIntensity:.45,roughness:.4}); // eigen post: gouden band om de kop (poppetje: om het middel) en een gouden ring op de grond, kleur en vorm van de soort blijven
+      for(const [r0,t0,y0] of [F?[.5,.06,.95]:[hr+.7,.24,hy],[3.1,.2,.2]]){ const q=new THREE.Mesh(new THREE.TorusGeometry(r0,t0,10,40),gm); q.rotation.x=Math.PI/2; q.position.y=y0; (F&&r0<1?F.f:g).add(q); }
+      const cn=new THREE.Mesh(new THREE.ConeGeometry(.9,1.8,20),gm); cn.rotation.x=Math.PI; cn.position.y=F?1.5:hy+hr+1.3; (F?F.top:g).add(cn); lbl.position.y=hy+4.4; }
     { const pv=prevPos3[it.id]; if(anim3 && pv && pv.distanceToSquared(g.position)>0.04){ g.userData.mv={a:pv.clone(), b:g.position.clone(), t0:performance.now()}; g.position.copy(pv); } newPos3[it.id]=g.userData.mv?g.userData.mv.b.clone():g.position.clone(); }
-    if(sel&&window.__SFC_BEAM&&window.__SFC_BEAM()){ const bm=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,46,20,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false})); bm.position.y=23; g.add(bm); const rg=new THREE.Mesh(new THREE.RingGeometry(3,4.2,40),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false})); rg.rotation.x=-Math.PI/2; rg.position.y=.25; g.add(rg); for(const q of [bm,rg,head,stick]){ q.material.depthTest=false; q.material.transparent=true; q.renderOrder=q===head?1002:1001; } } // Briefing Mode: gekozen post is van ver te zien
+    if(sel&&window.__SFC_BEAM&&window.__SFC_BEAM()){ const bm=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,46,20,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false})); bm.position.y=23; g.add(bm); const rg=new THREE.Mesh(new THREE.RingGeometry(3,4.2,40),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false})); rg.rotation.x=-Math.PI/2; rg.position.y=.25; g.add(rg); for(const q of [bm,rg,head,stick]){ if(!q) continue; q.material.depthTest=false; q.material.transparent=true; q.renderOrder=q===head?1002:1001; } } // Briefing Mode: gekozen post is van ver te zien
     markerGroup.add(g);
   }
   prevPos3=newPos3;
+  sizeFigs();
   let rn=0; const rOn=curState.routes.filter(r=>r.pts.length>1&&curVisible[RTK(r)]!==false&&!RTO(r).barrier&&(PON('route',r)||r.id===highlightId));
   for(const r of curState.routes){
     if(curVisible[RTK(r)]===false || r.pts.length<2) continue;
@@ -9695,7 +9719,7 @@ function init(el){
   // posten slepen in 3D (alleen in Edit)
   { let dg=null; const hitAt=(e)=>{ const r=renderer.domElement.getBoundingClientRect(); mouse.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(mouse,camera); };
     el.addEventListener('pointerdown',e=>{ if(walk||e.target!==renderer.domElement||!(window.__SFC_DRAG3D&&window.__SFC_DRAG3D())) return; hitAt(e); const h=ray.intersectObjects(pickables)[0]; if(!h) return;
-      e.stopPropagation(); e.preventDefault(); dg={id:h.object.userData.id, g:h.object.parent, pid:e.pointerId, x:e.clientX, y:e.clientY, moved:false}; controls.enabled=false; },true);
+      e.stopPropagation(); e.preventDefault(); dg={id:h.object.userData.id, g:h.object.userData.g||h.object.parent, pid:e.pointerId, x:e.clientX, y:e.clientY, moved:false}; controls.enabled=false; },true);
     window.addEventListener('pointermove',e=>{ if(!dg||e.pointerId!==dg.pid) return; if(!dg.moved && Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<5) return; dg.moved=true; hitAt(e);
       const p=groundHit(ray); if(p){ delete dg.g.userData.mv; dg.g.position.set(p.x,p.y,p.z); } });
     const end=e=>{ if(!dg||e.pointerId!==dg.pid) return; const d=dg; dg=null; controls.enabled=!walk;
@@ -9747,12 +9771,12 @@ function goView(v,help){
     const dir=new THREE.Vector3().subVectors(dc?toWorld(-47.5,1.7,0.4):toWorld(0,1.7,0),start); yaw=Math.atan2(-dir.x,-dir.z); pitchA=0;
   }
   help.innerHTML = TOUCH3 ? (walk
-    ? '<b>Walk around:</b> use the round stick bottom-left to walk · drag anywhere else to look around · tap a sphere for details'
-    : hang ? '<b>Look around:</b> drag to look around from above the centre spot · <b>Zoom:</b> pinch with two fingers · tap a sphere for details'
-    : '<b>Rotate:</b> drag with one finger · <b>Zoom and move:</b> two fingers (pinch and drag) · tap a sphere for tasks and responsibilities') : walk
-    ? '<b>Walk around:</b> W A S D or arrow keys to walk · <b>Walking speed</b> slider at the top · drag with the mouse to look around · click a sphere for details'
-    : hang ? '<b>Look around:</b> drag with the mouse to look around from above the centre spot · <b>Zoom:</b> scroll · click a sphere for tasks and responsibilities'
-    : '<b>Rotate:</b> drag with left mouse button · <b>Pan:</b> right mouse button · <b>Zoom:</b> scroll · click a sphere for tasks and responsibilities';
+    ? '<b>Walk around:</b> use the round stick bottom-left to walk · drag anywhere else to look around · tap a post for details'
+    : hang ? '<b>Look around:</b> drag to look around from above the centre spot · <b>Zoom:</b> pinch with two fingers · tap a post for details'
+    : '<b>Rotate:</b> drag with one finger · <b>Zoom and move:</b> two fingers (pinch and drag) · tap a post for tasks and responsibilities') : walk
+    ? '<b>Walk around:</b> W A S D or arrow keys to walk · <b>Walking speed</b> slider at the top · drag with the mouse to look around · click a post for details'
+    : hang ? '<b>Look around:</b> drag with the mouse to look around from above the centre spot · <b>Zoom:</b> scroll · click a post for tasks and responsibilities'
+    : '<b>Rotate:</b> drag with left mouse button · <b>Pan:</b> right mouse button · <b>Zoom:</b> scroll · click a post for tasks and responsibilities';
   joy.x=joy.y=0; if(window.__SFC_JOY){ window.__SFC_JOY.classList.toggle('show',walk&&TOUCH3); window.__SFC_JOY.firstChild.style.transform=''; }
   help.classList.remove('fade'); clearTimeout(help._t); if(SMALL3||TOUCH3) help._t=setTimeout(()=>help.classList.add('fade'),SMALL3?4000:7000); help.onclick=()=>help.classList.add('fade'); // tik = weg
 }
@@ -9911,6 +9935,7 @@ function loop(){
   { const sig=(stadium?stadium.uuid+stadium.rotation.y:'')+'|'+(markerGroup?markerGroup.uuid+markerGroup.children.length:''); if(sig!==shadowSig||edit3D){ shadowSig=sig; renderer.shadowMap.needsUpdate=true; } }
   // alleen tekenen als er iets verandert (12 dec 2026): camera bewogen, animatie (mensenstroom, posten die verschuiven), lopen, bewerken,
   // of net een wijziging (redraw3D). Stilstaand beeld: 4x per seconde ter controle i.p.v. 60x. Scheelt veel rekenwerk en batterij, vooral op telefoon.
+  sizeFigs();
   const now=performance.now(), cm=camera.matrixWorld.elements, pm=camera.projectionMatrix.elements; let moved=false;
   for(let i=0;i<16;i++){ if(cm[i]!==camLast[i]||pm[i]!==camLast[16+i]){ moved=true; camLast[i]=cm[i]; camLast[16+i]=pm[i]; } }
   adaptQ(now, moved||walk);
@@ -9948,9 +9973,9 @@ window.__SFC_INK3={ hit(x,y){ if(!inited) return null; const r=renderer.domEleme
   h(ll){ if(!inited) return 0; const v=llToWorld(ll); return markerGround(v.x,v.z); },
   px(ll,h){ const v=llToWorld(ll); v.y=h+.4; v.applyMatrix4(camera.matrixWorldInverse); if(v.z>-.1) return null; v.applyMatrix4(camera.projectionMatrix); return [(v.x+1)/2*container.clientWidth,(1-v.y)/2*container.clientHeight]; },
   // camera zo zetten dat er niets tussen staat (post onder een dak of achter een tribune)
-  see(ll){ const v=llToWorld(ll), y=markerGround(v.x,v.z)+postHead(v.x,v.z), P=new THREE.Vector3(v.x,y,v.z), a0=Math.atan2(v.z,v.x), rc=new THREE.Raycaster(), objs=[stadium,scenery].filter(Boolean); rc.camera=camera;
-    for(const [d,h] of [[30,18],[24,7],[45,38],[14,4]]) for(const t of [0,Math.PI,1.57,-1.57,.8,-.8]){ const c=new THREE.Vector3(v.x+d*Math.cos(a0+t),y+h,v.z+d*Math.sin(a0+t)), dir=c.clone().sub(P), L=dir.length(); rc.set(P,dir.normalize()); rc.far=L+3; rc.near=.3;
-      if(rc.intersectObjects(objs,true).some(x=>x.object.visible&&!(x.object.isSprite))) continue; camera.position.copy(c); controls.target.copy(P); controls.update(); return true; } return false; },
+  see(ll){ const v=llToWorld(ll), y=markerGround(v.x,v.z)+Math.min(2,postHead(v.x,v.z)+.3), P=new THREE.Vector3(v.x,y,v.z), a0=Math.atan2(v.z,v.x), rc=new THREE.Raycaster(), objs=[stadium,scenery].filter(Boolean); rc.camera=camera;
+    for(const [d,h] of [[30,18],[24,7],[45,38],[14,4],[26,1.5],[12,1],[7,.6],[4,.3]]) /* lage standen: onder een dak of op de omloop */ for(const t of [0,Math.PI,1.57,-1.57,.8,-.8]){ const c=new THREE.Vector3(v.x+d*Math.cos(a0+t),y+h,v.z+d*Math.sin(a0+t)), dir=c.clone().sub(P), L=dir.length(); rc.set(P,dir.normalize()); rc.far=L+3; rc.near=.3;
+      if(rc.intersectObjects(objs,true).some(x=>x.object.visible&&!x.object.isSprite&&!(x.object.material.transparent&&x.object.material.opacity<.7))) continue; camera.position.copy(c); controls.target.copy(P); controls.update(); return true; } return false; },
   cam(){ return inited&&!walk?[camera.position.toArray(),controls.target.toArray()]:null; } };
 window.Stadium3D={
   show(el,state,visible,pick){ curState=state; curVisible=visible; onPick=pick; if(!inited) init(el);
