@@ -861,7 +861,8 @@ body.mob .ty-add{padding:12px 10px}body.mob #layers .ty-ed{padding:9px 10px;font
 .z-rs{display:block;color:#b3261e;font-size:11px;font-weight:600}
 .li-m{flex:none;align-self:center;margin-left:auto;width:9px;height:9px;border-radius:50%;background:#d97400}
 .st-miss{margin:8px 0;padding:8px 10px;border-left:3px solid #e07b00;background:#fff6e8;border-radius:6px;font-size:12.5px;line-height:1.45}.st-miss>b{display:block;margin-bottom:2px}
-.st-miss summary{cursor:pointer;padding:2px 0}.st-miss details>div{display:flex;flex-wrap:wrap;gap:2px 10px;padding:2px 0 6px 14px;max-height:180px;overflow:auto}.st-miss .lnk{text-align:left}
+.st-miss summary{cursor:pointer;padding:2px 0}.st-miss details>div{display:flex;flex-wrap:wrap;gap:2px 10px;padding:2px 0 6px 14px;max-height:180px;overflow:auto}.st-miss .lnk{text-align:left}.st-old .st-ol{max-height:260px;overflow:auto}.st-old .st-o{padding:5px 0;border-top:1px solid #f0dcbd;overflow-wrap:anywhere}.st-old q{font-weight:600}.st-old .lnk.ok{margin-left:8px;white-space:nowrap}.st-old .st-act{margin-top:6px}body.mob .st-old .lnk{padding:8px 0}
+.tm-left{position:sticky;bottom:-4px;margin:8px 0 0;padding:8px 10px;background:#fff6e8;border-left:3px solid #e07b00;border-radius:6px;font-size:12.5px}
 .d-int{border-left:3px solid #c9b8a4;padding-left:9px}.f-int{background:#fbf7f1}
 .zoneswatch{width:20px;height:14px;border:2px solid var(--maroon);background:rgba(110,12,44,.15);flex:none;border-radius:3px}
 .seg{display:flex;background:#f1ebe2;border-radius:8px;padding:3px;gap:3px}
@@ -1068,6 +1069,7 @@ body.mob #toolbar:has(~ #drawer.open){display:none}
 .kv dd,#drawer h2,#drawer h3,#drawer .dsec,.tl-b,.ops-c .t{overflow-wrap:anywhere;min-width:0}
 .kv dd.e{color:var(--muted);font-weight:400}.kv dd.e.m,.dsec .none.m{color:#a64b00;font-weight:600;font-style:normal}
 .dsec{margin:14px 0}
+.d-ev{border:1px solid #1d7a46;border-left-width:5px;border-radius:8px;background:#eef7f1;padding:9px 12px;font-weight:600}.d-ev h4{color:#14603a}
 .mt-h{margin:8px 0 3px;padding-left:7px;border-left:4px solid var(--c);font-weight:700;font-size:.92em}
 .form details.mt{margin:6px 0 4px;border:1px solid var(--line);border-radius:8px;padding:0 9px}.form details.mt[open]{padding-bottom:9px}.form details.mt summary{cursor:pointer;padding:8px 0;font-size:12.5px;font-weight:600;color:var(--maroon)}
 .form details.mt>div{border-left:4px solid var(--c);padding-left:8px;margin-bottom:8px}.form details.mt label{margin:0 0 3px;color:inherit}.form details.mt textarea{min-height:52px}body.mob .form details.mt summary{padding:13px 0}
@@ -1749,6 +1751,7 @@ body.brief.bp-sel .leaflet-safety-pane{opacity:.3}
 .ops-row .hint{flex:1;font-size:11px;color:var(--muted)}
 .ops-ro{padding:8px 12px;font-size:12px;color:var(--muted);background:#fcfaf7;border-bottom:1px solid var(--line)}
 .ops-body{flex:1;overflow-y:auto;padding:10px 12px 18px;-webkit-overflow-scrolling:touch}
+.ops-seg{display:flex;margin-bottom:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.ops-seg button{flex:1;min-height:40px;border:0;background:#fff;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}.ops-seg button[aria-pressed=true]{background:var(--maroon);color:#fff}.ops-seg button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .ops-bar{display:flex;gap:6px;margin-bottom:8px}.ops-bar select{flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12.5px;background:#fff}
 .ops-keep{margin:2px 0 6px;font-size:11.5px;color:var(--muted)}
 .ops-empty{color:var(--muted);font-size:12.5px;line-height:1.5}
@@ -3362,6 +3365,14 @@ const noteForm=(kind,o)=>{ const [a,b]=NF[kind]; return `<label>Instructions</la
         <label>Internal notes <small>(admins and editors only)</small></label><textarea data-f="${b}" class="f-int" style="min-height:56px">${esc(o[b])}</textarea>`; };
 const noteView=(kind,o,always)=>{ const [a,b]=NF[kind], t=x=>`<div style="white-space:pre-wrap">${esc(x)}</div>`;
   return (o[a]||always?`<div class="dsec"><h4>Instructions</h4>${o[a]?t(o[a]):'<div class="none">Not filled in yet</div>'}</div>`:'')+(o[b]&&seeInt()?`<div class="dsec d-int"><h4>Internal notes</h4>${t(o[b])}</div>`:''); };
+/* Evacuatie bovenaan (1 jan): regels over een evacuatie staan in een eigen blok boven alles en niet nog eens lager. Bij Responsibilities elke regel met 'evacuat…',
+   bij Tasks en Instructions alleen een regel die ermee begint ('During an evacuation …', 'Evacuation: …'): 'help with the evacuation of injured people' blijft een gewone taak. */
+const EV_ANY=/\bevacuat/i, EV_LEAD=/^[-•*\s]*(?:(?:during|in|on|after|if|when)\b[^,.:;]{0,30}?)?\bevacuat/i;
+function evSplit(o,ph){ const r={...o}, own={}, H=[], cut=(f,re)=>{ const A=String(o[f]??'').split('\n'), y=A.filter(x=>re.test(x)); if(y.length){ own[f]=1; r[f]=A.filter(x=>!re.test(x)).join('\n').trim(); } return y; };
+  const P=phasesOf('item',o), add=(k,y)=>{ if(y.length&&(!k||P.includes(k)&&(!ph||!P.includes(ph)||k===ph))) H.push([k,y.join('\n')]); };
+  for(const [f,,,k] of MT_ALL) add(k||'',cut(f,/^resp/.test(f)?EV_ANY:EV_LEAD)); add('',cut('instr',EV_LEAD));
+  const L=k=>H.filter(x=>x[0]===k).map(x=>x[1]).join('\n'), h=H.length?`<div class="dsec d-ev"><h4>In an evacuation</h4>${L('')?bullets(L('')):''}${PHASE_KEYS.filter(k=>L(k)).map(k=>`<div class="mt-h" style="--c:${PHASES[k].color}">${PHASES[k].long}</div>${bullets(L(k))}`).join('')}</div>`:'';
+  return {r,h,left:f=>!MT_ALL.some(x=>x[0].startsWith(f)&&own[x[0]])||mtAny(r,f)}; } // left: staat er na het uithalen nog iets in dit vak (of stond er geen evacuatieregel in)
 // uitklapbaar blok onder Tasks en Responsibilities; open zodra er iets in staat
 const mtOpen=new Set(), mtShow=(o,f,k)=>phasesOf('item',o).includes(k)||has(o[f+'_'+k]), mtOff=(o,k)=>phasesOf('item',o).includes(k)?'':' (this post is not used then)';
 const mtForm=(o,f)=>`<details class="mt" data-mtf="${f}" ${mtOpen.has(o.id+f)||PHASE_KEYS.some(k=>has(o[f+'_'+k]))?'open':''}><summary>Extra per match moment</summary>${PHASE_KEYS.map(k=>`<div data-mt="${f}_${k}" style="--c:${PHASES[k].color}" ${mtShow(o,f,k)?'':'hidden'}><label>${PHASES[k].label}<small>${mtOff(o,k)}</small></label><textarea data-f="${f}_${k}" aria-label="${mtOf(f+'_'+k)[1]}" placeholder="Only ${PHASES[k].long.toLowerCase()}">${esc(o[f+'_'+k])}</textarea></div>`).join('')}</details>`;
@@ -3389,12 +3400,12 @@ function openDrawer(){
     } else {
       if(!canWriteCur()){ // lezers (beveiliger, kijker): eerst wat je moet doen, lege regels blijven weg (Jurre 30 dec)
         const ko0=koOldHtml(state,matchById(currentId),{items:[o]}); const kr=[['Shift',o.shift],['Radio',o.radio],['Supervisor',isSecPost(o)?supName(supOf(o)):'',1],['Function / role',o.role],['Zone / section',o.zone],['Number of staff',isOne(o)?'':o.staff],['Contact',o.contact]].filter(x=>String(x[1]??'').trim());
-        const ls=(t,f)=>mtAny(o,f)?`<div class="dsec"><h4>${t}</h4>${mtHtml(o,f,momentOn?curPhase:'',bullets,'<div class="none">Nothing for this moment</div>')}</div>`:'';
-        body=`<div class="rd">${ls('Tasks','tasks')}${noteView('item',o)}${ls('Responsibilities','responsibilities')}${ko0}${kr.length?`<dl class="kv">${kr.map(([l,v,s])=>`<dt>${l}</dt><dd>${s?supLink(o):esc(v)}</dd>`).join('')}</dl>`:''}${supPosts(o)}</div>`;
-      } else { const q=l=>isSecType(o)&&!POST_CHECK.find(c=>c[0]===l)[1](o,state.items); body=`<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio,q('Radio channel'))}<dt>Shift</dt>${val(o.shift,q('Shift times'))}${isSecPost(o)?'<dt>Supervisor</dt>'+(supOf(o)?`<dd>${supLink(o)}</dd>`:val('',q('Supervisor'))):''}${isOne(o)?'':'<dt>Number of staff</dt>'+val(o.staff,q('Number of staff'))}<dt>Contact</dt>${val(o.contact)}</dl>
-        <div class="dsec"><h4>Tasks</h4>${mtHtml(o,'tasks',momentOn?curPhase:'',bullets,bullets('',q('Tasks')),1)}</div>
-        <div class="dsec"><h4>Responsibilities</h4>${mtHtml(o,'responsibilities',momentOn?curPhase:'',bullets,bullets('',q('Responsibilities')),1)}</div>
-        ${noteView('item',o)}${supPosts(o)}`; }
+        const ev=evSplit(o,momentOn?curPhase:''), ls=(t,f)=>mtAny(ev.r,f)?`<div class="dsec"><h4>${t}</h4>${mtHtml(ev.r,f,momentOn?curPhase:'',bullets,'<div class="none">Nothing for this moment</div>')}</div>`:'';
+        body=`<div class="rd">${ev.h}${ls('Tasks','tasks')}${noteView('item',ev.r)}${ls('Responsibilities','responsibilities')}${ko0}${kr.length?`<dl class="kv">${kr.map(([l,v,s])=>`<dt>${l}</dt><dd>${s?supLink(o):esc(v)}</dd>`).join('')}</dl>`:''}${supPosts(o)}</div>`;
+      } else { const ev=evSplit(o,momentOn?curPhase:''), q=l=>isSecType(o)&&!POST_CHECK.find(c=>c[0]===l)[1](o,state.items); body=`${ev.h}<dl class="kv"><dt>Function / role</dt>${val(o.role)}<dt>Zone / section</dt>${val(o.zone)}<dt>Radio</dt>${val(o.radio,q('Radio channel'))}<dt>Shift</dt>${val(o.shift,q('Shift times'))}${isSecPost(o)?'<dt>Supervisor</dt>'+(supOf(o)?`<dd>${supLink(o)}</dd>`:val('',q('Supervisor'))):''}${isOne(o)?'':'<dt>Number of staff</dt>'+val(o.staff,q('Number of staff'))}<dt>Contact</dt>${val(o.contact)}</dl>
+        ${ev.left('tasks')?`<div class="dsec"><h4>Tasks</h4>${mtHtml(ev.r,'tasks',momentOn?curPhase:'',bullets,bullets('',q('Tasks')),!has(o.tasks))}</div>`:''}
+        ${ev.left('responsibilities')?`<div class="dsec"><h4>Responsibilities</h4>${mtHtml(ev.r,'responsibilities',momentOn?curPhase:'',bullets,bullets('',q('Responsibilities')),!has(o.responsibilities))}</div>`:''}
+        ${noteView('item',ev.r)}${supPosts(o)}`; }
     }
   } else if(selected.kind==='route'){
     const t=rtOf(o); color=t.color; typeLabel=t.label; title=o.name;
@@ -3504,7 +3515,8 @@ function updateToolMsg(){
 const PT=(()=>{ const COL0=[['name','Name','n w1'],['type','Type','w2'],['role','Function / role','w2'],['zone','Zone / section','w2'],['radio','Radio channel','w3'],['shift','Shift','w3'],['supId','Supervisor','w2'],['staff','Staff','w4'],['contact','Contact','w3'],['tasks','Tasks','w5'],['responsibilities','Responsibilities','w5'],['instr','Instructions','w5']]; let COL=COL0, mom=null; // mom = ook de kolommen per moment
   const cols=()=>{ COL=mom?COL0.flatMap(c=>[c,...MT_X.filter(x=>x[2]===c[0]).map(x=>[x[0],x[1],'w5'])]):COL0; }, okC=(o,k)=>{ const x=mtOf(k); return x?phasesOf('item',o).includes(x[3])||has(o[k]):k==='supId'?isSecPost(o):k!=='staff'||!isOne(o); };
   const BULK=[['radio','Radio channel'],['shift','Shift'],['supId','Supervisor'],['staff','Number of staff'],['role','Function / role'],['zone','Zone / section'],...MT_ALL,['instr','Instructions']], LONG=[...MT_ALL.map(x=>x[0]),'instr'], NEED={tasks:0,responsibilities:1,staff:2,shift:3,supId:4,radio:5};
-  let el=null, key='', ids=[], sel=new Set(), q='', ty='', miss=false, bf='radio';
+  let el=null, key='', ids=[], sel=new Set(), q='', ty='', miss=false, bf='radio', how='add'; // how = bij teksten: erbij zetten, alleen waar het leeg is, of vervangen
+  const low1=x=>x.trim().replace(/\s+/g,' ').toLowerCase(), plus=(a,b)=>{ const A=a.split('\n').filter(x=>x.trim()), H=new Set(A.map(low1)); for(const x of b.split('\n').map(x=>x.trim()).filter(Boolean)) if(!H.has(low1(x))){ H.add(low1(x)); A.push(x); } return A.length===a.split('\n').filter(x=>x.trim()).length?a:A.join('\n'); };
   const on=()=>!!el&&el.classList.contains('show'), get=id=>state.items.find(o=>o.id===id), val=(o,k)=>k==='type'?typeKey(o):k==='supId'?(supOf(o)||{}).id||'':String(o[k]??'').replace(/\r\n?/g,'\n'), lacks=(o,k)=>k in NEED&&isSecType(o)&&!POST_CHECK[NEED[k]][1](o,state.items);
   const put=(o,k,v)=>{ if(k==='type') setTypeKey(o,v); else o[k]=v; };
   function pick(){ const T=Object.keys(TYPES), W=findWords(q); ids=state.items.filter(o=>(!ty||typeKey(o)===ty)&&(!miss||Object.keys(NEED).some(k=>lacks(o,k)))&&findHit(W,[...itemParts(o),o.radio,supName(supOf(o))])).sort((a,b)=>T.indexOf(typeKey(a))-T.indexOf(typeKey(b))).map(o=>o.id); }
@@ -3522,13 +3534,13 @@ const PT=(()=>{ const COL0=[['name','Name','n w1'],['type','Type','w2'],['role',
   function count(){ const n=ids.length, t=state.items.length, m=postGaps(state); el.querySelector('#ptCnt').textContent=(n===t?plural(t,'post'):`${n} of ${plural(t,'post')}`)+(m.n?` · ${gapTxt(m)} with missing information`:''); }
   function bulk(){ count(); const b=el.querySelector('.pt-b'), A=el.querySelector('#ptAll'); if(A){ A.checked=!!ids.length&&sel.size===ids.length; A.indeterminate=sel.size>0&&sel.size<ids.length; } b.hidden=false; if(!sel.size){ b.innerHTML='<span>Tick posts to give them all the same shift, radio channel, supervisor or tasks in one go. You can also paste cells from Excel.</span>'; return; }
     const old=b.querySelector('#ptV'), keep=old&&old.dataset.k===bf?old.value:'', eo=b.querySelector('#ptE'), only=eo?eo.checked:true;
-    b.innerHTML=`<b>${sel.size} selected</b><label>Set <select id="ptF">${BULK.map(([k,l])=>`<option value="${k}" ${k===bf?'selected':''}>${l}</option>`).join('')}</select></label>${bf==='supId'?`<select id="ptV" data-k="supId" aria-label="Supervisor">${supOpts({id:''})}</select>`:LONG.includes(bf)?`<textarea id="ptV" data-k="${bf}" aria-label="New text" placeholder="One per line"></textarea>`:`<input id="ptV" data-k="${bf}" aria-label="New value" ${bf==='staff'?'type="number" min="0" step="1" style="width:90px"':''} placeholder="${{radio:'e.g. Channel 2',shift:'e.g. 15:00 – 21:00'}[bf]||''}">`}<label><input type="checkbox" id="ptE" ${only?'checked':''}> Only where it is empty</label><button class="btn pri" id="ptGo">Apply</button><button class="btn" id="ptNo">Clear selection</button>`;
-    const V=b.querySelector('#ptV'); V.value=keep; if(V.selectedIndex<0) V.value=''; b.querySelector('#ptF').onchange=e=>{ bf=e.target.value; bulk(); b.querySelector('#ptV').focus(); }; b.querySelector('#ptNo').onclick=()=>{ sel.clear(); body(); }; b.querySelector('#ptGo').onclick=apply; V.onkeydown=e=>{ if(e.key==='Enter'&&V.tagName==='INPUT'){ e.preventDefault(); apply(); } }; }
+    b.innerHTML=`<b>${sel.size} selected</b><label>Set <select id="ptF">${BULK.map(([k,l])=>`<option value="${k}" ${k===bf?'selected':''}>${l}</option>`).join('')}</select></label>${bf==='supId'?`<select id="ptV" data-k="supId" aria-label="Supervisor">${supOpts({id:''})}</select>`:LONG.includes(bf)?`<textarea id="ptV" data-k="${bf}" aria-label="New text" placeholder="One per line"></textarea>`:`<input id="ptV" data-k="${bf}" aria-label="New value" ${bf==='staff'?'type="number" min="0" step="1" style="width:90px"':''} placeholder="${{radio:'e.g. Channel 2',shift:'e.g. 15:00 – 21:00'}[bf]||''}">`}${LONG.includes(bf)?`<select id="ptH" aria-label="What to do with the text that is there"><option value="add">Add to what is there</option><option value="empty">Only where it is empty</option><option value="all">Replace what is there</option></select>`:`<label><input type="checkbox" id="ptE" ${only?'checked':''}> Only where it is empty</label>`}<button class="btn pri" id="ptGo">Apply</button><button class="btn" id="ptNo">Clear selection</button>`;
+    { const H=b.querySelector('#ptH'); if(H){ H.value=how; H.onchange=()=>{ how=H.value; }; } } const V=b.querySelector('#ptV'); V.value=keep; if(V.selectedIndex<0) V.value=''; b.querySelector('#ptF').onchange=e=>{ bf=e.target.value; bulk(); b.querySelector('#ptV').focus(); }; b.querySelector('#ptNo').onclick=()=>{ sel.clear(); body(); }; b.querySelector('#ptGo').onclick=apply; V.onkeydown=e=>{ if(e.key==='Enter'&&V.tagName==='INPUT'){ e.preventDefault(); apply(); } }; }
   function change(list,msg){ // list = [[id,veld,waarde]]; alleen wat echt anders is
     if(!canWriteCur()){ toast('Your account can only view this plan'); return 0; } const nt=new Map(list.filter(x=>x[1]==='type').map(x=>[x[0],x[2]])); const L=list.map(([id,k,v])=>[get(id),k,k==='shift'?shiftTidy(v)||v:v]).filter(([o,k,v])=>o&&val(o,k)!==v&&(k!=='supId'||isSecPost(o))&&(!mtOf(k)||okC(o,k))&&(k!=='staff'||(nt.get(o.id)||typeKey(o))!=='security')); if(!L.length) return 0;
     const own=new Set(L.filter(x=>x[1]==='supId').map(x=>x[0].id)), had=state.items.filter(o=>!own.has(o.id)&&supOf(o)), U=undoMark(['items']); L.forEach(([o,k,v])=>put(o,k,v)); save(); refresh(); const n=new Set(L.map(x=>x[0].id)).size; U(supLost(had.filter(o=>isSecPost(o)&&!supOf(o)).length,typeof msg==='function'?msg(n):msg)); return n; }
-  function apply(){ const v=el.querySelector('#ptV').value.trim(), only=el.querySelector('#ptE').checked, lab=BULK.find(b=>b[0]===bf)[1]; if(!v&&only){ toast('Fill in a value first'); return; }
-    const n=change([...sel].filter(id=>{ const o=get(id); return o&&(!only||(bf==='staff'?!staffOf(o):!val(o,bf).trim())); }).map(id=>[id,bf,v]),n=>`${lab} ${v?'set for':'cleared for'} ${plural(n,'post')}`); if(!n) toast(bf==='staff'&&[...sel].every(id=>isOne(get(id)||{}))?'A Security officer always counts as 1 person':only?'Nothing changed: these posts already have a value':'Nothing changed'); }
+  function apply(){ const v=el.querySelector('#ptV').value.trim(), txt=LONG.includes(bf), add=txt&&how==='add', only=txt?how==='empty':el.querySelector('#ptE').checked, lab=BULK.find(b=>b[0]===bf)[1]; if(!v&&(only||add)){ toast('Fill in a value first'); return; }
+    const n=change([...sel].filter(id=>{ const o=get(id); return o&&(!only||(bf==='staff'?!staffOf(o):!val(o,bf).trim())); }).map(id=>[id,bf,add?plus(val(get(id),bf),v):v]),n=>`${lab} ${add?'added to':v?'set for':'cleared for'} ${plural(n,'post')}`); if(!n) toast(bf==='staff'&&[...sel].every(id=>isOne(get(id)||{}))?'A Security officer always counts as 1 person':add?'Nothing changed: these posts already have this text':only?'Nothing changed: these posts already have a value':'Nothing changed'); }
   function commit(f){ if(!f||!f.isConnected||f.value===f.init) return; if(f.dataset.c==='shift') f.value=shiftTidy(f.value)||f.value; const tr=f.closest('tr'), v=f.value; if(v===f.init) return; f.init=v; change([[tr.dataset.id,f.dataset.c,v]],'Saved'); }
   // een collega verwijderde de post waarin je typt: zeggen wat er weg is, met je tekst erbij. De cursor gaat niet naar een andere post, anders typ je daar verder
   function gone(tr,f){ const n=(tr.querySelector('[data-c="name"]')||{}).init, t=f.matches('[data-c]')&&f.tagName!=='SELECT'&&f.value!==f.init?f.value.trim():''; toast(`${n?`“${n}”`:'This post'} was deleted by someone else.`+(t?` Your text was not saved: ${t}`:''),t?12000:5000); const w=el.querySelector('.pt-w'); w.tabIndex=-1; w.focus({preventScroll:true}); }
@@ -3613,6 +3625,7 @@ function finishDrawing(quiet){
 function addItemAt(ll){ if(!tool||!tool.startsWith('item:')) return;
   if(dup&&dup.key===currentKey()){ const {pos,...c}=JSON.parse(JSON.stringify(dup.o)), it={...c,id:uid(),name:dupName(c.name),contact:'',ll}; if(momentOn&&!phasesOf('item',it).includes(curPhase)) it.phases=[curPhase];
     if(Array.isArray(state.tkx)) state.tkx=[...state.tkx,...state.tkx.filter(x=>String(x).includes(dup.o.id)).map(x=>x.replace(dup.o.id,it.id))]; // teruggezette dienst blijft ook bij de kopie staan
+    if(state.tkm&&Array.isArray(state.tkm.rows)){ const R=state.tkm.rows.filter(x=>x&&String(x.k).split(':')[1]===dup.o.id); if(R.length) state.tkm={...state.tkm,rows:[...state.tkm.rows,...R.map(x=>({...x,k:x.k.replace(dup.o.id,it.id)}))]}; } // en een oude tijd in de tekst blijft een herinnering
     state.items.push(it); save(); renderAll(); select('item',it.id); if(!isMob()){ const f=$('#drawer [data-f=name]'); if(f){ f.focus(); f.select(); } } return; }
   const it={id:uid(), ...setTypeKey({},tool.slice(5)), name:'', ll, ...(momentOn?{phases:[curPhase]}:{}), role:'', zone:'', radio:'', contact:'', shift:'', staff:'', tasks:'', responsibilities:'', instr:'', notes:''};
   state.items.push(it); save(); renderAll(); select('item',it.id); }
@@ -3892,7 +3905,7 @@ function openPlan(id, keepView){
   if(m && canWriteCur() && tmStamp(state,{...m,time:state.event.time||m.time})) save();
   if(m && canWriteCur() && (state.event.date!==m.date || state.event.time!==m.time)){ state.event.date=m.date; state.event.time=m.time; save(); }
   if(m && canWriteCur() && tmMove(state,m)) save();
-  if(m && !keepView && canWriteCur()){ const n=tmOpen(state).rows.length; if(n) toast('New kick-off: '+plural(n,'time')+' to check in Plan status'); }
+  if(m && !keepView && canWriteCur()){ const n=tmOpen(state).rows.filter(r=>!r.s).length; if(n) toast('New kick-off: '+plural(n,'time')+' to check in Plan status'); }
   if(m && canWriteCur()){ const d=dedupePlan(state); if(d.n){ save(); toast(plural(d.n,'duplicate checklist/timeline line')+' removed'); } }
   stateKey=m?planKey(m):'base'; phaseAuto=true; secReset();
   if(id==='base') state.event.match = state.event.match || 'Default set-up';
@@ -4704,13 +4717,20 @@ function opsCsv(){ const L=[...opsLog(),...opsArch()].sort((a,b)=>String(a.t).lo
 function logKeep(){ return isTpl()?'':logKeepOf(matchById(currentId)); }
 function logKeepOf(m){ if(!m||m.postponed||!/^\d{4}-\d\d-\d\d$/.test(m.date||'')) return ''; const [y,mo,d]=m.date.split('-').map(Number);
   return new Date(Date.UTC(y,mo,Math.min(d,new Date(Date.UTC(y,mo+1,0)).getUTCDate()))).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}); }
+/* Eigen groep (1 jan). Voor een beveiliger met een eigen post telt een bericht als het van de meldkamer komt, zelf is verstuurd, of als locatie de eigen post heeft
+   (bij een supervisor: ook die van de groep) of de plek waar die post staat. Het rode getal en 'My team' gebruiken dezelfde regel. */
+let opsTeam=false;
+const myTeam=()=>{ const p=opsIsStw()&&Mine&&Mine.post(); return p&&isSup(p)?[p,...state.items.filter(x=>supOf(x)===p)]:null; };
+function forMe(){ const p=opsIsStw()&&Mine&&Mine.post(); if(!p) return ()=>true; const T=myTeam()||[p], n=x=>findNorm(String(x||'').slice(0,120)).trim(), N=new Set(T.map(o=>n(itemTitle(o)))), Z=[...new Set(T.map(o=>n(o.zone)).filter(Boolean))];
+  return e=>{ if(e.src!=='steward'||Urg.mine(e)) return true; const q=n(e.loc); return !!q&&(N.has(q)||Z.some(z=>z===q||z.startsWith(q)&&/^\s*[(–—,·:]|^\s+-\s/.test(z.slice(q.length)))); }; }
 function opsRenderLog(){ const w=opsWrite(), isAdm=(()=>{ try{ return Auth.role()==='admin'; }catch(e){ return false; } })();
   const A=opsArch(); if(opsFilter==='arch' && !A.length) opsFilter='all'; const inA=opsFilter==='arch';
   let L=(inA?A:opsLog()).slice().sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+  const tm=myTeam(), all=L.length; let nT=0; if(tm){ const X=L.filter(forMe()); nT=X.length; if(opsTeam) L=X; }
   const nOpen=L.filter(e=>e.st!=='closed').length;
   if(opsFilter==='open') L=L.filter(e=>e.st!=='closed'); else if(LOG_CATS[opsFilter]) L=L.filter(e=>e.cat===opsFilter);
   if(opsFilter==='all'){ const q=L.filter(isOpenQ); L=[...q.filter(e=>!hasAnswer(e)),...q.filter(hasAnswer),...L.filter(e=>!isOpenQ(e))]; } // open vragen bovenaan
-  let h=`<div class="ops-bar"><select id="opsFilt"><option value="all">All entries</option><option value="open" ${opsFilter==='open'?'selected':''}>Open only (${nOpen})</option>${Object.entries(LOG_CATS).map(([k,v])=>`<option value="${k}" ${opsFilter===k?'selected':''}>${v.l}</option>`).join('')}${A.length?`<option value="arch" ${inA?'selected':''}>Archived (${A.length})</option>`:''}</select>
+  let h=(tm?`<div class="ops-seg" role="group" aria-label="Whose messages"><button type="button" data-team="" aria-pressed="${!opsTeam}">Everyone · ${all}</button><button type="button" data-team="1" aria-pressed="${opsTeam}" title="Messages from your own posts and from the control room">My team · ${nT}</button></div>`:'')+`<div class="ops-bar"><select id="opsFilt" aria-label="Filter"><option value="all">All entries</option><option value="open" ${opsFilter==='open'?'selected':''}>Open only (${nOpen})</option>${Object.entries(LOG_CATS).map(([k,v])=>`<option value="${k}" ${opsFilter===k?'selected':''}>${v.l}</option>`).join('')}${A.length?`<option value="arch" ${inA?'selected':''}>Archived (${A.length})</option>`:''}</select>
     ${opsIsStw()?'':`<button class="btn" id="opsCsvBtn" title="Download the log as a spreadsheet (CSV) for the match report" ${opsLog().length||A.length?'':'disabled'}>⬇ CSV</button>`}</div>`;
   if(!opsIsStw() && (opsLog().length||A.length) && logKeep()) h+=`<p class="ops-keep">Kept until ${logKeep()}, then deleted. Download the CSV if you need it longer.</p>`;
   const un=opsIsStw()?Out.html():''; h+=un;
@@ -4781,7 +4801,8 @@ var Urg=(()=>{
   function openLog(c){ const id=c.p.split('@')[0]; if(currentId!==id||!$('#menu').classList.contains('hide')) openPlan(id); opsTab='log'; opsFilter='all'; if(!opsOpen) opsToggle(); else opsRender();
     const x=document.querySelector('#opsBody .ops-e[data-id="'+CSS.escape(c.e.id)+'"]'); if(x){ x.classList.add('new'); x.scrollIntoView({block:'center'}); } }
   function read(L){ const R=rd(READ_KEY,{}); let n=0; L.forEach(e=>{ if(!R[e.id]){ R[e.id]=1; n++; } }); if(n) wr(READ_KEY,cap(R)); }
-  const unread=()=>{ const R=rd(READ_KEY,{}); return opsLog().filter(e=>!R[e.id]).length; };
+  const unread=()=>{ const R=rd(READ_KEY,{}); return opsLog().filter(e=>!R[e.id]).filter(forMe()).length; };
+  const mine=e=>e.id in rd(ASK_KEY,{});
   function sent(e){ const A=rd(ASK_KEY,{}); A[e.id]=sig(e); wr(ASK_KEY,cap(A)); read([e]); }
   // meldkamer: bij High zegt het vinkje wat er gebeurt
   function lab(){ const c=$('#opsStw'), l=c&&c.closest('label'); if(!l) return; const hi=$('#opsPri').value==='high'; l.classList.toggle('all',hi); let t=l.querySelector('.ug-lab'); if(!t){ [...l.childNodes].forEach(x=>{ if(x!==c&&x.nodeType===3) x.remove(); }); t=document.createElement('span'); t.className='ug-lab'; l.append(t); }
@@ -4789,7 +4810,7 @@ var Urg=(()=>{
   $('#opsPri').addEventListener('change',lab);
   if(window.ResizeObserver) new ResizeObserver(topBars).observe($('#urg'));
   document.addEventListener('visibilitychange',()=>{ if(opsIsStw()&&opsOpen&&opsTab==='log'&&document.visibilityState==='visible') opsRender(); });
-  return { check, unread, read, sent, lab, shows:e=>list().some(x=>x.e.id===e.id) };
+  return { check, unread, mine, read, sent, lab, shows:e=>list().some(x=>x.e.id===e.id) };
 })();
 function opsRender(force){ if([...urgLocs()].sort().join('|')!==grpUrg) groupPins(); opsBadge(); Urg.check(); Urg.lab(); const p=$('#ops'); if(!p) return;
   const L=opsLog(); if(!opsSeen || force) opsSeen=new Set(L.map(e=>e.id));
@@ -4820,7 +4841,7 @@ function opsBind(){ const body=$('#opsBody');
     if(t.matches('.ops-cadd input[data-g]')){ ev.preventDefault(); const v=t.value.trim(); if(!v||!opsWrite()) return; if(!Array.isArray(state.check)) state.check=[];
       state.check.push({id:'c'+uid()+uid(), g:t.dataset.g, text:v.slice(0,300), done:false}); save(); opsRender(); const n=$('#opsBody .ops-cadd input[data-g="'+t.dataset.g+'"]'); if(n) n.focus(); }
     else if(t.matches('.ops-uin')){ ev.preventDefault(); const b=t.parentElement.querySelector('.ops-usave,.ops-asave'); b && b.click(); } });
-  body.addEventListener('click',ev=>{ const t=ev.target; const w=opsWrite();
+  body.addEventListener('click',ev=>{ const t=ev.target; const w=opsWrite(); if(t.dataset.team!==undefined){ opsTeam=!!t.dataset.team; opsRender(); return; }
     if(t.id==='opsCsvBtn'){ opsCsv(); return; }
     if(t.dataset.out){ t.dataset.out==='go'?Out.flush(true):Out.drop(t.closest('.ops-e').dataset.id,t); return; }
     if((t.id==='opsStd'||t.id==='opsStdAdd') && w){ const n=chkAddStd(state); save(); opsRender(); if(t.id==='opsStdAdd') toast(n+' standard item'+(n===1?'':'s')+' added'); return; }
@@ -5189,41 +5210,48 @@ function tmStamp(p,m){ if(!p||!m) return false; const has=new Set(tmList(p).map(
   if(ch){ if(Object.keys(T).length) p.tko=T; else delete p.tko; } return ch; }
 // interne notities en checklistregels horen niet in de lijst die met het plan meegaat (kijkers en stewards krijgen die ook): daarvan alleen een controlegetal h en de verschuiving d; tmRows zoekt de tekst weer op
 const tmInt=k=>{ const [a,,f]=k.split(':'); return a==='c'||f==='intn'||f==='notes'&&(a==='i'||a==='z'); };
-const tmPack=r=>tmInt(r.k)?{k:r.k,h:hashS(r.o),d:r.d}:r;
+// s = nagelopen maar bewust niet verschoven: blijft als herinnering staan tot iemand de tekst aanpast of zegt dat hij klopt; f = de aftrap waar de tekst bij hoort
+const tmX=r=>({...(r.f?{f:r.f}:{}),...(r.s?{s:1}:{})}), tmPack=r=>tmInt(r.k)?{k:r.k,h:hashS(r.o),d:r.d,...tmX(r)}:{k:r.k,o:r.o,n:r.n,d:r.d,...tmX(r)};
 function tmRows(p,L){ const A=p&&p.tkm&&Array.isArray(p.tkm.rows)?p.tkm.rows:[]; L=L||tmList(p||{});
-  return A.map(r=>{ if(r.h===undefined) return r; for(const x of L) if(x.k===r.k){ if(hashS(x.v)===r.h) return {k:r.k,o:x.v,n:tmShift(x.v,r.d,true).s,d:r.d}; const o=tmShift(x.v,-r.d,true).s; if(hashS(o)===r.h) return {k:r.k,o,n:x.v,d:r.d}; } return null; }).filter(Boolean); }
+  return A.map(r=>{ if(r.h===undefined) return r; for(const x of L) if(x.k===r.k){ if(hashS(x.v)===r.h) return {k:r.k,o:x.v,n:tmShift(x.v,r.d,true).s,d:r.d,...tmX(r)}; const o=tmShift(x.v,-r.d,true).s; if(hashS(o)===r.h) return {k:r.k,o,n:x.v,d:r.d,...tmX(r)}; } return null; }).filter(Boolean); }
 function tmMove(p,m){ if(!p||!m||m.tpl||m.score||toMin(m.time)==null||dayOver(m)) return 0; const T=p.tko||{}, ps=Object.keys(T).filter(k=>T[k]!==m.time&&toMin(T[k])!=null); if(!ps.length) return 0;
-  const X=new Set(Array.isArray(p.tkx)?p.tkx:[]), old=p.tkm||null, oR=tmRows(p), was=new Map(oR.map(r=>[r.k+'|'+r.n,r])), stay=new Map(oR.map(r=>[r.k+'|'+r.o,r])), rows=[], from=T[ps[0]];
+  const X=new Set(Array.isArray(p.tkx)?p.tkx:[]), old=p.tkm||null, at0=new Set(tmList(p).map(x=>x.k+'|'+x.v)), oR=tmRows(p).filter(r=>!(r.s&&at0.has(r.k+'|'+r.n))), new0=oR.some(r=>!r.s), was=new Map(oR.map(r=>[r.k+'|'+r.n,r])), stay=new Map(oR.map(r=>[r.k+'|'+r.o,r])), rows=[], from=T[ps[0]];
   for(const x of tmList(p)){ if(!ps.includes(x.part)) continue; const K=x.k+'|'+x.v, w=was.get(K), u=w?null:stay.get(K); // u = stond al in de lijst maar is nog niet verschoven: doorrekenen vanaf het eerdere voorstel
     const dl=toMin(m.time)-toMin(T[x.part]), n=tmShift(u?u.n:x.v,dl,x.free).s, o=w?w.o:x.v; if(w||u) was.delete((w||u).k+'|'+(w||u).n);
-    if(!x.free&&!X.has(K)) x.set(x.v,n); if(o!==n) rows.push({k:x.k,o,n,d:((w||u||{}).d||0)+dl}); }
+    if(!x.free&&!X.has(K)) x.set(x.v,n); if(o!==n) rows.push({k:x.k,o,n,d:((w||u||{}).d||0)+dl,...(x.free?{f:(w||u)?(w||u).f||old.from:T[x.part]}:{})}); }
   ps.forEach(k=>T[k]=m.time); p.tko=T;
   const now=new Set(tmList(p).map(x=>x.k+'|'+x.v)), keep=[...was.values()].filter(r=>(now.has(r.k+'|'+r.n)||now.has(r.k+'|'+r.o))&&!rows.some(q=>q.k===r.k&&q.o===r.o)), all=[...keep,...rows];
-  if(all.length) p.tkm={from:old&&keep.length+rows.length&&old.to===from?old.from:from,to:m.time,rows:all.map(tmPack)}; else delete p.tkm;
+  if(all.length) p.tkm={from:old&&new0&&keep.length+rows.length&&old.to===from?old.from:from,to:m.time,rows:all.map(tmPack)}; else delete p.tkm;
   return rows.length; }
 // na het ophalen van de gedeelde versie: ook plannen die niemand open heeft (automatisch schema). Alleen als plan en wedstrijdschema dezelfde aftrap hebben, dus niet halverwege een wijziging
 function tmAll(){ const ids=[]; if(BR.on||SFC_MODE==='steward') return ids; for(const m of db.matches) if(m.home) for(const v in STADIUMS){ const k=m.id+(v==='danie'?'':'@'+v), p=db.plans[k]; if(!p||!p.event||p.event.time!==m.time||!Auth.canWrite('plan:'+k)) continue; const s=tmStamp(p,m); if(tmMove(p,m)||s) ids.push('plan:'+k); }
   return ids; }
 // wat staat er nog open voor dit plan? rows = verschoven tijden die nog niet zijn nagelopen, ask = tijden uit een template zonder aftrap
 function tmOpen(p){ const L=tmList(p||{}), at=new Map(L.map(x=>[x.k+'|'+x.v,x])), rows=[];
-  for(const r of tmRows(p,L)){ const a=at.get(r.k+'|'+r.n), b=at.get(r.k+'|'+r.o), x=a||b; if(x) rows.push({...r,x,on:!!a}); }
+  for(const r of tmRows(p,L)){ const a=at.get(r.k+'|'+r.n), b=at.get(r.k+'|'+r.o), x=a||b; if(x&&!(r.s&&a)) rows.push({...r,x,on:!!a}); }
   return {rows, ask:L.filter(x=>((p.tko||{})[x.part])==='?'), from:p.tkm&&p.tkm.from, to:p.tkm&&p.tkm.to}; }
-function tmBox(p,btn){ const O=tmOpen(p), n=O.rows.filter(r=>r.on).length, f=O.rows.length-n; if(!O.rows.length&&!O.ask.length) return '';
+// teksten die bewust niet zijn verschoven: zichtbaar in Plan status en bij aanbieden en goedkeuren, tot de tekst is aangepast of iemand zegt dat hij klopt
+const tmSeen=p=>{ const m=matchById(currentId), O=tmOpen(p); return !m||m.score||dayOver(m)||O.ask.length||O.rows.some(r=>!r.s)?[]:O.rows; };
+function tmOldBox(Z,btn){ const fs=[...new Set(Z.map(r=>r.f||''))], G=new Map(); Z.forEach(r=>{ const g=r.x.sub+'|'+r.o; G.set(g,[...(G.get(g)||[]),r]); });
+  return `<div class="st-miss st-old"><b>⚠ ${plural(Z.length,'text')} still ${Z.length===1?'has a time':'have times'} for ${fs.length===1&&fs[0]?'kick-off '+esc(fs[0]):'an earlier kick-off'}</b><div class="st-ol">${[...G.entries()].map(([g,R])=>`<div class="st-o"><q>${esc(R[0].o)}</q><div>${R.map(r=>{ const [t,id]=r.k.split(':'); return t==='i'?`<button class="lnk" data-post="${esc(id)}">${esc(r.x.lab)}</button>`:`<span>${esc(r.x.lab)}</span>`; }).join(' · ')}${R[0].x.sub?` <small>${esc(R[0].x.sub)}</small>`:''}${btn?` <button class="lnk ok" data-tmok="${esc(g)}">This is right</button>`:''}</div></div>`).join('')}</div>${btn?`<div class="st-act"><button class="btn" id="tmGo">Check the times…</button>${Z.length>1?'<button class="btn" data-tmok="">All of these are right</button>':''}</div>`:''}</div>`; }
+function tmOk(g){ if(!canWriteCur()) return; const U=undoMark(['tkm']), R=tmOpen(state).rows, L=R.filter(r=>!(r.s&&(!g||r.x.sub+'|'+r.o===g))); if(!state.tkm||L.length===R.length) return; if(L.length) state.tkm={...state.tkm,rows:L.map(tmPack)}; else delete state.tkm; tmDone(currentKey()); U('Times checked'); }
+function tmBox(p,btn){ const Z=tmSeen(p); if(Z.length) return tmOldBox(Z,btn); const O=tmOpen(p), n=O.rows.filter(r=>r.on).length, f=O.rows.length-n; if(!O.rows.length&&!O.ask.length) return '';
   return `<div class="st-ko">${O.ask.length?`<b>${plural(O.ask.length,'time')} from the template to check</b>`:`<b>${n?plural(n,'time')+' moved with the kick-off':plural(f,'time')+' to check after the new kick-off'}</b><div>${esc(O.from)} → <b>${esc(O.to)}</b>${n&&f?' · '+plural(f,'other time')+' to check':''}</div>`}${btn?'<div><button class="btn" id="tmGo">Check the times…</button></div>':''}</div>`; }
 function tmDone(k){ save(); if(k===currentKey()&&$('#menu').classList.contains('hide')){ renderEvent(); renderAll(); updateBanner(); opsRender(); renderStatus(); } }
-function tmAsk(k,again){ const p=db.plans[k], m=db.matches.find(x=>planKey(x)===k); if(!p||!m||!Auth.canWrite('plan:'+k)) return; const O=tmOpen(p);
+function tmAsk(k,again,man){ // man = zelf geopend: dan ook als alles al een keer is nagelopen
+  const p=db.plans[k], m=db.matches.find(x=>planKey(x)===k); if(!p||!m||!Auth.canWrite('plan:'+k)) return; const O=tmOpen(p);
   if(O.ask.length){ dlg({title:'Times from the template', ok:'Continue', cancel:'Later', body:`<p>${plural(O.ask.length,'time')} came along, for example <b>${esc(O.ask[0].v)}</b> (${esc(O.ask[0].lab)}).</p><div class="tm-h"><label for="tmKo">Made for a kick-off at</label><input type="time" id="tmKo"></div><p>This match kicks off at <b>${esc(m.time)}</b>.</p>`,
       onOk:box=>{ const t=box.querySelector('#tmKo').value, q=db.plans[k]; if(toMin(t)==null){ toast('Enter the kick-off time'); return false; } if(!q) return; if(k===currentKey()) closeDrawer();
         for(const x in (q.tko||{})) if(q.tko[x]==='?') q.tko[x]=t; tmMove(q,m); tmDone(k); if(again) again(); setTimeout(()=>tmAsk(k,again),0); }}); return; }
-  if(!O.rows.length) return;
+  if(!O.rows.length||!man&&!O.rows.some(r=>!r.s)) return;
   const G=new Map(); for(const r of O.rows){ const g=r.x.sub+'|'+r.o+'|'+r.n; if(!G.has(g)) G.set(g,[]); G.get(g).push(r); } const A=[...G.values()].sort((a,b)=>(a[0].x.free?1:0)-(b[0].x.free?1:0)), nF=A.filter(g=>!g[0].x.free).length, id=r=>r.k+'|'+r.o;
   dlg({title:'Times and the new kick-off', ok:'Save', cancel:'Later', body:`<p style="margin-top:0">Kick-off ${esc(O.from)} → <b>${esc(O.to)}</b>.${nF?' Untick a time to put it back.':''}</p>`+A.map((g,i)=>{ const r=g[0], kinds={i:'post',r:'route',z:'zone',s:'line',c:'item',k:'car park',p:'line',e:'time'};
-      return `${i===nF?'<p class="dlg-h">In a text, tick to move</p>':''}<div class="tm-g"><label class="dlg-opt"><input type="checkbox" data-g="${i}"><span class="tm-x"><b>${g.length>1?esc(plural(g.length,kinds[r.k[0]]||'time')):esc(r.x.lab)}</b>${r.x.sub?`<small>${esc(r.x.sub)}</small>`:''}<span class="tm-v"><s>${esc(r.o)}</s><b>${esc(r.n)}</b></span></span></label>${g.length>1?`<details><summary>Choose one by one</summary>${g.map((x,j)=>`<label><input type="checkbox" data-r="${i}.${j}" ${x.on?'checked':''}>${esc(x.x.lab)}</label>`).join('')}</details>`:`<input type="checkbox" hidden data-r="${i}.0" ${r.on?'checked':''}>`}</div>`; }).join(''),
-    onRender:box=>A.forEach((g,i)=>{ const h=box.querySelector(`[data-g="${i}"]`), R=[...box.querySelectorAll('[data-r]')].filter(x=>x.dataset.r.split('.')[0]===String(i)), upd=()=>{ const n=R.filter(x=>x.checked).length; h.checked=n===R.length; h.indeterminate=n>0&&n<R.length; }; h.onchange=()=>R.forEach(x=>x.checked=h.checked); R.forEach(x=>x.onchange=upd); upd(); }),
+      return `${i===nF?'<p class="dlg-h">In a text, tick to move</p>':''}<div class="tm-g"><label class="dlg-opt"><input type="checkbox" data-g="${i}"><span class="tm-x"><b>${g.length>1?esc(plural(g.length,kinds[r.k[0]]||'time')):esc(r.x.lab)}</b>${r.x.sub?`<small>${esc(r.x.sub)}</small>`:''}${r.f&&r.f!==O.from?`<small>for kick-off ${esc(r.f)}</small>`:''}<span class="tm-v"><s>${esc(r.o)}</s><b>${esc(r.n)}</b></span></span></label>${g.length>1?`<details><summary>Choose one by one</summary>${g.map((x,j)=>`<label><input type="checkbox" data-r="${i}.${j}" ${x.on?'checked':''}>${esc(x.x.lab)}</label>`).join('')}</details>`:`<input type="checkbox" hidden data-r="${i}.0" ${r.on?'checked':''}>`}</div>`; }).join('')+(nF<A.length?'<p class="tm-left" role="status"></p>':''),
+    onRender:box=>{ const left=box.querySelector('.tm-left'), say=()=>{ if(!left) return; const n=[...box.querySelectorAll('[data-r]')].filter(c=>!c.checked&&A[+c.dataset.r.split('.')[0]][0].x.free).length; left.textContent=n?`${plural(n,'time')} in a text not ticked: ${n===1?'it stays':'they stay'} as written and on the list in Plan status.`:'All times in texts will move.'; }; A.forEach((g,i)=>{ const h=box.querySelector(`[data-g="${i}"]`), R=[...box.querySelectorAll('[data-r]')].filter(x=>x.dataset.r.split('.')[0]===String(i)), upd=()=>{ const n=R.filter(x=>x.checked).length; h.checked=n===R.length; h.indeterminate=n>0&&n<R.length; say(); }; h.onchange=()=>{ R.forEach(x=>x.checked=h.checked); say(); }; R.forEach(x=>x.onchange=upd); upd(); }); },
     onOk:box=>{ const on=new Map(); box.querySelectorAll('[data-r]').forEach(c=>{ const [i,j]=c.dataset.r.split('.'); on.set(id(A[i][j]),c.checked); });
-      const q=db.plans[k]; if(!q) return; if(k===currentKey()) closeDrawer(); const X=new Set(Array.isArray(q.tkx)?q.tkx:[]), U=k===currentKey()&&!again?undoMark(['items','routes','zones','sched','phaseText','check','parkNote','event','tko','tkm','tkx']):null; let back=0, fwd=0, left=0; // opnieuw uitlezen: het plan kan intussen online gewijzigd zijn
-      for(const r of tmOpen(q).rows){ const w=on.get(id(r)); if(w===undefined){ left++; continue; } if(w){ X.delete(r.k+'|'+r.o); if(!r.on){ fwd++; r.x.set(r.o,r.n); } } else { if(!r.x.free) X.add(r.k+'|'+r.o); if(r.on){ back++; r.x.set(r.n,r.o); } } }
-      if(X.size) q.tkx=[...X]; else delete q.tkx; if(!left) delete q.tkm; tmDone(k); const msg=[back?plural(back,'time')+' put back':'',fwd?plural(fwd,'time')+' moved':''].filter(Boolean).join(' · ')||'Times checked'; if(again) again(); else if(U&&(back||fwd)) U(msg); else toast(msg); }}); }
+      const q=db.plans[k]; if(!q) return; if(k===currentKey()) closeDrawer(); const X=new Set(Array.isArray(q.tkx)?q.tkx:[]), U=k===currentKey()&&!again?undoMark(['items','routes','zones','sched','phaseText','check','parkNote','event','tko','tkm','tkx']):null; let back=0, fwd=0; const stay=[]; // opnieuw uitlezen: het plan kan intussen online gewijzigd zijn
+      for(const r of tmOpen(q).rows){ const w=on.get(id(r)); if(w===undefined){ stay.push(r); continue; } if(w){ X.delete(r.k+'|'+r.o); if(!r.on){ fwd++; r.x.set(r.o,r.n); } } else { if(!r.x.free) X.add(r.k+'|'+r.o); if(r.on){ back++; r.x.set(r.n,r.o); } if(r.x.free) stay.push({...r,f:r.f||O.from,s:1}); } }
+      if(X.size) q.tkx=[...X]; else delete q.tkx; if(stay.length) q.tkm={...(q.tkm||{from:O.from,to:O.to}),rows:stay.map(tmPack)}; else delete q.tkm; tmDone(k); const msg=[back?plural(back,'time')+' put back':'',fwd?plural(fwd,'time')+' moved':''].filter(Boolean).join(' · ')||'Times checked'; if(again) again(); else if(U&&(back||fwd)) U(msg); else toast(msg); }}); }
 // gevolgen van een andere datum/aftrap: welke KO-regels van de tijdlijn staan nu op een andere tijd (de getypte tijden: zie tmMove)
 function koMoves(p,d){ const A=tlRows(p,{time:d.was.time}), B=tlRows(p,{time:d.now.time}), rng=x=>x.a.t==null?'':hm(x.a.t)+(x.b.t!=null?'–'+hm(x.b.t):'');
   const old=new Map(A.map(x=>[x.r.id,rng(x)])), moved=[]; if(d.was.time!==d.now.time) for(const x of tlSorted(B)){ const o=old.get(x.r.id), n=rng(x); if(o!==n) moved.push({l:x.r.label,o,n}); }
@@ -5252,12 +5280,12 @@ function sendBack(){ const rv=(state.approval||{}).st==='approved', k=currentKey
     onOk:box=>{ const t=box.querySelector('#sbWhy'), why=t.value.trim(), a=state.approval||{}; if(!why){ t.classList.add('bad'); t.focus(); toast('Write what needs to change'); return false; }
       if(currentKey()!==k||!(rv?a.st==='approved'&&a.req&&a.req.for===a.at:a.st==='review')){ toast('This plan is no longer waiting for approval'); return; }
       if(rv) askReview(false,why); else setApproval(null,why); toast('Plan sent back'); } }); }
-function statusAsk(st){ const f=planFacts(state), g=[...matchGaps(state),...planGaps(f,true)], M=postGaps(state), N=nameGaps(state), D=planStatus(state,matchById(currentId)).d, X=curDiff();
+function statusAsk(st){ const f=planFacts(state), g=[...matchGaps(state),...planGaps(f,true)], M=postGaps(state), N=nameGaps(state), tz=tmSeen(state).length, D=planStatus(state,matchById(currentId)).d, X=curDiff();
   const what = st==='approved' ? 'Approve this plan' : 'Mark this plan ready for review';
-  dlg({title:what, ok: st==='approved'?(M.n||N.n||g.length?'Approve anyway':'Approve'):'Mark ready for review', okCls:'pri',
+  dlg({title:what, ok: st==='approved'?(M.n||N.n||g.length||tz?'Approve anyway':'Approve'):'Mark ready for review', okCls:'pri',
     body:`<p class="who">${esc(state.event.match||'This plan')}</p><p>${esc(factLine(f))}${f.routes||f.zones?' · '+plural(f.routes,'route')+' · '+plural(f.zones,'zone'):''}</p>`+
-      (st==='approved'&&D&&D.ko?koBox(state,D.ko):'')+(st==='approved'?tmBox(state):'')+(X?`<p class="dlg-h">Changed since the last approval</p><div class="df-c-row">${diffChips(X)}</div>${diffHtml(X)}`:'')+
-      (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(gapLi).join('')}</ul></div>`:M.n||N.n?'':'<p class="dlg-ok">✓ Posts, checklist, timeline, priorities/risks, match risk and expected visitors are all filled in.</p>')+missHtml(M)+nameHtml(N)+
+      (st==='approved'&&D&&D.ko?koBox(state,D.ko):'')+tmBox(state)+(X?`<p class="dlg-h">Changed since the last approval</p><div class="df-c-row">${diffChips(X)}</div>${diffHtml(X)}`:'')+
+      (g.length?`<div class="dlg-warn"><b>Still open:</b><ul>${g.map(gapLi).join('')}</ul></div>`:M.n||N.n||tz?'':'<p class="dlg-ok">✓ Posts, checklist, timeline, priorities/risks, match risk and expected visitors are all filled in.</p>')+missHtml(M)+nameHtml(N)+
       (st==='approved'?'<p class="hint">Approval is recorded with your account and the time. Stewards and view-only accounts see this version from now on, also while the plan is being changed. If anyone changes the plan, or the date or kick-off changes, it shows “Changed after approval” until it is approved again.</p>':`<p class="hint">An admin then reviews and approves the plan.${D?' The earlier approval stays on record.':''}</p>`),
     onOk:()=>{ st==='review'&&(state.approval||{}).st==='approved'?askReview(true):setApproval(st); toast(st==='approved'?'Plan approved':'Marked ready for review'); }, onRender:box=>{ missBind(box,dlgClose); gapBind(box,dlgClose); } }); }
 function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; sideSt(); const m=matchById(currentId);
@@ -5293,7 +5321,7 @@ function renderStatus(){ undoStale(); const el=$('#statusSec'); if(!el) return; 
   const on=(id,fn)=>{ const b=$('#'+id); if(b) b.onclick=fn; };
   on('dfMap',()=>{ diffOn=!diffOn; if(diffOn&&view!=='map') setView('map'); drawDiff(); renderStatus(); });
   { const d=el.querySelector('.st-df'); if(d) d.ontoggle=()=>{ diffOpen=d.open; }; el.querySelectorAll('[data-df]').forEach(b=>{ b.onclick=()=>diffGo(X.map[+b.dataset.df]); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); b.click(); } }; }); }
-  on('tmGo',()=>tmAsk(currentKey())); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
+  on('tmGo',()=>tmAsk(currentKey(),null,true)); el.querySelectorAll('[data-tmok]').forEach(b=>b.onclick=()=>tmOk(b.dataset.tmok)); on('stReview',()=>statusAsk('review')); on('stApprove',()=>statusAsk('approved'));
   on('stSend',sendBack); on('stBack',()=>{ setApproval(null); toast('Back to in progress'); });
   on('stUnrev',()=>{ askReview(false); toast('No longer marked ready for review'); });
   on('stWithdraw',()=>dlg({title:'Withdraw approval', ok:'Withdraw', okCls:'danger', body:'<p>The plan goes back to “In progress”. You can approve it again later. Until then, stewards and view-only accounts see the plan as it is now, marked as not approved.</p>', onOk:()=>{ setApproval(null); toast('Approval withdrawn'); }})); }
@@ -5465,6 +5493,8 @@ function copyAsk(){ if(!canWriteCur()){ toast('Your account can only view this p
       if(sel.has('pr')) state.phaseText=c.phaseText||{};
       if(sel.has('tl')){ state.sched=(c.sched||[]).filter(r=>r&&r.id).map(r=>({...cl('sched',r),id:nid(r)})); if(c.schedStd) state.schedStd=c.schedStd; else delete state.schedStd; }
       if(sel.has('chk')) state.check=(c.check||[]).filter(r=>r&&r.id).map(r=>({id:nid(r),g:r.g,text:r.text,done:false}));
+      { const O=tmOpen(x.p).rows.filter(r=>r.x.free&&!r.on&&sel.has(r.x.part)).map(r=>{ const a=r.k.split(':'); if(!'pke'.includes(a[0])) a[1]=nid({id:a[1]}); return {...r,k:a.join(':'),f:r.f||(x.p.tkm||{}).from,s:1}; }); // teksten die bij de bron nog een oude tijd hebben, blijven ook hier een herinnering
+        if(O.length) state.tkm={from:x.p.tkm.from,to:x.p.tkm.to,...(state.tkm||{}),rows:[...((state.tkm||{}).rows||[]),...O.map(tmPack)]}; }
       { const T=state.tko={...(state.tko||{})}; for(const k of sel){ const r=tmRef(x.p,x.m,k); if(r) T[k]=r; else delete T[k]; } } tmMove(state,cur); // de vaste tijden horen bij de aftrap van de bron en schuiven mee naar deze wedstrijd
       state.copiedFrom={key:x.key, at:new Date().toISOString(), by:opsWho(), parts:[...sel], intn:inc};
       save(); closeDrawer(); renderAll(); updateBanner(); opsRender(); const msg='Copied from '+(x.m?(x.m.tpl?'the '+x.m.opp:'vs '+x.m.opp):'the default set-up')+(nN?' · '+plural(nN,'internal note')+(inc?' included':' left out'):''); U(msg); setTimeout(()=>tmAsk(currentKey(),()=>U(msg)),0); } }); }
@@ -5515,7 +5545,7 @@ var Mine=(()=>{
 
   let last=null, was='', lastPos='';
   // draait na elke keer opbouwen van het plan (openen en synchroniseren)
-  function check(){ if(!on()) return; const m=M(); if(!m||m.tpl||!db.matches.includes(m)){ last=null; draw(''); return; }
+  function check(){ if(!on()) return; opsBadge(); const m=M(); if(!m||m.tpl||!db.matches.includes(m)){ last=null; draw(''); return; }
     const k=key(), rel=isRel(); let S=rd(SEEN_KEY); const s0=JSON.stringify(S);
     if(S.m!==m.id||!S.d) S={m:m.id,d:det(m),c:{}};
     if(m.postponed) S.d.pp=true;
