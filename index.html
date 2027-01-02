@@ -4241,7 +4241,7 @@ const Auth = (()=>{
     if(!r.ok){ const j=await r.json().catch(()=>({})); const er=new Error(j.message||('HTTP '+r.status)); er.status=r.status; throw er; }
     return r.status===204 ? null : r.json().catch(()=>null); }
   const rpc=(name,args)=>rest('rpc/'+name,{method:'POST',body:JSON.stringify(args)});
-  async function profile(){ const rows=await rest('sfc_profiles?select=role,label,matches,active&user_id=eq.'+encodeURIComponent(s.uid)); const p=rows&&rows[0]; return p&&p.active?p:null; }
+  async function profile(){ const rows=await rest('sfc_profiles?select=*&user_id=eq.'+encodeURIComponent(s.uid)); const p=rows&&rows[0]; return p&&p.active?p:null; }
   function clearData(){ try{ ACC_STORE.forEach(k=>localStorage.removeItem(k)); }catch(e){} }
   async function signIn(name,pw){
     const email=acctEmail(name); if(!email) throw new Error('Enter your account name');
@@ -4250,7 +4250,7 @@ const Auth = (()=>{
     s=null; setTok(j);
     const p=await profile();
     if(!p){ try{ await aReq('logout?scope=local',{}, {tok:s.at}); }catch(e){} s=null; saveS(); throw new Error('This account has no access to the dashboard. Ask the admin.'); }
-    s.role=p.role; s.label=p.label||acctShow(email); s.matches=p.matches||null; s.typed=String(name).trim(); saveS();
+    s.role=p.role; s.label=p.label||acctShow(email); s.matches=p.matches||null; s.team=p.team||null; s.lead=!!p.lead; s.typed=String(name).trim(); saveS();
     let prev=null; try{ prev=localStorage.getItem(OWNER_KEY); }catch(e){}
     if(prev && prev!==s.uid) clearData();          // ander account op dit apparaat: niets van de vorige laten staan
     try{ localStorage.setItem(OWNER_KEY,s.uid); localStorage.removeItem(UNSENT_KEY); }catch(e){}
@@ -4290,14 +4290,14 @@ const Auth = (()=>{
   function canSee(id){ const sc=scope(); if(!sc || !id.startsWith('plan:') || id==='plan:base') return true; return sc.includes(id.slice(5).split('@')[0]); }
   function canWrite(id){ const r=role(); return r==='admin' || (r==='partner' && id.startsWith('plan:') && canSee(id)); }
   function info(){ if(SFC_MODE==='steward'){ let i=stw; if(!i){ try{ i=JSON.parse(localStorage.getItem('sfc-steward-info')); }catch(e){} } return {role:'steward', label:(i&&i.label)||'Steward', until:i&&i.expires_at}; }
-    return s? {role:s.role, label:s.label, uid:s.uid, name:(s.typed && !s.typed.includes('@') ? s.typed : acctShow(s.email,s.label)), matches:s.matches} : null; }
+    return s? {role:s.role, lead:s.role==='partner'&&!!s.lead, team:s.team||null, label:s.label, uid:s.uid, name:(s.typed && !s.typed.includes('@') ? s.typed : acctShow(s.email,s.label)), matches:s.matches} : null; }
   async function verify(){ // rol/toegang opnieuw controleren (kan door de admin gewijzigd zijn)
     if(!s) return; try{ const p=await profile();
       if(!p){ lost('This account no longer has access. Ask the admin.',true); return; }
-      const ch = p.role!==s.role || JSON.stringify(p.matches||null)!==JSON.stringify(s.matches||null) || (p.label||'')!==(s.label||'');
+      const r0lead=s.lead, ch = p.role!==s.role || JSON.stringify(p.matches||null)!==JSON.stringify(s.matches||null) || (p.label||'')!==(s.label||'') || !!p.lead!==!!s.lead || (p.team||'')!==(s.team||'');
       const rk={viewer:1,partner:2,admin:3}, nm=p.matches||null, less=(rk[p.role]||0)<(rk[s.role]||0) || (nm && (!s.matches || s.matches.some(x=>!nm.includes(x))));
       if(less){ s.role=p.role; s.matches=nm; s.label=p.label||s.label; saveS(); Cloud.stop(); try{ drawerCommit(); }catch(e){} if(!Cloud.strip()) clearData(); note('The admin changed what this account can see or edit'); location.reload(); return; } // minder rechten: oude gegevens weg, opnieuw ophalen
-      if(ch){ s.role=p.role; s.matches=p.matches||null; s.label=p.label||s.label; saveS(); applyRoleUI(); Cloud.resync && Cloud.resync(); }
+      if(ch){ s.role=p.role; s.lead=!!p.lead; s.team=p.team||null; if(r0lead&&!s.lead) try{ Acct.close(); }catch(e){} s.matches=p.matches||null; s.label=p.label||s.label; saveS(); applyRoleUI(); Cloud.resync && Cloud.resync(); }
     }catch(e){} }
   async function start(){
     const setup=(()=>{ try{ return sessionStorage.getItem('sfc-setup'); }catch(e){ return null; } })();
@@ -4401,8 +4401,8 @@ function applyRoleUI(){
 function userMenu(){
   const r=Auth.role(), i=Auth.info()||{}, d=$('#udd');
   let h=`<div class="uh">${r==='steward'?`<b>Steward view</b><br>${esc(i.label||'')}${i.until?'<br>Valid until '+esc(new Date(i.until).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):''}`
-    :`<b>${esc(i.label||'')}</b><br>Account: ${esc(i.name||'')}<br>${esc(ROLE_NAMES[r]||r||'')}${i.matches?' · '+i.matches.length+' match'+(i.matches.length===1?'':'es'):' · all matches'}`}</div>`;
-  if(r==='admin') h+=`<button data-a="people">👥 Accounts &amp; access</button>`;
+    :`<b>${esc(i.label||'')}</b><br>Account: ${esc(i.name||'')}<br>${esc(i.lead?'Team admin · '+i.team:ROLE_NAMES[r]||r||'')}${i.matches?' · '+i.matches.length+' match'+(i.matches.length===1?'':'es'):' · all matches'}`}</div>`;
+  if(r==='admin'||i.lead) h+=`<button data-a="people">👥 ${i.lead?esc(i.team)+' accounts':'Accounts &amp; access'}</button>`; // teambeheerder (Jurre 2 jan 2027): alleen accounts van het eigen bedrijf
   if(r==='admin'||r==='partner') h+=`<button data-a="links">🔗 Steward links</button>`;
   if(AppInst.standalone()) h+=`<button data-a="reload">⟳ Reload (get the latest version)</button>`;
   if(r==='steward') h+=`<button data-a="exit">Leave steward view</button>`;
@@ -4429,60 +4429,71 @@ const Acct = (()=>{
   const fmtD=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Johannesburg'});
   const genPw=()=>{ const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const v=new Uint32Array(12); crypto.getRandomValues(v); return Array.from(v,x=>a[x%a.length]).join(''); };
   async function copy(t){ try{ await navigator.clipboard.writeText(t); toast('Copied'); }catch(e){ toast('Select the text and copy it'); } }
-  function matchPicker(sel){ // sel: null = alle
+  function matchPicker(sel,only){ // sel: null = alle; only = wedstrijden van de teambeheerder zelf
     const now=Date.now()-86400e3;
-    const list=homeMatches().filter(m=>new Date(m.date+'T23:59').getTime()>=now || (sel&&sel.includes(m.id)));
+    const list=homeMatches().filter(m=>!only||only.includes(m.id)).filter(m=>new Date(m.date+'T23:59').getTime()>=now || (sel&&sel.includes(m.id)));
     return `<div class="mpick" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px">${list.map(m=>`<label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0;font-weight:400;color:var(--ink)"><input type="checkbox" value="${esc(m.id)}" ${sel&&sel.includes(m.id)?'checked':''}> ${esc(mLabel(m))}</label>`).join('')||'<span class="muted">No upcoming home matches</span>'}</div>`;
   }
   const scopeText=sc=>!sc?'All matches':sc.length===0?'No matches':sc.map(id=>{ const m=db.matches.find(x=>x.id===id); return m?mLabel(m):id; }).join('<br>');
 
   async function people(){
-    open('Accounts & access','<p class="hint">Loading…</p>');
-    let rows; try{ rows=await Auth.rest('sfc_profiles?select=user_id,email,label,role,matches,active,created_at&order=created_at'); }catch(e){ body().innerHTML='<p class="hint">Could not load the accounts: '+esc(e.message)+'</p>'; return; }
-    const me=(Auth.info()||{});
-    let h=`
+    const me=(Auth.info()||{}), lead=!!me.lead, own=lead?me.matches:null, TT=lead?me.team+' accounts':'Accounts & access'; // lead = teambeheerder van een bedrijf
+    open(TT,'<p class="hint">Loading…</p>');
+    let rows; try{ rows=await Auth.rest('sfc_profiles?select=*&order=created_at'); }catch(e){ body().innerHTML='<p class="hint">Could not load the accounts: '+esc(e.message)+'</p>'; return; }
+    const tm=!lead&&rows.some(p=>'lead' in p), LEAD='Team admin', teams=[...new Set(rows.map(p=>p.team).filter(Boolean))].sort();
+    const rn=r=>r==='lead'?LEAD:ROLE_NAMES[r], RL=lead?['viewer','partner']:tm?['viewer','partner','lead','admin']:['viewer','partner','admin'], rOf=p=>p.lead?'lead':p.role;
+    const may=p=>!lead||(p.user_id!==me.uid&&(!own||(p.matches&&p.matches.every(x=>own.includes(x)))));
+    let h=`<datalist id="tmList">${teams.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
       <table><tr><th>Account</th><th>May</th><th>Matches</th><th>Status</th><th></th></tr>`;
     for(const p of rows){ const self=p.user_id===me.uid;
-      h+=`<tr data-u="${esc(p.user_id)}"><td><b>${esc(p.label||acctShow(p.email))}</b><br><span class="muted">sign in as: ${esc(self&&me.name?me.name:acctShow(p.email,p.label))}</span></td>
-        <td><select data-k="role" ${self?'disabled title="You cannot change your own role"':''}>${['viewer','partner','admin'].map(r=>`<option value="${r}" ${r===p.role?'selected':''}>${ROLE_NAMES[r]}</option>`).join('')}</select></td>
+      h+=`<tr data-u="${esc(p.user_id)}"><td><b>${esc(p.label||acctShow(p.email))}</b><br><span class="muted">sign in as: ${esc(self&&me.name?me.name:acctShow(p.email,p.label))}</span>${tm&&p.role!=='admin'?`<br><button class="btn mini" data-a="team">${p.team?'Company: '+esc(p.team):'Set company'}</button>`:''}</td>
+        ${!may(p)?`<td>${esc(rn(rOf(p)))}</td><td style="font-size:12px">${scopeText(p.matches)}</td><td>${p.active?'Active':'Blocked'}</td><td></td></tr>`:`
+        <td><select data-k="role" ${self?'disabled title="You cannot change your own role"':''}>${RL.map(r=>`<option value="${r}" ${r===rOf(p)?'selected':''}>${rn(r)}</option>`).join('')}</select></td>
         <td style="font-size:12px">${scopeText(p.matches)}<br><button class="btn mini" data-a="scope">Change</button></td>
         <td>${self?'Active':`<button class="btn mini" data-a="active">${p.active?'Active · block':'Blocked · unblock'}</button>`}</td>
-        <td style="white-space:nowrap"><button class="btn mini" data-a="pw">New password</button> ${self?'':'<button class="btn mini danger" data-a="del">Delete</button>'}</td></tr>`; }
+        <td style="white-space:nowrap"><button class="btn mini" data-a="pw">New password</button> ${self?'':'<button class="btn mini danger" data-a="del">Delete</button>'}</td></tr>`}`; }
     h+=`</table>
       <h4>New account</h4>
       <div class="frow">
         <div><label>Name (shown in the dashboard)</label><input id="naLabel" placeholder="e.g. Stewards" style="width:170px"></div>
         <div><label>Sign-in name</label><input id="naName" placeholder="e.g. stewards" style="width:130px" autocapitalize="none"></div>
         <div><label>Password</label><input id="naPw" style="width:130px"></div>
-        <div><label>May</label><select id="naRole"><option value="viewer">${ROLE_NAMES.viewer}</option><option value="partner">${ROLE_NAMES.partner}</option><option value="admin">${ROLE_NAMES.admin}</option></select></div>
-        <div><label>Matches</label><select id="naScope"><option value="all">All matches</option><option value="pick">Choose…</option></select></div>
+        <div><label>May</label><select id="naRole">${RL.map(r=>`<option value="${r}">${rn(r)}</option>`).join('')}</select></div>
+        ${tm?'<div id="naTeamD"><label>Company</label><input id="naTeam" list="tmList" maxlength="60" placeholder="e.g. Byers" style="width:110px"></div>':''}
+        <div><label>Matches</label><select id="naScope">${own?'':'<option value="all">All matches</option>'}<option value="pick">Choose…</option></select></div>
       </div>
       <div id="naPick" style="display:none"></div>
       <div class="frow" style="margin-top:8px"><button class="btn pri" id="naGo">Create account</button><span class="muted" id="naMsg" style="font-size:12.5px"></span></div>`;
-    open('Accounts & access',h);
+    open(TT,h);
     $('#naPw').value=genPw();
     $('#naLabel').oninput=()=>{ if(!$('#naName').dataset.touched) $('#naName').value=$('#naLabel').value.trim(); };
     $('#naName').oninput=()=>{ $('#naName').dataset.touched=1; };
-    $('#naScope').onchange=()=>{ const p=$('#naPick'); if($('#naScope').value==='pick'){ p.innerHTML=matchPicker([]); p.style.display=''; } else p.style.display='none'; };
+    $('#naScope').onchange=()=>{ const p=$('#naPick'); if($('#naScope').value==='pick'){ p.innerHTML=matchPicker([],own); p.style.display=''; } else p.style.display='none'; }; if(own) $('#naScope').onchange();
+    if(tm) $('#naRole').onchange=()=>{ $('#naTeamD').style.display=$('#naRole').value==='admin'?'none':''; };
     $('#naGo').onclick=async()=>{ const m=$('#naMsg'); const name=$('#naName').value.trim()||$('#naLabel').value.trim();
       const matches=$('#naScope').value==='pick'?[...$('#naPick').querySelectorAll('input:checked')].map(x=>x.value):null;
       if(!name){ m.textContent='Fill in a name'; return; }
-      const pw=$('#naPw').value, r=$('#naRole').value, lbl=$('#naLabel').value.trim()||name; $('#naGo').disabled=true; m.textContent='Creating…';
-      try{ await checkNewPw(pw); await Auth.rpc('sfc_admin_create',{e:acctEmail(name),pw,r,lbl,ms:matches});
+      const r0=$('#naRole').value, ld=r0==='lead', r=ld?'partner':r0, co=tm&&r0!=='admin'?$('#naTeam').value.trim():''; if(ld&&!co){ m.textContent='Fill in the company'; return; }
+      const pw=$('#naPw').value, lbl=$('#naLabel').value.trim()||name; $('#naGo').disabled=true; m.textContent='Creating…';
+      try{ await checkNewPw(pw); await Auth.rpc('sfc_admin_create',{e:acctEmail(name),pw,r,lbl,ms:matches,...(co?{tm:co,ld}:{})});
         await people(); showSecret('Account created',`Sign-in name: ${name}\nPassword: ${pw}`); }
       catch(e){ m.textContent=e.message; $('#naGo').disabled=false; } };
     body().querySelectorAll('tr[data-u]').forEach(tr=>{ const u=tr.dataset.u, p=rows.find(x=>x.user_id===u);
-      const patch=async(o)=>{ try{ await Auth.rest('sfc_profiles?user_id=eq.'+u,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(o)}); toast('Saved'); }catch(e){ toast(e.message.includes('admin')?'There must always be at least one admin':'Not saved: '+e.message); } people(); };
+      const patch=async(o)=>{ try{ if(lead) await Auth.rpc('sfc_team_update',{u,o}); else await Auth.rest('sfc_profiles?user_id=eq.'+u,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(o)}); toast('Saved'); }catch(e){ toast(/at least one admin/.test(e.message)?'There must always be at least one admin':'Not saved: '+e.message); } people(); };
       // account verliest zijn rechten: eerst kiezen wat er met zijn steward-links gebeurt (Jurre 30 dec: overnemen of intrekken)
       const withLinks=async(td,go)=>{ let L; try{ L=await Auth.rest('sfc_steward_links?select=token&created_by=eq.'+u+'&expires_at=gt.'+encodeURIComponent(new Date().toISOString())); }catch(e){ toast('Not saved: '+e.message); people(); return; }
         if(!L||!L.length){ go(); return; }
         td.innerHTML=`<div class="lkask" style="white-space:normal;font-size:12.5px;max-width:240px"><b>${plural(L.length,'steward link')} made by this account</b><br>Anyone with the link and password keeps access until you withdraw it.<br><button class="btn mini" data-l="keep" style="margin-top:6px">Keep working</button> <button class="btn mini danger" data-l="stop">Withdraw</button> <button class="btn mini" data-l="no">Cancel</button></div>`;
         td.querySelectorAll('[data-l]').forEach(x=>x.onclick=async()=>{ const l=x.dataset.l; if(l==='no'){ people(); return; } td.querySelectorAll('[data-l]').forEach(y=>y.disabled=true);
           try{ await Auth.rpc('sfc_links_handover',{u,keep:l==='keep'}); }catch(e){ toast('Not saved: '+e.message); people(); return; } go(); }); };
-      const sel=tr.querySelector('select[data-k=role]'); if(sel) sel.onchange=()=>sel.value==='viewer'&&p.role!=='viewer'?withLinks(sel.parentElement,()=>patch({role:'viewer'})):patch({role:sel.value});
+      const askTeam=(td,go,need)=>{ td.innerHTML=`<label style="font-size:12px">Company</label><input class="tmIn" list="tmList" maxlength="60" value="${esc(p.team||'')}" style="width:120px"><br><button class="btn mini pri" data-t="ok" style="margin-top:6px">Save</button> <button class="btn mini" data-t="no">Cancel</button>`; const f=td.querySelector('.tmIn'); f.focus();
+        td.querySelector('[data-t=no]').onclick=()=>people(); td.querySelector('[data-t=ok]').onclick=()=>{ const v=f.value.trim(); if(need&&!v){ toast('Fill in the company'); f.focus(); return; } go(v||null); }; };
+      const sel=tr.querySelector('select[data-k=role]'), nl=tm?{lead:false}:{}; if(sel) sel.onchange=()=>{ const v=sel.value, td=sel.parentElement;
+        if(v==='lead') askTeam(td,t=>patch({role:'partner',lead:true,team:t}),true); else if(v==='viewer'&&p.role!=='viewer') withLinks(td,()=>patch({role:'viewer',...nl})); else patch({role:v,...nl}); };
       tr.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
+        if(a==='team') askTeam(b.parentElement,t=>patch({team:t}),p.lead);
         if(a==='active'){ if(p.active) withLinks(b.parentElement,()=>patch({active:false})); else patch({active:true}); }
-        if(a==='scope'){ const td=b.parentElement; td.innerHTML=`<select class="sc"><option value="all" ${!p.matches?'selected':''}>All matches</option><option value="pick" ${p.matches?'selected':''}>Only these:</option></select>${matchPicker(p.matches||[])}<button class="btn mini pri" style="margin-top:6px">Save</button>`;
+        if(a==='scope'){ const td=b.parentElement; td.innerHTML=`<select class="sc">${own?'':`<option value="all" ${!p.matches?'selected':''}>All matches</option>`}<option value="pick" ${p.matches?'selected':''}>Only these:</option></select>${matchPicker(p.matches||[],own)}<button class="btn mini pri" style="margin-top:6px">Save</button>`;
           td.querySelector('.btn').onclick=()=>patch({matches: td.querySelector('.sc').value==='all'?null:[...td.querySelectorAll('input:checked')].map(x=>x.value)}); }
         if(a==='pw'){ if(p.user_id===(Auth.info()||{}).uid){ password(); return; } const pw=prompt('New password for “'+(p.label||acctShow(p.email))+'” (at least 8 characters). Everyone signed in with this account is signed out.', genPw()); if(!pw) return;
           try{ await checkNewPw(pw); await Auth.rpc('sfc_admin_password',{u,pw}); showSecret('Password changed',`Sign-in name: ${acctShow(p.email,p.label)}\nPassword: ${pw}`); }catch(e){ toast(e.message); } }
