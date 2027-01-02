@@ -4290,7 +4290,7 @@ const Auth = (()=>{
   function canSee(id){ const sc=scope(); if(!sc || !id.startsWith('plan:') || id==='plan:base') return true; return sc.includes(id.slice(5).split('@')[0]); }
   function canWrite(id){ const r=role(); return r==='admin' || (r==='partner' && id.startsWith('plan:') && canSee(id)); }
   function info(){ if(SFC_MODE==='steward'){ let i=stw; if(!i){ try{ i=JSON.parse(localStorage.getItem('sfc-steward-info')); }catch(e){} } return {role:'steward', label:(i&&i.label)||'Steward', until:i&&i.expires_at}; }
-    return s? {role:s.role, lead:s.role==='partner'&&!!s.lead, team:s.team||null, label:s.label, uid:s.uid, name:(s.typed && !s.typed.includes('@') ? s.typed : acctShow(s.email,s.label)), matches:s.matches} : null; }
+    return s? {role:s.role, lead:s.role!=='admin'&&!!s.lead, team:s.team||null, label:s.label, uid:s.uid, name:(s.typed && !s.typed.includes('@') ? s.typed : acctShow(s.email,s.label)), matches:s.matches} : null; }
   async function verify(){ // rol/toegang opnieuw controleren (kan door de admin gewijzigd zijn)
     if(!s) return; try{ const p=await profile();
       if(!p){ lost('This account no longer has access. Ask the admin.',true); return; }
@@ -4401,7 +4401,7 @@ function applyRoleUI(){
 function userMenu(){
   const r=Auth.role(), i=Auth.info()||{}, d=$('#udd');
   let h=`<div class="uh">${r==='steward'?`<b>Steward view</b><br>${esc(i.label||'')}${i.until?'<br>Valid until '+esc(new Date(i.until).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):''}`
-    :`<b>${esc(i.label||'')}</b><br>Account: ${esc(i.name||'')}<br>${esc(i.lead?'Team admin · '+i.team:ROLE_NAMES[r]||r||'')}${i.matches?' · '+i.matches.length+' match'+(i.matches.length===1?'':'es'):' · all matches'}`}</div>`;
+    :`<b>${esc(i.label||'')}</b><br>Account: ${esc(i.name||'')}<br>${esc((ROLE_NAMES[r]||r||'')+(i.lead?' · Team admin of '+i.team:''))}${i.matches?' · '+i.matches.length+' match'+(i.matches.length===1?'':'es'):' · all matches'}`}</div>`;
   if(r==='admin'||i.lead) h+=`<button data-a="people">👥 ${i.lead?esc(i.team)+' accounts':'Accounts &amp; access'}</button>`; // teambeheerder (Jurre 2 jan 2027): alleen accounts van het eigen bedrijf
   if(r==='admin'||r==='partner') h+=`<button data-a="links">🔗 Steward links</button>`;
   if(AppInst.standalone()) h+=`<button data-a="reload">⟳ Reload (get the latest version)</button>`;
@@ -4440,15 +4440,16 @@ const Acct = (()=>{
     const me=(Auth.info()||{}), lead=!!me.lead, own=lead?me.matches:null, TT=lead?me.team+' accounts':'Accounts & access'; // lead = teambeheerder van een bedrijf
     open(TT,'<p class="hint">Loading…</p>');
     let rows; try{ rows=await Auth.rest('sfc_profiles?select=*&order=created_at'); }catch(e){ body().innerHTML='<p class="hint">Could not load the accounts: '+esc(e.message)+'</p>'; return; }
-    const tm=!lead&&rows.some(p=>'lead' in p), LEAD='Team admin', teams=[...new Set(rows.map(p=>p.team).filter(Boolean))].sort();
-    const rn=r=>r==='lead'?LEAD:ROLE_NAMES[r], RL=lead?['viewer','partner']:tm?['viewer','partner','lead','admin']:['viewer','partner','admin'], rOf=p=>p.lead?'lead':p.role;
-    const may=p=>!lead||(p.user_id!==me.uid&&(!own||(p.matches&&p.matches.every(x=>own.includes(x)))));
+    const tm=!lead&&rows.some(p=>'lead' in p), teams=[...new Set(rows.map(p=>p.team).filter(Boolean))].sort();
+    // teambeheerder zijn staat los van wat iemand in de plannen mag (Jurre 2 jan); nooit meer rechten geven dan je zelf hebt
+    const ed=Auth.role()!=='viewer', RL=lead?(ed?['viewer','partner']:['viewer']):['viewer','partner','admin'];
+    const may=p=>!lead||(p.user_id!==me.uid&&(ed||p.role==='viewer')&&(!own||(p.matches&&p.matches.every(x=>own.includes(x)))));
     let h=`<datalist id="tmList">${teams.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
       <table><tr><th>Account</th><th>May</th><th>Matches</th><th>Status</th><th></th></tr>`;
     for(const p of rows){ const self=p.user_id===me.uid;
-      h+=`<tr data-u="${esc(p.user_id)}"><td><b>${esc(p.label||acctShow(p.email))}</b><br><span class="muted">sign in as: ${esc(self&&me.name?me.name:acctShow(p.email,p.label))}</span>${tm&&p.role!=='admin'?`<br><button class="btn mini" data-a="team">${p.team?'Company: '+esc(p.team):'Set company'}</button>`:''}</td>
-        ${!may(p)?`<td>${esc(rn(rOf(p)))}</td><td style="font-size:12px">${scopeText(p.matches)}</td><td>${p.active?'Active':'Blocked'}</td><td></td></tr>`:`
-        <td><select data-k="role" ${self?'disabled title="You cannot change your own role"':''}>${RL.map(r=>`<option value="${r}" ${r===rOf(p)?'selected':''}>${rn(r)}</option>`).join('')}</select></td>
+      h+=`<tr data-u="${esc(p.user_id)}"><td><b>${esc(p.label||acctShow(p.email))}</b><br><span class="muted">sign in as: ${esc(self&&me.name?me.name:acctShow(p.email,p.label))}</span>${tm&&p.team&&!p.lead?`<br><span class="muted">Company: ${esc(p.team)}</span>`:''}</td>
+        ${!may(p)?`<td>${esc(ROLE_NAMES[p.role]||p.role)}${p.lead?'<br>Team admin':''}</td><td style="font-size:12px">${scopeText(p.matches)}</td><td>${p.active?'Active':'Blocked'}</td><td></td></tr>`:`
+        <td><select data-k="role" ${self?'disabled title="You cannot change your own role"':''}>${RL.map(r=>`<option value="${r}" ${r===p.role?'selected':''}>${ROLE_NAMES[r]}</option>`).join('')}</select>${tm&&p.role!=='admin'?`<label class="tmL" style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:5px;font-weight:400;color:var(--ink)"><input type="checkbox" data-k="lead" ${p.lead?'checked':''}> Team admin${p.lead?' of '+esc(p.team):''}</label>`:''}</td>
         <td style="font-size:12px">${scopeText(p.matches)}<br><button class="btn mini" data-a="scope">Change</button></td>
         <td>${self?'Active':`<button class="btn mini" data-a="active">${p.active?'Active · block':'Blocked · unblock'}</button>`}</td>
         <td style="white-space:nowrap"><button class="btn mini" data-a="pw">New password</button> ${self?'':'<button class="btn mini danger" data-a="del">Delete</button>'}</td></tr>`}`; }
@@ -4458,8 +4459,8 @@ const Acct = (()=>{
         <div><label>Name (shown in the dashboard)</label><input id="naLabel" placeholder="e.g. Stewards" style="width:170px"></div>
         <div><label>Sign-in name</label><input id="naName" placeholder="e.g. stewards" style="width:130px" autocapitalize="none"></div>
         <div><label>Password</label><input id="naPw" style="width:130px"></div>
-        <div><label>May</label><select id="naRole">${RL.map(r=>`<option value="${r}">${rn(r)}</option>`).join('')}</select></div>
-        ${tm?'<div id="naTeamD"><label>Company</label><input id="naTeam" list="tmList" maxlength="60" placeholder="e.g. Byers" style="width:110px"></div>':''}
+        <div><label>May</label><select id="naRole">${RL.map(r=>`<option value="${r}">${ROLE_NAMES[r]}</option>`).join('')}</select></div>
+        ${tm?'<div id="naLeadD"><label>Team admin</label><input type="checkbox" id="naLead" style="width:20px;height:20px;margin:8px 0"></div><div id="naTeamD" style="display:none"><label>Company</label><input id="naTeam" list="tmList" maxlength="60" placeholder="e.g. Byers" style="width:110px"></div>':''}
         <div><label>Matches</label><select id="naScope">${own?'':'<option value="all">All matches</option>'}<option value="pick">Choose…</option></select></div>
       </div>
       <div id="naPick" style="display:none"></div>
@@ -4469,11 +4470,11 @@ const Acct = (()=>{
     $('#naLabel').oninput=()=>{ if(!$('#naName').dataset.touched) $('#naName').value=$('#naLabel').value.trim(); };
     $('#naName').oninput=()=>{ $('#naName').dataset.touched=1; };
     $('#naScope').onchange=()=>{ const p=$('#naPick'); if($('#naScope').value==='pick'){ p.innerHTML=matchPicker([],own); p.style.display=''; } else p.style.display='none'; }; if(own) $('#naScope').onchange();
-    if(tm) $('#naRole').onchange=()=>{ $('#naTeamD').style.display=$('#naRole').value==='admin'?'none':''; };
+    if(tm) $('#naRole').onchange=$('#naLead').onchange=()=>{ const ad=$('#naRole').value==='admin'; $('#naLeadD').style.display=ad?'none':''; $('#naTeamD').style.display=!ad&&$('#naLead').checked?'':'none'; };
     $('#naGo').onclick=async()=>{ const m=$('#naMsg'); const name=$('#naName').value.trim()||$('#naLabel').value.trim();
       const matches=$('#naScope').value==='pick'?[...$('#naPick').querySelectorAll('input:checked')].map(x=>x.value):null;
       if(!name){ m.textContent='Fill in a name'; return; }
-      const r0=$('#naRole').value, ld=r0==='lead', r=ld?'partner':r0, co=tm&&r0!=='admin'?$('#naTeam').value.trim():''; if(ld&&!co){ m.textContent='Fill in the company'; return; }
+      const r=$('#naRole').value, ld=tm&&r!=='admin'&&$('#naLead').checked, co=ld?$('#naTeam').value.trim():''; if(ld&&!co){ m.textContent='Fill in the company'; return; }
       const pw=$('#naPw').value, lbl=$('#naLabel').value.trim()||name; $('#naGo').disabled=true; m.textContent='Creating…';
       try{ await checkNewPw(pw); await Auth.rpc('sfc_admin_create',{e:acctEmail(name),pw,r,lbl,ms:matches,...(co?{tm:co,ld}:{})});
         await people(); showSecret('Account created',`Sign-in name: ${name}\nPassword: ${pw}`); }
@@ -4486,12 +4487,11 @@ const Acct = (()=>{
         td.innerHTML=`<div class="lkask" style="white-space:normal;font-size:12.5px;max-width:240px"><b>${plural(L.length,'steward link')} made by this account</b><br>Anyone with the link and password keeps access until you withdraw it.<br><button class="btn mini" data-l="keep" style="margin-top:6px">Keep working</button> <button class="btn mini danger" data-l="stop">Withdraw</button> <button class="btn mini" data-l="no">Cancel</button></div>`;
         td.querySelectorAll('[data-l]').forEach(x=>x.onclick=async()=>{ const l=x.dataset.l; if(l==='no'){ people(); return; } td.querySelectorAll('[data-l]').forEach(y=>y.disabled=true);
           try{ await Auth.rpc('sfc_links_handover',{u,keep:l==='keep'}); }catch(e){ toast('Not saved: '+e.message); people(); return; } go(); }); };
-      const askTeam=(td,go,need)=>{ td.innerHTML=`<label style="font-size:12px">Company</label><input class="tmIn" list="tmList" maxlength="60" value="${esc(p.team||'')}" style="width:120px"><br><button class="btn mini pri" data-t="ok" style="margin-top:6px">Save</button> <button class="btn mini" data-t="no">Cancel</button>`; const f=td.querySelector('.tmIn'); f.focus();
-        td.querySelector('[data-t=no]').onclick=()=>people(); td.querySelector('[data-t=ok]').onclick=()=>{ const v=f.value.trim(); if(need&&!v){ toast('Fill in the company'); f.focus(); return; } go(v||null); }; };
-      const sel=tr.querySelector('select[data-k=role]'), nl=tm?{lead:false}:{}; if(sel) sel.onchange=()=>{ const v=sel.value, td=sel.parentElement;
-        if(v==='lead') askTeam(td,t=>patch({role:'partner',lead:true,team:t}),true); else if(v==='viewer'&&p.role!=='viewer') withLinks(td,()=>patch({role:'viewer',...nl})); else patch({role:v,...nl}); };
+      const askTeam=(td,go)=>{ td.innerHTML=`<label style="font-size:12px">Company</label><input class="tmIn" list="tmList" maxlength="60" value="${esc(p.team||'')}" style="width:120px"><br><button class="btn mini pri" data-t="ok" style="margin-top:6px">Save</button> <button class="btn mini" data-t="no">Cancel</button>`; const f=td.querySelector('.tmIn'); f.focus();
+        td.querySelector('[data-t=no]').onclick=()=>people(); td.querySelector('[data-t=ok]').onclick=()=>{ const v=f.value.trim(); if(!v){ toast('Fill in the company'); f.focus(); return; } go(v); }; };
+      const sel=tr.querySelector('select[data-k=role]'), lc=tr.querySelector('input[data-k=lead]'); if(lc) lc.onchange=()=>lc.checked?askTeam(lc.closest('td'),t=>patch({lead:true,team:t})):patch({lead:false}); if(sel) sel.onchange=()=>{ const v=sel.value, td=sel.parentElement;
+        if(v==='viewer'&&p.role!=='viewer') withLinks(td,()=>patch({role:'viewer'})); else patch({role:v}); };
       tr.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
-        if(a==='team') askTeam(b.parentElement,t=>patch({team:t}),p.lead);
         if(a==='active'){ if(p.active) withLinks(b.parentElement,()=>patch({active:false})); else patch({active:true}); }
         if(a==='scope'){ const td=b.parentElement; td.innerHTML=`<select class="sc">${own?'':`<option value="all" ${!p.matches?'selected':''}>All matches</option>`}<option value="pick" ${p.matches?'selected':''}>Only these:</option></select>${matchPicker(p.matches||[],own)}<button class="btn mini pri" style="margin-top:6px">Save</button>`;
           td.querySelector('.btn').onclick=()=>patch({matches: td.querySelector('.sc').value==='all'?null:[...td.querySelectorAll('input:checked')].map(x=>x.value)}); }
