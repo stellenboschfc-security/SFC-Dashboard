@@ -808,8 +808,8 @@ body.topbar .app{margin-top:var(--nb,0px);height:calc(100vh - var(--nb,0px))}
 body.topbar #menu{top:var(--nb,0px)}
 body.topbar #syncNote{top:calc(64px + var(--nb,0px))}
 /* elk scherm dat het hele beeld vult begint onder de balken (30 dec: de rode balk lag over Done en het zoekveld van de tabel). Nieuw schermvullend onderdeel: hier toevoegen */
-body.topbar :is(#ptab,#fxEdit,#modal,#acct,#dlg,#appDlg){top:var(--nb,0px)}
-body.topbar :is(#fxEdit,#modal,#acct,#dlg,#appDlg) .box{max-height:calc(100dvh - var(--nb,0px) - 12px)}body.topbar #fxEdit .box{overflow:auto}
+body.topbar :is(#ptab,#fxEdit,#modal,#acct,#dlg){top:var(--nb,0px)}
+body.topbar :is(#fxEdit,#modal,#acct,#dlg) .box{max-height:calc(100dvh - var(--nb,0px) - 12px)}body.topbar #fxEdit .box{overflow:auto}
 body.topbar #ptab .pt-h{padding-top:10px}
 /* rode balk in beeld op een telefoon: de andere meldingen worden één regel, zodat er ruimte blijft voor de kaart en het meldscherm */
 #gn .gs{display:none}
@@ -1282,30 +1282,6 @@ body.mob .toast.undo{width:max-content}body.mob .toast.undo button{min-height:44
 
 .pwwrap{position:relative;display:block}.pwwrap input{padding-right:40px!important}.pwwrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:30px;margin:0!important;padding:0!important;border:0!important;background:none!important;cursor:pointer;color:#6b5a60;display:grid;place-items:center}.pwwrap .eye svg{width:20px;height:20px}
 #gate .pwwrap .eye{color:#6e0c2c;width:34px!important;height:34px;left:auto;right:4px;margin:0!important;padding:0!important}
-/* Install as app (19 Dec 2026) */
-#appDlg{position:fixed;inset:0;background:rgba(30,8,16,.55);z-index:9500;display:none;place-items:center;font-family:Inter,system-ui,sans-serif}
-#appDlg.show{display:grid}
-#appDlg .box{background:#fff;color:var(--ink);border-radius:14px;width:min(620px,94vw);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
-#appDlg header{background:var(--maroon);color:#fff;padding:12px 16px;font-family:"Barlow Condensed";font-size:20px;letter-spacing:.04em;display:flex;align-items:center;height:auto}
-#appDlg header .x{margin-left:auto;background:none;border:0;color:#fff;font-size:24px;cursor:pointer;line-height:1}
-#appDlg .ab{overflow:auto;padding:14px 18px 18px;font-size:14px;line-height:1.5}
-#appDlg .lead{margin:0 0 12px;color:var(--muted);font-size:13px}
-#appDlg .dev{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-#appDlg .dev.me{border:2px solid var(--gold);background:#fffaf0}
-#appDlg .dev h4{margin:0 0 6px;font-size:15px;color:var(--maroon);display:flex;align-items:center;gap:8px}
-#appDlg .dev h4 .tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:var(--maroon-d);border-radius:20px;padding:2px 8px}
-#appDlg ol{margin:6px 0 0;padding-left:20px}
-#appDlg li{margin:3px 0}
-#appDlg .dl{display:inline-flex;align-items:center;gap:6px;margin:4px 6px 4px 0;text-decoration:none;padding:9px 14px;font-size:13.5px}
-#appDlg .alt{font-size:12.5px;color:var(--muted);margin-top:8px}
-#appDlg kbd{font-family:inherit;font-size:12px;background:#f3ede3;border:1px solid var(--line);border-radius:5px;padding:0 5px}
-#appDlg details{margin-top:4px}
-#appDlg summary{cursor:pointer;font-weight:600;color:var(--maroon);padding:6px 0}
-#gate .ginst{margin-top:14px;text-align:center}
-#gate .ginst button{background:none;border:0;color:#e8c478;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-body.mob #appDlg .box{width:100vw;max-height:100%;height:100%;border-radius:0}
-body.mob #appDlg header{padding-top:max(12px,env(safe-area-inset-top))}
-body.mob #appDlg .ab{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 body.ro #editBtn,body.ro #resetBtn,body.ro #copyBtn2,body.nomatch #addFxBtn,body.nomatch .fx .del,body.nomatch .fx .edt,body.nomatch .chdt,body.noimport #importBtn{display:none!important}
 #menuUser{cursor:pointer;user-select:none;color:#fff;align-self:center}
 #menuUser:hover{background:rgba(255,255,255,.2)}
@@ -1344,7 +1320,7 @@ body.mob header{flex-wrap:wrap;gap:6px 8px;padding:6px 8px 7px;padding-top:max(6
 body.mob.topbar .app{height:calc(100dvh - var(--nb,0px))}
 body.mob.topbar aside{top:var(--nb,0px)}
 body.mob.topbar #mdd,body.mob.topbar #vdd{max-height:calc(100dvh - var(--nb,0px) - 140px)}
-body.mob.topbar :is(#modal,#acct,#appDlg) .box{height:calc(100dvh - var(--nb,0px));max-height:none}body.mob.topbar :is(#modal,#acct) .box header,body.mob.topbar #appDlg header{padding-top:12px}
+body.mob.topbar :is(#modal,#acct) .box{height:calc(100dvh - var(--nb,0px));max-height:none}body.mob.topbar :is(#modal,#acct) .box header{padding-top:12px}
 body.mob.topbar header,body.mob.topbar .mwrap,body.mob.topbar .sidehead{padding-top:8px}
 body.mob #netBar{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top));justify-content:space-between;font-size:12.5px}
 body.mob #netBar b{display:block;font-size:14px;white-space:normal}
@@ -1858,10 +1834,9 @@ body.mob .ops-c{padding:8px 2px}body.mob .ops-c input{width:20px;height:20px}
 <meta name="robots" content="noindex,nofollow">
 </head>
 <body>
-<div id="gate"><div class="gbox"><small>STELLENBOSCH FOOTBALL CLUB</small><h1>SECURITY <span>DASHBOARD</span></h1><div id="gateBody"><p>Loading…</p></div><div class="ginst" id="gateInst"><button type="button" id="gateInstBtn">📲 Install as app</button></div></div></div>
+<div id="gate"><div class="gbox"><small>STELLENBOSCH FOOTBALL CLUB</small><h1>SECURITY <span>DASHBOARD</span></h1><div id="gateBody"><p>Loading…</p></div></div></div>
 <div id="acct"><div class="box"><header><span id="acctTitle">People &amp; access</span><button class="x" id="acctClose" title="Close">×</button></header><div class="abody" id="acctBody"></div></div></div>
 <div id="udd"></div>
-<div id="appDlg" role="dialog" aria-modal="true" aria-labelledby="appDlgT"><div class="box"><header><span id="appDlgT">Install as app</span><button class="x" id="appDlgX" title="Close" aria-label="Close">×</button></header><div class="ab" id="appDlgB"></div></div></div>
 <div id="menu">
  <div class="mwrap">
   <div class="mtop">
@@ -4430,70 +4405,18 @@ function userMenu(){
   if(r==='admin') h+=`<button data-a="people">👥 Accounts &amp; access</button>`;
   if(r==='admin'||r==='partner') h+=`<button data-a="links">🔗 Steward links</button>`;
   if(AppInst.standalone()) h+=`<button data-a="reload">⟳ Reload (get the latest version)</button>`;
-  else h+=`<button data-a="install">📲 Install as app</button>`;
   if(r==='steward') h+=`<button data-a="exit">Leave steward view</button>`;
   else h+=(r==='admin'?`<button data-a="pw">🔑 Change my password</button>`:'')+`<button data-a="out">Sign out</button>`; // groepsaccount: alleen de admin wijzigt het wachtwoord
   d.innerHTML=h; d.classList.toggle('show'); const src=$('#menuUser'); const rc=src.getBoundingClientRect(); d.style.top=(rc.bottom+8)+'px'; d.style.right=Math.max(8,innerWidth-rc.right)+'px';
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{ d.classList.remove('show'); const a=b.dataset.a;
-    if(a==='people') Acct.people(); else if(a==='links') Acct.links(); else if(a==='exit') Auth.exitSteward(); else if(a==='out') Auth.signOut(); else if(a==='pw') Acct.password(); else if(a==='install') AppInst.open(); else if(a==='reload') location.reload(); });
+    if(a==='people') Acct.people(); else if(a==='links') Acct.links(); else if(a==='exit') Auth.exitSteward(); else if(a==='out') Auth.signOut(); else if(a==='pw') Acct.password(); else if(a==='reload') location.reload(); });
 }
 document.addEventListener('click',e=>{ const d=$('#udd'); if(d && d.classList.contains('show') && !e.target.closest('#udd,#userPill,#menuUser')) d.classList.remove('show'); });
-/* ---- Install as app (19 Dec 2026): web app for iPhone/Mac/Windows/Android + free downloadable apps ---- */
-const AppInst = (()=>{
-  let prompt=null;
-  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); prompt=e; if($('#appDlg')&&$('#appDlg').classList.contains('show')) render(); });
-  addEventListener('appinstalled',()=>{ prompt=null; toast('Installed. You can now open SFC Security from your apps.'); close(); });
-  const ua=navigator.userAgent;
-  const inApp=()=>!!window.SFCApp || /SFCApp\//.test(ua);
+/* ---- web app: herkennen of de site als app draait (alleen voor de Reload-knop) ---- */
+const AppInst = (()=>{ // 'Install as app'-knop weg (Jurre 1 jan 2027); wie de site al als app gebruikt houdt alleen 'Reload' in het menu
+  const inApp=()=>!!window.SFCApp || /SFCApp\//.test(navigator.userAgent);
   const standalone=()=>inApp() || navigator.standalone===true || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || matchMedia('(display-mode: fullscreen)').matches));
-  function device(){
-    if(/iPhone|iPod/.test(ua)) return 'iphone';
-    if(/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1)) return 'ipad';
-    if(/Android/.test(ua)) return 'android';
-    if(/Macintosh|Mac OS X/.test(ua)) return 'mac';
-    if(/Windows/.test(ua)) return 'win';
-    return 'other';
-  }
-  const isSafari=()=>/Safari\//.test(ua) && !/Chrome\/|Chromium\/|CriOS|FxiOS|EdgiOS|EdgA|Edg\//.test(ua);
-  const isEdge=()=>/Edg\//.test(ua);
-  const nowBtn=()=>prompt?`<button class="btn pri dl" data-a="prompt">📲 Install now</button>`:'';
-  function sect(k,me){
-    const tag=me?'<span class="tag">This device</span>':'';
-    if(k==='iphone'||k==='ipad'){ const n=k==='ipad'?'iPad':'iPhone';
-      return `<div class="dev${me?' me':''}"><h4>${n} ${tag}</h4>
-      <ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow up${k==='ipad'?', top right':', bottom of the screen'}).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
-      <div class="alt">SFC Security then sits on your home screen with the club crest, opens full screen without the Safari bars and also works without internet.</div></div>`; }
-    if(k==='android')
-      return `<div class="dev${me?' me':''}"><h4>Android ${tag}</h4>
-      ${me?nowBtn():''}<ol><li>Open this page in <b>Chrome</b>.</li><li>Menu <kbd>⋮</kbd> → <b>Add to Home screen</b> → <b>Install</b>.</li></ol>
-      <div class="alt">SFC Security then sits between your apps with the club crest and opens without the browser bars.</div></div>`;
-    if(k==='mac')
-      return `<div class="dev${me?' me':''}"><h4>Mac ${tag}</h4>
-      ${me&&prompt?nowBtn():''}<ol><li>Open this page in <b>Safari</b>.</li><li>Menu <b>File → Add to Dock</b>, then <b>Add</b>.</li></ol>
-      <div class="alt">SFC Security then opens from the Dock in its own window, with the full Safari speed and detail in 3D (macOS Sonoma or newer). In Chrome or Edge: the install icon at the right of the address bar.</div></div>`;
-    if(k==='win')
-      return `<div class="dev${me?' me':''}"><h4>Windows ${tag}</h4>
-      ${me&&prompt?nowBtn():''}<ol><li>Open this page in <b>Edge</b> or <b>Chrome</b>.</li><li>Menu <kbd>…</kbd> → <b>Apps</b> → <b>Install this site as an app</b>${me&&prompt?' (same as “Install now”)':''}.</li></ol>
-      <div class="alt">SFC Security then has its own window, a Start menu entry and can be pinned to the taskbar.</div></div>`;
-    return `<div class="dev${me?' me':''}"><h4>Other devices ${tag}</h4>${me?nowBtn():''}<div class="alt">Use your browser's menu and choose “Install app” or “Add to Home screen”.</div></div>`;
-  }
-  function render(){
-    const d=device(), all=['iphone','android','mac','win'].filter(k=>k!==d && !(d==='ipad'&&k==='iphone'));
-    $('#appDlgB').innerHTML=`<p class="lead">Use the dashboard like a normal app: its own icon, its own window without the browser bars, and it keeps working without internet. Changes made online appear in the app straight away.</p>
-      ${sect(d,true)}<details><summary>Other devices</summary>${all.map(k=>sect(k,false)).join('')}</details>`;
-    $('#appDlgB').querySelectorAll('[data-a="prompt"]').forEach(b=>b.onclick=async()=>{ if(!prompt) return; prompt.prompt(); try{ await prompt.userChoice; }catch(e){} prompt=null; render(); });
-  }
-  function open(){ render(); $('#appDlg').classList.add('show'); setTimeout(()=>{ const x=$('#appDlgX'); if(x) x.focus(); },30); }
-  function close(){ const d=$('#appDlg'); if(d) d.classList.remove('show'); }
-  function init(){
-    const x=$('#appDlgX'); if(x) x.onclick=close;
-    const dl=$('#appDlg'); if(dl) dl.addEventListener('click',e=>{ if(e.target===dl) close(); });
-    addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#appDlg').classList.contains('show')) close(); });
-    const g=$('#gateInst'); if(g){ if(standalone()) g.style.display='none'; else $('#gateInstBtn').onclick=open; }
-    if(inApp()) document.documentElement.classList.add('in-app');
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-  return { open, close, standalone, inApp };
+  return { standalone, inApp };
 })();
 
 /* ---- beheer: accounts en steward-links ---- */
